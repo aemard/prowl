@@ -7,6 +7,7 @@
  */
 import { env } from '../../env';
 import { t } from '../../i18n';
+import { isRecord } from '../../storage/guards';
 import type { FetchLike } from '../client';
 import { type PatValidation, validatePat } from './pat';
 
@@ -77,9 +78,6 @@ export interface DeviceCode {
   /** Seconds to wait between polls. */
   interval: number;
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 /** The device endpoints answer 200 with `{ error }` while the user has not decided yet. */
 const KEEP_POLLING = new Set(['authorization_pending', 'slow_down']);

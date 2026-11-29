@@ -4,6 +4,7 @@
  * backoff. Every failure is a `GitHubError`; the token is masked in everything it carries.
  */
 import { t } from '../i18n';
+import { isRecord } from '../storage/guards';
 import { classifyGraphQLType, classifyHttpStatus, GitHubError } from './errors';
 import { headerCount, resetAtFromHeaders } from './rateLimit';
 
@@ -74,9 +75,6 @@ const SECONDARY_RETRY_SECONDS = 60;
 const MAX_MESSAGE_LENGTH = 300;
 const unexpected = () => t('githubReturnedAnUnexpectedResponse');
 const UNPARSEABLE = Symbol('unparseable');
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 /** Text from GitHub is untrusted: mask the token, bound the length. */
 const clean = (text: string, token: string) =>
