@@ -6,7 +6,7 @@ import type { PollState } from '../lib/model';
 import { setItem } from '../lib/storage/storage';
 import { rateLimitWaitEnd } from '../lib/time/backoff';
 import { poll } from './poller';
-import { at, github, later, MINUTE, NOW, pollState, signIn } from './poller.test-support';
+import { at, github, later, MINUTE, NOW, pollState, polls, signIn } from './poller.test-support';
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
@@ -52,10 +52,10 @@ describe('a poll in flight after a backoff', () => {
     const { requests, mid } = await refreshAfterBackoff();
     await setItem('pollState', mid);
     await poll({ reason: 'user' });
-    expect(requests).toHaveLength(3);
+    expect(polls(requests)).toBe(3);
     later(MINUTE);
     await poll({ reason: 'schedule' });
-    expect(requests).toHaveLength(4);
+    expect(polls(requests)).toBe(4);
     expect(await pollState()).toMatchObject({ inFlight: false, lastError: null });
   });
 });
@@ -70,7 +70,7 @@ describe('sharing a poll in flight', () => {
     const refresh = poll({ reason: 'user' });
     expect(await scheduled).toBeNull();
     expect(await refresh).toMatchObject({ events: [] });
-    expect(requests).toHaveLength(2);
+    expect(polls(requests)).toBe(2);
   });
 
   it('asks again only once, and not after a poll that ran', async () => {
@@ -80,9 +80,9 @@ describe('sharing a poll in flight', () => {
     later(30_000);
     // Both skip as fresh: the panel's second ask skips too, and asks no more.
     await Promise.all([poll({ reason: 'schedule' }), poll({ reason: 'panel' })]);
-    expect(requests).toHaveLength(1);
+    expect(polls(requests)).toBe(1);
     later(MINUTE);
     await Promise.all([poll({ reason: 'schedule' }), poll({ reason: 'user' })]);
-    expect(requests).toHaveLength(2);
+    expect(polls(requests)).toBe(2);
   });
 });

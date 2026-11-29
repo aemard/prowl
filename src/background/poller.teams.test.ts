@@ -12,6 +12,7 @@ import {
   NOW,
   PR,
   pollState,
+  polls,
   signIn,
   teamCalls,
 } from './poller.test-support';
@@ -147,7 +148,7 @@ describe('poll', () => {
         poll({ reason: 'user', refreshTeams: true }),
       ]);
       expect(teamCalls).toBe(2);
-      expect(requests).toHaveLength(3);
+      expect(polls(requests)).toBe(3);
       expect(refreshed).not.toBe(shared);
       expect(refreshed?.snapshot).toBeDefined();
     });

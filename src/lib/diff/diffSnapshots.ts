@@ -38,8 +38,6 @@ type Add = (
  * Up to when `prev` saw GitHub, in GitHub's time: when its poll started (`fetchedAt`), or the
  * newest update it read when that is earlier, so a local clock running ahead never hides a
  * change. The start, not the end: a section searched early misses what changed during the poll.
- * A poll takes it from its baseline once: its own publications hold PRs it just read (see
- * `diffSnapshots`).
  */
 function seenUntil(prev: Snapshot): number {
   const fetched = Date.parse(prev.fetchedAt);
@@ -112,30 +110,24 @@ function turnChange(
  * for another account gives none. Changes the viewer made (their reviews, comments, merges)
  * are left out. Ids are `<pr id>:<type>:<key>` and do not depend on when the poll ran, so a
  * repeated poll yields the same ids; `at` is GitHub's time, or `next.fetchedAt` for check and
- * ready-to-merge changes, whose time the snapshot does not carry. `baseline` (`prev` by default)
- * is what arrivals are new to: a poll diffing its publications one after another passes the
- * snapshot it started from, since a publication that already holds an earlier section's fresh PRs
- * would put the cut-off (`seenUntil`) past news that later sections bring. Merge facts `prev`
- * never read (`mergeUnread`) are taken as they are read now, so they are no news; the turn of a
- * PR that arrived since the baseline still compares with the facts it arrived with.
+ * ready-to-merge changes, whose time the snapshot does not carry. A poll diffs each of its
+ * publications against the snapshot it started from (see `unemitted`). Merge facts `prev` never
+ * read (`mergeUnread`) are taken as they are read now, so they are no news.
  */
 export function diffSnapshots(
   prev: Snapshot | null,
   next: Snapshot,
   viewerLogin: string,
-  baseline = prev,
 ): PrEvent[] {
-  if (!prev || !baseline || !sameLogin(prev.viewer.login, viewerLogin)) return [];
-  const since = seenUntil(baseline);
+  if (!prev || !sameLogin(prev.viewer.login, viewerLogin)) return [];
+  const since = seenUntil(prev);
   const events = new Map<string, PrEvent>();
 
   for (const pr of Object.values(next.pullRequests)) {
     const stored = prev.pullRequests[pr.id];
     if (!stored && !arrived(prev, next, pr, since)) continue;
-    const unread = stored && prev.mergeUnread?.includes(pr.id);
-    const before = unread ? { ...stored, ...mergeFacts(pr) } : stored;
-    // An arrival's turn is judged on the facts it arrived with, as the arrival itself was.
-    const arrival = unread && !baseline.pullRequests[pr.id] && arrived(baseline, next, pr, since);
+    const before =
+      stored && prev.mergeUnread?.includes(pr.id) ? { ...stored, ...mergeFacts(pr) } : stored;
     const { id: prId, repo, number, title, url } = pr;
     const add: Add = (type, key, actor, at, reason) => {
       if (sameLogin(actor, viewerLogin)) return;
@@ -146,7 +138,22 @@ export function diffSnapshots(
     if (before) changes(prev, next, before, pr, add);
     // Even when an event above tells the same: only the notifier knows which of them the
     // settings let through (`filterEvents`).
-    turnChange(prev, next, arrival ? stored : before, pr, add);
+    turnChange(prev, next, before, pr, add);
   }
   return [...events.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+}
+
+const TURN_EVENTS: readonly PrEventType[] = ['review_requested', 'your_turn'];
+
+/**
+ * The `events` of a publication that the poll's earlier publications did not give, recorded in
+ * `emitted`. Each publication is diffed against the poll's baseline, so a change read early is
+ * told once, and one read late (a PR merged out of the first section's search) is still told.
+ * A PR becomes the viewer's move once per poll, whatever reason its later reads give.
+ */
+export function unemitted(events: PrEvent[], emitted: Set<string>): PrEvent[] {
+  const key = ({ id, prId, type }: PrEvent) => (TURN_EVENTS.includes(type) ? `${prId}:turn` : id);
+  const fresh = events.filter((event) => !emitted.has(key(event)));
+  for (const event of fresh) emitted.add(key(event));
+  return fresh;
 }

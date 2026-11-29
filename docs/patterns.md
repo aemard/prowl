@@ -65,7 +65,6 @@ appending a newer one.
   goes through `put`, and `preserve` restores cached members only after a cut scan or a refused
   search. Merge facts carry over with their date while `sameSearchFacts` holds and without it
   while `carriedMergeFacts` (`fetchMergeState.ts`) says the change cannot move GitHub's verdict.
-  A progressive diff's `before` goes through `lastKnownMergeFacts`: reset facts are not "not ready".
   Facts never read (`Snapshot.mergeUnread`, from `unreadMergeFacts`) are no news on first read;
   a write that settles a PR's facts outside a poll must drop it from `mergeUnread` too.
 - Writes: `reviewActions.ts`, `mergeActions.ts`, `maintenanceActions.ts`, `threads.ts`,
@@ -79,7 +78,8 @@ appending a newer one.
 - `poll({ reason })` (`poller.ts`) is the only way to poll: pass the trigger's `PollReason` and let
   `pollVerdict` (`src/lib/time/cadence.ts`) decide; never gate a trigger on age or backoff in the
   caller. Notifications and the badge run at each progressive publication of a poll
-  (`progressPublisher`, `publication.ts`), never twice for one change. The one exception is
+  (`progressPublisher`, `publication.ts`): each diffs against the poll's baseline and
+  `unemitted` drops what an earlier one told; never chain publications. The one exception is
   the fast lane's inbox read (`inboxDue`), which defers a read, never a poll.
 - `notifyEvents` caps separate notifications per poll through the `PollNotices` its publisher
   passes; a caller outside a poll (a card's read) gets a fresh one.
@@ -96,6 +96,9 @@ appending a newer one.
   `.toLowerCase()`: GitHub ignores their case.
 - A panel loader or action that publishes after an await checks `sameSignIn(auth.value, session)`
   (`login.ts`), never `auth.value === session`.
+- Poll tests run the default sections ("Created by me", then "Review requested"): answer by
+  query (`authoredSearch`, `tests/fixtures/github.ts`; `authoredOnly` in `poller.test-support.ts`)
+  and count polls with `polls(requests)`, not requests.
 - A snapshot is dated when its poll started (fake clocks moved mid-poll do not date it); its
   partial publications keep the baseline's `fetchedAt`; tests that poll twice as
   `schedule` advance the clock past `SCHEDULE_STALE_MS` (1 min) or the second one is skipped.

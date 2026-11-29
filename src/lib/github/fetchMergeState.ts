@@ -69,23 +69,6 @@ export const carriedMergeFacts = (before: PullRequest, pr: PullRequest): MergeFa
   jsonEqual(verdictInputs(before), verdictInputs(pr)) ? mergeFacts(before) : mapMergeState({});
 
 /**
- * `published` as the next publication of a poll is diffed against: a PR whose merge facts the
- * poll reset (`carriedMergeFacts`) gets back the facts its `baseline` copy had for the same head.
- * Otherwise a PR ready before the poll that a commented review or a CI re-run touched would turn
- * ready again (`ready_to_merge`, `your_turn`) once its read said ready. A new head, or a baseline
- * without known facts, stays unknown: its read may be news.
- */
-export function lastKnownMergeFacts(published: Snapshot, baseline: Snapshot): Snapshot {
-  const pullRequests = { ...published.pullRequests };
-  for (const [id, pr] of Object.entries(pullRequests)) {
-    const known = baseline.pullRequests[id];
-    if (!mergeFactsKnown(pr) && known?.headSha === pr.headSha && mergeFactsKnown(known))
-      pullRequests[id] = { ...pr, ...mergeFacts(known) };
-  }
-  return { ...published, pullRequests };
-}
-
-/**
  * The PRs of `fetched` whose merge facts no read settled yet (`Snapshot.mergeUnread`): new to
  * `previous` or unread there, and not read by this poll. One read once stays read, even when a
  * change resets its facts since: its next read may be news.

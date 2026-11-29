@@ -23,6 +23,7 @@ import {
   NOW,
   PR,
   pollState,
+  polls,
   searchWith,
   signIn,
 } from './poller.test-support';
@@ -58,6 +59,11 @@ describe('poll', () => {
         query: 'is:pr is:open author:@me archived:false sort:updated-desc',
         token: 'Bearer ghp_test',
       },
+      {
+        operation: 'ProwlSearch',
+        query: 'is:pr is:open user-review-requested:@me archived:false sort:updated-desc',
+        token: 'Bearer ghp_test',
+      },
     ]);
     const { snapshot } = await getItems(['snapshot']);
     expect(snapshot).toMatchObject({
@@ -84,7 +90,7 @@ describe('poll', () => {
 
   it('publishes search changes before a slow merge read and does not repeat their events', async () => {
     let checks: CheckState = 'pending';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     await signIn();
     await setItem('settings', {
       ...defaultSettings(),
@@ -98,7 +104,7 @@ describe('poll', () => {
       reached = resolve;
     });
     github(
-      () => searchWith(checks)(),
+      (query) => searchWith(checks)(query),
       undefined,
       (ids, nodes) =>
         new Promise((resolve) => {
@@ -197,20 +203,20 @@ describe('poll', () => {
     await signIn();
     // Would be ci_passed for the same account, and PR 2 would be looked up.
     expect(await poll()).toMatchObject({ events: [] });
-    expect(requests.map(({ operation }) => operation)).toEqual(['ProwlSearch']);
+    expect(requests.map(({ operation }) => operation)).toEqual(['ProwlSearch', 'ProwlSearch']);
     expect(Object.keys((await getItem('snapshot'))?.pullRequests ?? {})).toEqual([PR]);
   });
 
   it('shares one poll between concurrent triggers', async () => {
     const requests = github();
     await signIn();
-    const polls = [poll(), poll({ reason: 'user' }), poll()];
-    const [first, ...others] = await Promise.all(polls);
-    expect(requests).toHaveLength(1);
+    const triggers = [poll(), poll({ reason: 'user' }), poll()];
+    const [first, ...others] = await Promise.all(triggers);
+    expect(polls(requests)).toBe(1);
     for (const other of others) expect(other).toBe(first);
     later(2 * MINUTE);
     await poll();
-    expect(requests).toHaveLength(2);
+    expect(polls(requests)).toBe(2);
   });
 });
 

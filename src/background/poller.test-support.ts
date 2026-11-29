@@ -1,11 +1,11 @@
 import { vi } from 'vitest';
 import {
+  authoredSearch,
   type FullPullRequestNode,
   headCommit,
   mergeStateResponse,
   prId,
   prNode,
-  searchResponse,
 } from '../../tests/fixtures/github';
 import { jsonResponse } from '../../tests/fixtures/http';
 import type { SearchData } from '../lib/github/queries';
@@ -29,6 +29,12 @@ export const CHECKS: Record<CheckState, Record<string, number> | null> = {
 
 type Reply = (query: string | undefined) => Response | object | Promise<Response | object>;
 
+/** "Created by me" answers `nodes()`; every other search finds nothing (`authoredSearch`). */
+export const authoredOnly =
+  (nodes: () => FullPullRequestNode[]): Reply =>
+  (query) =>
+    authoredSearch({ query }, nodes());
+
 /** `GET /user/teams` calls of the current test (kept out of the GraphQL `requests`). */
 export let teamCalls = 0;
 
@@ -38,7 +44,7 @@ export let teamCalls = 0;
  * PRs the last search returned and stays out of `requests`, like the teams.
  */
 export function github(
-  reply: Reply = () => searchResponse([prNode()]),
+  reply: Reply = authoredOnly(() => [prNode()]),
   teams: () => Response | Promise<Response> = () => jsonResponse([]),
   merge?: (ids: string[], nodes: FullPullRequestNode[]) => Response | Promise<Response>,
 ) {
@@ -74,23 +80,23 @@ export function github(
   return requests;
 }
 
+/** How many polls searched GitHub: each starts with the "Created by me" search. */
+export const polls = (requests: { query?: string }[]) =>
+  requests.filter(({ query }) => query?.includes('author:@me')).length;
+
 export const fail =
   (status: number, message: string, headers: Record<string, string> = {}): Reply =>
   () =>
     jsonResponse({ message }, { status, headers });
-export const searchWith = (checks: CheckState) => () =>
-  searchResponse([prNode({ commits: headCommit(CHECKS[checks]) })]);
+export const searchWith = (checks: CheckState) =>
+  authoredOnly(() => [prNode({ commits: headCommit(CHECKS[checks]) })]);
 
-/** Poll scenarios use one section unless explicitly configured otherwise. */
+/**
+ * Poll scenarios run the default sections ("Created by me", then "Review requested") unless
+ * configured otherwise, so what one section's search tells another is always in play.
+ */
 export async function signIn(auth: AuthState = buildAuth()) {
-  if (!(await getItem('settings'))) {
-    const settings = defaultSettings();
-    settings.sections = settings.sections.map((section) => ({
-      ...section,
-      enabled: section.kind === 'authored',
-    }));
-    await setItem('settings', settings);
-  }
+  if (!(await getItem('settings'))) await setItem('settings', defaultSettings());
   await setItem('auth', auth);
 }
 export const pollState = async () => (await getItem('pollState')) as PollState;

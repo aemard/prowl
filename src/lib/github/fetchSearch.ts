@@ -38,8 +38,7 @@ const missingStacks = (error: unknown) =>
   error.kind === 'graphql' &&
   /stackEntry|PullRequestStack/.test(error.message);
 
-export type PreviousSnapshot = Pick<Snapshot, 'pullRequests' | 'mergeStateAt'> &
-  Partial<Pick<Snapshot, 'sections' | 'sectionCoverage' | 'teamRequests' | 'sectionScopes'>>;
+export type PreviousSnapshot = Pick<Snapshot, 'pullRequests' | 'mergeStateAt'> & Partial<Snapshot>;
 
 type SearchResult = { prs: PullRequest[]; coverage: SectionCoverage; problems: string[] };
 
@@ -51,7 +50,8 @@ export class SearchContext {
     readonly teams: Pick<TeamsState, 'teams' | 'error' | 'incomplete'> | null,
     readonly result: FetchResult,
   ) {}
-  private searched = false;
+  /** Whether GitHub answered a search of this poll. */
+  searched = false;
   private serverError: GitHubError | undefined;
   private failure: GitHubError | undefined;
 

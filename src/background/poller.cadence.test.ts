@@ -5,7 +5,7 @@ import { setItem } from '../lib/storage/storage';
 import { fakeChrome } from '../test/chrome';
 import { buildPollState } from '../test/panel';
 import { poll } from './poller';
-import { fail, github, later, MINUTE, NOW, pollState, signIn } from './poller.test-support';
+import { fail, github, later, MINUTE, NOW, pollState, polls, signIn } from './poller.test-support';
 import { INBOX_ALARM, POLL_ALARM, scheduleAlarms } from './pollState';
 
 const alarms = () => fakeChrome().__state.alarms;
@@ -24,7 +24,7 @@ describe('poll reasons', () => {
     expect(await pollState()).toMatchObject({ lastError: { kind: 'server' } });
     for (const reason of ['panel', 'focus', 'inbox', 'ci', 'schedule'] as PollReason[])
       expect(await poll({ reason })).toBeNull();
-    expect(requests).toHaveLength(1);
+    expect(polls(requests)).toBe(1);
     github();
     await poll({ reason: 'user' });
     expect(await pollState()).toMatchObject({ lastError: null });
@@ -34,19 +34,19 @@ describe('poll reasons', () => {
     const requests = github();
     await signIn();
     await poll({ reason: 'startup' });
-    expect(requests).toHaveLength(1);
+    expect(polls(requests)).toBe(1);
     later(30_000);
     await poll({ reason: 'panel' });
     await poll({ reason: 'focus' });
-    expect(requests).toHaveLength(1);
+    expect(polls(requests)).toBe(1);
     later(MINUTE);
     await poll({ reason: 'panel' });
-    expect(requests).toHaveLength(2);
+    expect(polls(requests)).toBe(2);
     await poll({ reason: 'focus' });
-    expect(requests).toHaveLength(2);
+    expect(polls(requests)).toBe(2);
     later(2 * MINUTE);
     await poll({ reason: 'focus' });
-    expect(requests).toHaveLength(3);
+    expect(polls(requests)).toBe(3);
   });
 
   it('the poll alarm right after a CI-watch poll asks GitHub nothing, then polls as usual', async () => {
@@ -57,10 +57,10 @@ describe('poll reasons', () => {
     await poll({ reason: 'ci' });
     later(10_000);
     await poll({ reason: 'schedule' });
-    expect(requests).toHaveLength(2);
+    expect(polls(requests)).toBe(2);
     later(2 * MINUTE);
     await poll({ reason: 'schedule' });
-    expect(requests).toHaveLength(3);
+    expect(polls(requests)).toBe(3);
   });
 
   it('no reason polls through a rate-limit wait, not even an explicit one', async () => {
@@ -85,7 +85,7 @@ describe('poll reasons', () => {
     expect(inbox[0]).toBe(inbox[1]);
     await Promise.all([first, ...inbox]);
     expect(await ci).toBe(await first);
-    expect(requests).toHaveLength(2);
+    expect(polls(requests)).toBe(2);
   });
 });
 

@@ -1,7 +1,7 @@
 /** A poll's progressive publications: each stored, diffed, badged and notified as it lands. */
 import { carryCiOutcomes } from '../lib/diff/checkTransitions';
-import { carrySettledChecks, diffSnapshots } from '../lib/diff/diffSnapshots';
-import { lastKnownMergeFacts, unreadMergeFacts } from '../lib/github/fetchMergeState';
+import { carrySettledChecks, diffSnapshots, unemitted } from '../lib/diff/diffSnapshots';
+import { unreadMergeFacts } from '../lib/github/fetchMergeState';
 import type { FetchResult } from '../lib/github/fetchPullRequests';
 import type { AuthState, PollState, PrEvent, Settings, Snapshot } from '../lib/model';
 import { baselineSeenFacts, normalizePrLocal, updatePrLocal } from '../lib/storage/prLocal';
@@ -42,10 +42,9 @@ export function snapshotOf(
 }
 
 /**
- * Stores each progressive publication, diffed against the one before as arrivals to the poll's
- * baseline, and its merge facts where the poll reset them (`lastKnownMergeFacts`).
- * A publication keeps the baseline's `fetchedAt` until the poll completes
- * (`finishPoll`): the list is only as fresh as its last complete read, for the freshness gates,
+ * Stores each progressive publication and tells what it changed since the poll's baseline
+ * (`previous`) that no earlier publication told (`unemitted`). A publication keeps the
+ * baseline's `fetchedAt` until the poll completes (`finishPoll`): the list is only as fresh as its last complete read, for the freshness gates,
  * the header and the next poll's baseline should this one fail. GitHub answered, so it ends the
  * previous failure and its backoff: a backoff left in place without its error would read as a
  * rate-limit wait (`rateLimitWaitEnd`), refusing the panel's reads now, and every poll should
@@ -66,9 +65,9 @@ export function progressPublisher({
   settings: Settings;
   now: number;
 }) {
-  let published = previous;
   let { rateLimit } = attempt;
   const events: PrEvent[] = [];
+  const emitted = new Set<string>();
   const notices = pollNotices();
   const publish = async (fetched: FetchResult, mergePending: string[]) => {
     await withSignedIn(auth, async () => {
@@ -81,23 +80,13 @@ export function progressPublisher({
         fetched,
         previous?.fetchedAt ?? new Date(now).toISOString(),
       );
-      const changes =
-        published && previous
-          ? diffSnapshots(
-              lastKnownMergeFacts(published, previous),
-              next,
-              auth.viewer.login,
-              previous,
-            )
-          : [];
+      const changes = unemitted(diffSnapshots(previous, next, auth.viewer.login), emitted);
       rateLimit = fetched.rateLimit ?? rateLimit;
       const nextAllowedAt = iso(lowBudgetUntil(now, rateLimit));
       await setItems({
         snapshot: next,
         pollState: { ...attempt, mergePending, rateLimit, lastError: null, nextAllowedAt },
       });
-      // Clone the baseline: fetchPullRequests enriches its result in place after each batch.
-      published = structuredClone(next);
       events.push(...changes);
       await updateBadge();
       await notifyEvents(

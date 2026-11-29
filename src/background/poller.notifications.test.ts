@@ -30,7 +30,7 @@ describe('poll', () => {
 
   it('reports what changed since the previous poll, across pending checks', async () => {
     let checks: CheckState = 'failure';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     await signIn();
     expect((await poll())?.events).toEqual([]);
 
@@ -49,7 +49,7 @@ describe('poll', () => {
 
   it('notifies each recovery once and stays silent after a worker module reload', async () => {
     let checks: CheckState = 'failure';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     await setItem('settings', {
       ...defaultSettings(),
       notifications: { ...defaultSettings().notifications, enabled: true },
@@ -75,7 +75,7 @@ describe('poll', () => {
 
   it('updates the badge once the poll has stored its snapshot', async () => {
     let checks: CheckState = 'failure';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     await signIn();
     await poll();
     expect(fakeChrome().__state.badge).toMatchObject({ text: '1', color: BADGE_COLORS.danger });
@@ -102,7 +102,7 @@ describe('poll', () => {
 
   it('notifies about what changed, once, unless the PR is muted', async () => {
     let checks: CheckState = 'pending';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     await setItem('settings', {
       ...defaultSettings(),
       ...(await getItem('settings')),
@@ -229,7 +229,7 @@ describe('poll', () => {
 
   it('keeps the poll result when notifying fails', async () => {
     let checks: CheckState = 'pending';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(chrome.notifications, 'create').mockRejectedValue(new Error('no display'));
     await signIn();

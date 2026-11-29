@@ -4,10 +4,17 @@
  * another, as GitHub asks of clients to stay clear of secondary rate limits.
  */
 import { t } from '../i18n';
-import type { PrLocalState, RateLimit, Settings, Snapshot, TeamsState } from '../model';
+import type {
+  PrLocalState,
+  PullRequest,
+  RateLimit,
+  Settings,
+  Snapshot,
+  TeamsState,
+} from '../model';
 import type { GitHubClient } from './client';
 import { isNode, readMergeState } from './fetchMergeState';
-import { SearchContext } from './fetchSearch';
+import { type PreviousSnapshot, SearchContext } from './fetchSearch';
 import { mapClosedState } from './mapPullRequest';
 import { NODES_QUERY, type NodesData } from './queries';
 import { filterByRepo, sectionScopes } from './search';
@@ -47,17 +54,15 @@ const IDS_PER_QUERY = 100;
  * keep their values but are marked due for the next poll. Open PRs of `previous` that are no
  * longer in any section are looked up by id: merged or closed ones are kept (in no section) so
  * the diff can tell who merged or closed them; still-open ones are dropped. `onProgress`
- * publishes completed sections during search, then the list before merge reads, then after each
- * batch, with the ids of the next merge batch (empty when finishing). This call stays alive
+ * publishes the list after each section while others are still to search (`pendingPublication`),
+ * then before merge reads, then after each batch, with the ids of the next merge batch (empty
+ * when finishing). This call stays alive
  * until enrichment finishes.
  */
 export async function fetchPullRequests(
   client: GitHubClient,
   settings: FetchSettings,
-  previous:
-    | (Pick<Snapshot, 'pullRequests' | 'mergeStateAt'> &
-        Partial<Pick<Snapshot, 'sections' | 'sectionCoverage' | 'teamRequests' | 'sectionScopes'>>)
-    | null = null,
+  previous: PreviousSnapshot | null = null,
   teams: Pick<TeamsState, 'teams' | 'error' | 'incomplete'> | null = null,
   local: PrLocalState = { snoozed: {}, muted: {}, seen: {} },
   onProgress?: (result: FetchResult, mergePending: string[]) => Promise<void>,
@@ -97,29 +102,55 @@ export async function fetchPullRequests(
   return result;
 }
 
+/** The open PRs of `previous` that no search of this poll found (yet): `readGone` reads them. */
+function unfound(context: SearchContext): PullRequest[] {
+  const { settings, result, previous, excludedPrs } = context;
+  const open = Object.values(previous?.pullRequests ?? {}).filter(
+    ({ id, state }) => state === 'open' && !(id in result.pullRequests) && !excludedPrs.has(id),
+  );
+  return filterByRepo(open, settings);
+}
+
+/**
+ * The result mid-search, as the panel and the diff see it. A section still to search keeps its
+ * cached cards, coverage and error, as searched the way the previous poll did, if at all (what its
+ * search finds is new to that). A searched section keeps the cached cards no search found yet: a
+ * later section may, else `readGone` tells whether they were merged or closed. No card leaves the
+ * list to come back, and the diff never takes a PR not read yet as gone.
+ */
 function pendingPublication(context: SearchContext, pending: Set<string>): FetchResult {
   const { result, previous } = context;
-  // The sections still to search keep their cached cards, without claiming they were searched.
+  const cached = <T>(own: Record<string, T> | undefined, before: Record<string, T> | undefined) => {
+    const out = { ...own };
+    for (const id of pending) {
+      if (before?.[id] === undefined) delete out[id];
+      else out[id] = before[id];
+    }
+    return out;
+  };
   const publishing: FetchResult = {
     ...result,
     pullRequests: { ...result.pullRequests },
     sections: { ...result.sections },
     teamRequests: { ...result.teamRequests },
-    sectionScopes: { ...result.sectionScopes },
+    sectionScopes: cached(result.sectionScopes, previous?.sectionScopes),
+    sectionCoverage: cached(result.sectionCoverage, previous?.sectionCoverage),
+    sectionErrors: cached(result.sectionErrors, previous?.sectionErrors),
     sectionsPending: [...pending],
   };
-  for (const id of pending) {
-    const ids = previous?.sections?.[id] ?? [];
-    publishing.sections[id] = ids;
-    // Searched as the previous poll did, if at all: what this poll's search finds is new to it.
-    const scope = previous?.sectionScopes?.[id];
-    if (scope === undefined) delete publishing.sectionScopes[id];
-    else publishing.sectionScopes[id] = scope;
-    for (const prId of ids) {
-      const pr = previous?.pullRequests[prId];
-      if (pr && !publishing.pullRequests[prId]) publishing.pullRequests[prId] = pr;
+  const carried = new Map(unfound(context).map((pr) => [pr.id, pr]));
+  for (const id of Object.keys(result.sectionScopes)) {
+    const waiting = pending.has(id);
+    const kept = (previous?.sections?.[id] ?? []).filter(
+      (prId) => carried.has(prId) || (waiting && prId in result.pullRequests),
+    );
+    if (waiting || kept.length)
+      publishing.sections[id] = [...new Set([...(result.sections[id] ?? []), ...kept])];
+    for (const prId of kept) {
+      const pr = carried.get(prId);
       const keys = previous?.teamRequests?.[prId];
-      if (keys) publishing.teamRequests[prId] ??= keys;
+      if (pr) publishing.pullRequests[prId] = pr;
+      if (pr && keys) publishing.teamRequests[prId] = keys;
     }
   }
   return publishing;
@@ -138,7 +169,8 @@ async function searchSections(
   for (const section of enabled) {
     await context.searchSection(section);
     pending.delete(section.id);
-    if (pending.size > 0 && onProgress) {
+    // Nothing to publish until GitHub answered a search: a poll whose searches all fail fails.
+    if (pending.size > 0 && onProgress && context.searched) {
       await onProgress(pendingPublication(context, pending), []);
     }
   }
@@ -147,14 +179,8 @@ async function searchSections(
 }
 
 async function readGone(context: SearchContext) {
-  const { settings, result, previous } = context;
-  const gone = filterByRepo(
-    Object.values(previous?.pullRequests ?? {}).filter(
-      ({ id, state }) =>
-        state === 'open' && !(id in result.pullRequests) && !context.excludedPrs.has(id),
-    ),
-    settings,
-  );
+  const { result } = context;
+  const gone = unfound(context);
   for (let start = 0; start < gone.length; start += IDS_PER_QUERY) {
     const batch = gone.slice(start, start + IDS_PER_QUERY);
     const { nodes } = await context.read<NodesData>(NODES_QUERY, {

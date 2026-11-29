@@ -16,6 +16,7 @@ import {
   NOW,
   PR,
   pollState,
+  polls,
   signIn,
 } from './poller.test-support';
 
@@ -49,17 +50,17 @@ describe('poll', () => {
 
     later(2 * MINUTE);
     await poll();
-    expect(requests).toHaveLength(1);
+    expect(polls(requests)).toBe(1);
     later(2 * MINUTE);
     await poll();
-    expect(requests).toHaveLength(2);
+    expect(polls(requests)).toBe(2);
     expect(await pollState()).toMatchObject({
       consecutiveFailures: 2,
       nextAllowedAt: at(NOW + 12 * MINUTE),
     });
 
     await poll({ reason: 'user' });
-    expect(requests).toHaveLength(3);
+    expect(polls(requests)).toBe(3);
     expect(await pollState()).toMatchObject({ consecutiveFailures: 3 });
   });
 
@@ -121,7 +122,7 @@ describe('poll', () => {
       rateLimit: { remaining: 99 },
     });
     await poll({ reason: 'user' });
-    expect(requests).toHaveLength(1);
+    expect(polls(requests)).toBe(1);
   });
 
   it('keeps the budget a failed poll read, and waits for its reset when it is low', async () => {
@@ -267,7 +268,13 @@ describe('poll', () => {
     });
     await signIn();
     const result = await poll();
-    expect(requests.map(({ token }) => token)).toEqual(['Bearer ghp_test', 'Bearer ghp_other']);
+    // The poll's account is gone when it stores its result: it starts over with the new token.
+    expect(requests.map(({ token }) => token)).toEqual([
+      'Bearer ghp_test',
+      'Bearer ghp_test',
+      'Bearer ghp_other',
+      'Bearer ghp_other',
+    ]);
     expect(result?.snapshot.viewer.login).toBe('hubot');
   });
 
@@ -296,7 +303,7 @@ describe('poll', () => {
       }),
     );
     await poll();
-    expect(requests).toHaveLength(1);
+    expect(polls(requests)).toBe(1);
   });
 
   it('records an unexpected failure without the details', async () => {

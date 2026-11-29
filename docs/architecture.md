@@ -76,13 +76,17 @@ next snapshot replaces.
    turn (`ProwlSearch`), then reads missing open PRs by id (`ProwlNodes`) to learn whether they
    were merged or closed, then reads merge facts (`ProwlMergeState`) in batches. Requests go one
    at a time (GitHub's advice against secondary limits).
-5. The poller publishes a snapshot after each completed section, before merge reads and after
-   each merge batch. Each publication is diffed against the previous publication, with arrivals
-   judged against the poll's baseline (`diffSnapshots(…, previous)`), repaints the badge and
-   notifies, so events never repeat within a poll. A publication keeps the baseline's `fetchedAt`:
-   a poll that fails midway leaves its partial list dated as the last complete read, and that
-   list is the next baseline. Its `pollState` clears `lastError` and `nextAllowedAt` (GitHub
-   answered; a backoff left without its error would read as a rate-limit wait).
+5. The poller publishes a snapshot after each section while others are still to search, once a
+   search succeeded (`pendingPublication`), then before merge reads and after each merge batch.
+   Mid-search, a section still to search keeps its cached cards, coverage and error, and a
+   searched one keeps the cached cards no search found yet, until `ProwlNodes` says whether they
+   were merged or closed: no card leaves to come back. Each publication is diffed against the
+   poll's baseline (the snapshot it started from) and emits only what no earlier publication of
+   the poll emitted (`unemitted`), then repaints the badge and notifies. A publication keeps the
+   baseline's `fetchedAt`: a poll that fails midway leaves its partial list dated as the last
+   complete read, and that list is the next baseline. Its `pollState` clears `lastError` and
+   `nextAllowedAt` (GitHub answered; a backoff left without its error would read as a rate-limit
+   wait).
 6. The final snapshot is stored, dated when the poll started, with `pollState` (and `teams` when
    discovered). Ended
    snoozes, and local choices of PRs confirmed closed, are then pruned from `prLocal`.
@@ -226,10 +230,10 @@ Rules:
   event, and only when it *arrived*: GitHub updated it after `prev` (the earlier of
   `prev.fetchedAt`, its poll's start, and the newest `updatedAt` it read, so a fast local clock
   hides nothing) and a section that has it ran with the same `sectionScopes` fingerprint in
-  `prev`. A PR that appears because a section, query, filter or limit changed is not news. A
-  poll passes its baseline's
-  cut-off to every progressive diff: a publication holding an earlier section's fresh PRs would
-  put it past what later sections bring.
+  `prev`. A PR that appears because a section, query, filter or limit changed is not news.
+- A poll diffs every publication against its baseline, never against the publication before:
+  `unemitted` drops the events an earlier publication emitted, and keeps one turn event per PR
+  per poll, whatever reason a later read gives. A change read in any section is told once.
 - The CI ordinal (`carryCiOutcomes`) increments on each observed failure or recovery and survives
   restarts and scope changes, so a repeated outcome on the same SHA gets a new id without poll
   times. Progressive publications recompute from the poll's baseline, so it never advances twice.
@@ -436,13 +440,12 @@ repositories, against its 10 s limit. `ProwlMergeState` (`fetchMergeState.ts`) r
 - A date never crosses a change of the PR's search data (`sameSearchFacts`). Facts cross only a
   change that cannot move GitHub's verdict (a comment, label, title or requested reviewer:
   `carriedMergeFacts`), so a ready PR does not leave Your turn and come back as news; a new head,
-  base, check, review, conversation count or draft flag starts it `unknown`. The next
-  publication's diff sees the baseline's facts for the same head (`lastKnownMergeFacts`), so a
-  ready PR read ready again is no `ready_to_merge` / `your_turn`, across a restart too. Residual:
-  the badge counts it out for the seconds until its batch is read.
+  base, check, review, conversation count or draft flag starts it `unknown`. Every publication's
+  diff compares with the baseline's copy, so a ready PR read ready again is no `ready_to_merge` /
+  `your_turn`. Residual: the badge counts it out for the seconds until its batch is read.
 - Facts never read for a PR (`mergeUnread`: new to the list, deferred past the budget) are no
-  news when first read: the diff takes them as read now, unless the PR arrived (to the poll's
-  baseline), which gives its turn as an arrival does. Facts reset by a change stay news.
+  news when first read: the diff takes them as read now. A PR that arrived gives its turn once
+  per poll, before or after its read. Facts reset by a change stay news.
 - `headRefOid` is selected so facts for another head are dropped. A same-head `UNKNOWN` keeps the
   carried facts and leaves the PR due (`settledMergeFacts`, for polls and consulted cards alike).
   A response with errors leaves its PRs unknown and unread.

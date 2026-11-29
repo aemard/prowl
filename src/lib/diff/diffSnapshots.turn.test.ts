@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PullRequest, Snapshot } from '../model';
-import { diffSnapshots } from './diffSnapshots';
+import { diffSnapshots, unemitted } from './diffSnapshots';
 import {
   base,
   COMMENTED,
@@ -93,26 +93,37 @@ describe('diffSnapshots on merge facts read for the first time', () => {
     ]);
   });
 
-  it('gives the turn of a PR that arrived in a publication before its read', () => {
-    const baseline = {
-      ...snapshot([], '2026-10-04T09:00:00.000Z'),
-      sectionScopes: { authored: 'q' },
-    };
+  it('gives an arrival’s turn once per poll, before or after its read', () => {
     const scoped = (s: Snapshot) => ({ ...s, sectionScopes: { authored: 'q' } });
-    const next = scoped(snapshot([pr(ready())]));
-    const arrival = diffSnapshots(scoped(unread({})), next, VIEWER, baseline);
-    expect(arrival.map(({ type, reason }) => [type, reason])).toEqual([
-      ['your_turn', 'ready_to_merge'],
-    ]);
+    const baseline = scoped(snapshot([], '2026-10-04T09:00:00.000Z'));
+    const emitted = new Set<string>();
+    const told = (next: Snapshot) =>
+      unemitted(diffSnapshots(baseline, next, VIEWER), emitted).map(({ type, reason }) => [
+        type,
+        reason,
+      ]);
+    // Found unread first: not the viewer's move yet; its read makes it so.
+    expect(told(scoped(snapshot([pr(unknown)])))).toEqual([]);
+    expect(told(scoped(snapshot([pr(ready())])))).toEqual([['your_turn', 'ready_to_merge']]);
+    expect(told(scoped(snapshot([pr(ready())])))).toEqual([]);
     // A section turned on since the baseline: no arrival.
     const off = { ...baseline, sectionScopes: {} };
-    expect(diffSnapshots(scoped(unread({})), next, VIEWER, off)).toEqual([]);
-    // Already the viewer's move when it arrived: its read tells it no second time.
-    const asked = {
-      author: { login: 'hubot', avatarUrl: '', isBot: false },
-      requestedReviewers: [VIEWER],
-    };
-    const read = scoped(snapshot([pr(ready(asked))]));
-    expect(diffSnapshots(scoped(unread(asked)), read, VIEWER, baseline)).toEqual([]);
+    expect(diffSnapshots(off, scoped(snapshot([pr(ready())])), VIEWER)).toEqual([]);
+  });
+
+  it('tells a turn once per poll when a later read gives it another reason', () => {
+    const before = snapshot([pr({ lastCommitAt: PUSHED, ...comments(0) })]);
+    const asked = { lastCommitAt: PUSHED, ...comments(1, 'monalisa', COMMENTED) };
+    const emitted = new Set<string>();
+    const told = (after: Partial<PullRequest>) =>
+      unemitted(diffSnapshots(before, snapshot([pr(after)]), VIEWER), emitted).map(
+        ({ type }) => type,
+      );
+    expect(told(asked)).toEqual(['comment_new', 'your_turn']);
+    const failing = { ...asked, ...ci('failure') };
+    // Alone, the later read is the viewer's move for its failing checks.
+    const alone = diffSnapshots(before, snapshot([pr(failing)]), VIEWER);
+    expect(alone.map(({ reason }) => reason)).toContain('ci_failed');
+    expect(told(failing)).toEqual(['ci_failed']);
   });
 });

@@ -160,6 +160,18 @@ export function searchResponse(
   };
 }
 
+/**
+ * `searchResponse` as GitHub answers each section: the "Created by me" search (`author:@me`)
+ * finds `nodes`, every other search finds nothing, so a test sees what one section tells another.
+ */
+export function authoredSearch(
+  variables: { query?: unknown; first?: unknown; after?: unknown },
+  nodes: SearchData['search']['nodes'],
+): SearchData {
+  const authored = typeof variables.query === 'string' && variables.query.includes('author:@me');
+  return searchResponse(authored ? nodes : [], variables);
+}
+
 /** The `data` of `ProwlMergeState` for `ids`: the facts of the matching node of `nodes`, or null. */
 export function mergeStateResponse(
   ids: unknown,
