@@ -262,10 +262,40 @@ describe('checkFastLane: the CI watch', () => {
 });
 
 describe('onChromeFocused', () => {
-  it('asks for a focus poll when a Chrome window gets focus', async () => {
+  it('asks for a focus poll when a Chrome window gets focus and the list is due', async () => {
+    await setItem('auth', buildAuth());
     await onChromeFocused(chrome.windows.WINDOW_ID_NONE);
     expect(poll).not.toHaveBeenCalled();
     await onChromeFocused(1);
     expect(poll).toHaveBeenCalledWith({ reason: 'focus' });
+    // Older than the interval (5 min by default), or another account's list: due.
+    vi.mocked(poll).mockClear();
+    await setItem('snapshot', buildSnapshotOf({}, { fetchedAt: ago(6 * MINUTE) }));
+    await onChromeFocused(1);
+    const other = buildSnapshotOf({}, { fetchedAt: ago(MINUTE) });
+    await setItem('snapshot', { ...other, viewer: { ...other.viewer, login: 'someone-else' } });
+    await onChromeFocused(1);
+    expect(poll).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks for no poll, and writes nothing, when none would run', async () => {
+    const set = vi.spyOn(chrome.storage.local, 'set');
+    // Signed out, a fresh list, a backoff: nothing to do, decided from one read.
+    await onChromeFocused(1);
+    await setItem('auth', buildAuth());
+    await setItem('snapshot', buildSnapshotOf({}, { fetchedAt: ago(MINUTE) }));
+    await onChromeFocused(1);
+    await setItem('snapshot', buildSnapshotOf({}, { fetchedAt: ago(10 * MINUTE) }));
+    await setItem(
+      'pollState',
+      buildPollState({
+        nextAllowedAt: new Date(Date.now() + MINUTE).toISOString(),
+        lastError: { kind: 'server', message: 'boom' },
+      }),
+    );
+    set.mockClear();
+    await onChromeFocused(1);
+    expect(poll).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
   });
 });

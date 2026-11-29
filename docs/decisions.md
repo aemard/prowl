@@ -105,6 +105,7 @@ are not repeated here.
 - 2026-11-29 — A progressive publication clears `lastError` and `nextAllowedAt` together: GitHub answered, and a backoff left without its error read as a rate-limit wait that refused panel reads and, after a worker stopped mid-poll, every poll.
 - 2026-11-29 — A snapshot is dated when its poll started, not ended: the arrival cut-off took a later section's newest update and hid a review request made after an earlier section was searched.
 - 2026-11-29 — A reason that shared a poll in flight asks again once when that poll skipped: a Refresh during the alarm's poll of a fresh list did nothing.
+- 2026-11-29 — A window focus takes the cadence verdict from one storage read before asking for a poll: every focus change took both locks, read six keys, set the language and read two alarms just to skip a fresh list. `poll` decides again under its lock.
 - 2026-11-29 — Publications and failed polls store the latest budget the poll read, with its low-budget wait (`lowBudgetUntil`; a failure waits for the later of backoff and reset): a poll that spent the budget below 100 and then failed otherwise set no wait.
 
 ## Diff and notifications

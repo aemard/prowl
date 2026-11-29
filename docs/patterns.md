@@ -93,6 +93,8 @@ appending a newer one.
   partial publications keep the baseline's `fetchedAt`; tests that poll twice as
   `schedule` advance the clock past `SCHEDULE_STALE_MS` (1 min) or the second one is skipped.
 - A `pollState` write that stores a budget sets its wait with `lowBudgetUntil` (`backoff.ts`).
+- The account's own stored list is `ownSnapshot(snapshot, auth)` (`pollState.ts`); a frequent
+  trigger gates on `pollVerdict` over it before calling `poll` (`onChromeFocused`).
 - Notifications: `notifyEvents` (`notifier.ts`) over the pure `filterEvents` (`src/lib/notify`)
   and `isQuietNow`. The diff always emits turn events; `filterEvents` drops a `your_turn` that
   a kept event of its PR tells (`TOLD_BY`), so filter before the dedupe. Reported ids live in `chrome.storage.session` key `notified`, held events in

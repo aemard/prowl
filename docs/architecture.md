@@ -116,7 +116,7 @@ is the one cadence policy. Callers never gate a trigger on age or backoff themse
 | `startup` | install, browser start | always | no |
 | `inbox` | fast lane: a relevant PR thread changed | always (trailing) | no |
 | `ci` | fast lane: CI running on the viewer's own listed PR (`ciWatched`) | 110 s (`CI_STALE_MS`) | no |
-| `focus` | a Chrome window got focus | the poll interval | no |
+| `focus` | a Chrome window got focus (verdict first taken from one storage read, no lock: `onChromeFocused`) | the poll interval | no |
 | `panel` | the panel opened or became visible (`refreshIfStale`) | 1 min | no |
 | `user` | Refresh, shortcut, banner retry, team refresh | always | yes |
 | `change` | settings saved, action done, sign-in | always (trailing) | yes |

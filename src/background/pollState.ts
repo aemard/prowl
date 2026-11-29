@@ -4,7 +4,8 @@
  */
 import { GitHubError } from '../lib/github/errors';
 import { t } from '../lib/i18n';
-import type { PollState } from '../lib/model';
+import type { AuthState, PollState, Snapshot } from '../lib/model';
+import { sameLogin } from '../lib/storage/session';
 import { setItem } from '../lib/storage/storage';
 import { lowBudgetUntil, retryAt } from '../lib/time/backoff';
 
@@ -51,6 +52,10 @@ export const IDLE: PollState = {
 };
 
 export const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
+
+/** The stored list if it is `auth`'s account's: another account's is no baseline, nor news. */
+export const ownSnapshot = (snapshot: Snapshot | undefined, auth: AuthState): Snapshot | null =>
+  snapshot && sameLogin(snapshot.viewer.login, auth.viewer.login) ? snapshot : null;
 
 /**
  * Stores a failed poll or card read and when to try again: the backoff, or the reset of a low

@@ -16,13 +16,13 @@ import { createGitHubClient } from '../lib/github/client';
 import { GitHubError } from '../lib/github/errors';
 import { checkInbox, listedRepos } from '../lib/github/notifications';
 import type { AuthState, PollState } from '../lib/model';
-import { sameLogin, withSignedIn } from '../lib/storage/session';
+import { withSignedIn } from '../lib/storage/session';
 import { normalizeSettings } from '../lib/storage/settings';
 import { getItems, withLock } from '../lib/storage/storage';
 import { isWaiting, rateLimitedUntil } from '../lib/time/backoff';
 import { ciWatched, inboxDue, pollVerdict } from '../lib/time/cadence';
 import { poll } from './poller';
-import { clearAlarms, IDLE, INBOX_STATE, iso, recordPollFailure } from './pollState';
+import { clearAlarms, IDLE, INBOX_STATE, iso, ownSnapshot, recordPollFailure } from './pollState';
 
 const MINUTE = 60_000;
 
@@ -122,8 +122,7 @@ export async function checkFastLane(at = Date.now()): Promise<void> {
       if (verdict.why === 'unauthorized') await withSignedIn(auth, clearAlarms);
       return;
     }
-    // Another account's list says nothing of this one's.
-    const own = sameLogin(snapshot?.viewer.login, auth.viewer.login) ? snapshot : undefined;
+    const own = ownSnapshot(snapshot, auth) ?? undefined;
     // A poll just ran: read the inbox at a later alarm (a `ci` poll waits longer still).
     if (!inboxDue(own?.fetchedAt ?? null, Date.now())) return;
     const lane = { auth, state, interval, at };
@@ -134,7 +133,22 @@ export async function checkFastLane(at = Date.now()): Promise<void> {
   }
 }
 
-/** A Chrome window got focus: a `focus` poll (it runs when the list is older than the interval). */
+/**
+ * A Chrome window got focus: a `focus` poll, when the list is older than the interval. Focus
+ * changes come often, so the verdict is first taken from one storage read, without the poll's
+ * locks and preparation; `poll` takes it again under its lock.
+ */
 export async function onChromeFocused(windowId: number): Promise<void> {
-  if (windowId !== chrome.windows.WINDOW_ID_NONE) await poll({ reason: 'focus' });
+  if (windowId === chrome.windows.WINDOW_ID_NONE) return;
+  const { auth, snapshot, pollState, settings } = await getItems([
+    'auth',
+    'snapshot',
+    'pollState',
+    'settings',
+  ]);
+  if (!auth) return;
+  const fetchedAt = ownSnapshot(snapshot, auth)?.fetchedAt ?? null;
+  const interval = normalizeSettings(settings).pollIntervalMinutes;
+  if (pollVerdict('focus', pollState ?? IDLE, fetchedAt, interval, Date.now()).run)
+    await poll({ reason: 'focus' });
 }
