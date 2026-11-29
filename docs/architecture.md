@@ -635,8 +635,10 @@ checks the loaded extensions. A deliberate change edits the lock, `docs/privacy.
 
 - Unit: Vitest + happy-dom + the `chrome` fake (`src/test/chrome.ts`), colocated.
 - Contract: `tests/unit/githubSchema.test.ts` validates every exported GraphQL operation against
-  `tests/fixtures/github-schema.graphql` (`pnpm schema:update`; a weekly workflow checks the live
-  schema). Deprecated fields fail it.
+  `tests/fixtures/github-schema.graphql` (`pnpm schema:update`). Deprecated fields fail it. The
+  weekly `github-schema.yml` runs it against the live schema and, with `PROWL_PINNED_SCHEMA`,
+  compares each selected field's type, passed arguments and enum values with the pinned copy;
+  only that fails the run, a merely stale pin writes a step summary.
 - E2E: `pnpm e2e` builds `dist/` and `dist-e2e/`; Playwright loads `dist-e2e/`, whose URLs point
   at the mock server on `http://127.0.0.1:4010` (`PROWL_E2E_PORT`). Only `permissions.spec.ts`
   loads `dist/`. Every screen gets an axe check; only `pnpm screenshots` writes

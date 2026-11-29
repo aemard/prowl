@@ -7,7 +7,19 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { buildSchema, NoDeprecatedCustomRule, parse, specifiedRules, validate } from 'graphql';
+import {
+  buildSchema,
+  type GraphQLSchema,
+  getNamedType,
+  isEnumType,
+  NoDeprecatedCustomRule,
+  parse,
+  specifiedRules,
+  TypeInfo,
+  validate,
+  visit,
+  visitWithTypeInfo,
+} from 'graphql';
 import { describe, expect, it } from 'vitest';
 import { SEARCH_QUERY, TEAM_SEARCH_QUERY, withoutStacks } from '../../src/lib/github/queries';
 
@@ -20,9 +32,41 @@ const sources = import.meta.glob<string>(
   { query: '?raw', import: 'default', eager: true },
 );
 
-const schema = buildSchema(
-  readFileSync(resolve(import.meta.dirname, '../fixtures/github-schema.graphql'), 'utf8'),
-);
+const load = (path: string) => buildSchema(readFileSync(path, 'utf8'));
+const schema = load(resolve(import.meta.dirname, '../fixtures/github-schema.graphql'));
+/**
+ * The weekly workflow (`.github/workflows/github-schema.yml`) downloads the live schema over the
+ * fixture and points this at the pinned copy it replaced.
+ */
+const pinnedPath = process.env.PROWL_PINNED_SCHEMA;
+
+/**
+ * What `document` relies on, field by field: `Parent.field: Type`, the types of the arguments it
+ * passes and, for an enum, its values. Descriptions are left out, so they may change freely.
+ */
+function selectedFields(target: GraphQLSchema, document: string): string[] {
+  const info = new TypeInfo(target);
+  const fields = new Set<string>();
+  visit(
+    parse(document),
+    visitWithTypeInfo(info, {
+      Field(node) {
+        const parent = info.getParentType()?.name ?? '?';
+        const field = info.getFieldDef();
+        const args = (node.arguments ?? []).map(
+          ({ name }) =>
+            `${name.value}: ${field?.args.find((arg) => arg.name === name.value)?.type}`,
+        );
+        const named = field && getNamedType(field.type);
+        const values = isEnumType(named)
+          ? ` = ${named.getValues().map((value) => value.name)}`
+          : '';
+        fields.add(`${parent}.${node.name.value}(${args}): ${field?.type ?? 'missing'}${values}`);
+      },
+    }),
+  );
+  return [...fields].sort();
+}
 
 /** Every exported operation document by export name (two exports can share an operation). */
 const operations = new Map<string, string>();
@@ -60,6 +104,29 @@ describe('GraphQL operations against the GitHub schema', () => {
   it.each([...operations])('%s is valid and uses no deprecated field', (_, document) => {
     const errors = validate(schema, parse(document), [...specifiedRules, NoDeprecatedCustomRule]);
     expect(errors.map((error) => error.message)).toEqual([]);
+  });
+
+  // Only in the weekly run: a field Prowl selects that changed type, arguments or enum values.
+  it.runIf(pinnedPath).each([...operations])(
+    '%s selects the fields it was written for',
+    (_, document) => {
+      const pinned = load(pinnedPath ?? '');
+      expect(selectedFields(schema, document)).toEqual(selectedFields(pinned, document));
+    },
+  );
+
+  it('describes a selected field by type, passed arguments and enum values', () => {
+    expect(
+      selectedFields(schema, 'query X { viewer { login pullRequests(first: 1) { totalCount } } }'),
+    ).toEqual([
+      'PullRequestConnection.totalCount(): Int!',
+      'Query.viewer(): User!',
+      'User.login(): String!',
+      'User.pullRequests(first: Int): PullRequestConnection!',
+    ]);
+    expect(
+      selectedFields(schema, 'query X { viewer { pullRequests(first: 1) { nodes { state } } } }'),
+    ).toContain('PullRequest.state(): PullRequestState! = CLOSED,MERGED,OPEN');
   });
 
   it('fails an operation that selects a field GitHub does not have', () => {
