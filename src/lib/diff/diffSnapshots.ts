@@ -115,7 +115,8 @@ function turnChange(
  * is what arrivals are new to: a poll diffing its publications one after another passes the
  * snapshot it started from, since a publication that already holds an earlier section's fresh PRs
  * would put the cut-off (`seenUntil`) past news that later sections bring. Merge facts `prev`
- * never read (`mergeUnread`) are taken as they are read now: no news, unless the PR arrived.
+ * never read (`mergeUnread`) are taken as they are read now, so they are no news; the turn of a
+ * PR that arrived since the baseline still compares with the facts it arrived with.
  */
 export function diffSnapshots(
   prev: Snapshot | null,
@@ -133,7 +134,7 @@ export function diffSnapshots(
     if (!stored && !arrived(prev, next, pr, since)) continue;
     const unread = stored && prev.mergeUnread?.includes(pr.id);
     const before = unread ? { ...stored, ...mergeFacts(pr) } : stored;
-    // Its first read concludes the arrival a publication before it began.
+    // An arrival's turn is judged on the facts it arrived with, as the arrival itself was.
     const arrival = unread && !baseline.pullRequests[pr.id] && arrived(baseline, next, pr, since);
     const { id: prId, repo, number, title, url } = pr;
     const add: Add = (type, key, actor, at, reason) => {
@@ -145,7 +146,7 @@ export function diffSnapshots(
     if (before) changes(prev, next, before, pr, add);
     // Even when an event above tells the same: only the notifier knows which of them the
     // settings let through (`filterEvents`).
-    turnChange(prev, next, arrival ? undefined : before, pr, add);
+    turnChange(prev, next, arrival ? stored : before, pr, add);
   }
   return [...events.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }

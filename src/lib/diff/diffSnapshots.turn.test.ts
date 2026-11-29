@@ -107,5 +107,12 @@ describe('diffSnapshots on merge facts read for the first time', () => {
     // A section turned on since the baseline: no arrival.
     const off = { ...baseline, sectionScopes: {} };
     expect(diffSnapshots(scoped(unread({})), next, VIEWER, off)).toEqual([]);
+    // Already the viewer's move when it arrived: its read tells it no second time.
+    const asked = {
+      author: { login: 'hubot', avatarUrl: '', isBot: false },
+      requestedReviewers: [VIEWER],
+    };
+    const read = scoped(snapshot([pr(ready(asked))]));
+    expect(diffSnapshots(scoped(unread(asked)), read, VIEWER, baseline)).toEqual([]);
   });
 });
