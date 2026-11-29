@@ -270,6 +270,7 @@ are not repeated here.
 - 2026-11-22 — `modelFor` picks the model per task; the session (and Translator, 2026-11-23) is created inside the click; answers publish only for the asking account and request; `localAi` stays synced.
 - 2026-11-23 — An AI answer is stored per PR and task with what it was asked for, shown while head, failing count and runs match.
 - 2026-11-23 — Unit tests fail any fetch they did not stub (`tests/unit/setup.ts`): a real happy-dom request to GitHub was being aborted every run.
+- 2026-11-29 — The Prompt API input is fenced by a per-session random marker (`<DATA-hex>` … `</DATA-hex>`) named in the system prompt, not a `---` the pull request text could repeat. Containment is unchanged: the answer is plain text and feeds nothing.
 
 ## Review conversations
 
