@@ -14,11 +14,12 @@ import { type Route, route } from './state/router';
 import { PR_LIMIT_ID, settingsFocus } from './state/settings';
 import { hydrated, settings } from './state/store';
 import { ListView } from './views/List';
-import { OnboardingView } from './views/Onboarding';
 import './App.css';
 
 /** Settings is rarely opened: its own chunk, loaded on first visit. */
 const SettingsView = lazy(() => import('./views/Settings').then((m) => m.SettingsView));
+/** Sign-in (with the PAT and device-flow code) only runs signed out: its own chunk too. */
+const OnboardingView = lazy(() => import('./views/Onboarding').then((m) => m.OnboardingView));
 
 const VIEWS: Record<Route, ComponentType> = {
   list: ListView,
