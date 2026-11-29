@@ -9,6 +9,7 @@ import {
   notifyEvents,
   onNotificationButtonClicked,
   onNotificationClicked,
+  pollNotices,
 } from './notifier';
 
 const settings = () => ({ ...defaultSettings().notifications, enabled: true });
@@ -54,6 +55,25 @@ describe('notifyEvents', () => {
       title: '7 pull request updates',
       message: 'acme/widgets#1, acme/widgets#2, acme/widgets#3 and 4 more',
     });
+  });
+
+  it('counts three separate notifications per poll, not per call', async () => {
+    const poll = pollNotices();
+    const list = events(5);
+    const publish = (from: number, to: number) =>
+      notifyEvents(list.slice(from, to), settings(), emptyPrLocal(), poll);
+    await publish(0, 2);
+    await publish(2, 4);
+    await publish(4, 5);
+    // Past three, the rest of the poll goes to one summary, replaced as it grows.
+    const ids = [...shown().keys()];
+    const summary = ids.filter((id) => id.startsWith('summary:'));
+    expect(ids.filter((id) => !summary.includes(id))).toEqual(list.slice(0, 2).map((e) => e.id));
+    expect(summary).toHaveLength(1);
+    expect(shown().get(summary[0] ?? '')?.options.title).toBe('3 pull request updates');
+    expect(Object.keys((await stored()) ?? {}).sort()).toEqual(
+      [...list.map((e) => e.id), ...summary].sort(),
+    );
   });
 
   it('reports an event once, even across calls and worker restarts', async () => {

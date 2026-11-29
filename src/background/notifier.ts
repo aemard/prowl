@@ -30,6 +30,17 @@ const NOTIFIED = 'notified';
 const MAX_NOTIFIED = 300;
 /** More events than this in one poll become one summary notification. */
 const MAX_SEPARATE = 3;
+
+/**
+ * What a poll has notified so far, across its publications: past `MAX_SEPARATE` separate ones,
+ * the rest of the poll goes to one summary, replaced as it grows.
+ */
+export interface PollNotices {
+  separate: number;
+  summarized: PrEvent[];
+  summaryId: string | null;
+}
+export const pollNotices = (): PollNotices => ({ separate: 0, summarized: [], summaryId: null });
 const ICON = 'icons/icon-128.png';
 /** The buttons of a notification about one pull request, in this order. */
 const buttons = () => [{ title: t('open') }, { title: t('snooze1H') }];
@@ -88,13 +99,15 @@ function show(id: string, content: NotificationContent, buttons?: { title: strin
 }
 
 /**
- * Notifies about the events of one poll that pass the settings and the PRs' local state, once
- * per event id. Never rejects: a failing notification must not fail the poll.
+ * Notifies about the events that pass the settings and the PRs' local state, once per event id.
+ * `poll` counts what the poll's earlier publications showed. Never rejects: a failing
+ * notification must not fail the poll.
  */
 export async function notifyEvents(
   events: PrEvent[],
   settings: NotificationSettings,
   local: PrLocalState,
+  poll = pollNotices(),
 ): Promise<void> {
   try {
     const notified = await readNotified();
@@ -116,12 +129,14 @@ export async function notifyEvents(
         });
       return;
     }
-    if (shown.length <= MAX_SEPARATE) {
+    if (poll.summaryId === null && poll.separate + shown.length <= MAX_SEPARATE) {
       for (const event of shown) await show(event.id, notificationContent(event), buttons());
+      poll.separate += shown.length;
     } else {
-      const id = `summary:${Date.now()}`;
-      await show(id, summaryContent(shown));
-      kept.push([id, `${env.webUrl}/pulls`]);
+      poll.summaryId ??= `summary:${Date.now()}`;
+      poll.summarized.push(...shown);
+      await show(poll.summaryId, summaryContent(poll.summarized));
+      kept.push([poll.summaryId, `${env.webUrl}/pulls`]);
     }
     await chrome.storage.session.set({ [NOTIFIED]: Object.fromEntries(kept.slice(-MAX_NOTIFIED)) });
   } catch (error) {

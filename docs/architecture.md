@@ -575,8 +575,9 @@ and never rejects.
    time, start inclusive, end exclusive, may wrap midnight) hold events in `quietHeld`; the first
    poll after the window shows them as one `digest:<time>` notification, filtered again.
 2. Ids already in `notified` are dropped.
-3. Up to 3 events get one notification each (id = event id, buttons Open and Snooze 1 h); more
-   become one `summary:<time>` notification without buttons.
+3. Up to 3 events per poll get one notification each (id = event id, buttons Open and Snooze
+   1 h), counted across its publications (`PollNotices`); the rest of the poll becomes one
+   `summary:<time>` notification without buttons, replaced as it grows.
 4. Reported ids go to `notified` with their URL (a summary or digest: `<webUrl>/pulls`). A click
    opens that URL only when it is on `env.webUrl`.
 

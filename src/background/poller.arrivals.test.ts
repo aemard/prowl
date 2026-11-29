@@ -127,6 +127,24 @@ describe('poll on pull requests new to the list', () => {
     expect(shown()).toEqual([`${review[1]?.id}:review_requested:${at(started + 2_000)}`]);
   });
 
+  it('shows three notifications per poll, then one summary, across its publications', async () => {
+    const review = [asking(1, '2026-10-05T12:00:00Z')];
+    const mentions = [asking(9, '2026-10-05T12:00:00Z')];
+    github((query) => searchResponse(query?.includes('mentions:@me') ? mentions : review));
+    await twoSections(['review_requested', 'mentioned']);
+    await poll();
+    // Each section brings two review requests, in a publication of its own.
+    review.push(asking(2, at(NOW + MINUTE)), asking(3, at(NOW + MINUTE)));
+    mentions.push(asking(10, at(NOW + MINUTE)), asking(11, at(NOW + MINUTE)));
+    later(2 * MINUTE);
+    expect((await poll())?.events).toHaveLength(4);
+    const separate = shown().filter((id) => !id.startsWith('summary:'));
+    expect(separate).toEqual(
+      [review[1]?.id, review[2]?.id].map((id) => expect.stringContaining(`${id}:`)),
+    );
+    expect(shown().filter((id) => id.startsWith('summary:'))).toHaveLength(1);
+  });
+
   it('keeps the complete list as baseline and date after a poll that failed midway', async () => {
     const own = [prNode({ number: 9 })];
     const review = [asking(1, '2026-10-05T12:00:00Z')];

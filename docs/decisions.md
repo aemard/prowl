@@ -131,6 +131,7 @@ are not repeated here.
 - 2026-11-23 — Signing in as another login drops `quietHeld` (the digest held one account's events for the next); a token change for the same login keeps it.
 - 2026-11-29 — A poll's diff reads merge facts it reset (`carriedMergeFacts`) as the baseline's for the same head (`lastKnownMergeFacts`): a ready PR touched by a commented review or a CI re-run became ready news again, even after a restart. The badge still counts it out until its read.
 - 2026-11-29 — Merge facts never read for a PR (`Snapshot.mergeUnread`) are no news on their first read, unless it arrived: PRs ready all along notified once their deferred read came (20 events after a sign-in with 30), or when a section turned on, or a card was opened.
+- 2026-11-29 — The 3-notification cap counts per poll across its publications (`PollNotices`), the rest going to one summary replaced as it grows: each publication had its own cap, up to about 12 separate notifications a poll.
 
 ## Badge
 

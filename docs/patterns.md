@@ -81,6 +81,8 @@ appending a newer one.
   caller. Notifications and the badge run at each progressive publication of a poll
   (`progressPublisher`, `publication.ts`), never twice for one change. The one exception is
   the fast lane's inbox read (`inboxDue`), which defers a read, never a poll.
+- `notifyEvents` caps separate notifications per poll through the `PollNotices` its publisher
+  passes; a caller outside a poll (a card's read) gets a fresh one.
 - Inbox threads in tests: `notificationThread` (`tests/fixtures/notifications.ts`); only a listed
   repository or a section reason (`author`, `review_requested`, `mention`, `assign`) counts.
 - Alarms are in `pollState.ts` (`scheduleAlarms`, `clearAlarms`): whatever stops polling clears

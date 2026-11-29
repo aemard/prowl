@@ -9,7 +9,7 @@ import { withSignedIn } from '../lib/storage/session';
 import { getItem, setItems } from '../lib/storage/storage';
 import { lowBudgetUntil } from '../lib/time/backoff';
 import { updateBadge } from './badge';
-import { notifyEvents } from './notifier';
+import { notifyEvents, pollNotices } from './notifier';
 import { iso } from './pollState';
 
 /**
@@ -69,6 +69,7 @@ export function progressPublisher({
   let published = previous;
   let { rateLimit } = attempt;
   const events: PrEvent[] = [];
+  const notices = pollNotices();
   const publish = async (fetched: FetchResult, mergePending: string[]) => {
     await withSignedIn(auth, async () => {
       if (previous) await updatePrLocal((state) => baselineSeenFacts(state, previous.pullRequests));
@@ -103,6 +104,7 @@ export function progressPublisher({
         changes,
         settings.notifications,
         normalizePrLocal(await getItem('prLocal')),
+        notices,
       );
     });
   };
