@@ -264,8 +264,11 @@ the `turn` badge and the turn events. The first match wins:
 | | otherwise `waiting_on_author` | them |
 
 "Last push" is the head commit's `committedDate`, so a force-push of an old commit can read as
-older than it is. `yourTurnIds(snapshot)` lists the PRs of every other section where the owner
-is `you`, shown in the list's sort order like every section; the Your turn section is never searched.
+older than it is. GitHub reports `blocked` ahead of `unstable`, and the search reads check counts,
+not which checks are required, so an unapproved PR failing only an optional check reads as
+`ci_failed` (a known heuristic; the loaded card's readiness line names the real blocker).
+`yourTurnIds(snapshot)` lists the PRs of every other section where the owner is `you`, shown in
+the list's sort order like every section; the Your turn section is never searched.
 
 ## Invariants
 
