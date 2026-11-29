@@ -276,6 +276,7 @@ are not repeated here.
 - 2026-11-23 — An AI answer is stored per PR and task with what it was asked for, shown while head, failing count and runs match.
 - 2026-11-23 — Unit tests fail any fetch they did not stub (`tests/unit/setup.ts`): a real happy-dom request to GitHub was being aborted every run.
 - 2026-11-29 — The Prompt API input is fenced by a per-session random marker (`<DATA-hex>` … `</DATA-hex>`) named in the system prompt, not a `---` the pull request text could repeat. Containment is unchanged: the answer is plain text and feeds nothing.
+- 2026-11-29 — The Summarizer input stays unfenced: the API takes it as its own argument apart from `sharedContext`, so there is no prompt after it to escape into, and a summarization-tuned model would treat tags as text to summarize. Same containment: plain text that feeds nothing.
 
 ## Review conversations
 
