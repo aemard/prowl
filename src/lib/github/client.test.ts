@@ -128,7 +128,7 @@ describe('graphql', () => {
         data: { nodes: [null, null, { id: 'a' }] },
         errors: [
           graphqlError('FORBIDDEN', `Resource protected by SAML enforcement for ${TOKEN}`),
-          graphqlError('NOT_FOUND', 'gone'),
+          graphqlError('NOT_FOUND', 'gone', ['nodes', 1]),
           'not an error object',
         ],
       };
@@ -136,8 +136,8 @@ describe('graphql', () => {
       const onPartialErrors = vi.fn();
       await client.graphql('query V { x }', {}, { partial: true, onPartialErrors });
       expect(onPartialErrors).toHaveBeenCalledExactlyOnceWith([
-        'Resource protected by SAML enforcement for [redacted]',
-        'gone',
+        { message: 'Resource protected by SAML enforcement for [redacted]', path: null },
+        { message: 'gone (nodes.1)', path: ['nodes', 1] },
       ]);
       onPartialErrors.mockClear();
       const clean = setup(jsonResponse({ data: { nodes: [] } }));

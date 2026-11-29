@@ -8,7 +8,7 @@ import type {
   Snapshot,
   TeamsState,
 } from '../model';
-import type { GitHubClient } from './client';
+import type { GitHubClient, PartialError } from './client';
 import { GitHubError } from './errors';
 import { carriedMergeFacts, isNode } from './fetchMergeState';
 import type { FetchResult, FetchSettings } from './fetchPullRequests';
@@ -54,16 +54,19 @@ export class SearchContext {
   private searched = false;
   private serverError: GitHubError | undefined;
 
-  private partialMessages: string[] = [];
+  private partial: PartialError[] = [];
+  private get partialMessages() {
+    return this.partial.map(({ message }) => message);
+  }
   async read<T extends { rateLimit: unknown }>(
     query: string,
     variables: Record<string, unknown>,
   ): Promise<T> {
-    this.partialMessages = [];
+    this.partial = [];
     const data = await this.client.graphql<T>(query, variables, {
       partial: true,
-      onPartialErrors: (messages) => {
-        this.partialMessages = messages;
+      onPartialErrors: (errors) => {
+        this.partial = errors;
       },
     });
     this.result.rateLimit = parseRateLimit(data.rateLimit) ?? this.result.rateLimit;
@@ -273,7 +276,7 @@ export class SearchContext {
     }
   }
 
-  partialErrors = () => this.partialMessages;
+  partialErrors = () => this.partial;
   checkSearches() {
     if (!this.searched && this.serverError) throw this.serverError;
   }

@@ -383,6 +383,9 @@ GitHub refuses one it cannot take.
 - A failed page, a stuck cursor or a refused search keeps the pages read plus the section's
   cached members (`preserve`), marked `stale`. Unreadable nodes (SAML) keep nothing; the notice
   says why. A null node in `ProwlNodes` (deleted PR) is skipped.
+- A partial `ProwlMergeState` batch doubts only the nodes its errors name (`path`
+  `nodes.<i>…`): their facts turn unknown and stay due, a hole keeps its baseline, batch-mates
+  keep what they read. An error that names no node doubts the whole batch.
 - Should GitHub drop the stack field, the search repeats without it (`withoutStacks`): a change to
   that feature costs the stacks, never the list.
 - Missing open PRs go through `ProwlNodes`, 100 ids per query: merged or closed ones stay one

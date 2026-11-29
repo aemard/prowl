@@ -237,4 +237,42 @@ describe('partial merge reads', () => {
     expect(result.sectionErrors.authored).toContain('nodes.0.reviewDecision');
     expect(result.sectionCoverage?.authored?.partial).toBe(true);
   });
+
+  it('doubts only the nodes an error names, and keeps the batch-mates it read', async () => {
+    const [doubted, read] = [
+      prNode({ number: 1 }),
+      prNode({ number: 2, mergeStateStatus: 'CLEAN' }),
+    ];
+    const { client } = setup({
+      ProwlSearch: bySearch({ 'author:@me': [doubted, read] }),
+      ProwlMergeState: ({ ids }) =>
+        jsonResponse({
+          data: mergeStateResponse(ids, [{ ...doubted, reviewDecision: null }, read]),
+          errors: [
+            graphqlError('FORBIDDEN', 'Cannot read reviews', ['nodes', 0, 'reviewDecision']),
+          ],
+        }),
+    });
+    const result = await fetchPullRequests(client, settings());
+    expect(result.pullRequests[doubted.id]?.reviewDecision).toBe('unknown');
+    expect(result.pullRequests[read.id]).toMatchObject({ mergeStateStatus: 'clean' });
+    expect(Object.keys(result.mergeStateAt)).toEqual([read.id]);
+    expect(result.mergeStateDue).toEqual([doubted.id]);
+    expect(result.sectionErrors.authored).toContain('nodes.0.reviewDecision');
+  });
+
+  it('doubts the whole batch when an error names no node', async () => {
+    const nodes = [prNode({ number: 1 }), prNode({ number: 2 })];
+    const { client } = setup({
+      ProwlSearch: bySearch({ 'author:@me': nodes }),
+      ProwlMergeState: ({ ids }) =>
+        jsonResponse({
+          data: mergeStateResponse(ids, nodes),
+          errors: [graphqlError('FORBIDDEN', 'Something went wrong')],
+        }),
+    });
+    const result = await fetchPullRequests(client, settings());
+    expect(result.mergeStateAt).toEqual({});
+    expect(result.pullRequests[nodes[1]?.id ?? '']?.mergeStateStatus).toBe('unknown');
+  });
 });

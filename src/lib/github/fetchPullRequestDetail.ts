@@ -31,7 +31,10 @@ export async function fetchPullRequestDetail(
     const { node } = await client.graphql<DetailData>(
       DETAIL_QUERY,
       { id, after },
-      { partial: true, onPartialErrors: (messages) => problems.push(...messages) },
+      {
+        partial: true,
+        onPartialErrors: (errors) => problems.push(...errors.map(({ message }) => message)),
+      },
     );
     if (!isPullRequest(node))
       throw new GitHubError('not_found', t('thisPullRequestIsNotAvailable'));

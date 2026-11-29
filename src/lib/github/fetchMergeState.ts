@@ -2,6 +2,7 @@
 import type { PrLocalState, PullRequest, Snapshot } from '../model';
 import { jsonEqual } from '../storage/guards';
 import { isSnoozed } from '../storage/prLocal';
+import type { PartialError } from './client';
 import { GitHubError } from './errors';
 import type { FetchResult, FetchSettings } from './fetchPullRequests';
 import { type MergeFacts, mapMergeState } from './mapPullRequest';
@@ -120,6 +121,21 @@ function staleMergeStates(
   return stale;
 }
 
+/**
+ * The positions in a merge batch of `size` that `errors` name (`nodes.<i>…`): only those nodes'
+ * facts are in doubt. An error that names no node (no path, `rateLimit`) puts the whole batch in
+ * doubt.
+ */
+function doubtedNodes(errors: readonly PartialError[], size: number): Set<number> {
+  const doubted = new Set<number>();
+  for (const { path } of errors) {
+    const index = path?.[0] === 'nodes' ? path[1] : undefined;
+    if (typeof index !== 'number') return new Set(Array.from({ length: size }, (_, i) => i));
+    doubted.add(index);
+  }
+  return doubted;
+}
+
 function takeMergeBatch(
   stale: PullRequest[],
   count: number,
@@ -173,7 +189,7 @@ export async function readMergeState({
   read: ReadGitHub;
   onProgress?: (result: FetchResult, mergePending: string[]) => Promise<void>;
   priorityIds: () => readonly string[];
-  partialErrors?: () => string[];
+  partialErrors?: () => readonly PartialError[];
   reportPartial?: (id: string, messages: string[]) => void;
 }): Promise<void> {
   const stale = staleMergeStates(result, previous, local);
@@ -196,19 +212,20 @@ export async function readMergeState({
     } catch (error) {
       if (!(error instanceof GitHubError) || error.kind !== 'server') throw error;
     }
-    const messages = partialErrors();
-    if (messages.length) {
-      for (const [id, ids] of Object.entries(result.sections)) {
-        if (batch.some((pr) => ids.includes(pr.id))) reportPartial?.(id, messages);
-      }
+    const errors = partialErrors();
+    const doubted = doubtedNodes(errors, batch.length);
+    const messages = errors.map(({ message }) => message);
+    for (const [id, ids] of Object.entries(result.sections)) {
+      if (batch.some((pr, index) => doubted.has(index) && ids.includes(pr.id)))
+        reportPartial?.(id, messages);
     }
     const readAt = new Date().toISOString();
     batch.forEach((pr, index) => {
       const node = nodes?.[index];
-      // A hole or a failed batch leaves the baseline above; facts computed for another head
-      // are unknown for this one, and unread, so the next poll asks again.
+      // A hole or a failed batch leaves the baseline above; facts computed for another head, or
+      // a node an error names, are unknown for this one, and unread, so the next poll asks again.
       if (!isNode(node)) return;
-      if (node.headRefOid !== pr.headSha || messages.length > 0) {
+      if (node.headRefOid !== pr.headSha || doubted.has(index)) {
         result.pullRequests[pr.id] = { ...pr, ...mapMergeState({}) };
         delete result.mergeStateAt[pr.id];
         return;

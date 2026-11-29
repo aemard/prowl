@@ -18,7 +18,9 @@ export interface GitHubClientOptions {
   fetch?: FetchLike;
 }
 
-type GraphQLOptions = { partial?: boolean; onPartialErrors?: (messages: string[]) => void };
+/** A field GitHub could not resolve in partial data: its message, and its `path` when given. */
+export type PartialError = { message: string; path: readonly unknown[] | null };
+type GraphQLOptions = { partial?: boolean; onPartialErrors?: (errors: PartialError[]) => void };
 
 /** Per-request REST options. */
 export interface RestOptions {
@@ -35,7 +37,8 @@ export interface GitHubClient {
    * Runs a GraphQL operation and returns its `data`. GitHub answers 200 even when a field
    * failed, so any entry in `errors` throws, unless `partial` is set and `data` came back
    * too (a deleted node, an org that requires SAML): then the partial data is returned, and
-   * `onPartialErrors` gets the errors' messages (token masked) to tell the holes apart.
+   * `onPartialErrors` gets the errors (messages token masked, ending with their path) to tell
+   * the holes apart.
    * Mutations must stay strict, their payload is null when they fail.
    */
   graphql<T>(
@@ -191,16 +194,12 @@ async function readGraphQL<T>(
   }
   if (partialData) {
     onPartialErrors?.(
-      list.flatMap((error) =>
-        isRecord(error) && typeof error.message === 'string'
-          ? [
-              clean(error.message, client.token) +
-                (Array.isArray(error.path)
-                  ? ` (${clean(error.path.join('.'), client.token)})`
-                  : ''),
-            ]
-          : [],
-      ),
+      list.flatMap((error) => {
+        if (!isRecord(error) || typeof error.message !== 'string') return [];
+        const path = Array.isArray(error.path) ? error.path : null;
+        const where = path ? ` (${clean(path.join('.'), client.token)})` : '';
+        return [{ message: clean(error.message, client.token) + where, path }];
+      }),
     );
   }
   if (!isRecord(data)) throw fail('server', t('githubReturnedNoData'), status, headers);
