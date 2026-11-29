@@ -53,6 +53,7 @@ export class SearchContext {
   ) {}
   private searched = false;
   private serverError: GitHubError | undefined;
+  private failure: GitHubError | undefined;
 
   private partial: PartialError[] = [];
   private get partialMessages() {
@@ -240,6 +241,7 @@ export class SearchContext {
   sectionLevel(error: unknown): error is GitHubError {
     if (!(error instanceof GitHubError) || POLL_LEVEL.includes(error.kind)) return false;
     if (error.kind === 'server') this.serverError ??= error;
+    this.failure ??= error;
     return true;
   }
 
@@ -281,7 +283,9 @@ export class SearchContext {
   }
 
   partialErrors = () => this.partial;
+  /** No search succeeded and one failed: the poll fails with it, GitHub's own failure first. */
   checkSearches() {
-    if (!this.searched && this.serverError) throw this.serverError;
+    const failure = this.serverError ?? this.failure;
+    if (!this.searched && failure) throw failure;
   }
 }

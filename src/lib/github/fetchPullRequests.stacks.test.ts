@@ -61,7 +61,7 @@ describe('searches when GitHub drops stacks', () => {
     const { client } = setup({
       ProwlSearch: () => jsonResponse({ errors: [{ message: "Field 'title' doesn't exist" }] }),
     });
-    const result = await fetchPullRequests(client, settings(), null);
-    expect(result.sectionErrors.authored).toContain('title');
+    // The only search failing, the poll fails with it.
+    await expect(fetchPullRequests(client, settings(), null)).rejects.toThrow('title');
   });
 });

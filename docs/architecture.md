@@ -385,8 +385,9 @@ GitHub refuses one it cannot take.
   scanning at most `min(500, max(100, 5 × maxPerSection))` nodes and 20 requests, so pages the
   repository filters reject do not use up the limit. Coverage records whether GitHub has more.
 - A search GitHub refuses (`validation`, `not_found`, `forbidden`, `graphql`) or gives up on fails
-  its section only (`sectionErrors`); the poll fails when every search did. Token, quota and
-  network failures throw.
+  its section only (`sectionErrors`); when no search succeeded the poll fails with the first
+  failure, a `server` one first, and keeps its backoff (`checkSearches`). A custom query refused
+  before any request is not a search. Token, quota and network failures throw.
 - A failed page, a stuck cursor or a refused search keeps the pages read plus the section's
   cached members with their team requests (`preserve`), marked `stale`. Unreadable nodes (SAML) keep nothing; the notice
   says why. A null node in `ProwlNodes` (deleted PR) is skipped.

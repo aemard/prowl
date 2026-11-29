@@ -78,6 +78,7 @@ are not repeated here.
 - 2026-11-23 — A consulted card's merge read keeps carried facts on a same-head `UNKNOWN`, like polls (`settledMergeFacts`).
 - 2026-11-23 — The weekly schema run fails only when an operation stops validating, uses a deprecated field, or a selected field's type, arguments or enum values differ from the pin (`PROWL_PINNED_SCHEMA`); a stale pin writes a summary. Supersedes failing on any byte (2026-11-22): descriptions change weekly.
 - 2026-11-29 — A partial merge-state batch doubts only the nodes its errors name (`path`): one error reset all ten PRs, and since unread PRs sort first the same batch repeated each poll and flipped its mates out of Your turn.
+- 2026-11-29 — A poll fails when every search failed, whatever the kind (a `server` failure first): it passed when every section was refused, with every section in error, and reset the backoff each time. A query edit is an explicit poll, so it skips that backoff.
 
 ## Poller, cadence and fast lane
 

@@ -40,7 +40,7 @@ const IDS_PER_QUERY = 100;
  * across sections and applies the repo filters. A search GitHub refuses or gives up on, or a
  * custom query that is invalid, is reported in `sectionErrors` while the others still load; so
  * is the team section without `teams` to search. Any other failure throws the `GitHubError`, and
- * so does a `server` error when no search succeeded. Merge facts are read again only for PRs that
+ * so does the first search failure (a `server` one first) when no search succeeded. Merge facts are read again only for PRs that
  * changed since `previous`, whose facts are unknown or older than `MERGE_STATE_MAX_AGE_MS`; the
  * others keep theirs. At most 20 merge states are fetched per poll, visible PRs first, oldest
  * reads first within each priority. Snoozed facts last one hour when unchanged; deferred facts
@@ -142,7 +142,7 @@ async function searchSections(
       await onProgress(pendingPublication(context, pending), []);
     }
   }
-  // GitHub itself is failing, not one heavy search: the poll backs off.
+  // Every search failed: the poll fails and backs off rather than pass with only errors.
   context.checkSearches();
 }
 

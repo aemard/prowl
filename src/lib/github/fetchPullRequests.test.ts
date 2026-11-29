@@ -258,4 +258,28 @@ describe('fetchPullRequests', () => {
       ),
     ).rejects.toMatchObject({ kind: 'server' });
   });
+
+  it('fails the poll when every search was refused, with GitHub’s own failure first', async () => {
+    const refuse = (status: number) => () => jsonResponse({ message: 'No' }, { status });
+    const both = settings({ sections: [section('authored'), section('mentioned')] });
+    // Passing with every section in error would reset the backoff each poll.
+    await expect(
+      fetchPullRequests(setup({ ProwlSearch: refuse(422) }).client, both),
+    ).rejects.toMatchObject({ kind: 'validation' });
+    let calls = 0;
+    const mixed = () => refuse(++calls === 1 ? 403 : 502)();
+    await expect(
+      fetchPullRequests(setup({ ProwlSearch: mixed }).client, both),
+    ).rejects.toMatchObject({ kind: 'server' });
+  });
+
+  it('passes when no search ran: an invalid custom query is the section’s own error', async () => {
+    const { client, calls } = setup({});
+    const result = await fetchPullRequests(
+      client,
+      settings({ sections: [{ ...section('custom'), query: 'is:issue' }] }),
+    );
+    expect(calls).toHaveLength(0);
+    expect(Object.keys(result.sectionErrors)).toEqual([section('custom').id]);
+  });
 });

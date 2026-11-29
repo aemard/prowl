@@ -208,11 +208,15 @@ describe('team search', () => {
   it('preserves cached membership and section errors when team search fails', async () => {
     const pr = requested(1, 'acme/off');
     const { client } = setup({
-      ProwlSearch: () => jsonResponse({ message: 'No access' }, { status: 403 }),
+      // Another section loads: the poll passes with the team section in error.
+      ProwlSearch: ({ query }) =>
+        String(query).includes('team-review-requested')
+          ? jsonResponse({ message: 'No access' }, { status: 403 })
+          : searchResponse([]),
     });
     const result = await fetchPullRequests(
       client,
-      opts(),
+      opts({ sections: [teamSection, section('authored')] }),
       {
         pullRequests: { [pr.id]: mapped(pr) },
         sections: { team_review_requested: [pr.id] },
