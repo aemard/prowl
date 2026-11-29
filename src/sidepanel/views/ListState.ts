@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { sameLogin } from '../../lib/login';
 import type { Section, Snapshot } from '../../lib/model';
 import { isSeen } from '../../lib/storage/prLocal';
 import { useNow } from '../components/useNow';
@@ -34,9 +35,9 @@ export const pullRequestsOf = (snap: Snapshot, section: Section) =>
 
 function currentSnapshot() {
   // Never show a snapshot left by another account when sign-out raced a poll.
-  const viewer = auth.value?.viewer.login.toLowerCase();
+  const viewer = auth.value?.viewer.login;
   const raw = snapshot.value;
-  return raw && (!viewer || raw.viewer.login.toLowerCase() === viewer) ? raw : undefined;
+  return raw && (!viewer || sameLogin(raw.viewer.login, viewer)) ? raw : undefined;
 }
 
 /**

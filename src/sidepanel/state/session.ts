@@ -1,9 +1,10 @@
 /** Signing in and out: what the panel owns of it (the worker reacts to the messages). */
 import { env } from '../../lib/env';
 import { t } from '../../lib/i18n';
+import { sameLogin } from '../../lib/login';
 import { type AuthState, STORAGE_KEYS } from '../../lib/model';
 import { forgetSeenFacts } from '../../lib/storage/prLocal';
-import { SESSION_LOCK, sameLogin } from '../../lib/storage/session';
+import { SESSION_LOCK } from '../../lib/storage/session';
 import { getItem, removeItems, setItem, withLock } from '../../lib/storage/storage';
 import { showToast } from '../components/ui/Toast';
 import { sendToBackground } from './background';
@@ -25,8 +26,7 @@ export async function completeSignIn(
       await removeItems(STORAGE_KEYS.snapshot, STORAGE_KEYS.pollState, STORAGE_KEYS.quietHeld);
     }
     const context = await getItem('panelState');
-    if (context && context.login !== auth.viewer.login.toLowerCase())
-      await removeItems('panelState');
+    if (context && !sameLogin(context.login, auth.viewer.login)) await removeItems('panelState');
     // A new token may see other teams (read:org added): the first poll discovers them again.
     await removeItems(STORAGE_KEYS.teams);
     await setItem(STORAGE_KEYS.auth, auth);

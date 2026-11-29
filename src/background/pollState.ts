@@ -4,8 +4,8 @@
  */
 import { GitHubError } from '../lib/github/errors';
 import { t } from '../lib/i18n';
+import { sameLogin } from '../lib/login';
 import type { AuthState, PollState, Snapshot } from '../lib/model';
-import { sameLogin } from '../lib/storage/session';
 import { setItem } from '../lib/storage/storage';
 import { lowBudgetUntil, retryAt } from '../lib/time/backoff';
 

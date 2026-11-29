@@ -4,6 +4,7 @@
  * card's turn chip, the `turn` badge and the `your_turn` notification all read it.
  */
 import type { MessageKey } from '../i18n';
+import { sameLogin } from '../login';
 import { failingChecksBlock, isReadyToMerge, mergeFactsKnown } from '../mergeEligibility';
 import type { PullRequest, Snapshot, Turn, TurnReason } from '../model';
 
@@ -32,7 +33,7 @@ const later = (a: string, b: string) => (a > b ? a : b);
  * or comment. Answering hands the move back as a push does. Null when there is none.
  */
 function unansweredFeedback(pr: PullRequest, viewer: string): string | null {
-  const isViewer = (login: string) => login.toLowerCase() === viewer;
+  const isViewer = (login: string) => sameLogin(login, viewer);
   const comment =
     pr.lastHumanComment !== undefined
       ? pr.lastHumanComment
@@ -92,7 +93,7 @@ function authorTurn(pr: PullRequest, viewer: string): Turn {
   const pushed = pr.lastCommitAt;
   // Only a failure GitHub calls optional (`unstable`) lets a ready PR fall through to its merge.
   if (failingChecksBlock(pr)) return { owner: 'you', reason: 'ci_failed', since: pushed };
-  const others = pr.reviews.filter((r) => r.author.toLowerCase() !== viewer);
+  const others = pr.reviews.filter((r) => !sameLogin(r.author, viewer));
   // Changes asked after the last push: the author's move. A push since hands it back. A bot's
   // count too: they block the merge like anyone's.
   const asked = others.find((r) => r.state === 'changes_requested' && r.submittedAt > pushed);
@@ -107,9 +108,9 @@ function authorTurn(pr: PullRequest, viewer: string): Turn {
 /** Someone else's PR: a review asked of the viewer, a re-review after a push, or the author's. */
 function reviewerTurn(pr: PullRequest, viewer: string, teams: readonly string[]): Turn {
   const pushed = pr.lastCommitAt;
-  if (pr.requestedReviewers.some((login) => login.toLowerCase() === viewer))
+  if (pr.requestedReviewers.some((login) => sameLogin(login, viewer)))
     return { owner: 'you', reason: 'review_requested', since: later(pr.createdAt, pushed) };
-  const mine = pr.reviews.find((r) => r.author.toLowerCase() === viewer);
+  const mine = pr.reviews.find((r) => sameLogin(r.author, viewer));
   if (mine?.state === 'changes_requested' && pushed > mine.submittedAt)
     return { owner: 'you', reason: 're_review', since: pushed };
   if (teams.length > 0)
@@ -128,10 +129,9 @@ export function whoseTurn(
 ): Turn {
   if (pr.state !== 'open') return { owner: 'none', reason: 'closed', since: pr.updatedAt };
   if (pr.isDraft) return { owner: 'none', reason: 'draft', since: pr.updatedAt };
-  const viewer = viewerLogin.toLowerCase();
-  return pr.author?.login.toLowerCase() === viewer
-    ? authorTurn(pr, viewer)
-    : reviewerTurn(pr, viewer, teams);
+  return sameLogin(pr.author?.login, viewerLogin)
+    ? authorTurn(pr, viewerLogin)
+    : reviewerTurn(pr, viewerLogin, teams);
 }
 
 /** The turn of a PR of `snapshot`, for its viewer and the teams its search found. */

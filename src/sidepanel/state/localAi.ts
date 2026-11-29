@@ -17,8 +17,8 @@ import {
 import { GitHubError } from '../../lib/github/errors';
 import { fetchPullRequestText } from '../../lib/github/fetchPullRequestText';
 import { t, uiLocale } from '../../lib/i18n';
+import { sameSignIn } from '../../lib/login';
 import type { PullRequest, PullRequestDetail } from '../../lib/model';
-import { sameSignIn } from '../../lib/storage/session';
 import { readClient } from './readClient';
 import { auth, onAccountChange } from './store';
 

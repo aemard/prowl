@@ -6,8 +6,8 @@ import { signal } from '@preact/signals';
 import { GitHubError } from '../../lib/github/errors';
 import { fetchReviewThreads } from '../../lib/github/threads';
 import { t } from '../../lib/i18n';
+import { sameSignIn } from '../../lib/login';
 import type { PullRequest, ReviewThread } from '../../lib/model';
-import { sameSignIn } from '../../lib/storage/session';
 import { readClient } from './readClient';
 import { auth, onAccountChange } from './store';
 

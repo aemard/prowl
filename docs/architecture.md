@@ -46,10 +46,11 @@ next snapshot replaces.
 | `src/lib/notify/` | `filterEvents`, notification texts (`messages.ts`), the quiet-hours digest (`quietDigest.ts`). Pure. | 80% |
 | `src/lib/badge/` | `computeBadge(snapshot, prLocal, mode, now)` → text, tooltip, danger flag. Pure. | 80% |
 | `src/lib/turn/` | `whoseTurn`, `turnIn`, `yourTurnIds`, `turnSummary`. Pure. | 80% |
-| `src/lib/mergeEligibility.ts` | `isReadyToMerge`, `mergeFactsKnown`, `mergeabilityPending`, `failingChecksBlock`, `mergesItself`, `awaitsMerge`: the one merge rule, apart so `diff` and `turn` do not import each other. Pure. | 80% |
+| `src/lib/mergeEligibility.ts` | `isReadyToMerge`, `mergeFacts`, `mergeFactsKnown`, `mergeabilityPending`, `failingChecksBlock`, `mergesItself`, `awaitsMerge`: the one merge rule, apart so `diff` and `turn` do not import each other. Pure. | 80% |
 | `src/lib/activity.ts` | `activityKey(pr)`: the facts that count as activity for "unseen". Pure. | 80% |
 | `src/lib/stacks.ts` | `listItems`, `stackMembers`, `stackState`, `stackSummary`. Pure. | 80% |
 | `src/lib/url.ts` | `isGitHubUrl`: the one allowlist for URLs Prowl opens | 80% |
+| `src/lib/login.ts` | `sameLogin` (case-insensitive), `sameSignIn` (login and `createdAt`). Pure. | 80% |
 | `src/lib/time/` | Relative time, quiet hours, snooze times, backoff, the cadence policy (`cadence.ts`) | 80% |
 | `src/lib/ai/` | Chrome's on-device AI, feature-detected (`builtInAi.ts`), input fitting (`fitInput.ts`). Panel only. | 80% |
 | `src/lib/i18n.ts`, `src/lib/sectionLabel.ts`, `public/_locales/` | Typed messages, saved language, English fallback, localized counts and dates; built-in section names | 80% |

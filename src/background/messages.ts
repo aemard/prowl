@@ -1,6 +1,7 @@
 /** Routes the side panel's `BackgroundRequest`s. Answers (with nothing) once one is handled. */
 
 import { activityKey } from '../lib/activity';
+import { sameLogin } from '../lib/login';
 import type { BackgroundRequest, PanelPollReason } from '../lib/model';
 import { isDateString, isRecord } from '../lib/storage/guards';
 import { loadLanguage } from '../lib/storage/language';
@@ -65,7 +66,7 @@ async function route(request: BackgroundRequest, document: string): Promise<void
       if (!session) return;
       await withSignedIn(session, async () => {
         const snapshot = await getItem('snapshot');
-        if (snapshot?.viewer.login.toLowerCase() !== session.viewer.login.toLowerCase()) return;
+        if (!snapshot || !sameLogin(snapshot.viewer.login, session.viewer.login)) return;
         await updatePrLocal((state) =>
           request.prIds.reduce((seen, id) => {
             const pr = snapshot.pullRequests[id];

@@ -1,4 +1,5 @@
 import { countMessage, formatNumber, t, uiLocale } from '../../lib/i18n';
+import { sameLogin } from '../../lib/login';
 import { formatRelativeTime } from '../../lib/time/relative';
 import { formatSnoozeEnd } from '../../lib/time/snooze';
 import { toggleExpanded } from '../state/prDetail';
@@ -242,8 +243,7 @@ function CardLabels({ pr }: Pick<PullRequestCardProps, 'pr'>) {
 function CardFooter({ pr, now }: Pick<PullRequestCardProps, 'pr' | 'now'>) {
   // Who opened it, in words: the avatar alone is a 16 px picture with a tooltip. Not for your own.
   const author = pr.author?.login;
-  const by =
-    author && author.toLowerCase() !== auth.value?.viewer.login.toLowerCase() ? author : null;
+  const by = author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
   return (
     <span class="pr-card__foot">
       {pr.commentCount > 0 && (

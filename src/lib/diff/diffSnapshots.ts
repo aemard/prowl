@@ -4,6 +4,7 @@
  * `next` has no baseline: it only says when it arrived as the viewer's move (see `arrived`).
  */
 
+import { sameLogin } from '../login';
 import { awaitsMerge, isReadyToMerge, mergeFacts } from '../mergeEligibility';
 import type {
   PrEvent,
@@ -124,8 +125,7 @@ export function diffSnapshots(
   viewerLogin: string,
   baseline = prev,
 ): PrEvent[] {
-  const viewer = viewerLogin.toLowerCase();
-  if (!prev || !baseline || prev.viewer.login.toLowerCase() !== viewer) return [];
+  if (!prev || !baseline || !sameLogin(prev.viewer.login, viewerLogin)) return [];
   const since = seenUntil(baseline);
   const events = new Map<string, PrEvent>();
 
@@ -138,7 +138,7 @@ export function diffSnapshots(
     const arrival = unread && !baseline.pullRequests[pr.id] && arrived(baseline, next, pr, since);
     const { id: prId, repo, number, title, url } = pr;
     const add: Add = (type, key, actor, at, reason) => {
-      if (actor?.toLowerCase() === viewer) return;
+      if (sameLogin(actor, viewerLogin)) return;
       const id = `${prId}:${type}:${key}`;
       const event = { id, type, prId, repo: repo.nameWithOwner, number, title, url, actor, at };
       events.set(id, reason ? { ...event, reason } : event);

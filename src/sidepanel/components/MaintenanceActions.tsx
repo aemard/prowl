@@ -1,5 +1,6 @@
 import { rerunFailedChecks, setDraft, updateBranch } from '../../lib/github/maintenanceActions';
 import { t } from '../../lib/i18n';
+import { sameLogin } from '../../lib/login';
 import type { PullRequest } from '../../lib/model';
 import { forPr, pendingActions, runPrAction } from '../state/prActions';
 import { auth } from '../state/store';
@@ -13,8 +14,7 @@ export const canRerun = (pr: PullRequest) =>
 
 /** Whether the viewer may switch draft state: the author or anyone with write access. */
 export const canToggleDraft = (pr: PullRequest, viewer: string) =>
-  pr.state === 'open' &&
-  (pr.viewerCanMerge || pr.author?.login.toLowerCase() === viewer.toLowerCase());
+  pr.state === 'open' && (pr.viewerCanMerge || sameLogin(pr.author?.login, viewer));
 
 /** The base branch moved on: whoever may push to the PR can bring it in (GitHub's "behind"). */
 export const canUpdateBranch = (pr: PullRequest) =>

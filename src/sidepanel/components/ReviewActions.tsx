@@ -3,6 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { GitHubClient } from '../../lib/github/client';
 import { approve, comment, MAX_BODY_LENGTH, requestChanges } from '../../lib/github/reviewActions';
 import { t } from '../../lib/i18n';
+import { sameLogin } from '../../lib/login';
 import type { PullRequest } from '../../lib/model';
 import { forPr, pendingActions, prRef, runPrAction } from '../state/prActions';
 import { type ReviewDraftKind, reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
@@ -114,7 +115,7 @@ function ReviewButtons({
   open: (kind: Written) => void;
 }) {
   const ref = prRef(pr);
-  const canReview = pr.state === 'open' && pr.author?.login.toLowerCase() !== viewer.toLowerCase();
+  const canReview = pr.state === 'open' && !sameLogin(pr.author?.login, viewer);
   const state = (name: string) => ({
     loading: pending === name,
     disabled: pending !== undefined && pending !== name,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { sameLogin } from '../../lib/login';
 import type { PollState, Snapshot } from '../../lib/model';
 import { type ActivityKind, pullRequestActivity } from './prActivity';
 
@@ -133,7 +134,7 @@ export function useCardTransitions(source: Snapshot | undefined, poll?: PollStat
       source &&
       state.source &&
       state.scope === scope &&
-      state.source.viewer.login.toLowerCase() === source.viewer.login.toLowerCase();
+      sameLogin(state.source.viewer.login, source.viewer.login);
     const transitions = sameViewer ? { ...state.transitions } : {};
     if (source && sameViewer && state.visible && state.source) {
       reconcile(state.visible, source, poll, transitions);

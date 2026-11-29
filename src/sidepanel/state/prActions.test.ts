@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GitHubError } from '../../lib/github/errors';
-import { sameSignIn } from '../../lib/storage/session';
+import { sameSignIn } from '../../lib/login';
 import { fakeChrome } from '../../test/chrome';
 import { buildAuth, buildPullRequest } from '../../test/panel';
 import { toasts } from '../components/ui/Toast';
