@@ -168,7 +168,7 @@ appending a newer one.
   settles them. "Red CI" is
   `failingChecksBlock` there (an `unstable` verdict means only optional checks fail), and the red
   turn reasons are `RED_TURNS` in `whoseTurn.ts`: never test `checks.state === 'failure'` alone.
-- Feedback reads `lastHumanComment` (latest non-bot of the last 5 comments); `lastComment` stays the
+- Feedback reads `lastHumanComment` (latest non-bot of the last 20 comments, `COMMENTS_READ`); `lastComment` stays the
   latest of any author for the diff's `comment_new`. Test builders that set one should set both.
 - Card code that walks the DOM (`j` / `k`, the seen observer) skips folded groups and folded
   stacks for free; code that works from data must check `isFolded`.

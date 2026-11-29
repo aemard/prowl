@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { prNode, reviewNode } from '../../../tests/fixtures/github';
 import { mapPullRequest } from './mapPullRequest';
+import { COMMENTS_READ, SEARCH_QUERY } from './queries';
 
 const author = (login: string, __typename: string) =>
   mapPullRequest(prNode({ author: { __typename, login, avatarUrl: 'a' } })).author;
@@ -89,6 +90,14 @@ describe('lastHumanComment', () => {
     ['a deleted account', [by(null)], { author: 'ghost', createdAt: at(10) }],
   ])('with %s', (_, nodes, expected) => {
     expect(human(nodes)).toEqual(expected);
+  });
+
+  it('finds a person behind as many bot reports as the search reads', () => {
+    const bots = Array.from({ length: COMMENTS_READ - 1 }, (_, at) =>
+      by('ci[bot]', 'User', at + 1),
+    );
+    expect(human([by('bob', 'User', 0), ...bots])).toEqual({ author: 'bob', createdAt: at(0) });
+    expect(SEARCH_QUERY).toContain(`comments(last: ${COMMENTS_READ})`);
   });
 
   it('is null when GitHub could not read the comments', () => {

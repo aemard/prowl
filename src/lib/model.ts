@@ -146,7 +146,7 @@ export interface PullRequest {
   /** The latest issue comment; `isBot` as for `Actor.isBot`. */
   lastComment: { author: string; isBot: boolean; createdAt: string } | null;
   /**
-   * The latest issue comment not by a bot among the last few (`SEARCH_QUERY`), so a CI or
+   * The latest issue comment not by a bot among the last 20 (`COMMENTS_READ`), so a CI or
    * coverage report posted after a question does not hide it. Absent in snapshots stored before
    * Prowl read it (`whoseTurn` then falls back on `lastComment`).
    */

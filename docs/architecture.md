@@ -408,7 +408,7 @@ GitHub refuses one it cannot take.
   is `none` (no review required), so an unrecognized value is never read as "no requirement".
 - **Bots**: `isBot` when `__typename` is `Bot` or the login ends with `[bot]`.
 - `lastComment` is the latest issue comment; `lastHumanComment` the latest non-bot one of the
-  last 5 (the search reads 5 so a CI report after a question does not hide it).
+  last 20 (`COMMENTS_READ`, so CI reports after a question do not hide it).
 - `lastCommitAt` is the head commit's `committedDate` (renewed by rebase, amend, update branch).
 - `viewerCanMerge` is `viewerPermission` `WRITE`, `MAINTAIN` or `ADMIN` (GraphQL has no
   `viewerCanMerge`, and `viewerCanUpdate` is also true for an author without write access).
@@ -506,7 +506,7 @@ by what it returns. `rateLimit.cost` in each response gives the real figure.
 | `ProwlReviewThreads`, one page, on demand | 1 + 1 + 100 (latest comments) + 100 (opening comment) = 202 | about 2 |
 | `ProwlPullRequestText`, on demand | 1 + 4 (comments, reviews, commits, contexts) + 50 (annotations) = 55 | 1 |
 
-Reading the last 5 comments instead of 1 costs nothing: the price counts connections, not nodes.
+Reading the last 20 comments instead of 1 costs nothing: the price counts connections, not nodes.
 With the defaults (two searched sections, Your turn needs none, up to 50 PRs each, every
 2 minutes) a poll costs 4 points when each section fits one page and 8 when both are full: 120
 to 240 points an hour (2.4% to 4.8% of 5,000). Four sections of 100 every 2 minutes (32 a poll)

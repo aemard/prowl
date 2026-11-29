@@ -13,6 +13,13 @@
  */
 import { RATE_LIMIT_FIELDS } from './rateLimit';
 
+/**
+ * Issue comments read per PR, for `lastHumanComment`: CI and coverage bots comment after every
+ * push, so a person's question needs room behind them. Free (`Query cost`, architecture.md).
+ * ponytail: a person's comment followed by this many bot comments reads as none.
+ */
+export const COMMENTS_READ = 20;
+
 /** Entries read per stack: a longer stack's open bottom is not known (`PullRequest.stack.bottom`). */
 const STACK_ENTRIES = 20;
 
@@ -77,7 +84,7 @@ query ProwlSearch($query: String!, $first: Int!, $after: String) {
         }
         reviewThreads(first: 100) { totalCount pageInfo { hasNextPage } nodes { isResolved } }
         ${STACK_ENTRY}
-        comments(last: 5) { nodes { createdAt author { __typename login } } }
+        comments(last: ${COMMENTS_READ}) { nodes { createdAt author { __typename login } } }
         commits(last: 1) {
           nodes {
             commit {
