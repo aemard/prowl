@@ -7,6 +7,7 @@ import { GitHubError } from '../../lib/github/errors';
 import { fetchReviewThreads } from '../../lib/github/threads';
 import { t } from '../../lib/i18n';
 import type { PullRequest, ReviewThread } from '../../lib/model';
+import { sameSignIn } from '../../lib/storage/session';
 import { readClient } from './readClient';
 import { auth, onAccountChange } from './store';
 
@@ -46,7 +47,7 @@ export async function loadThreads(pr: PullRequest): Promise<void> {
   };
   reviewThreads.value = { ...reviewThreads.value, [pr.id]: request };
   const put = (entry: Omit<ThreadsEntry, 'key' | 'loading'> & { key?: string }) => {
-    if (auth.value !== session || reviewThreads.value[pr.id] !== request) return;
+    if (!sameSignIn(auth.value, session) || reviewThreads.value[pr.id] !== request) return;
     reviewThreads.value = {
       ...reviewThreads.value,
       [pr.id]: { key: request.key, loading: false, ...entry },

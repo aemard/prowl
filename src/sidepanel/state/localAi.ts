@@ -18,6 +18,7 @@ import { GitHubError } from '../../lib/github/errors';
 import { fetchPullRequestText } from '../../lib/github/fetchPullRequestText';
 import { t, uiLocale } from '../../lib/i18n';
 import type { PullRequest, PullRequestDetail } from '../../lib/model';
+import { sameSignIn } from '../../lib/storage/session';
 import { readClient } from './readClient';
 import { auth, onAccountChange } from './store';
 
@@ -143,7 +144,7 @@ export async function runAi(
   const request: AiAnswer = { loading: true, for: askedFor(pr, task, detail) };
   aiAnswers.value = { ...aiAnswers.value, [key]: request };
   const put = (answer: Omit<AiAnswer, 'for'>) => {
-    if (auth.value === session && aiAnswers.value[key] === request)
+    if (sameSignIn(auth.value, session) && aiAnswers.value[key] === request)
       aiAnswers.value = { ...aiAnswers.value, [key]: { ...answer, for: request.for } };
   };
   try {

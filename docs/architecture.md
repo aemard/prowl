@@ -491,7 +491,8 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
   pending, which Prowl follows as its own.
 - The panel runs every write through `runPrAction` (`state/prActions.ts`): one action per PR at a
   time, a toast or the dialog's own error, then a `change` poll; an outcome that arrives after
-  another account signed in is dropped.
+  another sign-in is dropped (`sameSignIn`: login and `createdAt`, not the `auth` object, which
+  a rewrite for the same sign-in replaces).
 
 ### Query cost
 

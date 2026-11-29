@@ -7,6 +7,7 @@ import { GitHubError } from '../../lib/github/errors';
 import { fetchPullRequestDetail } from '../../lib/github/fetchPullRequestDetail';
 import { t } from '../../lib/i18n';
 import type { PullRequest, PullRequestDetail } from '../../lib/model';
+import { sameSignIn } from '../../lib/storage/session';
 import { type DetailEntry, detailKey, detailOf, details } from './prDetail';
 import { readClient } from './readClient';
 import { auth } from './store';
@@ -57,7 +58,7 @@ export async function loadDetail(pr: PullRequest): Promise<void> {
       error: error instanceof GitHubError ? error.message : t('couldNotLoadTheDetails'),
     }),
   );
-  if (auth.value === session && details.value[pr.id] === request) {
+  if (sameSignIn(auth.value, session) && details.value[pr.id] === request) {
     put(pr.id, { key, ...kept, ...outcome, loading: false });
   }
 }

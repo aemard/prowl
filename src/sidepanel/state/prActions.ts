@@ -10,6 +10,7 @@ import { createGitHubClient, type GitHubClient } from '../../lib/github/client';
 import { GitHubError } from '../../lib/github/errors';
 import { t } from '../../lib/i18n';
 import type { PullRequest } from '../../lib/model';
+import { sameSignIn } from '../../lib/storage/session';
 import { showToast } from '../components/ui/Toast';
 import { sendToBackground } from './background';
 import { auth } from './store';
@@ -45,16 +46,16 @@ export async function runPrAction(
   const token = session?.token;
   if (!token || pendingActions.value[pr.id]) return false;
   pendingActions.value = { ...pendingActions.value, [pr.id]: name };
+  const current = () => sameSignIn(auth.value, session);
   try {
-    const current = () => auth.value === session;
     const outcome = await run(createGitHubClient({ token, apiUrl: env.apiUrl }), current);
-    if (auth.value !== session) return false;
+    if (!current()) return false;
     const verb = typeof outcome === 'string' && outcome ? outcome : done;
     showToast({ message: t('prDone', verb, prRef(pr)), tone: 'success' });
     void sendToBackground({ type: 'poll', reason: 'change' });
     return true;
   } catch (error) {
-    if (auth.value !== session) return false;
+    if (!current()) return false;
     const reason = error instanceof GitHubError ? error.message : t('somethingWentWrong');
     if (!onError || onError(reason) === false)
       showToast({ message: t('failed3', name, reason), tone: 'danger' });
