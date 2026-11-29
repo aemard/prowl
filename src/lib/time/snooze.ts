@@ -29,11 +29,16 @@ export function snoozeLabel(preset: SnoozePreset): string {
   }[preset];
 }
 
-/** "14:30" today, else "Mon 09:00": when a snooze ends, short. */
+/**
+ * "14:30" today, else "Mon 09:00": when a snooze ends, short. One format for weekday and time,
+ * so each locale orders them its way ("09:00 (木)" in Japanese).
+ */
 export function formatSnoozeEnd(until: Date | number | string, now: Date | number): string {
   const end = new Date(until);
-  const time = end.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' });
-  return end.toDateString() === new Date(now).toDateString()
-    ? time
-    : `${end.toLocaleDateString(uiLocale(), { weekday: 'short' })} ${time}`;
+  const today = end.toDateString() === new Date(now).toDateString();
+  return new Intl.DateTimeFormat(uiLocale(), {
+    ...(today ? {} : { weekday: 'short' }),
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(end);
 }

@@ -228,6 +228,8 @@ appending a newer one.
   `Message` renders markup slots as children, never HTML.
 - Show stored sections through `sectionLabel`; never translate ids, queries or repository names.
   Keep worker translations inside functions so a language change applies without a restart.
+- Dates and times: one `Intl.DateTimeFormat(uiLocale(), …)` with every part, never parts joined
+  by hand (Japanese puts the weekday after the time; `formatSnoozeEnd`).
 
 ## Manifest and permissions
 
