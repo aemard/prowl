@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { headCommit, prNode, searchResponse } from '../../tests/fixtures/github';
+import { headCommit, prNode, reviewNode, searchResponse } from '../../tests/fixtures/github';
 import type { CheckState } from '../lib/model';
 import { defaultSettings } from '../lib/storage/settings';
 import { getItem, setItem } from '../lib/storage/storage';
@@ -191,6 +191,40 @@ describe('poll', () => {
     const { notifications, badge } = fakeChrome().__state;
     expect([...notifications.keys()]).toEqual([`${PR}:ci_failed:${'a'.repeat(40)}:1`]);
     expect(badge.text).toBe('1');
+  });
+
+  it('says a PR is ready once: not again when a review or a CI re-run resets its merge facts', async () => {
+    let checks: CheckState = 'pending';
+    let mergeStateStatus = 'BLOCKED';
+    let reviews = [reviewNode('hubot')];
+    github(() =>
+      searchResponse([
+        prNode({
+          mergeStateStatus,
+          reviewDecision: 'APPROVED',
+          commits: headCommit(CHECKS[checks]),
+          latestReviews: { nodes: reviews },
+        }),
+      ]),
+    );
+    await signIn();
+    await poll();
+    const types = async () => {
+      later(2 * MINUTE);
+      return (await poll())?.events.map(({ type }) => type).sort();
+    };
+    checks = 'success';
+    mergeStateStatus = 'CLEAN';
+    expect(await types()).toEqual(['ready_to_merge', 'your_turn']);
+    // Ready before the poll and after its merge read: no news but the review.
+    reviews = [...reviews, reviewNode('octobot', 'COMMENTED')];
+    expect(await types()).toEqual(['review_new']);
+    // The browser restarted, then an optional check re-ran: the stored baseline alone decides.
+    vi.resetModules();
+    const restarted = await import('./poller');
+    checks = 'pending';
+    later(2 * MINUTE);
+    expect((await restarted.poll())?.events).toEqual([]);
   });
 
   it('keeps the poll result when notifying fails', async () => {

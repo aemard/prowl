@@ -429,7 +429,10 @@ repositories, against its 10 s limit. `ProwlMergeState` (`fetchMergeState.ts`) r
 - A date never crosses a change of the PR's search data (`sameSearchFacts`). Facts cross only a
   change that cannot move GitHub's verdict (a comment, label, title or requested reviewer:
   `carriedMergeFacts`), so a ready PR does not leave Your turn and come back as news; a new head,
-  base, check, review, conversation count or draft flag starts it `unknown`.
+  base, check, review, conversation count or draft flag starts it `unknown`. The next
+  publication's diff sees the baseline's facts for the same head (`lastKnownMergeFacts`), so a
+  ready PR read ready again is no `ready_to_merge` / `your_turn`, across a restart too. Residual:
+  the badge counts it out for the seconds until its batch is read.
 - `headRefOid` is selected so facts for another head are dropped. A same-head `UNKNOWN` keeps the
   carried facts and leaves the PR due (`settledMergeFacts`, for polls and consulted cards alike).
   A response with errors leaves its PRs unknown and unread.

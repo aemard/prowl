@@ -65,6 +65,7 @@ appending a newer one.
   goes through `put`, and `preserve` restores cached members only after a cut scan or a refused
   search. Merge facts carry over with their date while `sameSearchFacts` holds and without it
   while `carriedMergeFacts` (`fetchMergeState.ts`) says the change cannot move GitHub's verdict.
+  A progressive diff's `before` goes through `lastKnownMergeFacts`: reset facts are not "not ready".
 - Writes: `reviewActions.ts`, `mergeActions.ts`, `maintenanceActions.ts`, `threads.ts`,
   `stackMerge.ts` (the table is in architecture.md, Actions). A stack merges through
   `mergeStackUpTo` (REST `merge-async`), never `mergePullRequest`; pass it the listed run, whose

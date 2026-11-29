@@ -7,6 +7,7 @@ import { carryCiOutcomes } from '../lib/diff/checkTransitions';
 import { carrySettledChecks, diffSnapshots, seenUntil } from '../lib/diff/diffSnapshots';
 import { env } from '../lib/env';
 import { createGitHubClient } from '../lib/github/client';
+import { lastKnownMergeFacts } from '../lib/github/fetchMergeState';
 import { type FetchResult, fetchPullRequests } from '../lib/github/fetchPullRequests';
 import { discoverTeams, teamsDue } from '../lib/github/teams';
 import { setLanguage } from '../lib/i18n';
@@ -220,7 +221,8 @@ function snapshotOf(
 
 /**
  * Stores each progressive publication, diffed against the one before with the arrival cut-off of
- * the poll's baseline. A publication keeps the baseline's `fetchedAt` until the poll completes
+ * the poll's baseline, and its merge facts where the poll reset them (`lastKnownMergeFacts`).
+ * A publication keeps the baseline's `fetchedAt` until the poll completes
  * (`finishPoll`): the list is only as fresh as its last complete read, for the freshness gates,
  * the header and the next poll's baseline should this one fail. GitHub answered, so it ends the
  * previous failure and its backoff: a backoff left in place without its error would read as a
@@ -242,7 +244,10 @@ function progressPublisher({ auth, previous, attempt, settings, now }: PollAttem
         fetched,
         previous?.fetchedAt ?? new Date(now).toISOString(),
       );
-      const changes = previous ? diffSnapshots(published, next, auth.viewer.login, since) : [];
+      const changes =
+        published && previous
+          ? diffSnapshots(lastKnownMergeFacts(published, previous), next, auth.viewer.login, since)
+          : [];
       await setItems({
         snapshot: next,
         pollState: { ...attempt, mergePending, lastError: null, nextAllowedAt: null },

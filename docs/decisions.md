@@ -126,6 +126,7 @@ are not repeated here.
 - 2026-11-22 — The notifier, not the diff, chooses between a turn event and its cause: the diff always emits it, `filterEvents` drops a `your_turn` only when a kept event of its PR tells the same reason (`TOLD_BY`). Supersedes dropping it in the diff, which lost turns when other toggles were off.
 - 2026-11-22 — The legacy hiding settings leave the model (refines the 2026-11-08 migration that forced them off): only `pushSettings` adds them, off, to the synced copy, so an older Prowl on another device cannot revive 20-day hiding; `normalizePrLocal` drops `alwaysShown`.
 - 2026-11-23 — Signing in as another login drops `quietHeld` (the digest held one account's events for the next); a token change for the same login keeps it.
+- 2026-11-29 — A poll's diff reads merge facts it reset (`carriedMergeFacts`) as the baseline's for the same head (`lastKnownMergeFacts`): a ready PR touched by a commented review or a CI re-run became ready news again, even after a restart. The badge still counts it out until its read.
 
 ## Badge
 
