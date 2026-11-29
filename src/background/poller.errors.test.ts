@@ -124,6 +124,34 @@ describe('poll', () => {
     expect(requests).toHaveLength(1);
   });
 
+  it('keeps the budget a failed poll read, and waits for its reset when it is low', async () => {
+    const resetAt = at(NOW + 45 * MINUTE);
+    let searches = 0;
+    // The first section's search leaves 60 points; the network fails on the second's.
+    github(() => {
+      searches += 1;
+      if (searches > 1) throw new TypeError('Failed to fetch');
+      return searchResponse([prNode()], {}, graphqlRateLimit({ remaining: 60, resetAt }));
+    });
+    const settings = defaultSettings();
+    await setItem('settings', {
+      ...settings,
+      sections: settings.sections.map((section) => ({
+        ...section,
+        enabled: section.kind === 'authored' || section.kind === 'review_requested',
+      })),
+    });
+    await signIn();
+    await poll();
+    // The backoff alone (2 min) would come first: the budget's reset is later.
+    expect(await pollState()).toMatchObject({
+      nextAllowedAt: resetAt,
+      lastError: { kind: 'network' },
+      rateLimit: { remaining: 60 },
+      consecutiveFailures: 1,
+    });
+  });
+
   it('stops on a rejected token until a forced poll', async () => {
     const requests = github(fail(401, 'Bad credentials'));
     await signIn();

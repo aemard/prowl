@@ -37,7 +37,7 @@ import {
   setItems,
   withLock,
 } from '../lib/storage/storage';
-import { LOW_RATE_LIMIT, rateLimitedUntil } from '../lib/time/backoff';
+import { lowBudgetUntil } from '../lib/time/backoff';
 import { isExplicit, isTrailing, pollVerdict } from '../lib/time/cadence';
 import { clearBadge, updateBadge } from './badge';
 import { clearMergePriority, mergePriority } from './mergeState';
@@ -228,9 +228,12 @@ function snapshotOf(
  * previous failure and its backoff: a backoff left in place without its error would read as a
  * rate-limit wait (`rateLimitWaitEnd`), refusing the panel's reads now, and every poll should
  * the worker stop before `finishPoll`. No poll runs during a rate-limit wait, so none is lost.
+ * The budget it read is stored with its wait (`lowBudgetUntil`), and `rateLimit()` gives it to a
+ * failure. ponytail: reads after the last publication (a section's later page) are not counted.
  */
 function progressPublisher({ auth, previous, attempt, settings, now }: PollAttempt) {
   let published = previous;
+  let { rateLimit } = attempt;
   const since = previous ? seenUntil(previous) : 0;
   const events: PrEvent[] = [];
   const publish = async (fetched: FetchResult, mergePending: string[]) => {
@@ -248,9 +251,11 @@ function progressPublisher({ auth, previous, attempt, settings, now }: PollAttem
         published && previous
           ? diffSnapshots(lastKnownMergeFacts(published, previous), next, auth.viewer.login, since)
           : [];
+      rateLimit = fetched.rateLimit ?? rateLimit;
+      const nextAllowedAt = iso(lowBudgetUntil(now, rateLimit));
       await setItems({
         snapshot: next,
-        pollState: { ...attempt, mergePending, lastError: null, nextAllowedAt: null },
+        pollState: { ...attempt, mergePending, rateLimit, lastError: null, nextAllowedAt },
       });
       // Clone the baseline: fetchPullRequests enriches its result in place after each batch.
       published = structuredClone(next);
@@ -263,14 +268,14 @@ function progressPublisher({ auth, previous, attempt, settings, now }: PollAttem
       );
     });
   };
-  return { events, publish };
+  return { events, publish, rateLimit: () => rateLimit };
 }
 
 async function runPoll(reason: PollReason, refreshTeams = false): Promise<Run> {
   const prepared = await preparePoll(reason);
   if (!prepared) return SKIPPED;
   const { stored, auth, state, settings, now, attempt, previous } = prepared;
-  const { events, publish } = progressPublisher(prepared);
+  const { events, publish, rateLimit: published } = progressPublisher(prepared);
   let rateLimit = state.rateLimit;
   let { teams } = stored;
   // Discovered at sign-in (the panel drops the stored teams), when due, or on request.
@@ -292,7 +297,8 @@ async function runPoll(reason: PollReason, refreshTeams = false): Promise<Run> {
     snapshot = snapshotOf(auth, previous, fetched, new Date(now).toISOString());
   } catch (error) {
     const handled = await withSignedIn(auth, async () => {
-      await recordPollFailure(error, attempt, now, settings.pollIntervalMinutes);
+      const latest = { ...attempt, rateLimit: published() };
+      await recordPollFailure(error, latest, now, settings.pollIntervalMinutes);
       return true;
     });
     return handled ? null : restartOrStop(reason);
@@ -312,10 +318,6 @@ async function finishPoll(
   teams: TeamsState | undefined,
   rateLimit: RateLimit | null,
 ): Promise<void> {
-  const until =
-    rateLimit && rateLimit.remaining < LOW_RATE_LIMIT
-      ? rateLimitedUntil(now, { resetAt: rateLimit.resetAt, retryAfterSeconds: null })
-      : null;
   await setItems({
     snapshot,
     // Stored with the snapshot so a sign-out during the poll leaves no team list behind.
@@ -323,7 +325,7 @@ async function finishPoll(
     pollState: {
       ...attempt,
       lastSuccessAt: snapshot.fetchedAt,
-      nextAllowedAt: iso(until),
+      nextAllowedAt: iso(lowBudgetUntil(now, rateLimit)),
       consecutiveFailures: 0,
       rateLimit,
       lastError: null,

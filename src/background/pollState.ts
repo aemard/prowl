@@ -6,7 +6,7 @@ import { GitHubError } from '../lib/github/errors';
 import { t } from '../lib/i18n';
 import type { PollState } from '../lib/model';
 import { setItem } from '../lib/storage/storage';
-import { retryAt } from '../lib/time/backoff';
+import { lowBudgetUntil, retryAt } from '../lib/time/backoff';
 
 export const POLL_ALARM = 'poll';
 /** The fast lane's minute alarm (fastLane.ts): the inbox check and the CI watch. */
@@ -53,8 +53,10 @@ export const IDLE: PollState = {
 export const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
 
 /**
- * Stores a failed poll or card read and when to try again. Anything but a `GitHubError` is not a
- * GitHub failure: a bug, or data Prowl could not handle. Details go to the console.
+ * Stores a failed poll or card read and when to try again: the backoff, or the reset of a low
+ * budget in `state.rateLimit` (what the failed run last read) if later. Anything but a
+ * `GitHubError` is not a GitHub failure: a bug, or data Prowl could not handle. Details go to the
+ * console.
  */
 export async function recordPollFailure(
   error: unknown,
@@ -73,7 +75,13 @@ export async function recordPollFailure(
     ...state,
     inFlight: false,
     consecutiveFailures: failures,
-    nextAllowedAt: iso(retryAt(now, failure, interval, failures)),
+    nextAllowedAt: iso(
+      retryAfter(retryAt(now, failure, interval, failures), lowBudgetUntil(now, state.rateLimit)),
+    ),
     lastError: { kind: failure.kind, message: failure.message },
   });
 }
+
+/** The later of a retry and a low budget's reset; none when polling stops (`retry` null). */
+const retryAfter = (retry: number | null, budget: number | null) =>
+  retry === null ? null : Math.max(retry, budget ?? retry);

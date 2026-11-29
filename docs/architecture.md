@@ -182,15 +182,16 @@ absent (older snapshots).
 
 ### Poll outcome
 
-`pollState` is written twice per poll: `inFlight: true` with `lastAttemptAt`, then the outcome
-(helpers in `src/lib/time/backoff.ts`, failures in `recordPollFailure`, `pollState.ts`).
+`pollState` is written with `inFlight: true` and `lastAttemptAt`, at each publication, then with
+the outcome (helpers in `src/lib/time/backoff.ts`, failures in `recordPollFailure`,
+`pollState.ts`). Every write stores the latest budget the poll read, a failure's included.
 
 | Outcome | `nextAllowedAt` | Other |
 |---|---|---|
-| success | `resetAt` when fewer than 100 points remain, else null | failures 0, `lastError` null, `lastSuccessAt` |
+| success, or a progressive publication | `resetAt` when fewer than 100 points remain (`lowBudgetUntil`), else null | failures 0, `lastError` null, `lastSuccessAt` (success only) |
 | `rate_limited` | later of `resetAt` and now + `retryAfterSeconds` | failures + 1 |
 | `unauthorized` | null | both alarms cleared: only an explicit poll tries again |
-| any other error | now + `interval × 2^failures`, at most 30 min, minus up to 25% jitter | failures + 1 |
+| any other error | now + `interval × 2^failures`, at most 30 min, minus up to 25% jitter; the low budget's `resetAt` if later | failures + 1 |
 
 Waits are capped at one hour, and a stored wait longer than that is ignored (the clock went
 back). A failure that is not a `GitHubError` (a bug) is stored as `server` with a generic message;

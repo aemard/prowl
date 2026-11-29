@@ -1,5 +1,5 @@
 /** When the poller may try again: exponential backoff, rate-limit waits, clock sanity. Pure. */
-import type { ErrorKind, PollState } from '../model';
+import type { ErrorKind, PollState, RateLimit } from '../model';
 
 const MINUTE = 60_000;
 /** Longest backoff after failed polls. */
@@ -36,6 +36,15 @@ export function rateLimitedUntil(
   ].filter(Number.isFinite);
   return hints.length === 0 ? null : Math.min(Math.max(...hints), now + MAX_WAIT_MS);
 }
+
+/**
+ * Epoch ms when a budget below `LOW_RATE_LIMIT` resets (at most an hour away), else null: every
+ * stored budget brings its wait, whether the request that read it succeeded or not.
+ */
+export const lowBudgetUntil = (now: number, rateLimit: RateLimit | null): number | null =>
+  rateLimit && rateLimit.remaining < LOW_RATE_LIMIT
+    ? rateLimitedUntil(now, { resetAt: rateLimit.resetAt, retryAfterSeconds: null })
+    : null;
 
 /**
  * True while `until` (ISO) is in the future. A wait longer than `MAX_WAIT_MS` cannot have been

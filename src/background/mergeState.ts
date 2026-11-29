@@ -12,7 +12,7 @@ import { normalizePrLocal } from '../lib/storage/prLocal';
 import { sameLogin, withSignedIn } from '../lib/storage/session';
 import { normalizeSettings } from '../lib/storage/settings';
 import { getItem, getItems, setItem, withLock } from '../lib/storage/storage';
-import { isWaiting, LOW_RATE_LIMIT, rateLimitedUntil } from '../lib/time/backoff';
+import { isWaiting, lowBudgetUntil } from '../lib/time/backoff';
 import { updateBadge } from './badge';
 import { notifyEvents } from './notifier';
 import { IDLE, iso, recordPollFailure } from './pollState';
@@ -102,10 +102,7 @@ async function readMergeState(
       await setItem('pollState', {
         ...state,
         rateLimit,
-        nextAllowedAt:
-          rateLimit && rateLimit.remaining < LOW_RATE_LIMIT
-            ? iso(rateLimitedUntil(now, { resetAt: rateLimit.resetAt, retryAfterSeconds: null }))
-            : state.nextAllowedAt,
+        nextAllowedAt: iso(lowBudgetUntil(now, rateLimit)) ?? state.nextAllowedAt,
       });
     });
   } catch (error) {
