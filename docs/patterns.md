@@ -66,6 +66,8 @@ appending a newer one.
   search. Merge facts carry over with their date while `sameSearchFacts` holds and without it
   while `carriedMergeFacts` (`fetchMergeState.ts`) says the change cannot move GitHub's verdict.
   A progressive diff's `before` goes through `lastKnownMergeFacts`: reset facts are not "not ready".
+  Facts never read (`Snapshot.mergeUnread`, from `unreadMergeFacts`) are no news on first read;
+  a write that settles a PR's facts outside a poll must drop it from `mergeUnread` too.
 - Writes: `reviewActions.ts`, `mergeActions.ts`, `maintenanceActions.ts`, `threads.ts`,
   `stackMerge.ts` (the table is in architecture.md, Actions). A stack merges through
   `mergeStackUpTo` (REST `merge-async`), never `mergePullRequest`; pass it the listed run, whose
@@ -77,7 +79,7 @@ appending a newer one.
 - `poll({ reason })` (`poller.ts`) is the only way to poll: pass the trigger's `PollReason` and let
   `pollVerdict` (`src/lib/time/cadence.ts`) decide; never gate a trigger on age or backoff in the
   caller. Notifications and the badge run at each progressive publication of a poll
-  (`progressPublisher`), never twice for one change. The one exception is
+  (`progressPublisher`, `publication.ts`), never twice for one change. The one exception is
   the fast lane's inbox read (`inboxDue`), which defers a read, never a poll.
 - Inbox threads in tests: `notificationThread` (`tests/fixtures/notifications.ts`); only a listed
   repository or a section reason (`author`, `review_requested`, `mention`, `assign`) counts.

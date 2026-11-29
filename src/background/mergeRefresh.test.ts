@@ -74,6 +74,24 @@ it('updates the badge and reports a readiness change only once', async () => {
   expect([...fakeChrome().__state.notifications.keys()][0]).toContain(':ready_to_merge:');
 });
 
+it('says nothing when it reads the facts of a card for the first time', async () => {
+  serve();
+  await setItem('settings', {
+    ...defaultSettings(),
+    notifications: { ...defaultSettings().notifications, enabled: true },
+  });
+  const unread = { ...pr, mergeable: 'unknown' as const };
+  await setItem('snapshot', {
+    ...buildSnapshotOf({ authored: [unread] }),
+    mergeUnread: [pr.id],
+  });
+  await refreshMergeState(pr.id, pr.headSha);
+  const after = await getItem('snapshot');
+  expect(after?.pullRequests[pr.id]?.mergeStateStatus).toBe('clean');
+  expect(after?.mergeUnread).toEqual([]);
+  expect(fakeChrome().__state.notifications.size).toBe(0);
+});
+
 it.each(['b'.repeat(40), undefined])(
   'rejects facts returned for an unverified head (%s)',
   async (headRefOid) => {

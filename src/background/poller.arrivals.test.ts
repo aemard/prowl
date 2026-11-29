@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { prNode, searchResponse } from '../../tests/fixtures/github';
+import {
+  type FullPullRequestNode,
+  mergeStateResponse,
+  prNode,
+  searchResponse,
+} from '../../tests/fixtures/github';
+import { jsonResponse } from '../../tests/fixtures/http';
 import { defaultSettings, updateSettings } from '../lib/storage/settings';
 import { getItem, setItem } from '../lib/storage/storage';
 import { fakeChrome } from '../test/chrome';
@@ -148,5 +154,101 @@ describe('poll on pull requests new to the list', () => {
     await poll();
     expect(shown()).toEqual([`${review[1]?.id}:review_requested:${at(NOW + MINUTE)}`]);
     expect((await getItem('snapshot'))?.fetchedAt).toBe(at(NOW + 12 * MINUTE));
+  });
+});
+
+/** Own PRs ready to merge, approved and clean, last updated a day ago. */
+const ready = (count: number) =>
+  Array.from({ length: count }, (_, i) =>
+    prNode({
+      number: i + 1,
+      reviewDecision: 'APPROVED',
+      mergeable: 'MERGEABLE',
+      mergeStateStatus: 'CLEAN',
+      updatedAt: '2026-10-05T12:00:00Z',
+    }),
+  );
+
+/** Serves `own` to "Created by you" as GitHub does: the search carries no merge facts. */
+function ownReady(own: FullPullRequestNode[]) {
+  const search = own.map(
+    ({ reviewDecision: _r, mergeable: _m, mergeStateStatus: _s, ...node }) => node,
+  );
+  github(
+    (query) => searchResponse(query?.includes('author:@me') ? search : []),
+    undefined,
+    (ids) => jsonResponse({ data: mergeStateResponse(ids, own) }),
+  );
+}
+
+describe('poll on merge facts read for the first time', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('says nothing for PRs ready all along whose read a first poll deferred', async () => {
+    const own = ready(30);
+    ownReady(own);
+    await twoSections(['authored']);
+    const first = await poll();
+    // 20 merge reads per poll: ten PRs wait for the next one.
+    expect(first?.snapshot.mergeStateDue).toHaveLength(10);
+    later(3 * MINUTE);
+    const second = await poll();
+    expect(second?.snapshot.mergeStateDue).toBeUndefined();
+    expect(second?.events).toEqual([]);
+    expect(shown()).toEqual([]);
+  });
+
+  it('says nothing for a ready PR a section turned on brings, read in the same poll', async () => {
+    const own = ready(1).map((node) => ({ ...node, updatedAt: at(NOW + MINUTE) }));
+    ownReady(own);
+    await twoSections(['review_requested']);
+    await poll();
+    await updateSettings((current) => ({
+      ...current,
+      sections: current.sections.map((s) => (s.kind === 'authored' ? { ...s, enabled: true } : s)),
+    }));
+    later(2 * MINUTE);
+    const result = await poll({ reason: 'user' });
+    expect(result?.snapshot.pullRequests[own[0]?.id ?? '']?.mergeStateStatus).toBe('clean');
+    expect(result?.events).toEqual([]);
+    expect(shown()).toEqual([]);
+  });
+
+  it('still says when a PR new to a section searched as before arrives ready', async () => {
+    const own = ready(1).map((node) => ({ ...node, updatedAt: at(NOW + MINUTE) }));
+    const shownNow: FullPullRequestNode[] = [];
+    ownReady(shownNow);
+    await twoSections(['authored']);
+    await poll();
+    shownNow.push(...own);
+    ownReady(shownNow);
+    later(2 * MINUTE);
+    await poll();
+    expect(shown()).toEqual([expect.stringContaining(`${own[0]?.id}:your_turn:ready_to_merge:`)]);
+  });
+
+  it('still says ready once a PR read before turns ready after a change', async () => {
+    const own = ready(1).map((node) => ({ ...node, mergeStateStatus: 'BLOCKED' }));
+    ownReady(own);
+    await twoSections(['authored']);
+    await poll();
+    own[0] = {
+      ...(own[0] as FullPullRequestNode),
+      mergeStateStatus: 'CLEAN',
+      updatedAt: at(NOW + MINUTE),
+    };
+    ownReady(own);
+    later(2 * MINUTE);
+    await poll();
+    expect(shown()).toEqual(
+      expect.arrayContaining([expect.stringContaining(`${own[0]?.id}:ready_to_merge:`)]),
+    );
   });
 });

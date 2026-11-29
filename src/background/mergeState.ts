@@ -148,6 +148,7 @@ async function publishMergeState(
       pullRequests: { ...latest.pullRequests, [id]: { ...latestPr, ...facts } },
       mergeStateAt: { ...latest.mergeStateAt, [id]: new Date().toISOString() },
       mergeStateDue: latest.mergeStateDue?.filter((other) => other !== id),
+      mergeUnread: latest.mergeUnread?.filter((other) => other !== id),
     };
     await setItem('snapshot', next);
     await updateBadge();

@@ -1,12 +1,17 @@
 /** Merge-fact caching, bounded refreshes and progressive publication during a poll. */
-import { mergeabilityPending, mergeFactsKnown } from '../mergeEligibility';
+import {
+  type MergeFacts,
+  mergeabilityPending,
+  mergeFacts,
+  mergeFactsKnown,
+} from '../mergeEligibility';
 import type { PrLocalState, PullRequest, Snapshot } from '../model';
 import { jsonEqual } from '../storage/guards';
 import { isSnoozed } from '../storage/prLocal';
 import type { PartialError } from './client';
 import { GitHubError } from './errors';
 import type { FetchResult, FetchSettings } from './fetchPullRequests';
-import { type MergeFacts, mapMergeState } from './mapPullRequest';
+import { mapMergeState } from './mapPullRequest';
 import { MERGE_STATE_QUERY, type MergeStateData, type MergeStateNode } from './queries';
 
 export type ReadGitHub = <T extends { rateLimit: unknown }>(
@@ -26,16 +31,6 @@ const MERGE_STATE_PER_POLL = 20;
 /** Merge facts no search field gives away (a base branch that moved on) are read again after this. */
 const MERGE_STATE_MAX_AGE_MS = 15 * 60 * 1000;
 const SNOOZED_MERGE_STATE_MAX_AGE_MS = 60 * 60 * 1000;
-
-const mergeFacts = (pr: PullRequest): MergeFacts => ({
-  reviewDecision: pr.reviewDecision,
-  mergeable: pr.mergeable,
-  mergeStateStatus: pr.mergeStateStatus,
-  viewerCanUpdate: pr.viewerCanUpdate,
-  viewerCanMergeAsAdmin: pr.viewerCanMergeAsAdmin === true,
-  viewerCanEnableAutoMerge: pr.viewerCanEnableAutoMerge === true,
-  viewerCanDisableAutoMerge: pr.viewerCanDisableAutoMerge === true,
-});
 
 /** What the search says about a PR, for telling whether anything changed since the last poll. */
 const searchFacts = (pr: PullRequest) => ({
@@ -88,6 +83,23 @@ export function lastKnownMergeFacts(published: Snapshot, baseline: Snapshot): Sn
       pullRequests[id] = { ...pr, ...mergeFacts(known) };
   }
   return { ...published, pullRequests };
+}
+
+/**
+ * The PRs of `fetched` whose merge facts no read settled yet (`Snapshot.mergeUnread`): new to
+ * `previous` or unread there, and not read by this poll. One read once stays read, even when a
+ * change resets its facts since: its next read may be news.
+ */
+export function unreadMergeFacts(
+  fetched: Pick<FetchResult, 'pullRequests' | 'mergeStateAt'>,
+  previous: Pick<Snapshot, 'pullRequests' | 'mergeUnread'> | null,
+): string[] | undefined {
+  const unread = Object.keys(fetched.pullRequests).filter(
+    (id) =>
+      !fetched.mergeStateAt[id] &&
+      (!previous?.pullRequests[id] || previous.mergeUnread?.includes(id)),
+  );
+  return unread.length ? unread : undefined;
 }
 
 /**

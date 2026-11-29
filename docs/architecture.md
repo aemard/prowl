@@ -53,7 +53,7 @@ next snapshot replaces.
 | `src/lib/time/` | Relative time, quiet hours, snooze times, backoff, the cadence policy (`cadence.ts`) | 80% |
 | `src/lib/ai/` | Chrome's on-device AI, feature-detected (`builtInAi.ts`), input fitting (`fitInput.ts`). Panel only. | 80% |
 | `src/lib/i18n.ts`, `src/lib/sectionLabel.ts`, `public/_locales/` | Typed messages, saved language, English fallback, localized counts and dates; built-in section names | 80% |
-| `src/background/` | `register.ts` (listeners), `poller.ts`, `pollState.ts` (alarms, failures), `fastLane.ts`, `mergeState.ts` (consulted cards, priority hints), `messages.ts`, `notifier.ts`, `badge.ts`, `sync.ts` | 80% |
+| `src/background/` | `register.ts` (listeners), `poller.ts`, `publication.ts` (progressive publications), `pollState.ts` (alarms, failures), `fastLane.ts`, `mergeState.ts` (consulted cards, priority hints), `messages.ts`, `notifier.ts`, `badge.ts`, `sync.ts` | 80% |
 | `src/sidepanel/` | `App.tsx`, `state/`, `views/`, `components/`, `components/ui/` (design system) | 80% |
 | `src/styles/` | `tokens.css`, `tokens.base.css`, `base.css` ([design.md](design.md)) | n/a |
 | `src/test/` | The `chrome` fake and panel builders | excluded |
@@ -76,8 +76,8 @@ next snapshot replaces.
    were merged or closed, then reads merge facts (`ProwlMergeState`) in batches. Requests go one
    at a time (GitHub's advice against secondary limits).
 5. The poller publishes a snapshot after each completed section, before merge reads and after
-   each merge batch. Each publication is diffed against the previous publication, with the arrival
-   cut-off of the poll's baseline (`seenUntil(previous)`, computed once), repaints the badge and
+   each merge batch. Each publication is diffed against the previous publication, with arrivals
+   judged against the poll's baseline (`diffSnapshots(…, previous)`), repaints the badge and
    notifies, so events never repeat within a poll. A publication keeps the baseline's `fetchedAt`:
    a poll that fails midway leaves its partial list dated as the last complete read, and that
    list is the next baseline. Its `pollState` clears `lastError` and `nextAllowedAt` (GitHub
@@ -179,6 +179,7 @@ absent (older snapshots).
 | `ciOutcomes` | PR id → observed CI outcome ordinal (all current PRs, at most 200 absent ones) |
 | `mergeStateAt` | PR id → when its merge facts were actually read |
 | `mergeStateDue` | PR ids whose merge facts are aged, deferred or unread |
+| `mergeUnread` | PR ids whose merge facts no read settled since they joined the list (`unreadMergeFacts`) |
 
 ### Poll outcome
 
@@ -437,6 +438,9 @@ repositories, against its 10 s limit. `ProwlMergeState` (`fetchMergeState.ts`) r
   publication's diff sees the baseline's facts for the same head (`lastKnownMergeFacts`), so a
   ready PR read ready again is no `ready_to_merge` / `your_turn`, across a restart too. Residual:
   the badge counts it out for the seconds until its batch is read.
+- Facts never read for a PR (`mergeUnread`: new to the list, deferred past the budget) are no
+  news when first read: the diff takes them as read now, unless the PR arrived (to the poll's
+  baseline), which gives its turn as an arrival does. Facts reset by a change stay news.
 - `headRefOid` is selected so facts for another head are dropped. A same-head `UNKNOWN` keeps the
   carried facts and leaves the PR due (`settledMergeFacts`, for polls and consulted cards alike).
   A response with errors leaves its PRs unknown and unread.

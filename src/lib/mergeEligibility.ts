@@ -22,6 +22,28 @@ export function isReadyToMerge(pr: PullRequest): boolean {
 
 type MergeFactFields = Pick<PullRequest, 'mergeable' | 'mergeStateStatus' | 'reviewDecision'>;
 
+/** The fields `ProwlMergeState` reads (see `MERGE_STATE_QUERY`). */
+export type MergeFacts = Pick<
+  PullRequest,
+  | 'reviewDecision'
+  | 'mergeable'
+  | 'mergeStateStatus'
+  | 'viewerCanUpdate'
+  | 'viewerCanMergeAsAdmin'
+  | 'viewerCanEnableAutoMerge'
+  | 'viewerCanDisableAutoMerge'
+>;
+
+export const mergeFacts = (pr: PullRequest): MergeFacts => ({
+  reviewDecision: pr.reviewDecision,
+  mergeable: pr.mergeable,
+  mergeStateStatus: pr.mergeStateStatus,
+  viewerCanUpdate: pr.viewerCanUpdate,
+  viewerCanMergeAsAdmin: pr.viewerCanMergeAsAdmin === true,
+  viewerCanEnableAutoMerge: pr.viewerCanEnableAutoMerge === true,
+  viewerCanDisableAutoMerge: pr.viewerCanDisableAutoMerge === true,
+});
+
 /**
  * GitHub's merge facts of `pr` were read: until then nothing decides on them (whose turn, the
  * readiness line, the merge offers) and the poll reads them again. The review decision counts:

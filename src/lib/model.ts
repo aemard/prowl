@@ -345,6 +345,11 @@ export interface Snapshot {
   mergeStateAt?: Record<string, string>;
   /** PR ids whose merge facts are aged, deferred, dropped or unread; those with a date keep it. */
   mergeStateDue?: string[];
+  /**
+   * PR ids whose merge facts no read has settled since they joined the list: unknown, never
+   * reset by a change, so their first read is no news (`diffSnapshots`). Absent means none.
+   */
+  mergeUnread?: string[];
 }
 
 export type PrEventType =

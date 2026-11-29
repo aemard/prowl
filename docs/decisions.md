@@ -130,6 +130,7 @@ are not repeated here.
 - 2026-11-22 — The legacy hiding settings leave the model (refines the 2026-11-08 migration that forced them off): only `pushSettings` adds them, off, to the synced copy, so an older Prowl on another device cannot revive 20-day hiding; `normalizePrLocal` drops `alwaysShown`.
 - 2026-11-23 — Signing in as another login drops `quietHeld` (the digest held one account's events for the next); a token change for the same login keeps it.
 - 2026-11-29 — A poll's diff reads merge facts it reset (`carriedMergeFacts`) as the baseline's for the same head (`lastKnownMergeFacts`): a ready PR touched by a commented review or a CI re-run became ready news again, even after a restart. The badge still counts it out until its read.
+- 2026-11-29 — Merge facts never read for a PR (`Snapshot.mergeUnread`) are no news on their first read, unless it arrived: PRs ready all along notified once their deferred read came (20 events after a sign-in with 30), or when a section turned on, or a card was opened.
 
 ## Badge
 

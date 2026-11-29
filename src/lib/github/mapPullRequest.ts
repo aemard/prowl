@@ -2,6 +2,7 @@
  * GitHub GraphQL nodes -> `PullRequest` of `src/lib/model.ts`. The only place that reads raw
  * PR JSON. Enum values GitHub may add later map to safe defaults instead of leaking through.
  */
+import type { MergeFacts } from '../mergeEligibility';
 import type {
   CheckItemState,
   CheckSummary,
@@ -147,18 +148,6 @@ const mapLabel = ({ name, color }: { name: string; color: string }): Label => ({
   name,
   color: HEX_COLOR.test(color) ? color.toLowerCase() : NEUTRAL_LABEL_COLOR,
 });
-
-/** The fields `ProwlMergeState` reads (see `MERGE_STATE_QUERY`). */
-export type MergeFacts = Pick<
-  PullRequest,
-  | 'reviewDecision'
-  | 'mergeable'
-  | 'mergeStateStatus'
-  | 'viewerCanUpdate'
-  | 'viewerCanMergeAsAdmin'
-  | 'viewerCanEnableAutoMerge'
-  | 'viewerCanDisableAutoMerge'
->;
 
 /** Merge facts of a node; what it does not carry is unknown (none, unknown, false). */
 export function mapMergeState(node: Partial<MergeStateNode>): MergeFacts {

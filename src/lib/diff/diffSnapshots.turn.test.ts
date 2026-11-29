@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { PullRequest } from '../model';
+import type { PullRequest, Snapshot } from '../model';
 import { diffSnapshots } from './diffSnapshots';
 import {
+  base,
   COMMENTED,
   ci,
   comments,
   pr,
   REVIEWED,
+  ready,
   review,
   reviews,
   snapshot,
@@ -15,6 +17,8 @@ import {
 } from './diffSnapshots.test-support';
 
 const PUSHED = YESTERDAY;
+const types = (prev: Snapshot, next: Snapshot) =>
+  diffSnapshots(prev, next, VIEWER).map(({ type, reason }) => (reason ? [type, reason] : [type]));
 const turns = (before: Partial<PullRequest>, after: Partial<PullRequest>) =>
   diffSnapshots(snapshot([pr(before)]), snapshot([pr(after)]), VIEWER).map(({ type, reason }) =>
     reason ? [type, reason] : [type],
@@ -57,5 +61,51 @@ describe('diffSnapshots turn events beside the events that tell them', () => {
       diffSnapshots(prev, next, VIEWER),
     );
     expect(ids).toHaveLength(2);
+  });
+});
+
+describe('diffSnapshots on merge facts read for the first time', () => {
+  const unknown = {
+    mergeable: 'unknown',
+    mergeStateStatus: 'unknown',
+    reviewDecision: 'unknown',
+  } as const;
+  /** `prev` holds the PR with merge facts no read settled (`mergeUnread`). */
+  const unread = (before: Partial<PullRequest>) => ({
+    ...snapshot([pr({ ...unknown, ...before })]),
+    mergeUnread: [base.id],
+  });
+
+  it('takes them as they are read now: a PR ready all along is no news', () => {
+    const next = snapshot([pr(ready())]);
+    expect(diffSnapshots(unread({}), next, VIEWER)).toEqual([]);
+    // Read once, then reset by a change: its next read is news.
+    expect(types(snapshot([pr(unknown)]), next)).toEqual([
+      ['ready_to_merge'],
+      ['your_turn', 'ready_to_merge'],
+    ]);
+  });
+
+  it('still tells what else changed', () => {
+    expect(types(unread(ci('success')), snapshot([pr(ci('failure'))]))).toEqual([
+      ['ci_failed'],
+      ['your_turn', 'ci_failed'],
+    ]);
+  });
+
+  it('gives the turn of a PR that arrived in a publication before its read', () => {
+    const baseline = {
+      ...snapshot([], '2026-10-04T09:00:00.000Z'),
+      sectionScopes: { authored: 'q' },
+    };
+    const scoped = (s: Snapshot) => ({ ...s, sectionScopes: { authored: 'q' } });
+    const next = scoped(snapshot([pr(ready())]));
+    const arrival = diffSnapshots(scoped(unread({})), next, VIEWER, baseline);
+    expect(arrival.map(({ type, reason }) => [type, reason])).toEqual([
+      ['your_turn', 'ready_to_merge'],
+    ]);
+    // A section turned on since the baseline: no arrival.
+    const off = { ...baseline, sectionScopes: {} };
+    expect(diffSnapshots(scoped(unread({})), next, VIEWER, off)).toEqual([]);
   });
 });

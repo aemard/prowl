@@ -4,7 +4,7 @@
  * `next` has no baseline: it only says when it arrived as the viewer's move (see `arrived`).
  */
 
-import { awaitsMerge, isReadyToMerge } from '../mergeEligibility';
+import { awaitsMerge, isReadyToMerge, mergeFacts } from '../mergeEligibility';
 import type {
   PrEvent,
   PrEventType,
@@ -40,7 +40,7 @@ type Add = (
  * A poll takes it from its baseline once: its own publications hold PRs it just read (see
  * `diffSnapshots`).
  */
-export function seenUntil(prev: Snapshot): number {
+function seenUntil(prev: Snapshot): number {
   const fetched = Date.parse(prev.fetchedAt);
   const updates = Object.values(prev.pullRequests).map(({ updatedAt }) => Date.parse(updatedAt));
   return updates.length ? Math.min(fetched, Math.max(...updates)) : fetched;
@@ -111,24 +111,30 @@ function turnChange(
  * for another account gives none. Changes the viewer made (their reviews, comments, merges)
  * are left out. Ids are `<pr id>:<type>:<key>` and do not depend on when the poll ran, so a
  * repeated poll yields the same ids; `at` is GitHub's time, or `next.fetchedAt` for check and
- * ready-to-merge changes, whose time the snapshot does not carry. `since` is the arrival cut-off
- * (`seenUntil(prev)` by default): a poll diffing its publications one after another passes its
- * baseline's, since a publication that already holds an earlier section's fresh PRs would put the
- * cut-off past news that later sections bring.
+ * ready-to-merge changes, whose time the snapshot does not carry. `baseline` (`prev` by default)
+ * is what arrivals are new to: a poll diffing its publications one after another passes the
+ * snapshot it started from, since a publication that already holds an earlier section's fresh PRs
+ * would put the cut-off (`seenUntil`) past news that later sections bring. Merge facts `prev`
+ * never read (`mergeUnread`) are taken as they are read now: no news, unless the PR arrived.
  */
 export function diffSnapshots(
   prev: Snapshot | null,
   next: Snapshot,
   viewerLogin: string,
-  since = prev ? seenUntil(prev) : 0,
+  baseline = prev,
 ): PrEvent[] {
   const viewer = viewerLogin.toLowerCase();
-  if (!prev || prev.viewer.login.toLowerCase() !== viewer) return [];
+  if (!prev || !baseline || prev.viewer.login.toLowerCase() !== viewer) return [];
+  const since = seenUntil(baseline);
   const events = new Map<string, PrEvent>();
 
   for (const pr of Object.values(next.pullRequests)) {
-    const before = prev.pullRequests[pr.id];
-    if (!before && !arrived(prev, next, pr, since)) continue;
+    const stored = prev.pullRequests[pr.id];
+    if (!stored && !arrived(prev, next, pr, since)) continue;
+    const unread = stored && prev.mergeUnread?.includes(pr.id);
+    const before = unread ? { ...stored, ...mergeFacts(pr) } : stored;
+    // Its first read concludes the arrival a publication before it began.
+    const arrival = unread && !baseline.pullRequests[pr.id] && arrived(baseline, next, pr, since);
     const { id: prId, repo, number, title, url } = pr;
     const add: Add = (type, key, actor, at, reason) => {
       if (actor?.toLowerCase() === viewer) return;
@@ -139,7 +145,7 @@ export function diffSnapshots(
     if (before) changes(prev, next, before, pr, add);
     // Even when an event above tells the same: only the notifier knows which of them the
     // settings let through (`filterEvents`).
-    turnChange(prev, next, before, pr, add);
+    turnChange(prev, next, arrival ? undefined : before, pr, add);
   }
   return [...events.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
