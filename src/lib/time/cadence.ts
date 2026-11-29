@@ -11,7 +11,8 @@ const MINUTE = 60_000;
 export const PANEL_STALE_MS = MINUTE;
 /**
  * CI-watch polls run on a list at least this old: on the minute alarm, one every 2 minutes, the
- * floor of the poll interval (10 s of slack for alarm jitter and the poll's own duration).
+ * floor of the poll interval (10 s of slack for alarm jitter; a list is dated when its poll
+ * started, so the poll's own duration takes nothing off).
  */
 export const CI_STALE_MS = 2 * MINUTE - 10_000;
 /**

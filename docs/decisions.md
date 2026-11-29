@@ -100,6 +100,9 @@ are not repeated here.
 - 2026-11-23 — The poll alarm skips a list read under a minute ago (`SCHEDULE_STALE_MS`): fast-lane and panel polls run on their own phase and doubled the cost; a list may age a minute past the interval.
 - 2026-11-23 — A poll's progressive diffs use its baseline's arrival cut-off (`seenUntil(previous)`) and keep the baseline's `fetchedAt` until it completes: a fresh early section hid later review requests, and a failed poll left a falsely fresh baseline.
 - 2026-11-23 — Panel reads (detail, conversations, AI text) are refused during the poll's rate-limit wait (`readClient`); writes are not held: a person asked, and GitHub refuses what it cannot take.
+- 2026-11-29 — A progressive publication clears `lastError` and `nextAllowedAt` together: GitHub answered, and a backoff left without its error read as a rate-limit wait that refused panel reads and, after a worker stopped mid-poll, every poll.
+- 2026-11-29 — A snapshot is dated when its poll started, not ended: the arrival cut-off took a later section's newest update and hid a review request made after an earlier section was searched.
+- 2026-11-29 — A reason that shared a poll in flight asks again once when that poll skipped: a Refresh during the alarm's poll of a fresh list did nothing.
 
 ## Diff and notifications
 

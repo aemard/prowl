@@ -66,7 +66,8 @@ next snapshot replaces.
 1. A trigger asks `poll({ reason })` (`poller.ts`): the `poll` alarm, startup, the fast lane,
    window focus or a panel message. `pollVerdict` decides whether it runs (see
    [Poll reasons](#poll-reasons-and-cadence)). Polls are single-flight under the `prowl:poll`
-   lock; `inbox` and `change` reasons and team refreshes share one trailing poll instead.
+   lock; another reason shares the poll in flight and asks again once if that one skipped;
+   `inbox` and `change` reasons and team refreshes share one trailing poll instead.
 2. No `auth`: both alarms are cleared and nothing runs. Otherwise both alarms are ensured
    (`scheduleAlarms`) and `pollState` is written with `inFlight: true`.
 3. Teams are discovered first when due or asked (see [Teams](#teams)).
@@ -79,8 +80,10 @@ next snapshot replaces.
    cut-off of the poll's baseline (`seenUntil(previous)`, computed once), repaints the badge and
    notifies, so events never repeat within a poll. A publication keeps the baseline's `fetchedAt`:
    a poll that fails midway leaves its partial list dated as the last complete read, and that
-   list is the next baseline.
-6. The final snapshot is stored, dated now, with `pollState` (and `teams` when discovered). Ended
+   list is the next baseline. Its `pollState` clears `lastError` and `nextAllowedAt` (GitHub
+   answered; a backoff left without its error would read as a rate-limit wait).
+6. The final snapshot is stored, dated when the poll started, with `pollState` (and `teams` when
+   discovered). Ended
    snoozes, and local choices of PRs confirmed closed, are then pruned from `prLocal`.
 7. On error the failure is classified and stored, and the next attempt waits (see
    [Poll outcome](#poll-outcome)).
@@ -164,7 +167,7 @@ absent (older snapshots).
 
 | Field | Meaning |
 |---|---|
-| `fetchedAt`, `viewer` | When the last complete poll read GitHub (a progressive publication keeps its baseline's; the first poll's are dated now), and for whom. A snapshot of another login is never a diff baseline. |
+| `fetchedAt`, `viewer` | When the last complete poll started reading GitHub (a progressive publication keeps its baseline's; the first poll's are dated as that poll), and for whom. A snapshot of another login is never a diff baseline. |
 | `pullRequests` | id → `PullRequest`; merged or closed PRs stay one poll, in no section |
 | `sections` | section id → ordered PR ids; a PR may be in several; `your_turn` has no entry |
 | `sectionCoverage` | Per section: `hasMore`, `partial`, `stale` and per-query cursors and totals |
@@ -218,9 +221,10 @@ Rules:
   compare case-insensitively.
 - A PR only in `prev` gives nothing (it left the scope). A PR only in `next` gives at most its turn
   event, and only when it *arrived*: GitHub updated it after `prev` (the earlier of
-  `prev.fetchedAt` and the newest `updatedAt` it read, so a fast local clock hides nothing) and a
-  section that has it ran with the same `sectionScopes` fingerprint in `prev`. A PR that appears
-  because a section, query, filter or limit changed is not news. A poll passes its baseline's
+  `prev.fetchedAt`, its poll's start, and the newest `updatedAt` it read, so a fast local clock
+  hides nothing) and a section that has it ran with the same `sectionScopes` fingerprint in
+  `prev`. A PR that appears because a section, query, filter or limit changed is not news. A
+  poll passes its baseline's
   cut-off to every progressive diff: a publication holding an earlier section's fresh PRs would
   put it past what later sections bring.
 - The CI ordinal (`carryCiOutcomes`) increments on each observed failure or recovery and survives

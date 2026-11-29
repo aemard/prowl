@@ -301,6 +301,7 @@ export interface SectionCoverage {
 
 /** Everything one successful poll produced. Persisted by the service worker. */
 export interface Snapshot {
+  /** When the last complete poll started reading GitHub (see `seenUntil`). */
   fetchedAt: string;
   viewer: Viewer;
   pullRequests: Record<string, PullRequest>;

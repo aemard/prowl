@@ -16,13 +16,13 @@ const asking = (number: number, updatedAt: string) =>
   });
 const shown = () => [...fakeChrome().__state.notifications.keys()];
 
-/** Notifications on, "Created by you" searched before "Review requested". */
-async function twoSections() {
+/** Notifications on, "Created by you" searched before "Review requested" (or `kinds`). */
+async function twoSections(kinds = ['authored', 'review_requested']) {
   const settings = defaultSettings();
   settings.notifications.enabled = true;
   settings.sections = settings.sections.map((section) => ({
     ...section,
-    enabled: section.kind === 'authored' || section.kind === 'review_requested',
+    enabled: kinds.includes(section.kind),
   }));
   await setItem('settings', settings);
   await signIn();
@@ -88,6 +88,37 @@ describe('poll on pull requests new to the list', () => {
     later(2 * MINUTE);
     await poll();
     expect(shown()).toEqual([`${review[1]?.id}:review_requested:${at(NOW + MINUTE)}`]);
+  });
+
+  it('notifies a review request made during the poll, after its section was searched', async () => {
+    const review = [asking(1, '2026-10-05T12:00:00Z')];
+    const mentions = [prNode({ number: 9 })];
+    const started = NOW + 2 * MINUTE;
+    let during = false;
+    github((query) => {
+      if (!during) return searchResponse(query?.includes('mentions:@me') ? mentions : review);
+      if (query?.includes('user-review-requested:@me')) {
+        // Searched at the poll's start; two seconds later the viewer is asked for a review.
+        const answer = searchResponse(review);
+        review.push(asking(2, at(started + 2_000)));
+        vi.setSystemTime(started + 2_000);
+        return answer;
+      }
+      // "Mentioned", searched next, reads a PR updated after the request; the poll ends later.
+      mentions[0] = prNode({ number: 9, updatedAt: at(started + 2_500) });
+      vi.setSystemTime(started + 3_000);
+      return searchResponse(mentions);
+    });
+    await twoSections(['review_requested', 'mentioned']);
+    await poll();
+    during = true;
+    vi.setSystemTime(started);
+    await poll();
+    during = false;
+    expect((await getItem('snapshot'))?.fetchedAt).toBe(at(started));
+    later(2 * MINUTE);
+    await poll();
+    expect(shown()).toEqual([`${review[1]?.id}:review_requested:${at(started + 2_000)}`]);
   });
 
   it('keeps the complete list as baseline and date after a poll that failed midway', async () => {

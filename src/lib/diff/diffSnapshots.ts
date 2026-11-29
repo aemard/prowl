@@ -34,9 +34,11 @@ type Add = (
 ) => void;
 
 /**
- * Up to when `prev` saw GitHub, in GitHub's time: its local fetch time, or the newest update it
- * read when that is earlier, so a local clock running ahead never hides a change. A poll takes it
- * from its baseline once: its own publications hold PRs it just read (see `diffSnapshots`).
+ * Up to when `prev` saw GitHub, in GitHub's time: when its poll started (`fetchedAt`), or the
+ * newest update it read when that is earlier, so a local clock running ahead never hides a
+ * change. The start, not the end: a section searched early misses what changed during the poll.
+ * A poll takes it from its baseline once: its own publications hold PRs it just read (see
+ * `diffSnapshots`).
  */
 export function seenUntil(prev: Snapshot): number {
   const fetched = Date.parse(prev.fetchedAt);

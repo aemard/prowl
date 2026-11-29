@@ -79,7 +79,11 @@ export async function clearSignedOut(): Promise<void> {
   });
 }
 
-let current: Promise<PollResult | null> | null = null;
+/** What `runPoll` resolves to when it asked GitHub nothing: the cadence policy or a sign-out. */
+const SKIPPED = 'skipped';
+type Run = PollResult | null | typeof SKIPPED;
+
+let current: Promise<Run> | null = null;
 let queued: Promise<PollResult | null> | null = null;
 let queuedReason: PollReason | null = null;
 let queuedTeams = false;
@@ -88,13 +92,16 @@ let queuedTeams = false;
 const stronger = (a: PollReason | null, b: PollReason): PollReason =>
   a === null || isExplicit(b) || (!isExplicit(a) && b === 'inbox') ? b : a;
 
+const ran = (run: Run) => (run === SKIPPED ? null : run);
+
 /**
  * Polls GitHub when signed in and the cadence policy admits `reason` (see `pollVerdict`: a
  * rejected token, a backoff, a rate-limit wait or a list fresh enough for that reason skip it);
  * `refreshTeams` discovers the viewer's teams again even when they are not due. Ordinary reasons
- * share the poll in flight; trailing ones (`isTrailing`: inbox news, a change) and team refreshes
- * share one poll after it, which reads the latest configuration. Resolves to null when the poll
- * was skipped, failed (see `pollState.lastError`) or was dropped by a sign-out; never rejects.
+ * share the poll in flight, and ask again once if it skipped (a Refresh during an alarm's poll
+ * of a fresh list); trailing ones (`isTrailing`: inbox news, a change) and team refreshes share
+ * one poll after it, which reads the latest configuration. Resolves to null when the poll was
+ * skipped, failed (see `pollState.lastError`) or was dropped by a sign-out; never rejects.
  */
 export function poll({
   reason = 'schedule',
@@ -115,6 +122,13 @@ export function poll({
     });
     return queued;
   }
+  const shared = current !== null;
+  return start(reason, refreshTeams)
+    .then((run) => (run === SKIPPED && shared ? start(reason, refreshTeams) : run))
+    .then(ran);
+}
+
+function start(reason: PollReason, refreshTeams: boolean): Promise<Run> {
   current ??= withLock('prowl:poll', () => runPoll(reason, refreshTeams))
     .catch((error: unknown) => {
       console.error('Prowl: poll failed', error);
@@ -176,11 +190,16 @@ async function preparePoll(reason: PollReason) {
 
 type PollAttempt = NonNullable<Awaited<ReturnType<typeof preparePoll>>>;
 
+/**
+ * `fetchedAt` is when the poll started: a PR its search missed because GitHub changed it while
+ * the poll ran is newer than that, so it still arrives next poll (`seenUntil`), even when a later
+ * section read one changed after it.
+ */
 function snapshotOf(
   auth: AuthState,
   previous: Snapshot | null,
   fetched: FetchResult,
-  fetchedAt = new Date().toISOString(),
+  fetchedAt: string,
 ): Snapshot {
   return {
     fetchedAt,
@@ -203,19 +222,31 @@ function snapshotOf(
  * Stores each progressive publication, diffed against the one before with the arrival cut-off of
  * the poll's baseline. A publication keeps the baseline's `fetchedAt` until the poll completes
  * (`finishPoll`): the list is only as fresh as its last complete read, for the freshness gates,
- * the header and the next poll's baseline should this one fail.
+ * the header and the next poll's baseline should this one fail. GitHub answered, so it ends the
+ * previous failure and its backoff: a backoff left in place without its error would read as a
+ * rate-limit wait (`rateLimitWaitEnd`), refusing the panel's reads now, and every poll should
+ * the worker stop before `finishPoll`. No poll runs during a rate-limit wait, so none is lost.
  */
-function progressPublisher({ auth, previous, attempt, settings }: PollAttempt) {
+function progressPublisher({ auth, previous, attempt, settings, now }: PollAttempt) {
   let published = previous;
   const since = previous ? seenUntil(previous) : 0;
   const events: PrEvent[] = [];
   const publish = async (fetched: FetchResult, mergePending: string[]) => {
     await withSignedIn(auth, async () => {
       if (previous) await updatePrLocal((state) => baselineSeenFacts(state, previous.pullRequests));
-      // ponytail: without a baseline (first poll) a publication is dated now; a failure backs off.
-      const next = snapshotOf(auth, previous, fetched, previous?.fetchedAt);
+      // ponytail: without a baseline (first poll) a publication is dated as the poll; a failure
+      // backs off.
+      const next = snapshotOf(
+        auth,
+        previous,
+        fetched,
+        previous?.fetchedAt ?? new Date(now).toISOString(),
+      );
       const changes = previous ? diffSnapshots(published, next, auth.viewer.login, since) : [];
-      await setItems({ snapshot: next, pollState: { ...attempt, mergePending, lastError: null } });
+      await setItems({
+        snapshot: next,
+        pollState: { ...attempt, mergePending, lastError: null, nextAllowedAt: null },
+      });
       // Clone the baseline: fetchPullRequests enriches its result in place after each batch.
       published = structuredClone(next);
       events.push(...changes);
@@ -230,9 +261,9 @@ function progressPublisher({ auth, previous, attempt, settings }: PollAttempt) {
   return { events, publish };
 }
 
-async function runPoll(reason: PollReason, refreshTeams = false): Promise<PollResult | null> {
+async function runPoll(reason: PollReason, refreshTeams = false): Promise<Run> {
   const prepared = await preparePoll(reason);
-  if (!prepared) return null;
+  if (!prepared) return SKIPPED;
   const { stored, auth, state, settings, now, attempt, previous } = prepared;
   const { events, publish } = progressPublisher(prepared);
   let rateLimit = state.rateLimit;
@@ -253,7 +284,7 @@ async function runPoll(reason: PollReason, refreshTeams = false): Promise<PollRe
       mergePriority,
     );
     rateLimit = fetched.rateLimit ?? rateLimit;
-    snapshot = snapshotOf(auth, previous, fetched);
+    snapshot = snapshotOf(auth, previous, fetched, new Date(now).toISOString());
   } catch (error) {
     const handled = await withSignedIn(auth, async () => {
       await recordPollFailure(error, attempt, now, settings.pollIntervalMinutes);
@@ -318,7 +349,7 @@ async function finishPoll(
 }
 
 /** The poll's account is gone: start over for whoever signed in, or clean up after sign-out. */
-async function restartOrStop(reason: PollReason): Promise<PollResult | null> {
+async function restartOrStop(reason: PollReason): Promise<Run> {
   if (await getItem('auth')) return runPoll(reason);
   await clearSignedOut();
   return null;

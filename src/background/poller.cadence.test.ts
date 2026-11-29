@@ -82,9 +82,9 @@ describe('poll reasons', () => {
     const first = poll({ reason: 'schedule' });
     const ci = poll({ reason: 'ci' });
     const inbox = [poll({ reason: 'inbox' }), poll({ reason: 'inbox' })];
-    expect(ci).toBe(first);
     expect(inbox[0]).toBe(inbox[1]);
     await Promise.all([first, ...inbox]);
+    expect(await ci).toBe(await first);
     expect(requests).toHaveLength(2);
   });
 });
