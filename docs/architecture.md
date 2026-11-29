@@ -277,7 +277,8 @@ is `you`, shown in the list's sort order like every section; the Your turn secti
 - **Writes are pinned to the head the user saw.** Merge, auto-merge, enqueue and branch update pass
   the polled `headSha` as `expectedHeadOid`; approve passes it as `commitOID`. GitHub refuses
   when the branch moved, so commits nobody looked at are never merged. A stack merge pins the
-  top's head and checks the lower ones on GitHub just before (`ProwlStackHeads`).
+  top's head and checks the lower ones, and the stack's open run up to the top, on GitHub just
+  before (`ProwlStackHeads`).
 - **No write survives a sign-out.** Every account-dependent worker write runs in
   `withSignedIn(auth, …)` under `prowl:session`: if the stored token changed, the write is skipped
   and the poll restarts for the new account or cleans up. Panel loaders publish only while
@@ -468,7 +469,7 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `updateBranch(client, prId, headSha, method)` | `ProwlUpdateBranch` | `updatePullRequestBranch`, `MERGE` or `REBASE`, `expectedHeadOid` |
 | `fetchReviewThreads(client, prId)` | `ProwlReviewThreads` | read on demand, up to 5 pages |
 | `resolveThread` / `replyToThread` | `ProwlResolveThread` / `ProwlReplyThread` | `resolveReviewThread` / `addPullRequestReviewThreadReply` |
-| `mergeStackUpTo(client, top, members, { method, queue })` | `ProwlStackHeads`, then REST (`stackMerge.ts`) | every listed head read first; `PUT .../pulls/{n}/merge-async` (API 2026-03-10), then polls the operation for a minute; `merged`, `enqueued` or `pending` |
+| `mergeStackUpTo(client, top, members, { method, queue })` | `ProwlStackHeads`, then REST (`stackMerge.ts`) | every listed head and the top's open run read first; `PUT .../pulls/{n}/merge-async` (API 2026-03-10), then polls the operation for a minute; `merged`, `enqueued` or `pending` |
 
 - Messages are trimmed; an empty one or one over 65,536 characters fails as `validation` before
   any request. A payload without the created review or comment, or a merge whose PR is not
@@ -476,8 +477,10 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 - Stacks merge only through `merge-async` (the GraphQL merge mutations refuse stacked PRs). It
   pins only the top's head, so `MergeDialog` refuses once when any listed head moved in the
   snapshot, and `mergeStackUpTo` reads every listed head from GitHub just before the PUT
-  (`ProwlStackHeads`) and refuses on any mismatch (`StackChangedError`). Residual: a push to a
-  lower member in the instant between that read and the PUT. A 409 names an operation already
+  (`ProwlStackHeads`), with the top's stack entries, and refuses on any mismatch
+  (`StackChangedError`): a moved head, or open pull requests at or below the top that are not
+  exactly the listed run in order (one added, reopened or reordered; a stack of more than 100,
+  which it cannot list). Residual: a change in the instant between that read and the PUT. A 409 names an operation already
   pending, which Prowl follows as its own.
 - The panel runs every write through `runPrAction` (`state/prActions.ts`): one action per PR at a
   time, a toast or the dialog's own error, then a `change` poll; an outcome that arrives after
@@ -494,7 +497,7 @@ by what it returns. `rateLimit.cost` in each response gives the real figure.
 | `ProwlSearch`, page of 25 | 1 + 25 × 8 connections (labels, latestReviews, reviewRequests, reviewThreads, comments, commits, contexts, stack entries) = 201 | about 2 |
 | `ProwlMergeState`, 10 ids | 1 (no connection) | 1 |
 | `ProwlNodes`, 100 ids | 1 + 100 (timelineItems) = 101 | 1 |
-| `ProwlStackHeads`, before a stack merge | 1 (no connection) | 1 |
+| `ProwlStackHeads`, before a stack merge | 1 + 1 (the top's stack entries) = 2 | 1 |
 | `ProwlPullRequestDetail`, one page, on expand | 1 + 6 (latestReviews, reviewRequests, firstCommit, commits, contexts, deployments) = 7 | 1 |
 | `ProwlReviewThreads`, one page, on demand | 1 + 1 + 100 (latest comments) + 100 (opening comment) = 202 | about 2 |
 | `ProwlPullRequestText`, on demand | 1 + 4 (comments, reviews, commits, contexts) + 50 (annotations) = 55 | 1 |

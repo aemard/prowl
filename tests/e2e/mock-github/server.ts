@@ -9,6 +9,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { PullRequestNode, SearchData } from '../../../src/lib/github/queries';
 import { type FullPullRequestNode, mergeStateResponse } from '../../fixtures/github';
+import { stackHeadsResponse } from '../../fixtures/stacks';
 
 export const MOCK_PORT = Number(process.env.PROWL_E2E_PORT ?? 4010);
 export const MOCK_ORIGIN = `http://127.0.0.1:${MOCK_PORT}`;
@@ -91,7 +92,7 @@ export class MockGitHub {
    * Forget handlers and the request log. Called before every test. What every poll asks for
    * besides the searches keeps a default answer: `GET /user/teams` lists no team, and
    * `ProwlMergeState` gives the facts and viewer merge permissions of the PRs as the searches last returned them.
-   * `ProwlStackHeads` (before a stack merge) gives their heads, likewise.
+   * `ProwlStackHeads` (before a stack merge) gives their heads and the top's stack, likewise.
    */
   reset(): void {
     this.graphql.clear();
@@ -99,12 +100,9 @@ export class MockGitHub {
     this.onGraphQL('ProwlMergeState', ({ ids }) =>
       mergeStateResponse(ids, [...this.searched.values()]),
     );
-    this.onGraphQL('ProwlStackHeads', ({ ids }) => ({
-      nodes: (Array.isArray(ids) ? ids : []).map((id) => {
-        const node = this.searched.get(String(id));
-        return node ? { id: node.id, headRefOid: node.headRefOid } : null;
-      }),
-    }));
+    this.onGraphQL('ProwlStackHeads', ({ ids, top }) =>
+      stackHeadsResponse(ids, top, [...this.searched.values()]),
+    );
     this.routes = [];
     this.requests.length = 0;
     this.defaultHeaders = {};

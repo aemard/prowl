@@ -216,6 +216,7 @@ are not repeated here.
 - 2026-11-23 — "Merge without waiting" is not offered on conflicts: an admin bypass skips branch rules, not conflicts.
 - 2026-11-29 — A stack merge reads every listed head (`ProwlStackHeads`, 1 point) just before the PUT and refuses on a mismatch: `merge-async` pins only the top, so a push to a lower member after the last poll merged unseen. Residual: a push between that read and the PUT.
 - 2026-11-29 — A stack merge dialog closes once GitHub accepted the request (`merge-async` pending): Prowl follows it in the background and toasts the outcome; before acceptance it still cannot close and refusals stay in it. Supersedes "cannot close while sending" (2026-11-22) for that case.
+- 2026-11-29 — `ProwlStackHeads` also reads the top's stack entries (still 1 point): the merge is refused unless the open pull requests at or below the top are exactly the confirmed run, in order, since `merge-async` merges them all. A stack GitHub cannot list in full (over 100) is refused.
 
 ## Your turn and stacks
 

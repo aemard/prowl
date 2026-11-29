@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { jsonResponse } from '../../../tests/fixtures/http';
+import { stackHeadsResponse } from '../../../tests/fixtures/stacks';
 import { createGitHubClient, type FetchLike } from './client';
 import { GitHubError } from './errors';
 import { MERGE_ASYNC_VERSION, mergeStackUpTo, StackChangedError } from './stackMerge';
@@ -16,15 +17,25 @@ const RUN = [
 ];
 const PATH = 'https://api.github.com/repos/acme/web/pulls/2472/merge-async';
 const GRAPHQL = 'https://api.github.com/graphql';
-/** GitHub's answer to `ProwlStackHeads`: the heads of RUN unless overridden. */
-const headsResponse = (heads: Record<string, string | null> = {}) =>
+const HEADS: Record<string, string> = { PR_1: 'low', PR_2: 'abc', PR_3: 'up', PR_9: 'new' };
+/** GitHub's stack, bottom to top: `[id, state]` per position. */
+const stackOf = (...entries: [string, string][]) =>
+  entries.map(([id, state], at) => ({
+    id,
+    headRefOid: HEADS[id] ?? '',
+    state,
+    stackEntry: { position: at + 1, stack: { id: 'PRS_1', number: 1, size: 3, baseRefName: 'm' } },
+  }));
+/** RUN at positions 1 and 2, and an open pull request above the top. */
+const STACK = stackOf(['PR_1', 'OPEN'], ['PR_2', 'OPEN'], ['PR_3', 'OPEN']);
+/** GitHub's answer to `ProwlStackHeads` for RUN over `stack`, with `heads` overriding heads. */
+const headsResponse = (heads: Record<string, string> = {}, stack = STACK) =>
   jsonResponse({
-    data: {
-      nodes: RUN.map(({ id, headSha }) => {
-        const head = id in heads ? heads[id] : headSha;
-        return head === null ? null : { id, headRefOid: head };
-      }),
-    },
+    data: stackHeadsResponse(
+      RUN.map(({ id }) => id),
+      'PR_2',
+      stack.map((node) => ({ ...node, headRefOid: heads[node.id] ?? node.headRefOid })),
+    ),
   });
 
 /** `answers` reply to the REST calls in turn; `heads` to the heads read. */
@@ -183,7 +194,7 @@ describe('mergeStackUpTo', () => {
     expect(sent()).toEqual([]);
     expect(JSON.parse(String(fetch.mock.calls[0]?.[1].body))).toMatchObject({
       query: expect.stringContaining('query ProwlStackHeads'),
-      variables: { ids: ['PR_1', 'PR_2'] },
+      variables: { ids: ['PR_1', 'PR_2'], top: 'PR_2' },
     });
     // A member GitHub no longer resolves (a hole in partial data) moved too.
     answerHeads(() =>
@@ -201,6 +212,46 @@ describe('mergeStackUpTo', () => {
       mergeStackUpTo(client, top, RUN, { method: 'merge', queue: false }, wait),
     ).rejects.toMatchObject({ kind: 'server' });
     expect(sent()).toEqual([]);
+  });
+
+  it('sends nothing unless the open pull requests up to the top are the run, in order', async () => {
+    const { client, sent, answerHeads } = setup(jsonResponse({ status: 'merged' }));
+    const merge = () => mergeStackUpTo(client, top, RUN, { method: 'merge', queue: false }, wait);
+    const refusals = [
+      // Opened or reopened below the top since the user's list: GitHub would merge it too.
+      stackOf(['PR_9', 'OPEN'], ['PR_1', 'OPEN'], ['PR_2', 'OPEN']),
+      stackOf(['PR_1', 'OPEN'], ['PR_9', 'OPEN'], ['PR_2', 'OPEN']),
+      // The members swapped places.
+      stackOf(['PR_2', 'OPEN'], ['PR_1', 'OPEN']),
+    ];
+    for (const stack of refusals) {
+      answerHeads(() => headsResponse({}, stack));
+      await expect(merge()).rejects.toBeInstanceOf(StackChangedError);
+    }
+    // An entry the token cannot see (no pull request) counts as open; a stack GitHub did not
+    // list in full, or no stack entry at all, confirms nothing.
+    const data = stackHeadsResponse(['PR_1', 'PR_2'], 'PR_2', STACK);
+    const entries = data.top?.stackEntry.stack.entries;
+    const withEntries = (more: object) => ({
+      stackEntry: { position: 2, stack: { entries: { ...entries, ...more } } },
+    });
+    const hidden = { position: 1, pullRequest: null };
+    const tops = [
+      withEntries({ totalCount: 4, nodes: [hidden, ...(entries?.nodes ?? [])] }),
+      withEntries({ totalCount: 4 }),
+      null,
+      { stackEntry: null },
+    ];
+    for (const top of tops) {
+      answerHeads(() => jsonResponse({ data: { ...data, top } }));
+      await expect(merge()).rejects.toBeInstanceOf(StackChangedError);
+    }
+    expect(sent()).toEqual([]);
+    // One merged or closed below the run no longer merges with it; those above never do.
+    answerHeads(() =>
+      headsResponse({}, stackOf(['PR_8', 'MERGED'], ['PR_1', 'OPEN'], ['PR_2', 'OPEN'])),
+    );
+    await expect(merge()).resolves.toBe('merged');
   });
 
   it('encodes the owner and the name in the path', async () => {

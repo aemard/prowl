@@ -68,7 +68,8 @@ appending a newer one.
 - Writes: `reviewActions.ts`, `mergeActions.ts`, `maintenanceActions.ts`, `threads.ts`,
   `stackMerge.ts` (the table is in architecture.md, Actions). A stack merges through
   `mergeStackUpTo` (REST `merge-async`), never `mergePullRequest`; pass it the listed run, whose
-  heads it confirms on GitHub first (`StackChangedError` carries GitHub's heads).
+  heads and order it confirms on GitHub first (`StackChangedError` carries GitHub's heads);
+  `stackHeadsResponse` (`tests/fixtures/stacks.ts`) answers `ProwlStackHeads` in tests.
 
 ## Service worker (`src/background/`)
 
