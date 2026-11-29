@@ -102,7 +102,8 @@ const STACK_OUTCOMES = {
  * Sends `verb` for `target`, pinned to the head the user saw (a stack's every listed head), and
  * resolves to the toast's verb.
  * A stack merges through GitHub's asynchronous merge API (the GraphQL mutations refuse stacked
- * PRs); `title` is the commit title the user wrote, GitHub's own when undefined.
+ * PRs); `title` is the commit title the user wrote, GitHub's own when undefined. `onAccepted`
+ * hears when GitHub accepted a stack's merge and Prowl follows it (`mergeStackUpTo`).
  */
 export async function sendMerge(
   client: GitHubClient,
@@ -110,10 +111,12 @@ export async function sendMerge(
   verb: MergeVerb,
   method: MergeMethod,
   title?: string,
+  onAccepted?: () => void,
 ): Promise<string> {
   if (stack) {
     const queue = verb === 'enqueue';
-    return t(STACK_OUTCOMES[await mergeStackUpTo(client, pr, stack.members, { method, queue })]);
+    const options = { method, queue, onAccepted };
+    return t(STACK_OUTCOMES[await mergeStackUpTo(client, pr, stack.members, options)]);
   }
   if (verb === 'merge') {
     await mergePullRequest(client, pr.id, { method, headSha: pr.headSha, title });

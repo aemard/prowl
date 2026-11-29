@@ -3235,5 +3235,13 @@
         "content": "$2"
       }
     }
+  },
+  "stackMergeAccepted": {
+    "message": "GitHub 已接受 $P1$ 的合并，结果将显示在这里",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -54,8 +54,12 @@ test('a GitHub stack is one item: counts, members on a rail, and Merge for the r
   let merged: unknown;
   github.on('PUT', /^\/repos\/acme\/web\/pulls\/2472\/merge-async$/, ({ body }) => {
     merged = body;
-    return { status: 202, body: { status: 'merged' } };
+    return { status: 202, body: { status: 'pending', details: { uuid: 'op-1' } } };
   });
+  // GitHub merges in the background: the panel follows the operation it accepted.
+  github.on('GET', /^\/repos\/acme\/web\/pulls\/2472\/merge-async\/op-1$/, () => ({
+    body: { status: 'merged' },
+  }));
   const on = ['authored'];
   await seedStorage({
     settings: {
@@ -85,13 +89,19 @@ test('a GitHub stack is one item: counts, members on a rail, and Merge for the r
   await expect(upTo).toContainText('The 4 above stay open');
   await upTo.getByRole('button', { name: 'Cancel' }).click();
 
-  await stack.getByRole('button', { name: 'Merge 3 of 6' }).click();
+  const opener = stack.getByRole('button', { name: 'Merge 3 of 6' });
+  await opener.click();
   const dialog = panel.getByRole('dialog', { name: 'Merge 3 pull requests' });
   await expect(dialog).toContainText('The 3 above stay open');
   await expect(dialog.getByRole('combobox', { name: 'Merge method' })).toBeVisible();
   await expectNoA11yViolations(panel);
   await dialog.getByRole('button', { name: 'Merge 3 pull requests' }).click();
-  await expect(panel.getByText('Merged acme/web#2472')).toBeVisible();
+  // Accepted, the dialog closes at once; the toasts follow the merge and focus is back on Merge.
+  const toasts = panel.getByRole('region', { name: 'Messages' });
+  await expect(toasts).toContainText('GitHub accepted the merge of acme/web#2472');
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await expect(toasts).toContainText('Merged acme/web#2472');
   expect(merged).toMatchObject({ merge_action: 'direct_merge' });
   // Every listed head was confirmed on GitHub first: the API pins only the top's.
   const heads = github.requests.find((r) => r.operationName === 'ProwlStackHeads');

@@ -3801,5 +3801,14 @@
         "content": "$2"
       }
     }
+  },
+  "stackMergeAccepted": {
+    "message": "GitHub accepted the merge of $P1$; its outcome will show here",
+    "description": "Toast once GitHub accepted a stack merge it runs in the background; $1 is the pull request, such as acme/web#12. A second toast tells how it ended.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

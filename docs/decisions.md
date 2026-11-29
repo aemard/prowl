@@ -215,6 +215,7 @@ are not repeated here.
 - 2026-11-23 — One merge model and dialog (`MergeTarget`, `mergeVerbs`, `mergePlan`, `sendMerge`, `MergeDialog`, `MergeButton`); controls keep the previous detail while a same-head reload is pending, Cancel forgets choices, every refusal asks for a refresh.
 - 2026-11-23 — "Merge without waiting" is not offered on conflicts: an admin bypass skips branch rules, not conflicts.
 - 2026-11-29 — A stack merge reads every listed head (`ProwlStackHeads`, 1 point) just before the PUT and refuses on a mismatch: `merge-async` pins only the top, so a push to a lower member after the last poll merged unseen. Residual: a push between that read and the PUT.
+- 2026-11-29 — A stack merge dialog closes once GitHub accepted the request (`merge-async` pending): Prowl follows it in the background and toasts the outcome; before acceptance it still cannot close and refusals stay in it. Supersedes "cannot close while sending" (2026-11-22) for that case.
 
 ## Your turn and stacks
 

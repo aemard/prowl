@@ -7,6 +7,7 @@ import { buildAuth, buildDetail, buildPullRequest } from '../../test/panel';
 import { pendingActions } from '../state/prActions';
 import { detailKey, details } from '../state/prDetail';
 import { auth } from '../state/store';
+import { MergeButton } from './MergeAction';
 import { MergeDialog } from './MergeDialog';
 import { toasts } from './ui/Toast';
 
@@ -180,5 +181,71 @@ describe('MergeDialog for a stack', () => {
     fireEvent.click(confirm());
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(fetch.merges()).toHaveLength(1);
+  });
+});
+
+describe('MergeDialog once GitHub accepted a stack merge', () => {
+  const members = [member(1), member(2)];
+  const top = members[1] as PullRequest;
+  /** GitHub accepts (202), then answers each follow-up read with `outcome`. */
+  function accept(outcome: () => Response) {
+    let put = true;
+    stubMerge(() => {
+      if (!put) return outcome();
+      put = false;
+      return jsonResponse({ status: 'pending', details: { uuid: 'u-1' } }, { status: 202 });
+    });
+    withDetail(top);
+    render(
+      <MergeButton target={{ pr: top, stack: { members, open: 3 } }}>Merge up to here</MergeButton>,
+    );
+    const opener = screen.getByRole('button', { name: 'Merge up to here' });
+    opener.focus();
+    fireEvent.click(opener);
+    fireEvent.click(screen.getByRole('button', { name: 'Merge 2 pull requests' }));
+    return opener;
+  }
+  const messages = () => toasts.value.map(({ message }) => message);
+  const ACCEPTED = 'GitHub accepted the merge of acme/widgets#12; its outcome will show here';
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    auth.value = buildAuth();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    toasts.value = [];
+    pendingActions.value = {};
+    details.value = {};
+    auth.value = undefined;
+    vi.unstubAllGlobals();
+  });
+
+  it('closes, gives focus back to its opener, and toasts how the merge ended', async () => {
+    const opener = accept(() => jsonResponse({ status: 'merged' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(opener);
+    expect(opener.getAttribute('aria-busy')).toBe('true');
+    expect(messages()).toEqual([ACCEPTED]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    await waitFor(() => expect(messages()).toEqual([ACCEPTED, 'Merged acme/widgets#12']));
+    expect(opener.getAttribute('aria-busy')).toBeNull();
+  });
+
+  it('toasts a failure GitHub reports after accepting', async () => {
+    accept(() => jsonResponse({ status: 'failed', details: { message: 'Rule says no' } }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await vi.advanceTimersByTimeAsync(2_000);
+    await waitFor(() => expect(toasts.value.at(-1)?.tone).toBe('danger'));
+    expect(messages().at(-1)).toBe('Merge 2 pull requests failed: Rule says no');
+  });
+
+  it('says nothing more once another account signed in', async () => {
+    accept(() => jsonResponse({ status: 'merged' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    auth.value = buildAuth('hubot');
+    await vi.advanceTimersByTimeAsync(2_000);
+    await waitFor(() => expect(pendingActions.value).toEqual({}));
+    expect(messages()).toEqual([ACCEPTED]);
   });
 });

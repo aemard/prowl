@@ -3235,5 +3235,13 @@
         "content": "$2"
       }
     }
+  },
+  "stackMergeAccepted": {
+    "message": "GitHub hat den Merge von $P1$ angenommen; das Ergebnis erscheint hier",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

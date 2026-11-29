@@ -67,6 +67,37 @@ describe('mergeStackUpTo', () => {
     ]);
   });
 
+  it('says when GitHub accepted the request, before following it, and only then', async () => {
+    const order: string[] = [];
+    const onAccepted = () => order.push('accepted');
+    const { client, fetch } = setup(
+      jsonResponse({ status: 'pending', details: { uuid: 'u-1' } }, { status: 202 }),
+      jsonResponse({ status: 'merged' }),
+    );
+    fetch.mockImplementationOnce(async () => {
+      order.push('heads');
+      return headsResponse();
+    });
+    const follow = async () => {
+      order.push('wait');
+    };
+    await mergeStackUpTo(client, top, RUN, { method: 'merge', queue: false, onAccepted }, follow);
+    expect(order).toEqual(['heads', 'accepted', 'wait']);
+    // Done at once (200), refused, or moved: nothing was accepted to follow.
+    const done = setup(jsonResponse({ status: 'merged' }));
+    const refused = setup(jsonResponse({ message: 'Protected branch' }, { status: 422 }));
+    const moved = setup();
+    moved.answerHeads(() => headsResponse({ PR_1: 'new' }));
+    const silent = vi.fn();
+    const options = { method: 'merge', queue: false, onAccepted: silent } as const;
+    await mergeStackUpTo(done.client, top, RUN, options, wait);
+    await expect(mergeStackUpTo(refused.client, top, RUN, options, wait)).rejects.toThrow();
+    await expect(mergeStackUpTo(moved.client, top, RUN, options, wait)).rejects.toThrow(
+      StackChangedError,
+    );
+    expect(silent).not.toHaveBeenCalled();
+  });
+
   it('asks both endpoints for the API version that documents them', async () => {
     const { client, versions } = setup(
       jsonResponse({ status: 'pending', details: { uuid: 'u-1' } }, { status: 202 }),

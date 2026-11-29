@@ -3235,5 +3235,13 @@
         "content": "$2"
       }
     }
+  },
+  "stackMergeAccepted": {
+    "message": "GitHub が $P1$ のマージを受け付けました。結果はここに表示されます",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

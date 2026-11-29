@@ -22,6 +22,7 @@ import { Button } from './ui/Button';
 import { Dialog } from './ui/Dialog';
 import { Select } from './ui/Select';
 import { TextField } from './ui/TextField';
+import { showToast } from './ui/Toast';
 import './MergeDialog.css';
 
 const METHODS: Record<MergeMethod, string> = {
@@ -76,19 +77,31 @@ function useMergeDialog({ target, placement, onClose }: MergeDialogProps) {
       return setError(t('stackChangedSinceOpened'));
     }
     const { method = 'merge' } = plan;
+    // Once GitHub accepted a stack's merge, the dialog closes and the toasts take over.
+    let accepted = false;
+    const accept = (current: () => boolean) => () => {
+      if (!current()) return;
+      accepted = true;
+      showToast({ message: t('stackMergeAccepted', prRef(pr)) });
+      onClose();
+    };
     // `sendMerge` says what GitHub did; untouched, the title is GitHub's, as the field showed.
     const sent = await runPrAction(
       pr,
       plan.name(verb),
       '',
-      (client) =>
-        sendMerge(client, target, verb, method, edited[method]).catch((error: unknown) => {
-          if (error instanceof StackChangedError)
-            setSeen(heads(members.map(({ id }) => ({ id, headSha: error.heads[id] ?? '' }))));
-          throw error;
-        }),
-      setError,
+      (client, current) =>
+        sendMerge(client, target, verb, method, edited[method], accept(current)).catch(
+          (error: unknown) => {
+            if (error instanceof StackChangedError)
+              setSeen(heads(members.map(({ id }) => ({ id, headSha: error.heads[id] ?? '' }))));
+            throw error;
+          },
+        ),
+      // Closed, the dialog cannot show it: `false` has the toast say it.
+      (message: string) => !accepted && setError(message),
     );
+    if (accepted) return;
     // A refusal often means the copy is stale (the head moved): ask for a fresh one.
     if (sent) onClose();
     else void sendToBackground({ type: 'poll', reason: 'change' });
@@ -109,7 +122,8 @@ type MergeDialogState = ReturnType<typeof useMergeDialog>;
  * Confirms any merge (`MergeTarget`): a lone PR now, with auto-merge or through its branch's
  * merge queue, or a stack's ready run. It says what merges where, what still blocks it, and asks
  * for the method and commit title where GitHub takes them. Failures stay in the dialog; it
- * cannot be dismissed while the merge is sent.
+ * cannot be dismissed while the merge is sent, until GitHub accepted a stack's merge: then it
+ * closes (focus back on its opener, which shows the merge running) and toasts tell how it ends.
  */
 export function MergeDialog(props: MergeDialogProps) {
   const state = useMergeDialog(props);

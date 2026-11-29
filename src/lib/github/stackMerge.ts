@@ -63,6 +63,8 @@ export interface StackMergeOptions {
   method: MergeMethod;
   /** Add to the merge queue instead of merging now. */
   queue: boolean;
+  /** Called once GitHub accepted the request and Prowl starts following the pending operation. */
+  onAccepted?: () => void;
 }
 
 /** How a stack merge ended: done, queued, or still running when Prowl stopped waiting. */
@@ -80,14 +82,14 @@ const POLL_MS = 2_000;
  * confirmed the heads of `members`, the run the user confirmed (`top` included). GitHub answers 202
  * with a pending operation, 200 when the pull request is already merged or queued, and 409 with
  * the operation already pending (asked twice, from another tab or device), which Prowl follows
- * like its own. Throws `StackChangedError` when a head moved, `GitHubError` when GitHub refuses
+ * like its own; `onAccepted` hears when following starts. Throws `StackChangedError` when a head moved, `GitHubError` when GitHub refuses
  * or reports a failure (a rule, a conflict).
  */
 export async function mergeStackUpTo(
   client: GitHubClient,
   top: Pick<PullRequest, 'repo' | 'number' | 'headSha'>,
   members: readonly Member[],
-  { method, queue }: StackMergeOptions,
+  { method, queue, onAccepted }: StackMergeOptions,
   sleep: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)),
 ): Promise<StackMergeOutcome> {
   await checkHeads(client, members);
@@ -108,6 +110,7 @@ export async function mergeStackUpTo(
       throw new GitHubError('validation', answer?.message || t('githubDidNotConfirmTheMerge'));
     answer = { ...answer, status: 'pending' };
   }
+  if (answer?.status === 'pending') onAccepted?.();
   for (let poll = 0; answer?.status === 'pending'; poll++) {
     if (!uuid || poll === POLLS) return 'pending';
     await sleep(POLL_MS);
