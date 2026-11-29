@@ -36,7 +36,8 @@ const pollState = (worker: Worker) =>
 /** Lets anything a trigger started reach the mock. */
 const settle = (worker: Worker) => worker.evaluate(() => new Promise((r) => setTimeout(r, 500)));
 
-test.beforeEach(({ github }) => {
+// `context` resets the mock when it starts: ask for it first so this handler survives.
+test.beforeEach(({ context: _context, github }) => {
   github.onGraphQL('ProwlSearch', (variables) => searchResponse([prNode()], variables));
 });
 
