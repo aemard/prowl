@@ -60,8 +60,8 @@ shrinking what it imports. Measured 2026-11-29, every module it bundles is one i
 large piece it barely needs is the bundled English catalog (11.8 KB of 34.5): in automatic mode
 `t` reads `chrome.i18n`, and an explicit language fetches its packaged catalog. The plan when
 the worker needs room: build it in its own Vite pass (no chunk shared with the panel) whose
-`i18n` fetches `_locales/en/messages.json` like the other languages inside `setLanguage`, which
-every worker path awaits before `t`; about 11 KB. Not done yet: a second build pass, and every
+`i18n` fetches `_locales/en/messages.json` like the other languages inside `setLanguage`;
+about 11 KB. Not done yet: a second build pass, and every
 worker `t` must then follow `setLanguage`.
 
 ## Measuring
