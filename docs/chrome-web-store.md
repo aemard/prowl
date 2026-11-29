@@ -183,9 +183,20 @@ One-time setup:
    with the listing text above and the store images, and publish a first version by hand.
 2. In Partner Center, open **Publish API**, create API credentials and note the client id, the
    API key and the product id.
-3. In the repository settings, create the environment `edge-add-ons` with required reviewers,
-   the secret `EDGE_API_KEY` in it, and the variables `EDGE_CLIENT_ID` and `EDGE_PRODUCT_ID`.
-   Releases start publishing to Edge once `EDGE_PRODUCT_ID` is set.
+3. **Settings → Environments → New environment** `edge-add-ons`, with the same **Required
+   reviewers** and **Deployment branches and tags** as `chrome-web-store`, and one environment
+   secret, `EDGE_API_KEY` (the API key). Only the approved job can read it.
+4. **Settings → Secrets and variables → Actions → Variables**, repository variables (not
+   environment ones: the release workflows' gate runs outside the environment and would read an
+   environment variable as empty, so Edge would always be skipped):
+
+   | Variable | Value |
+   |---|---|
+   | `EDGE_PRODUCT_ID` | The product id from step 2. Turns the Edge job on. |
+   | `EDGE_CLIENT_ID` | The client id from step 2 |
+
+The release workflows pass `EDGE_API_KEY` to `edge-add-ons.yml` by name, as GitHub requires for
+a reusable workflow; the job declares `edge-add-ons`, so the environment's value is the one it gets.
 
 API keys expire after 72 days: create a new one in Partner Center and replace `EDGE_API_KEY`.
 
@@ -208,5 +219,7 @@ The job log has the store's answer.
   header that names the operation to follow. Nothing was submitted; check the product's state in
   Partner Center (a submission still in certification blocks a new one) and run the job again.
 - **Edge: 401**: the API key expired (72 days) or does not match `EDGE_CLIENT_ID`.
+- **Edge (or store) job always skipped**: `EDGE_PRODUCT_ID` (or `CWS_ITEM_ID`) is missing as a
+  repository variable, for example because it was created inside the environment.
 - **`gh attestation verify` fails**: the zip on the release was not built by
   `release-assets.yml`. Do not publish it; rebuild the release assets.

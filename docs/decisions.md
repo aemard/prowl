@@ -316,3 +316,4 @@ are not repeated here.
 - 2026-11-22 — Dependabot auto-merge: only `test-tooling` npm patch/minor updates with an unchanged build chain (`scripts/build-chain.mjs`), and Actions in workflows without release permissions or secrets. Supersedes US-044's dev/Action rule.
 - 2026-11-22 — Auto-merged Dependabot commits start no workflow on `main` (`GITHUB_TOKEN`); accepted and documented in `releasing.md`.
 - 2026-11-22 — No workflow that deploys, releases or holds a secret restores a cache (any branch can write it), guarded by `workflows.test.ts`.
+- 2026-11-22 — Store jobs are gated on repository variables (`CWS_ITEM_ID`, `EDGE_PRODUCT_ID`; `EDGE_CLIENT_ID` too): a job calling a reusable workflow has no environment and reads environment variables as empty. `EDGE_API_KEY` stays an `edge-add-ons` environment secret, passed by name as GitHub requires; guarded by `workflows.test.ts`.

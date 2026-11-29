@@ -73,6 +73,60 @@ it('restores no cache in workflows that deploy, release or hold secrets', () => 
   }
 });
 
+/** Each top-level job of a workflow, by id, with its indented body. */
+function jobs(yaml: string): Map<string, string> {
+  const body = yaml.split(/^jobs:\n/m)[1] ?? '';
+  return new Map(
+    [...body.matchAll(/^ {2}([\w-]+):\n((?:(?: {4}.*)?\n)*)/gm)].map(([, id, block]) => [
+      id ?? '',
+      block ?? '',
+    ]),
+  );
+}
+
+/**
+ * A release workflow's store job calls a reusable workflow, and a calling job cannot declare an
+ * environment: its `if:` sees repository variables only, so a gate kept in the store's
+ * environment reads empty and the store is always skipped. The setup guide therefore lists each
+ * gate as a repository variable. The called job reads its secrets in its own environment, which
+ * GitHub resolves only when the caller passes each one by name.
+ */
+it('gates store jobs on repository variables and passes environment secrets by name', () => {
+  const guide = readFileSync(resolve(dir, '../../docs/chrome-web-store.md'), 'utf8');
+  const gates = new Set<string>();
+  for (const file of ['release-please.yml', 'release-tag.yml']) {
+    for (const [id, job] of jobs(readFileSync(resolve(dir, file), 'utf8'))) {
+      const called = /^ {4}uses: \.\/\.github\/workflows\/(.+)$/m.exec(job)?.[1];
+      if (!called) continue;
+      const condition = /^ {4}if: (.+)$/m.exec(job)?.[1] ?? '';
+      for (const [, name] of condition.matchAll(/vars\.(\w+)/g)) gates.add(name ?? '');
+      const target = readFileSync(resolve(dir, called), 'utf8');
+      const secrets = [...target.matchAll(/secrets\.(\w+)/g)].map(([, name]) => name ?? '');
+      if (secrets.length > 0)
+        expect({ called, environment: /^ {4}environment:/m.test(target) }).toEqual({
+          called,
+          environment: true,
+        });
+      for (const name of secrets) {
+        expect({ file, id, passes: job.includes(`${name}: \${{ secrets.${name} }}`) }).toEqual({
+          file,
+          id,
+          passes: true,
+        });
+      }
+    }
+  }
+  expect([...gates].sort()).toEqual(['CWS_ITEM_ID', 'EDGE_PRODUCT_ID']);
+  const sections = guide.split(/^#{2,3} /m);
+  for (const name of gates) {
+    const section = sections.find((text) => text.includes(`| \`${name}\` |`)) ?? '';
+    expect({ name, repository: /repository variables/.test(section) }).toEqual({
+      name,
+      repository: true,
+    });
+  }
+});
+
 it('rejects runners that are billed or self-hosted', () => {
   for (const label of ['ubuntu-latest', 'ubuntu-24.04', 'ubuntu-24.04-arm']) {
     expect(label).toMatch(FREE_RUNNER);

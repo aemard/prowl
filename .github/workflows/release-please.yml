@@ -54,7 +54,9 @@ jobs:
       tag: ${{ needs.release-please.outputs.tag_name }}
 
   # Edge Add-ons: the same zip, after approval in the `edge-add-ons` environment. Skipped until
-  # the product is set up (docs/chrome-web-store.md), so releases keep working without it.
+  # the product is set up (docs/chrome-web-store.md), so releases keep working without it. A
+  # calling job has no environment: the gate reads a repository variable, and the key, which
+  # lives only in the environment, must still be passed by name for edge-add-ons.yml to get it.
   edge:
     name: Edge Add-ons
     needs: [release-please, assets]

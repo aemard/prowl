@@ -1,8 +1,9 @@
 # Uploads a release's zip to Microsoft Edge Add-ons and submits it for certification (API v1.1).
 # release-please.yml and release-tag.yml call it once the release assets are attached, next to
 # the Chrome Web Store job; run it by hand to publish an existing tag again. The job waits for a
-# reviewer's approval in the `edge-add-ons` environment. One-time setup: docs/chrome-web-store.md
-# ("Microsoft Edge Add-ons").
+# reviewer's approval in the `edge-add-ons` environment, which holds the only secret, EDGE_API_KEY;
+# EDGE_PRODUCT_ID and EDGE_CLIENT_ID are repository variables, so the callers' gate can read them.
+# One-time setup: docs/chrome-web-store.md ("Microsoft Edge Add-ons").
 name: Edge Add-ons
 
 on:
@@ -12,6 +13,8 @@ on:
         description: Release tag (for example v1.2.0)
         required: true
         type: string
+    # GitHub resolves an environment secret in a reusable workflow only when the caller passes it
+    # by name; this job declares the environment, so it gets the environment's value.
     secrets:
       EDGE_API_KEY:
         required: true

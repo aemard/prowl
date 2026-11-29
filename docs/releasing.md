@@ -21,8 +21,11 @@ One-time setup:
    token sign-in only.
 
 Once the Chrome Web Store is set up, both paths then call `chrome-web-store.yml`, which waits
-for a maintainer's approval and submits that release's zip to the store. Setup and
-troubleshooting: [chrome-web-store.md](chrome-web-store.md).
+for a maintainer's approval and submits that release's zip to the store; once Edge Add-ons is,
+they also call `edge-add-ons.yml` the same way. Each store job is gated on a repository variable
+(`CWS_ITEM_ID`, `EDGE_PRODUCT_ID`), never an environment one, which the gate cannot see; only
+`EDGE_API_KEY` lives in an environment (`edge-add-ons`). Setup and troubleshooting:
+[chrome-web-store.md](chrome-web-store.md).
 
 `release-please-config.json` pinned `"release-as": "1.0.0"` for the first release. It was removed
 after v1.0.0 so later releases follow Conventional Commits (`feat` → minor, `fix` → patch).
