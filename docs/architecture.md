@@ -276,7 +276,8 @@ is `you`, shown in the list's sort order like every section; the Your turn secti
   `cause`, so nothing fetch threw can leak it.
 - **Writes are pinned to the head the user saw.** Merge, auto-merge, enqueue and branch update pass
   the polled `headSha` as `expectedHeadOid`; approve passes it as `commitOID`. GitHub refuses
-  when the branch moved, so commits nobody looked at are never merged.
+  when the branch moved, so commits nobody looked at are never merged. A stack merge pins the
+  top's head and checks the lower ones on GitHub just before (`ProwlStackHeads`).
 - **No write survives a sign-out.** Every account-dependent worker write runs in
   `withSignedIn(auth, …)` under `prowl:session`: if the stored token changed, the write is skipped
   and the poll restarts for the new account or cleans up. Panel loaders publish only while
@@ -299,9 +300,9 @@ is `you`, shown in the list's sort order like every section; the Your turn secti
 - GraphQL reads, each a named operation: `ProwlSearch` (`TEAM_SEARCH_QUERY` adds team fields for
   the team section), `ProwlMergeState`, `ProwlNodes` (`queries.ts`), `ProwlPullRequestDetail`
   (`detailQuery.ts`), `ProwlReviewThreads` (`threads.ts`), `ProwlPullRequestText`
-  (`fetchPullRequestText.ts`), `ProwlFailedSuites` (`maintenanceActions.ts`), `ProwlViewer`
-  (`auth/pat.ts`). Every read but `ProwlFailedSuites` and `ProwlViewer` (one-off: a re-run, a
-  sign-in) ends with `rateLimit { limit remaining resetAt cost }` (`RATE_LIMIT_FIELDS`).
+  (`fetchPullRequestText.ts`), `ProwlFailedSuites` (`maintenanceActions.ts`), `ProwlStackHeads`
+  (`stackMerge.ts`), `ProwlViewer` (`auth/pat.ts`). Every read but `ProwlFailedSuites`,
+  `ProwlStackHeads` and `ProwlViewer` (one-off: a re-run, a stack merge, a sign-in) ends with `rateLimit { limit remaining resetAt cost }` (`RATE_LIMIT_FIELDS`).
 - GraphQL writes: see [Actions](#actions).
 - REST, where GraphQL has no equivalent: `GET /user` (scopes in `x-oauth-scopes`, token expiry),
   `GET /user/teams` (GraphQL has no "my teams" across organizations), `GET /notifications`
@@ -467,14 +468,17 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `updateBranch(client, prId, headSha, method)` | `ProwlUpdateBranch` | `updatePullRequestBranch`, `MERGE` or `REBASE`, `expectedHeadOid` |
 | `fetchReviewThreads(client, prId)` | `ProwlReviewThreads` | read on demand, up to 5 pages |
 | `resolveThread` / `replyToThread` | `ProwlResolveThread` / `ProwlReplyThread` | `resolveReviewThread` / `addPullRequestReviewThreadReply` |
-| `mergeStackUpTo(client, top, { method, queue })` | REST (`stackMerge.ts`) | `PUT .../pulls/{n}/merge-async` (API 2026-03-10), then polls the operation for a minute; `merged`, `enqueued` or `pending` |
+| `mergeStackUpTo(client, top, members, { method, queue })` | `ProwlStackHeads`, then REST (`stackMerge.ts`) | every listed head read first; `PUT .../pulls/{n}/merge-async` (API 2026-03-10), then polls the operation for a minute; `merged`, `enqueued` or `pending` |
 
 - Messages are trimmed; an empty one or one over 65,536 characters fails as `validation` before
   any request. A payload without the created review or comment, or a merge whose PR is not
   `merged`, is a `server` error, so it never reads as done.
 - Stacks merge only through `merge-async` (the GraphQL merge mutations refuse stacked PRs). It
   pins only the top's head, so `MergeDialog` refuses once when any listed head moved in the
-  snapshot. A 409 names an operation already pending, which Prowl follows as its own.
+  snapshot, and `mergeStackUpTo` reads every listed head from GitHub just before the PUT
+  (`ProwlStackHeads`) and refuses on any mismatch (`StackChangedError`). Residual: a push to a
+  lower member in the instant between that read and the PUT. A 409 names an operation already
+  pending, which Prowl follows as its own.
 - The panel runs every write through `runPrAction` (`state/prActions.ts`): one action per PR at a
   time, a toast or the dialog's own error, then a `change` poll; an outcome that arrives after
   another account signed in is dropped.
@@ -490,6 +494,7 @@ by what it returns. `rateLimit.cost` in each response gives the real figure.
 | `ProwlSearch`, page of 25 | 1 + 25 × 8 connections (labels, latestReviews, reviewRequests, reviewThreads, comments, commits, contexts, stack entries) = 201 | about 2 |
 | `ProwlMergeState`, 10 ids | 1 (no connection) | 1 |
 | `ProwlNodes`, 100 ids | 1 + 100 (timelineItems) = 101 | 1 |
+| `ProwlStackHeads`, before a stack merge | 1 (no connection) | 1 |
 | `ProwlPullRequestDetail`, one page, on expand | 1 + 6 (latestReviews, reviewRequests, firstCommit, commits, contexts, deployments) = 7 | 1 |
 | `ProwlReviewThreads`, one page, on demand | 1 + 1 + 100 (latest comments) + 100 (opening comment) = 202 | about 2 |
 | `ProwlPullRequestText`, on demand | 1 + 4 (comments, reviews, commits, contexts) + 50 (annotations) = 55 | 1 |

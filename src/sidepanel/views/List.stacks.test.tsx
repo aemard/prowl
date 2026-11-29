@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/pre
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import type { PullRequest } from '../../lib/model';
+import { stubStackMergeFetch } from '../../test/githubFetch';
 import { buildAuth, buildDetail, buildSnapshotOf } from '../../test/panel';
 import { toasts } from '../components/ui/Toast';
 import { detailKey, details } from '../state/prDetail';
@@ -71,8 +72,7 @@ describe('GitHub stacks in the list', () => {
   });
 
   it('merges the ready bottom of the stack through GitHub, after a confirmation', async () => {
-    const fetch = vi.fn(async () => jsonResponse({ status: 'merged' }));
-    vi.stubGlobal('fetch', fetch);
+    const { merges } = stubStackMergeFetch(() => jsonResponse({ status: 'merged' }));
     // The top's detail, as read for the dialog: no merge queue on main.
     const top = member(2, ready);
     details.value = { [top.id]: { key: detailKey(top), loading: false, detail: buildDetail() } };
@@ -87,7 +87,7 @@ describe('GitHub stacks in the list', () => {
     expect(dialog.textContent).toContain('The 2 above stay open');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Merge 2 pull requests' }));
     await waitFor(() => expect(toasts.value.at(-1)?.message).toBe('Merged acme/widgets#12'));
-    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    const [url, init] = merges()[0] as [string, RequestInit];
     expect(url).toMatch(/\/repos\/acme\/widgets\/pulls\/12\/merge-async$/);
     expect(JSON.parse(String(init.body))).toMatchObject({ merge_action: 'direct_merge' });
   });

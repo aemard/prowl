@@ -99,7 +99,8 @@ const STACK_OUTCOMES = {
 } as const;
 
 /**
- * Sends `verb` for `target`, pinned to the head the user saw, and resolves to the toast's verb.
+ * Sends `verb` for `target`, pinned to the head the user saw (a stack's every listed head), and
+ * resolves to the toast's verb.
  * A stack merges through GitHub's asynchronous merge API (the GraphQL mutations refuse stacked
  * PRs); `title` is the commit title the user wrote, GitHub's own when undefined.
  */
@@ -112,7 +113,7 @@ export async function sendMerge(
 ): Promise<string> {
   if (stack) {
     const queue = verb === 'enqueue';
-    return t(STACK_OUTCOMES[await mergeStackUpTo(client, pr, { method, queue })]);
+    return t(STACK_OUTCOMES[await mergeStackUpTo(client, pr, stack.members, { method, queue })]);
   }
   if (verb === 'merge') {
     await mergePullRequest(client, pr.id, { method, headSha: pr.headSha, title });

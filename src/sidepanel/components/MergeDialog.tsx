@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'preact/hooks';
+import { StackChangedError } from '../../lib/github/stackMerge';
 import { formatNumber, t } from '../../lib/i18n';
 import { isReadyToMerge } from '../../lib/mergeEligibility';
 import type { MergeMethod, PullRequest } from '../../lib/model';
@@ -36,7 +37,8 @@ const METHODS: Record<MergeMethod, string> = {
 };
 
 /** The heads the dialog lists, to tell whether one moved since it opened. */
-const heads = (members: PullRequest[]) => members.map((pr) => `${pr.id}@${pr.headSha}`).join(' ');
+const heads = (members: Pick<PullRequest, 'id' | 'headSha'>[]) =>
+  members.map((pr) => `${pr.id}@${pr.headSha}`).join(' ');
 
 export interface MergeDialogProps {
   target: MergeTarget;
@@ -48,8 +50,10 @@ export interface MergeDialogProps {
  * The dialog's state, which a poll does not reset (it reads `mergeDetailOf`). A commit title the
  * user edited belongs to the method it was written for: switching the method shows that method's
  * own title (GitHub's, or the user's earlier edit of it), and switching back restores the edit.
- * GitHub pins only the top's head, so a send refuses once when a listed head (or the stack's run)
- * changed since the dialog opened, and asks to confirm the list again.
+ * GitHub pins only the top's head: a send refuses once when a listed head (or the stack's run)
+ * changed in the snapshot since the dialog opened, and asks to confirm the list again; so does
+ * `mergeStackUpTo` when GitHub has a head the snapshot does not, and the dialog then expects the
+ * heads GitHub reported, so the poll that brings them in does not refuse the next send again.
  */
 function useMergeDialog({ target, placement, onClose }: MergeDialogProps) {
   const { pr, stack } = target;
@@ -77,7 +81,12 @@ function useMergeDialog({ target, placement, onClose }: MergeDialogProps) {
       pr,
       plan.name(verb),
       '',
-      (client) => sendMerge(client, target, verb, method, edited[method]),
+      (client) =>
+        sendMerge(client, target, verb, method, edited[method]).catch((error: unknown) => {
+          if (error instanceof StackChangedError)
+            setSeen(heads(members.map(({ id }) => ({ id, headSha: error.heads[id] ?? '' }))));
+          throw error;
+        }),
       setError,
     );
     // A refusal often means the copy is stale (the head moved): ask for a fresh one.

@@ -31,8 +31,8 @@ appending a newer one.
 - Panel unit tests: build stored values with `src/test/panel.ts` (`buildAuth`, `buildSnapshot`,
   `buildSnapshotOf({ sectionId: prs })`, `buildPullRequest`, `buildDetail`), seed storage,
   `await hydrateStore()` inside `act`, and reset module signals (`auth.value`, `location.hash`,
-  `expandedIds`, `details`) in `afterEach`. Stub detail reads with `stubDetailFetch`
-  (`src/test/githubFetch.ts`).
+  `expandedIds`, `details`) in `afterEach`. Stub detail reads with `stubDetailFetch`, a stack
+  merge with `stubStackMergeFetch` (both `src/test/githubFetch.ts`).
 - Preact tests: wrap `dispatchEvent` and fake-timer advances in `act()`. happy-dom has
   `dialog.showModal()` but no Esc: dispatch `new Event('cancel', { cancelable: true })`.
 - GitHub-shaped builders live in `tests/fixtures/` (`github.ts`: `prNode`, `searchResponse`,
@@ -67,7 +67,8 @@ appending a newer one.
   while `carriedMergeFacts` (`fetchMergeState.ts`) says the change cannot move GitHub's verdict.
 - Writes: `reviewActions.ts`, `mergeActions.ts`, `maintenanceActions.ts`, `threads.ts`,
   `stackMerge.ts` (the table is in architecture.md, Actions). A stack merges through
-  `mergeStackUpTo` (REST `merge-async`), never `mergePullRequest`.
+  `mergeStackUpTo` (REST `merge-async`), never `mergePullRequest`; pass it the listed run, whose
+  heads it confirms on GitHub first (`StackChangedError` carries GitHub's heads).
 
 ## Service worker (`src/background/`)
 

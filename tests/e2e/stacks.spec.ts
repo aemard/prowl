@@ -93,4 +93,7 @@ test('a GitHub stack is one item: counts, members on a rail, and Merge for the r
   await dialog.getByRole('button', { name: 'Merge 3 pull requests' }).click();
   await expect(panel.getByText('Merged acme/web#2472')).toBeVisible();
   expect(merged).toMatchObject({ merge_action: 'direct_merge' });
+  // Every listed head was confirmed on GitHub first: the API pins only the top's.
+  const heads = github.requests.find((r) => r.operationName === 'ProwlStackHeads');
+  expect(heads?.body).toMatchObject({ variables: { ids: [1, 2, 3].map((n) => member(n).id) } });
 });

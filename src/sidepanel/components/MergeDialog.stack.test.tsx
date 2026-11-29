@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/pre
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import type { PullRequest, PullRequestDetail } from '../../lib/model';
+import { stubStackMergeFetch } from '../../test/githubFetch';
 import { buildAuth, buildDetail, buildPullRequest } from '../../test/panel';
 import { pendingActions } from '../state/prActions';
 import { detailKey, details } from '../state/prDetail';
@@ -48,13 +49,11 @@ function open(members: PullRequest[], size = 3) {
   };
 }
 
-function stubMerge(answer: () => Response) {
-  const fetch = vi.fn(async (_url: string, _init: RequestInit) => answer());
-  vi.stubGlobal('fetch', fetch);
-  return fetch;
-}
-const body = (fetch: ReturnType<typeof stubMerge>) =>
-  JSON.parse(String(fetch.mock.calls.at(-1)?.[1].body));
+/** Heads GitHub reports (`ProwlStackHeads`) where they differ from the built ones. */
+const onGitHub: Record<string, string> = {};
+const stubMerge = (answer: () => Response) => stubStackMergeFetch(answer, onGitHub);
+const body = ({ merges }: ReturnType<typeof stubMerge>) =>
+  JSON.parse(String(merges().at(-1)?.[1].body));
 
 describe('MergeDialog for a stack', () => {
   beforeEach(() => {
@@ -65,6 +64,7 @@ describe('MergeDialog for a stack', () => {
     pendingActions.value = {};
     details.value = {};
     auth.value = undefined;
+    for (const id of Object.keys(onGitHub)) delete onGitHub[id];
     onClose.mockReset();
     vi.unstubAllGlobals();
   });
@@ -151,13 +151,34 @@ describe('MergeDialog for a stack', () => {
     withDetail(members[1] as PullRequest);
     const view = open(members);
     view.rerender([member(1, { headSha: 'pushed' }), members[1] as PullRequest]);
+    onGitHub[member(1).id] = 'pushed';
     const confirm = () =>
       within(view.dialog()).getByRole('button', { name: 'Merge 2 pull requests' });
     fireEvent.click(confirm());
     expect(within(view.dialog()).getByRole('alert').textContent).toContain('The stack changed');
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch.fetch).not.toHaveBeenCalled();
     fireEvent.click(confirm());
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(body(fetch)).toMatchObject({ sha: member(2).headSha });
+  });
+
+  it('refuses when GitHub has a lower head the list has not, then merges once the poll shows it', async () => {
+    const fetch = stubMerge(() => jsonResponse({ status: 'merged' }));
+    const members = [member(1), member(2)];
+    withDetail(members[1] as PullRequest);
+    onGitHub[member(1).id] = 'pushed';
+    const view = open(members);
+    const confirm = () =>
+      within(view.dialog()).getByRole('button', { name: 'Merge 2 pull requests' });
+    fireEvent.click(confirm());
+    await waitFor(() =>
+      expect(within(view.dialog()).getByRole('alert').textContent).toContain('The stack changed'),
+    );
+    expect(fetch.merges()).toEqual([]);
+    // The poll the refusal asked for brings the new head in: no second refusal.
+    view.rerender([member(1, { headSha: 'pushed' }), members[1] as PullRequest]);
+    fireEvent.click(confirm());
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(fetch.merges()).toHaveLength(1);
   });
 });
