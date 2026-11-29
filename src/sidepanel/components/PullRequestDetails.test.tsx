@@ -118,7 +118,9 @@ describe('PullRequestDetails', () => {
     expect(screen.getByRole('link', { name: 'View changes on GitHub' }).getAttribute('href')).toBe(
       'https://github.com/acme/widgets/pull/1/files',
     );
-    expect(screen.getByText('ci/jenkins').getAttribute('href')).toBeNull();
+    // Off GitHub: inert text, like a deployment's URL, not a link that opens nothing.
+    expect(screen.queryByRole('link', { name: 'ci/jenkins' })).toBeNull();
+    expect(screen.getByText('ci/jenkins').closest('a')).toBeNull();
     expect(screen.getByText('nolink').closest('a')).toBeNull();
 
     expect(fireEvent.click(link)).toBe(false);
