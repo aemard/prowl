@@ -1852,14 +1852,9 @@
       }
     }
   },
-  "notReadyReasons": {
-    "message": "Not ready: $P1$.",
-    "description": "Extension text: Not ready: $1.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "notReady": {
+    "message": "Not ready:",
+    "description": "Merge dialog: heading of the list of what still blocks the merge."
   },
   "andMore": {
     "message": " and $P1$ more",

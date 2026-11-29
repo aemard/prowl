@@ -25,6 +25,12 @@ import {
 import { toasts } from './ui/Toast';
 
 beforeEach(setupMergeTest);
+
+/** The dialog's "Not ready:" list, line by line. */
+const blockers = () =>
+  within(within(dialog()).getByRole('list', { name: 'Not ready:' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent);
 afterEach(resetMergeTest);
 
 describe('when the button shows', () => {
@@ -41,7 +47,7 @@ describe('when the button shows', () => {
     expect(dialog().textContent).toContain(
       'You can bypass the branch rules for this pull request.',
     );
-    expect(within(dialog()).getByText(/Not ready: blocked by branch rules/)).toBeTruthy();
+    expect(blockers()).toEqual(['Blocked by branch rules']);
     expect(within(dialog()).getByRole('button', { name: 'Enable auto-merge' })).toBeTruthy();
   });
 
@@ -108,19 +114,17 @@ describe('the confirmation', () => {
           submittedAt: pr.updatedAt,
         },
       ],
-      mergeable: 'conflicting',
-      mergeStateStatus: 'dirty',
+      mergeStateStatus: 'behind',
     });
     fireEvent.click(opener());
-    expect(dialog().textContent).toContain(
-      'Not ready: changes requested by alice; conflicts with release.',
-    );
+    // Each line as the card words it, so no locale's casing or punctuation is rewritten.
+    expect(blockers()).toEqual(['Changes requested by alice', 'Behind release']);
   });
 
   it('says nothing more when the pull request is ready to merge', () => {
     show({ mergeStateStatus: 'clean', mergeable: 'mergeable' });
     fireEvent.click(opener());
-    expect(dialog().textContent).not.toContain('Not ready');
+    expect(within(dialog()).queryByRole('list', { name: 'Not ready:' })).toBeNull();
   });
 
   it('lists only the methods the repository allows, starting on its default', () => {

@@ -1496,13 +1496,8 @@
       }
     }
   },
-  "notReadyReasons": {
-    "message": "尚未就緒：$P1$。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "notReady": {
+    "message": "尚未就緒："
   },
   "andMore": {
     "message": "，另有 $P1$ 項",

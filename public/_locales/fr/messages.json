@@ -1496,13 +1496,8 @@
       }
     }
   },
-  "notReadyReasons": {
-    "message": "Pas prête : $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "notReady": {
+    "message": "Pas prête :"
   },
   "andMore": {
     "message": " et $P1$ de plus",

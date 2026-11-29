@@ -112,7 +112,8 @@ appending a newer one.
 
 - Signals in `store.ts` (`settings`, `auth`, `snapshot`, `pollState`, `prLocal`); `route` /
   `navigate()` in `router.ts`; `sendToBackground()` in `background.ts`; URLs open only through
-  `openGitHubUrl()` (`src/sidepanel/openUrl.ts`).
+  `openGitHubUrl()` (`src/sidepanel/openUrl.ts`). Render links with `components/GitHubLink`
+  (views too): a URL off `env.webUrl` comes out as plain text, never a dead `<a>`.
 - Panel reads of GitHub (detail, conversations, AI text) take `readClient(token)`
   (`readClient.ts`), which refuses during a rate-limit wait; writes use `createGitHubClient`.
 - A component re-renders only when the signals it reads or its props change: call `useNow(ms)`
@@ -186,7 +187,8 @@ appending a newer one.
 - Merging: one model in `components/mergeTarget.ts` (`MergeTarget`, `mergeVerbs` = the readiness
   rules, `mergePlan`, `sendMerge`) and one `MergeDialog`; controls read `mergeDetailOf`
   (`state/loadDetail.ts`), never `detailOf`, so a poll does not close the dialog. Unit tests use
-  `show()` from `MergeAction.test-support.tsx`.
+  `show()` from `MergeAction.test-support.tsx`. The dialog lists `mergeReadiness` lines as they
+  are; never re-case or re-join translated text (German nouns, CJK punctuation).
 - To make a merged PR leave the list in E2E, drop it from the `ProwlSearch` answer and answer
   `ProwlNodes` with `closedNode(id)`.
 - Shortcuts: one case in `shortcutFor` (`state/shortcuts.ts`), one row in `SHORTCUTS` and its

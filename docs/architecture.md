@@ -588,7 +588,8 @@ echo. The synced copy also carries the legacy hiding keys, off, for older Prowl 
   buttons nor closes an open dialog.
 - Merging has one model (`components/mergeTarget.ts`: `MergeTarget`, `mergeVerbs`, `mergePlan`,
   `sendMerge`) and one `MergeDialog`, for a lone PR and a stack's ready run alike. "Merge without
-  waiting" needs `viewerCanMergeAsAdmin` and is never offered on a merge-queue branch.
+  waiting" needs `viewerCanMergeAsAdmin` and a mergeable branch (no bypass merges conflicts), and
+  is never offered on a merge-queue branch.
 - Unseen: cards 60% visible for 1.5 s send `markSeen`; the worker drops versions superseded since.
 - `StatusBanner` (`describeStatus`, `StatusBannerModel.ts`, pure) shows at most one banner from
   `pollState`, the snapshot age and token expiry, and never hides the list.

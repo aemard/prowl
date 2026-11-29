@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useId, useState } from 'preact/hooks';
 import { formatNumber, t } from '../../lib/i18n';
 import { isReadyToMerge } from '../../lib/mergeEligibility';
 import type { MergeMethod, PullRequest } from '../../lib/model';
@@ -152,12 +152,11 @@ const base = (pr: PullRequest) => pr.stack?.base ?? pr.baseRefName;
 function LoneSummary({ pr, state }: { pr: PullRequest; state: MergeDialogState }) {
   const { detail, plan } = state;
   const ready = isReadyToMerge(pr);
+  const heading = useId();
+  // The readiness lines as the card shows them: translated whole, never re-cased or re-joined.
   const blockers = ready
     ? []
-    : mergeReadiness(pr, detail)
-        .filter(({ tone }) => tone !== 'neutral' && tone !== 'success')
-        .map(({ text }) => text.replace(/^Blocked: /, ''))
-        .map((text) => text.charAt(0).toLowerCase() + text.slice(1));
+    : mergeReadiness(pr, detail).filter(({ tone }) => tone !== 'neutral' && tone !== 'success');
   return (
     <>
       {plan.verbs.includes('merge') && !ready && (
@@ -165,10 +164,17 @@ function LoneSummary({ pr, state }: { pr: PullRequest; state: MergeDialogState }
       )}
       <p class="merge-dialog__pr">{pr.title}</p>
       {blockers.length > 0 && (
-        <p class="merge-dialog__blockers">
+        <div class="merge-dialog__blockers">
           <AlertIcon size={12} />
-          <span>{t('notReadyReasons', blockers.join('; '))}</span>
-        </p>
+          <div>
+            <p id={heading}>{t('notReady')}</p>
+            <ul aria-labelledby={heading}>
+              {blockers.map(({ text }) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
     </>
   );

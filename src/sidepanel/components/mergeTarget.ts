@@ -33,7 +33,8 @@ const known = (pr: PullRequest) =>
 /**
  * What a lone PR's control may offer, so it never contradicts the blockers listed above it:
  * Merge when GitHub's verdict is ready, or ("Merge without waiting") when the viewer can bypass
- * the rules (`viewerCanMergeAsAdmin`); auto-merge while it is not ready, when the repository and
+ * the rules (`viewerCanMergeAsAdmin`) and the branch merges at all (no bypass merges conflicts;
+ * drafts and closed PRs never reach here); auto-merge while it is not ready, when the repository and
  * the viewer allow it. On a merge-queue branch (`queue`) Merge is "Add to merge queue", only when
  * ready (the queue is no way around the rules), and auto-merge is GitHub's "Merge when ready".
  * GitHub still has the last word: a refusal shows its reason in the dialog.
@@ -44,8 +45,8 @@ export function mergeVerbs(pr: PullRequest, placement: MergePlacement, queue: bo
   if (!known(pr)) return verbs;
   const autoMerge = pr.autoMergeAllowed && !pr.autoMerge && pr.viewerCanEnableAutoMerge === true;
   if (placement !== 'merge' && !ready && autoMerge) verbs.push('auto');
-  if (placement !== 'auto' && (ready || (!queue && pr.viewerCanMergeAsAdmin === true)))
-    verbs.push(queue ? 'enqueue' : 'merge');
+  const bypass = !queue && pr.viewerCanMergeAsAdmin === true && pr.mergeable === 'mergeable';
+  if (placement !== 'auto' && (ready || bypass)) verbs.push(queue ? 'enqueue' : 'merge');
   return verbs;
 }
 

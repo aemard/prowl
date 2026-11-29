@@ -1,38 +1,18 @@
-import type { ComponentChildren } from 'preact';
 import { useId, useRef, useState } from 'preact/hooks';
 import { env } from '../../lib/env';
 import { AUTH_DOCS_URL } from '../../lib/github/auth/deviceFlow';
 import { signInErrorMessage, TOKEN_URLS, validatePat } from '../../lib/github/auth/pat';
 import { t } from '../../lib/i18n';
+import { GitHubLink } from '../components/GitHubLink';
 import { LinkExternalIcon } from '../components/icons';
 import { Message } from '../components/Message';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { TextField } from '../components/ui/TextField';
-import { openGitHubUrl } from '../openUrl';
 import { completeSignIn } from '../state/session';
 import { DeviceFlow } from './DeviceFlow';
 import './Onboarding.css';
-
-/** A link to a GitHub page; opens through the allowlisted helper, not in the panel itself. */
-function GitHubLink({ href, children }: { href: string; children: ComponentChildren }) {
-  return (
-    <a
-      class="onboarding__link"
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      onClick={(event) => {
-        event.preventDefault();
-        void openGitHubUrl(href);
-      }}
-    >
-      {children}
-      <LinkExternalIcon size={12} />
-    </a>
-  );
-}
 
 /** Keep token validation and error focus together across disclosure changes. */
 function useTokenForm() {
@@ -90,7 +70,10 @@ export function OnboardingView() {
       ) : (
         <p class="onboarding__unavailable">
           {t('signingInFromTheBrowserIsNotAvailableIn')}{' '}
-          <GitHubLink href={AUTH_DOCS_URL}>{t('howToSignInWithAToken')}</GitHubLink>
+          <GitHubLink class="onboarding__link" href={AUTH_DOCS_URL}>
+            {t('howToSignInWithAToken')}
+            <LinkExternalIcon size={12} />
+          </GitHubLink>
         </p>
       )}
 
@@ -121,7 +104,10 @@ export function OnboardingView() {
             <p>
               <Message id="classicTokenHelp" values={[<code>repo</code>, <code>read:org</code>]} />
             </p>
-            <GitHubLink href={TOKEN_URLS.classic}>{t('createAClassicToken')}</GitHubLink>
+            <GitHubLink class="onboarding__link" href={TOKEN_URLS.classic}>
+              {t('createAClassicToken')}
+              <LinkExternalIcon size={12} />
+            </GitHubLink>
           </article>
 
           <article class="onboarding__card">
@@ -130,7 +116,10 @@ export function OnboardingView() {
               <Badge tone="attention">{t('limited')}</Badge>
             </header>
             <p>{t('coversOneAccountOrOrganizationAndTheRepositoriesYou')}</p>
-            <GitHubLink href={TOKEN_URLS.fineGrained}>{t('createAFineGrainedToken')}</GitHubLink>
+            <GitHubLink class="onboarding__link" href={TOKEN_URLS.fineGrained}>
+              {t('createAFineGrainedToken')}
+              <LinkExternalIcon size={12} />
+            </GitHubLink>
           </article>
         </section>
       </div>

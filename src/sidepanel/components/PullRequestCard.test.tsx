@@ -219,9 +219,9 @@ describe('PullRequestCard', () => {
   });
 
   it('never links outside GitHub', () => {
-    const link = renderCard({ url: 'https://evil.example/acme/widgets/pull/42' });
-    expect(link.getAttribute('href')).toBeNull();
-    fireEvent.click(link);
+    renderCard({ url: 'https://evil.example/acme/widgets/pull/42' });
+    expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.click(screen.getByText('Fix the flaky test'));
     expect(fakeChrome().__state.createdTabs).toEqual([]);
   });
 

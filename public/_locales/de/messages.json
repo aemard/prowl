@@ -1496,13 +1496,8 @@
       }
     }
   },
-  "notReadyReasons": {
-    "message": "Nicht bereit: $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "notReady": {
+    "message": "Nicht bereit:"
   },
   "andMore": {
     "message": " und $P1$ weitere",
