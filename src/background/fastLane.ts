@@ -4,8 +4,8 @@
  * - a conditional read of the notifications inbox (`checkInbox`), no more often than GitHub's
  *   `X-Poll-Interval` and only on a list at least a minute old (`inboxDue`); a pull request
  *   thread updated since the last check, in a repository the list shows or for a reason a
- *   section searches, asks for an `inbox` poll. Off for tokens that cannot read the inbox (fine-grained ones, or a 403/404) for the
- *   browser session.
+ *   section searches, asks for an `inbox` poll. Off for tokens that cannot read the inbox
+ *   (fine-grained ones, or a 403/404) for the browser session.
  * - while CI runs on one of the viewer's own listed pull requests that changed in the last hour
  *   (`ciWatched`), a `ci` poll every 2 minutes, so a red or green build shows up quickly
  *   (third-party CI never reaches the inbox).
