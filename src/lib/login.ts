@@ -7,7 +7,9 @@ export const sameLogin = (login: string | null | undefined, viewer: string): boo
 
 /**
  * Whether `a` and `b` are one sign-in: the same account, signed in at the same time. Rewriting
- * `auth` for that sign-in (a new object) keeps it; signing in again, or as another login, does not.
+ * `auth` for that sign-in (a new object) keeps it; signing in again, or as another login, does not,
+ * even with the same token, whose scopes may have changed since (`completeSignIn` drops the teams).
+ * Worker writes (`withSignedIn`) and panel loaders share this rule.
  */
 export const sameSignIn = (a: AuthState | undefined, b: AuthState | undefined): boolean =>
   a !== undefined &&

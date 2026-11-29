@@ -290,9 +290,10 @@ the list's sort order like every section; the Your turn section is never searche
   top's head and checks the lower ones, and the stack's open run up to the top, on GitHub just
   before (`ProwlStackHeads`).
 - **No write survives a sign-out.** Every account-dependent worker write runs in
-  `withSignedIn(auth, …)` under `prowl:session`: if the stored token changed, the write is skipped
-  and the poll restarts for the new account or cleans up. Panel loaders publish only while
-  `auth.value` is their session.
+  `withSignedIn(auth, …)` under `prowl:session`: if the stored sign-in is no longer `auth`
+  (`sameSignIn`: login and `createdAt`, so signing in again with the same token counts), the write
+  is skipped and the poll restarts for the new sign-in or cleans up. Panel loaders publish only
+  while `auth.value` is their session, by the same rule.
 - **Absence is not closure.** A PR missing from a bounded search keeps its local choices; only a
   PR `ProwlNodes` confirmed merged or closed loses them. Snoozes still expire by date.
 - **Merge facts never look better than GitHub said.** Unread or unreadable facts are `unknown`,

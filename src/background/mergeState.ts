@@ -6,7 +6,7 @@ import { GitHubError, isPollBudgetFailure } from '../lib/github/errors';
 import { settledMergeFacts } from '../lib/github/fetchMergeState';
 import { MERGE_STATE_QUERY, type MergeStateData } from '../lib/github/queries';
 import { parseRateLimit } from '../lib/github/rateLimit';
-import { sameLogin } from '../lib/login';
+import { sameLogin, sameSignIn } from '../lib/login';
 import { mergeFactsKnown } from '../lib/mergeEligibility';
 import type { AuthState, PollState, Settings, Snapshot } from '../lib/model';
 import { normalizePrLocal } from '../lib/storage/prLocal';
@@ -66,7 +66,8 @@ async function refreshCard(id: string, headSha: string, requestedAuth: AuthState
   state.inFlight = false;
   const now = Date.now();
   if (
-    auth?.token !== requestedAuth.token ||
+    !auth ||
+    !sameSignIn(auth, requestedAuth) ||
     !snapshot ||
     !pr ||
     pr.state !== 'open' ||

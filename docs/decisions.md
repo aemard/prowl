@@ -226,6 +226,7 @@ are not repeated here.
 - 2026-11-29 — A stack merge dialog closes once GitHub accepted the request (`merge-async` pending): Prowl follows it in the background and toasts the outcome; before acceptance it still cannot close and refusals stay in it. Supersedes "cannot close while sending" (2026-11-22) for that case.
 - 2026-11-29 — `ProwlStackHeads` also reads the top's stack entries (still 1 point): the merge is refused unless the open pull requests at or below the top are exactly the confirmed run, in order, since `merge-async` merges them all. A stack GitHub cannot list in full (over 100) is refused.
 - 2026-11-29 — Panel actions and loaders tell sign-ins apart by login and `auth.createdAt` (`sameSignIn`), not by object identity: any rewrite of `auth` for the same account dropped an action's toast and its follow-up poll.
+- 2026-11-29 — Worker writes (`withSignedIn`) and consulted-card reads use `sameSignIn` too, not the token: a sign-in again with the same token (new scopes) let a poll in flight store its old teams over the cleared ones. One rule for one session.
 
 ## Your turn and stacks
 
