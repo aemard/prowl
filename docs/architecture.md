@@ -152,7 +152,7 @@ Web Locks (origin-wide, shared by panel and worker; none is reentrant):
 
 | Lock | Serializes |
 |---|---|
-| `prowl:poll` | Polls, consulted-card reads and the fast lane |
+| `prowl:poll` | Polls (the fast lane's included), consulted-card reads and the fast lane's recording of a 401; its inbox read runs outside |
 | `prowl:session` | Sign-in, sign-out and every account-dependent write (`withSignedIn`); GitHub reads stay outside |
 | `prowl:storage:<key>` | `updateItem` read-modify-write; skips unchanged values |
 | `prowl:badge` | Badge repaints, each reading storage inside the lock |
@@ -296,7 +296,8 @@ is `you`, shown in the list's sort order like every section; the Your turn secti
   the team section), `ProwlMergeState`, `ProwlNodes` (`queries.ts`), `ProwlPullRequestDetail`
   (`detailQuery.ts`), `ProwlReviewThreads` (`threads.ts`), `ProwlPullRequestText`
   (`fetchPullRequestText.ts`), `ProwlFailedSuites` (`maintenanceActions.ts`), `ProwlViewer`
-  (`auth/pat.ts`). Every read ends with `rateLimit { limit remaining resetAt cost }`.
+  (`auth/pat.ts`). Every read but `ProwlFailedSuites` and `ProwlViewer` (one-off: a re-run, a
+  sign-in) ends with `rateLimit { limit remaining resetAt cost }` (`RATE_LIMIT_FIELDS`).
 - GraphQL writes: see [Actions](#actions).
 - REST, where GraphQL has no equivalent: `GET /user` (scopes in `x-oauth-scopes`, token expiry),
   `GET /user/teams` (GraphQL has no "my teams" across organizations), `GET /notifications`
@@ -634,8 +635,10 @@ checks the loaded extensions. A deliberate change edits the lock, `docs/privacy.
 
 - Unit: Vitest + happy-dom + the `chrome` fake (`src/test/chrome.ts`), colocated.
 - Contract: `tests/unit/githubSchema.test.ts` validates every exported GraphQL operation against
-  `tests/fixtures/github-schema.graphql` (`pnpm schema:update`; a weekly workflow checks the live
-  schema). Deprecated fields fail it.
+  `tests/fixtures/github-schema.graphql` (`pnpm schema:update`). Deprecated fields fail it. The
+  weekly `github-schema.yml` runs it against the live schema and, with `PROWL_PINNED_SCHEMA`,
+  compares each selected field's type, passed arguments and enum values with the pinned copy;
+  only that fails the run, a merely stale pin writes a step summary.
 - E2E: `pnpm e2e` builds `dist/` and `dist-e2e/`; Playwright loads `dist-e2e/`, whose URLs point
   at the mock server on `http://127.0.0.1:4010` (`PROWL_E2E_PORT`). Only `permissions.spec.ts`
   loads `dist/`. Every screen gets an axe check; only `pnpm screenshots` writes
