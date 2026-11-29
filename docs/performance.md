@@ -39,9 +39,9 @@ with each chunk's bytes attributed to its sources.
 
 | Budget | Used | Headroom |
 |---|---|---|
-| Panel startup JS | 55.3 KB | 4.7 KB |
+| Panel startup JS | 55.1 KB | 4.9 KB |
 | Panel CSS | 7.5 KB | 4.5 KB |
-| Service worker JS | 34.3 KB | 1.7 KB |
+| Service worker JS | 34.5 KB | 1.5 KB |
 
 Moving sign-in out of the startup chunk saved 3.1 KB of panel JS; the regrouped shared chunks
 cost the worker 0.3 KB and the CSS 0.3 KB of per-file gzip overhead. The startup chunk holds
@@ -56,7 +56,13 @@ the fallback for every other language). If a feature needs room, move these out 
    lazy components that draw them.
 
 The worker cannot load lazily (no `import()` in MV3 workers): room there only comes from
-shrinking what it imports.
+shrinking what it imports. Measured 2026-11-29, every module it bundles is one it runs; the one
+large piece it barely needs is the bundled English catalog (11.8 KB of 34.5): in automatic mode
+`t` reads `chrome.i18n`, and an explicit language fetches its packaged catalog. The plan when
+the worker needs room: build it in its own Vite pass (no chunk shared with the panel) whose
+`i18n` fetches `_locales/en/messages.json` like the other languages inside `setLanguage`, which
+every worker path awaits before `t`; about 11 KB. Not done yet: a second build pass, and every
+worker `t` must then follow `setLanguage`.
 
 ## Measuring
 
