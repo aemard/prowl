@@ -212,7 +212,8 @@ export class SearchContext {
   };
   /**
    * A search cut short (or refused) cannot tell which PRs left the section: keeps the cached
-   * members up to `maxPerSection`, never over a copy this poll loaded.
+   * members up to `maxPerSection`, with the teams asked of them, never over a copy this poll
+   * loaded.
    */
   preserve = (section: Section) => {
     const members = new Set(this.result.sections[section.id]);
@@ -223,7 +224,10 @@ export class SearchContext {
       if (section.kind === 'team_review_requested' && this.excludedPrs.has(pr.id)) continue;
       if (members.size >= this.settings.maxPerSection) break;
       members.add(pr.id);
-      this.result.pullRequests[pr.id] ??= pr;
+      if (this.result.pullRequests[pr.id]) continue;
+      this.result.pullRequests[pr.id] = pr;
+      const teams = this.previous?.teamRequests?.[pr.id];
+      if (teams) this.result.teamRequests[pr.id] = teams;
     }
     if (members.size) this.result.sections[section.id] = [...members];
   };

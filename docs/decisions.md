@@ -246,6 +246,7 @@ are not repeated here.
 - 2026-10-07 — Discovery runs in the poll when due (none, over 24 h, failed over 1 h ago, or asked); a 403/404 is `missing_scope` or its kind and fails only the team section; the list is written with the snapshot.
 - 2026-10-07 — "Review requested" searches direct requests only (`user-review-requested:@me`); team requests are their own preset, inheriting the old section's state.
 - 2026-11-09 — Team reviews is one `team-review-requested-user:@me` search, filtered by discovered membership (parents included) and `unfollowedTeams`, discovery bounded with an `incomplete` mark. Supersedes one search per team and its 10-team cap (2026-10-07).
+- 2026-11-29 — A section's cached members kept after a failed or cut search (`preserve`) keep their `teamRequests`: after a team search timed out they lost the team chip and read as waiting on the author.
 
 ## Auth and privacy
 

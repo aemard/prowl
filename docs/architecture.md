@@ -388,7 +388,7 @@ GitHub refuses one it cannot take.
   its section only (`sectionErrors`); the poll fails when every search did. Token, quota and
   network failures throw.
 - A failed page, a stuck cursor or a refused search keeps the pages read plus the section's
-  cached members (`preserve`), marked `stale`. Unreadable nodes (SAML) keep nothing; the notice
+  cached members with their team requests (`preserve`), marked `stale`. Unreadable nodes (SAML) keep nothing; the notice
   says why. A null node in `ProwlNodes` (deleted PR) is skipped.
 - A partial `ProwlMergeState` batch doubts only the nodes its errors name (`path`
   `nodes.<i>…`): their facts turn unknown and stay due, a hole keeps its baseline, batch-mates

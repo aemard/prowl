@@ -213,10 +213,16 @@ describe('team search', () => {
     const result = await fetchPullRequests(
       client,
       opts(),
-      { pullRequests: { [pr.id]: mapped(pr) }, sections: { team_review_requested: [pr.id] } },
+      {
+        pullRequests: { [pr.id]: mapped(pr) },
+        sections: { team_review_requested: [pr.id] },
+        teamRequests: { [pr.id]: ['acme/off'] },
+      },
       { teams: [], error: { kind: 'server', message: 'Discovery failed' } },
     );
     expect(result.sections.team_review_requested).toEqual([pr.id]);
+    // Still the team's review: the chip and whose turn need the teams asked.
+    expect(result.teamRequests).toEqual({ [pr.id]: ['acme/off'] });
     expect(result.sectionErrors.team_review_requested).toContain('No access');
     expect(result.sectionCoverage?.team_review_requested?.stale).toBe(true);
   });
