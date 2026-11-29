@@ -28,7 +28,7 @@ describe('completeSignIn', () => {
     ['another account', 'hubot', false],
     ['the same account in other case', 'OctoCat', true],
   ])(
-    'signing in as %s forgets or keeps the list, poll state and held digest',
+    'signing in as %s forgets or keeps the list, poll state and notifications',
     async (_, login, kept) => {
       const held = [{ heldAt: '2026-10-06T11:00:00.000Z', event: { id: 'PR_1:approved:R' } }];
       await chrome.storage.local.set({
@@ -36,12 +36,24 @@ describe('completeSignIn', () => {
         pollState: buildPollState(),
         quietHeld: held,
       });
+      await chrome.storage.session.set({ notified: { 'PR_1:approved:R': 'https://github.com' } });
+      await chrome.notifications.create('PR_1:approved:R', {
+        type: 'basic',
+        iconUrl: 'icon.png',
+        title: 'Approved',
+        message: 'acme/widgets#1',
+      });
 
       await completeSignIn(buildAuth(login));
 
       const stored = await chrome.storage.local.get(['snapshot', 'pollState', 'quietHeld']);
       expect(Object.keys(stored).sort()).toEqual(
         kept ? ['pollState', 'quietHeld', 'snapshot'] : [],
+      );
+      const notified = await chrome.storage.session.get('notified');
+      expect(Object.keys(notified)).toEqual(kept ? ['notified'] : []);
+      expect(Object.keys(await chrome.notifications.getAll())).toEqual(
+        kept ? ['PR_1:approved:R'] : [],
       );
     },
   );

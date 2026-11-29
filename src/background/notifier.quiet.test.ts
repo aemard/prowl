@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { prEvent } from '../../tests/fixtures/events';
 import { emptyPrLocal, mute } from '../lib/storage/prLocal';
+import { forgetNotifications } from '../lib/storage/session';
 import { defaultSettings } from '../lib/storage/settings';
 import { getItem } from '../lib/storage/storage';
 import { fakeChrome } from '../test/chrome';
-import { forgetNotified, notifyEvents } from './notifier';
+import { notifyEvents } from './notifier';
 
 /** Quiet from 22:00 to 07:00, local time. */
 const settings = () => ({
@@ -50,7 +51,7 @@ describe('quiet-hours digest', () => {
 
     at('23:00');
     await notifyEvents([prEvent({ number: 4 })], settings(), emptyPrLocal());
-    await forgetNotified();
+    await forgetNotifications();
     at('08:00');
     await notifyEvents([], settings(), emptyPrLocal());
     expect(shown().size).toBe(0);

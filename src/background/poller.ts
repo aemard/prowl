@@ -10,7 +10,7 @@ import {
   pruneExpired,
   updatePrLocal,
 } from '../lib/storage/prLocal';
-import { SESSION_LOCK, withSignedIn } from '../lib/storage/session';
+import { forgetNotifications, SESSION_LOCK, withSignedIn } from '../lib/storage/session';
 import { normalizeSettings } from '../lib/storage/settings';
 import {
   getItem,
@@ -24,7 +24,6 @@ import { lowBudgetUntil } from '../lib/time/backoff';
 import { isExplicit, isTrailing, pollVerdict } from '../lib/time/cadence';
 import { clearBadge } from './badge';
 import { clearMergePriority, mergePriority } from './mergeState';
-import { forgetNotified } from './notifier';
 import {
   clearAlarms,
   IDLE,
@@ -53,14 +52,12 @@ export async function clearSignedOut(): Promise<void> {
     if (await getItem('auth')) return;
     await forgetSeenFacts();
     clearMergePriority();
-    const shown = await chrome.notifications.getAll();
     await Promise.all([
       clearAlarms(),
       removeItems('pollState'),
       clearBadge(),
-      forgetNotified(),
+      forgetNotifications(),
       chrome.storage.session.remove(INBOX_STATE),
-      ...Object.keys(shown).map((id) => chrome.notifications.clear(id)),
     ]);
   });
 }

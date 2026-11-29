@@ -87,7 +87,8 @@ appending a newer one.
   repository or a section reason (`author`, `review_requested`, `mention`, `assign`) counts.
 - Alarms are in `pollState.ts` (`scheduleAlarms`, `clearAlarms`): whatever stops polling clears
   both. `clearSignedOut()` clears alarms, pollState, badge, notifications and the `inbox` state;
-  that state is also tagged with `auth.createdAt`, so another sign-in starts afresh.
+  that state is also tagged with `auth.createdAt`, so another sign-in starts afresh. What was
+  notified goes through `forgetNotifications` (`session.ts`), from sign-out and a login change.
 - Pages may send only `panel`, `user` and `change` polls (`messages.ts`); a message resolves when
   handled.
 - Wrap every account-dependent worker write in `withSignedIn(auth, task)`

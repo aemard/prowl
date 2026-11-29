@@ -21,11 +21,11 @@ import {
 } from '../lib/notify/messages';
 import { freshHeld, holdEvents } from '../lib/notify/quietDigest';
 import { snooze, updatePrLocal } from '../lib/storage/prLocal';
+import { NOTIFIED } from '../lib/storage/session';
 import { getItem, removeItems, setItem } from '../lib/storage/storage';
 import { isQuietNow } from '../lib/time/quietHours';
 import { isGitHubUrl } from '../lib/url';
 
-const NOTIFIED = 'notified';
 /** Ids remembered; older ones are forgotten first. */
 const MAX_NOTIFIED = 300;
 /** More events than this in one poll become one summary notification. */
@@ -51,11 +51,6 @@ type Notified = Record<string, string>;
 async function readNotified(): Promise<Notified> {
   const stored = await chrome.storage.session.get<{ [NOTIFIED]?: Notified }>(NOTIFIED);
   return stored[NOTIFIED] ?? {};
-}
-
-/** Forgets what was reported and what waits for the digest (sign-out). */
-export async function forgetNotified(): Promise<void> {
-  await Promise.all([chrome.storage.session.remove(NOTIFIED), removeItems('quietHeld')]);
 }
 
 /** Keeps the events quiet hours silenced (and nothing else would have) for the digest. */

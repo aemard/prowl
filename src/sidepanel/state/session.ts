@@ -4,7 +4,7 @@ import { t } from '../../lib/i18n';
 import { sameLogin } from '../../lib/login';
 import { type AuthState, STORAGE_KEYS } from '../../lib/model';
 import { forgetSeenFacts } from '../../lib/storage/prLocal';
-import { SESSION_LOCK } from '../../lib/storage/session';
+import { forgetNotifications, SESSION_LOCK } from '../../lib/storage/session';
 import { getItem, removeItems, setItem, withLock } from '../../lib/storage/storage';
 import { showToast } from '../components/ui/Toast';
 import { sendToBackground } from './background';
@@ -20,10 +20,11 @@ export async function completeSignIn(
 ): Promise<void> {
   await withLock(SESSION_LOCK, async () => {
     await forgetSeenFacts();
-    // Never show one account's cached pull requests to another, nor its held digest.
+    // Never show one account's cached pull requests to another, nor its notifications.
     const cached = await getItem(STORAGE_KEYS.snapshot);
     if (cached && !sameLogin(cached.viewer.login, auth.viewer.login)) {
-      await removeItems(STORAGE_KEYS.snapshot, STORAGE_KEYS.pollState, STORAGE_KEYS.quietHeld);
+      await removeItems(STORAGE_KEYS.snapshot, STORAGE_KEYS.pollState);
+      await forgetNotifications();
     }
     const context = await getItem('panelState');
     if (context && !sameLogin(context.login, auth.viewer.login)) await removeItems('panelState');

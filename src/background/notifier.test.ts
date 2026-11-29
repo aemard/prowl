@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { prEvent } from '../../tests/fixtures/events';
 import type { PrLocalState } from '../lib/model';
 import { emptyPrLocal, mute } from '../lib/storage/prLocal';
+import { forgetNotifications } from '../lib/storage/session';
 import { defaultSettings } from '../lib/storage/settings';
 import { fakeChrome } from '../test/chrome';
 import {
-  forgetNotified,
   notifyEvents,
   onNotificationButtonClicked,
   onNotificationClicked,
@@ -198,10 +198,10 @@ describe('onNotificationClicked', () => {
   });
 });
 
-describe('forgetNotified', () => {
+describe('forgetNotifications', () => {
   it('forgets what was reported', async () => {
     await notify(prEvent());
-    await forgetNotified();
+    await forgetNotifications();
     expect(await stored()).toBeUndefined();
   });
 });
