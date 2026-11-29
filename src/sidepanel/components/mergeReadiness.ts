@@ -6,7 +6,7 @@
  */
 
 import { countMessage, t } from '../../lib/i18n';
-import { isReadyToMerge } from '../../lib/mergeEligibility';
+import { isReadyToMerge, mergeFactsKnown } from '../../lib/mergeEligibility';
 import type { PullRequest, PullRequestDetail } from '../../lib/model';
 import type { Tone } from './ui/cx';
 
@@ -123,11 +123,7 @@ export function mergeReadiness(
       text: countMessage(pr.unresolvedThreads, 'conversationToResolve', 'conversationsToResolve'),
     });
   }
-  const unknown =
-    pr.mergeable === 'unknown' ||
-    pr.mergeStateStatus === 'unknown' ||
-    pr.reviewDecision === 'unknown';
-  if (unknown) {
+  if (!mergeFactsKnown(pr)) {
     lines.push({
       tone: 'attention',
       text: refreshed ? t('mergeStatusUnknown') : t('checkingMergeStatus'),

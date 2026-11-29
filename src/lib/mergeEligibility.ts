@@ -20,6 +20,27 @@ export function isReadyToMerge(pr: PullRequest): boolean {
   );
 }
 
+type MergeFactFields = Pick<PullRequest, 'mergeable' | 'mergeStateStatus' | 'reviewDecision'>;
+
+/**
+ * GitHub's merge facts of `pr` were read: until then nothing decides on them (whose turn, the
+ * readiness line, the merge offers) and the poll reads them again. The review decision counts:
+ * an unread one could hide a required review.
+ */
+export const mergeFactsKnown = (pr: MergeFactFields): boolean =>
+  pr.mergeable !== 'unknown' &&
+  pr.mergeStateStatus !== 'unknown' &&
+  pr.reviewDecision !== 'unknown';
+
+/**
+ * GitHub is still computing mergeability (after a push, or a base that moved): a read like this
+ * settles nothing, so the facts carried for the head stand. Not the review decision, which
+ * GitHub does not compute later: an unknown one in a read is an answer Prowl cannot read, and
+ * stands as unknown rather than keeping an older decision.
+ */
+export const mergeabilityPending = (pr: Omit<MergeFactFields, 'reviewDecision'>): boolean =>
+  pr.mergeable === 'unknown' || pr.mergeStateStatus === 'unknown';
+
 /**
  * Failing checks hold it back: some check fails and GitHub has not called the failure optional
  * (`unstable`: only checks that are not required fail, the PR may merge). An unread verdict

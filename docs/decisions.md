@@ -228,6 +228,7 @@ are not repeated here.
 - 2026-11-22 — Stack counts and Merge use every member Prowl knows from all sections; its members are its open PRs, and the ready run starts at the lowest open position (20 entries read; longer falls back to 1); merged members show as plain cards.
 - 2026-11-22 — A stacked PR merges only through its stack ("Merge up to here"); the stack dialog decides queue or direct merge and methods from the top's detail, and refuses once when a lower head changed.
 - 2026-11-23 — "Your turn" follows the list's sort like every section, at the maintainer's request (a same-day newest-first order was dropped).
+- 2026-11-29 — One `mergeFactsKnown` (all three facts) decides offers, readiness, turn and re-reads; `mergeabilityPending` leaves out the review decision on purpose: GitHub computes only mergeability later, so an unreadable decision stands as unknown instead of keeping an older one.
 
 ## Teams
 

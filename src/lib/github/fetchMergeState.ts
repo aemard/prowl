@@ -1,4 +1,5 @@
 /** Merge-fact caching, bounded refreshes and progressive publication during a poll. */
+import { mergeabilityPending, mergeFactsKnown } from '../mergeEligibility';
 import type { PrLocalState, PullRequest, Snapshot } from '../model';
 import { jsonEqual } from '../storage/guards';
 import { isSnoozed } from '../storage/prLocal';
@@ -72,9 +73,6 @@ const verdictInputs = (pr: PullRequest) => ({
 export const carriedMergeFacts = (before: PullRequest, pr: PullRequest): MergeFacts =>
   jsonEqual(verdictInputs(before), verdictInputs(pr)) ? mergeFacts(before) : mapMergeState({});
 
-const unsettled = (facts: MergeFacts) =>
-  facts.mergeable === 'unknown' || facts.mergeStateStatus === 'unknown';
-
 /**
  * The merge facts a read of `node` (for the PR's current head) settles, or null while GitHub is
  * still computing them (after the base moved): the facts carried for this head then stand, and
@@ -83,7 +81,7 @@ const unsettled = (facts: MergeFacts) =>
  */
 export function settledMergeFacts(node: Partial<MergeStateNode>): MergeFacts | null {
   const facts = mapMergeState(node);
-  return unsettled(facts) ? null : facts;
+  return mergeabilityPending(facts) ? null : facts;
 }
 
 function staleMergeStates(
@@ -104,8 +102,7 @@ function staleMergeStates(
       readAt !== undefined &&
       now - Date.parse(readAt) <
         (snoozed(pr) ? SNOOZED_MERGE_STATE_MAX_AGE_MS : MERGE_STATE_MAX_AGE_MS) &&
-      !unsettled(before) &&
-      before.reviewDecision !== 'unknown';
+      mergeFactsKnown(before);
     // Preserve the baseline even when this poll has no budget left for its refresh.
     if (before) result.pullRequests[pr.id] = { ...pr, ...carriedMergeFacts(before, pr) };
     if (before && sameSearchFacts(before, pr) && readAt) result.mergeStateAt[pr.id] = readAt;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pr, ready } from './diff/diffSnapshots.test-support';
-import { isReadyToMerge } from './mergeEligibility';
+import { isReadyToMerge, mergeabilityPending, mergeFactsKnown } from './mergeEligibility';
 
 describe('isReadyToMerge', () => {
   it.each(['blocked', 'behind', 'dirty', 'draft', 'unknown'] as const)(
@@ -28,5 +28,21 @@ describe('isReadyToMerge', () => {
     expect(isReadyToMerge(pr(ready()))).toBe(true);
     expect(isReadyToMerge(pr(ready({ state: 'merged' })))).toBe(false);
     expect(isReadyToMerge(pr(ready({ state: 'closed' })))).toBe(false);
+  });
+});
+
+describe('merge facts', () => {
+  it('are known only once all three were read, the review decision included', () => {
+    expect(mergeFactsKnown(pr(ready()))).toBe(true);
+    for (const unread of [{ mergeable: 'unknown' }, { mergeStateStatus: 'unknown' }] as const)
+      expect(mergeFactsKnown(pr(ready(unread)))).toBe(false);
+    expect(mergeFactsKnown(pr(ready({ reviewDecision: 'unknown' })))).toBe(false);
+  });
+
+  it('are pending while GitHub computes mergeability, not over an unreadable review decision', () => {
+    expect(mergeabilityPending(pr(ready({ mergeable: 'unknown' })))).toBe(true);
+    expect(mergeabilityPending(pr(ready({ mergeStateStatus: 'unknown' })))).toBe(true);
+    // Unknown but not pending: a read settles it as unknown instead of keeping an older decision.
+    expect(mergeabilityPending(pr(ready({ reviewDecision: 'unknown' })))).toBe(false);
   });
 });

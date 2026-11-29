@@ -46,7 +46,7 @@ next snapshot replaces.
 | `src/lib/notify/` | `filterEvents`, notification texts (`messages.ts`), the quiet-hours digest (`quietDigest.ts`). Pure. | 80% |
 | `src/lib/badge/` | `computeBadge(snapshot, prLocal, mode, now)` → text, tooltip, danger flag. Pure. | 80% |
 | `src/lib/turn/` | `whoseTurn`, `turnIn`, `yourTurnIds`, `turnSummary`. Pure. | 80% |
-| `src/lib/mergeEligibility.ts` | `isReadyToMerge`, `failingChecksBlock`, `mergesItself`, `awaitsMerge`: the one merge rule, apart so `diff` and `turn` do not import each other. Pure. | 80% |
+| `src/lib/mergeEligibility.ts` | `isReadyToMerge`, `mergeFactsKnown`, `mergeabilityPending`, `failingChecksBlock`, `mergesItself`, `awaitsMerge`: the one merge rule, apart so `diff` and `turn` do not import each other. Pure. | 80% |
 | `src/lib/activity.ts` | `activityKey(pr)`: the facts that count as activity for "unseen". Pure. | 80% |
 | `src/lib/stacks.ts` | `listItems`, `stackMembers`, `stackState`, `stackSummary`. Pure. | 80% |
 | `src/lib/url.ts` | `isGitHubUrl`: the one allowlist for URLs Prowl opens | 80% |
@@ -251,11 +251,11 @@ the `turn` badge and the turn events. The first match wins:
 | | `conflicts` | you |
 | | `feedback`: a non-bot review or issue comment (`lastHumanComment`) newer than the last push and the viewer's latest reply | you |
 | | `in_merge_queue`; ready with auto-merge on: `auto_merge` | none |
-| | ready: `ready_to_merge` with write access, else `waiting_on_merge` | you / them |
+| | ready: `ready_to_merge` with write access, else `waiting_on_merge`, since the latest approval or push | you / them |
 | | reviewed, `behind`, `viewerCanUpdate`: `update_branch` | you |
 | | checks pending: `waiting_on_checks` | them |
 | | reviewed, `blocked`, unresolved threads: `unresolved_threads` (a heuristic; the card names the real blocker) | you |
-| | any merge fact `unknown`: `merge_unknown` (never counted as stuck) | none |
+| | any merge fact `unknown` (`mergeFactsKnown`): `merge_unknown` (never counted as stuck) | none |
 | | otherwise `waiting_on_reviewers` ("stuck" after two days, `STUCK_MS`) | them |
 | someone else's | review asked of the viewer: `review_requested` | you |
 | | the viewer requested changes and a push followed: `re_review` | you |

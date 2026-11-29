@@ -4,7 +4,7 @@
  * card's turn chip, the `turn` badge and the `your_turn` notification all read it.
  */
 import type { MessageKey } from '../i18n';
-import { failingChecksBlock, isReadyToMerge } from '../mergeEligibility';
+import { failingChecksBlock, isReadyToMerge, mergeFactsKnown } from '../mergeEligibility';
 import type { PullRequest, Snapshot, Turn, TurnReason } from '../model';
 
 /** The short words for each reason it is the viewer's move, on cards (the badge counts its own way). */
@@ -62,11 +62,15 @@ function mergeTurn(pr: PullRequest, others: PullRequest['reviews']): Turn {
   if (pr.inMergeQueue) return { owner: 'none', reason: 'in_merge_queue', since: pr.updatedAt };
   if (isReadyToMerge(pr) && pr.autoMerge)
     return { owner: 'none', reason: 'auto_merge', since: pushed };
-  const approved = others.find((r) => r.state === 'approved')?.submittedAt ?? pushed;
+  // Ready since the latest approval (the one that met the requirement), or the push after it.
+  const approved = others
+    .filter((r) => r.state === 'approved')
+    .map((r) => r.submittedAt)
+    .reduce(later, pushed);
   if (isReadyToMerge(pr))
     return pr.viewerCanMerge
-      ? { owner: 'you', reason: 'ready_to_merge', since: later(approved, pushed) }
-      : { owner: 'them', reason: 'waiting_on_merge', since: later(approved, pushed) };
+      ? { owner: 'you', reason: 'ready_to_merge', since: approved }
+      : { owner: 'them', reason: 'waiting_on_merge', since: approved };
   const reviewed = pr.reviewDecision === 'approved' || pr.reviewDecision === 'none';
   // Strict status checks: the base moved on, and only an update lets it merge.
   if (reviewed && pr.mergeStateStatus === 'behind' && pr.viewerCanUpdate)
@@ -78,9 +82,8 @@ function mergeTurn(pr: PullRequest, others: PullRequest['reviews']): Turn {
   // doing; a rule the list does not see (a required check that never reported, signed commits)
   // reads the same. The card's readiness line names the real blocker once the detail loads.
   if (reviewed && pr.mergeStateStatus === 'blocked' && pr.unresolvedThreads > 0)
-    return { owner: 'you', reason: 'unresolved_threads', since: later(approved, pushed) };
-  if ([pr.mergeable, pr.mergeStateStatus, pr.reviewDecision].includes('unknown'))
-    return { owner: 'none', reason: 'merge_unknown', since: pushed };
+    return { owner: 'you', reason: 'unresolved_threads', since: approved };
+  if (!mergeFactsKnown(pr)) return { owner: 'none', reason: 'merge_unknown', since: pushed };
   return { owner: 'them', reason: 'waiting_on_reviewers', since: pushed };
 }
 

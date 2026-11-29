@@ -49,6 +49,16 @@ describe('whoseTurn once your pull request has nothing to fix', () => {
     expect(turn(mine({ ...blocked, reviewDecision: 'review_required' })).owner).toBe('them');
   });
 
+  it('is ready to merge since the latest approval, whichever order GitHub lists them in', () => {
+    const reviews = [review('ada', 'approved', REPLIED), review('bob', 'approved', FEEDBACK)];
+    expect(turn(mine({ ...ready, reviews }))).toMatchObject({
+      reason: 'ready_to_merge',
+      since: REPLIED,
+    });
+    expect(turn(mine({ ...ready, reviews: reviews.toReversed() })).since).toBe(REPLIED);
+    expect(turn(mine({ ...ready, reviews: [] })).since).toBe(PUSHED);
+  });
+
   it('is nobody’s move while GitHub’s merge facts are unknown, and never stuck', () => {
     const unknown = mine({ mergeStateStatus: 'unknown', lastCommitAt: '2026-09-01T10:00:00Z' });
     expect(turn(unknown)).toMatchObject({ owner: 'none', reason: 'merge_unknown' });

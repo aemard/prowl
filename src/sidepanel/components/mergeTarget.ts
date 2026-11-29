@@ -8,7 +8,7 @@ import type { GitHubClient } from '../../lib/github/client';
 import { enqueuePullRequest, mergePullRequest, setAutoMerge } from '../../lib/github/mergeActions';
 import { mergeStackUpTo } from '../../lib/github/stackMerge';
 import { countMessage, type MessageKey, t } from '../../lib/i18n';
-import { isReadyToMerge } from '../../lib/mergeEligibility';
+import { isReadyToMerge, mergeFactsKnown } from '../../lib/mergeEligibility';
 import type { MergeMethod, PullRequest, PullRequestDetail } from '../../lib/model';
 
 export interface MergeTarget {
@@ -24,12 +24,6 @@ export type MergeVerb = 'merge' | 'auto' | 'enqueue';
 /** Where a merge control sits: before the review actions (merge), after them (auto), or both. */
 export type MergePlacement = 'merge' | 'auto' | 'all';
 
-/** Whether GitHub's merge facts of `pr` are verified; unverified, nothing is offered. */
-const known = (pr: PullRequest) =>
-  pr.mergeable !== 'unknown' &&
-  pr.mergeStateStatus !== 'unknown' &&
-  pr.reviewDecision !== 'unknown';
-
 /**
  * What a lone PR's control may offer, so it never contradicts the blockers listed above it:
  * Merge when GitHub's verdict is ready, or ("Merge without waiting") when the viewer can bypass
@@ -42,7 +36,8 @@ const known = (pr: PullRequest) =>
 export function mergeVerbs(pr: PullRequest, placement: MergePlacement, queue: boolean) {
   const ready = isReadyToMerge(pr);
   const verbs: MergeVerb[] = [];
-  if (!known(pr)) return verbs;
+  // Unverified facts offer nothing.
+  if (!mergeFactsKnown(pr)) return verbs;
   const autoMerge = pr.autoMergeAllowed && !pr.autoMerge && pr.viewerCanEnableAutoMerge === true;
   if (placement !== 'merge' && !ready && autoMerge) verbs.push('auto');
   const bypass = !queue && pr.viewerCanMergeAsAdmin === true && pr.mergeable === 'mergeable';

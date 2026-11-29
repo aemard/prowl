@@ -6,6 +6,7 @@ import { GitHubError, isPollBudgetFailure } from '../lib/github/errors';
 import { settledMergeFacts } from '../lib/github/fetchMergeState';
 import { MERGE_STATE_QUERY, type MergeStateData } from '../lib/github/queries';
 import { parseRateLimit } from '../lib/github/rateLimit';
+import { mergeFactsKnown } from '../lib/mergeEligibility';
 import type { AuthState, PollState, Settings, Snapshot } from '../lib/model';
 import { normalizePrLocal } from '../lib/storage/prLocal';
 import { sameLogin, withSignedIn } from '../lib/storage/session';
@@ -75,14 +76,7 @@ async function refreshCard(id: string, headSha: string, requestedAuth: AuthState
   )
     return;
   const readAt = snapshot.mergeStateAt?.[id];
-  if (
-    readAt &&
-    now - Date.parse(readAt) < 60_000 &&
-    pr.mergeable !== 'unknown' &&
-    pr.mergeStateStatus !== 'unknown' &&
-    pr.reviewDecision !== 'unknown'
-  )
-    return;
+  if (readAt && now - Date.parse(readAt) < 60_000 && mergeFactsKnown(pr)) return;
   await readMergeState(auth, id, headSha, state, normalizeSettings(stored.settings), now);
 }
 

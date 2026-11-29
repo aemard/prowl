@@ -159,7 +159,9 @@ appending a newer one.
   (`components/prStatus.ts`); whose turn comes from `whoseTurn` / `turnIn` / `yourTurnIds`
   (`src/lib/turn`), the one rule for section, chips, badge and events. Merge eligibility
   (`isReadyToMerge`, `mergesItself`, `awaitsMerge`) lives in `src/lib/mergeEligibility.ts`, which
-  both `diff` and `turn` import (they must not import each other). "Red CI" is
+  both `diff` and `turn` import (they must not import each other). Ask `mergeFactsKnown` whether
+  facts were read (all three); `mergeabilityPending` (no review decision) only whether a read
+  settles them. "Red CI" is
   `failingChecksBlock` there (an `unstable` verdict means only optional checks fail), and the red
   turn reasons are `RED_TURNS` in `whoseTurn.ts`: never test `checks.state === 'failure'` alone.
 - Feedback reads `lastHumanComment` (latest non-bot of the last 5 comments); `lastComment` stays the
