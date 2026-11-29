@@ -115,8 +115,6 @@ function staleMergeStates(
       now - Date.parse(readAt) <
         (snoozed(pr) ? SNOOZED_MERGE_STATE_MAX_AGE_MS : MERGE_STATE_MAX_AGE_MS) &&
       mergeFactsKnown(before);
-    // Preserve the baseline even when this poll has no budget left for its refresh.
-    if (before) result.pullRequests[pr.id] = { ...pr, ...carriedMergeFacts(before, pr) };
     if (before && sameSearchFacts(before, pr) && readAt) result.mergeStateAt[pr.id] = readAt;
     if (!valid) {
       result.mergeStateDue ??= [];

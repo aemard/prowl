@@ -143,8 +143,6 @@ export function diffSnapshots(
   return [...events.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
 
-const TURN_EVENTS: readonly PrEventType[] = ['review_requested', 'your_turn'];
-
 /**
  * The `events` of a publication that the poll's earlier publications did not give, recorded in
  * `emitted`. Each publication is diffed against the poll's baseline, so a change read early is
@@ -152,7 +150,8 @@ const TURN_EVENTS: readonly PrEventType[] = ['review_requested', 'your_turn'];
  * A PR becomes the viewer's move once per poll, whatever reason its later reads give.
  */
 export function unemitted(events: PrEvent[], emitted: Set<string>): PrEvent[] {
-  const key = ({ id, prId, type }: PrEvent) => (TURN_EVENTS.includes(type) ? `${prId}:turn` : id);
+  const key = ({ id, prId, type }: PrEvent) =>
+    type === 'your_turn' || type === 'review_requested' ? `${prId}:turn` : id;
   const fresh = events.filter((event) => !emitted.has(key(event)));
   for (const event of fresh) emitted.add(key(event));
   return fresh;
