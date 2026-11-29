@@ -11,7 +11,6 @@ import { StatusBanner } from './components/StatusBanner';
 import { ToastRegion } from './components/ui/Toast';
 import { useRefreshOnOpen } from './state/freshness';
 import { type Route, route } from './state/router';
-import { PR_LIMIT_ID, settingsFocus } from './state/settings';
 import { hydrated, settings } from './state/store';
 import { ListView } from './views/List';
 import './App.css';
@@ -56,8 +55,7 @@ function Shell() {
   // screen reader users land on what they just opened.
   useEffect(() => {
     if (firstRender.current) firstRender.current = false;
-    else if (settingsFocus.peek() !== 'pr-limit' && document.activeElement?.id !== PR_LIMIT_ID)
-      mainRef.current?.focus();
+    else mainRef.current?.focus();
   }, [current]);
 
   useShortcuts(current === 'list');

@@ -7,7 +7,7 @@
 import { activityKey } from '../activity';
 import { type PrLocalState, type PullRequest, STORAGE_KEYS } from '../model';
 import { isDateString, isRecord, toMillis } from './guards';
-import { getItem, subscribe, type Unsubscribe, updateItem } from './storage';
+import { getItem, updateItem } from './storage';
 
 export function emptyPrLocal(): PrLocalState {
   return { snoozed: {}, muted: {}, seen: {} };
@@ -176,11 +176,6 @@ export function pruneExpired(
 // ---------------------------------------------------------------------------------------------
 // Storage
 
-/** The stored local PR state, normalized (empty when nothing is stored yet). */
-export async function loadPrLocal(): Promise<PrLocalState> {
-  return normalizePrLocal(await getItem(STORAGE_KEYS.prLocal));
-}
-
 /** Drop observed PR content at a session boundary, retaining the user's local choices. */
 export async function forgetSeenFacts(): Promise<void> {
   if (!(await getItem('prLocal'))?.seenFacts) return;
@@ -198,9 +193,4 @@ export async function updatePrLocal(
   update: (current: PrLocalState) => PrLocalState,
 ): Promise<PrLocalState> {
   return updateItem(STORAGE_KEYS.prLocal, (stored) => update(normalizePrLocal(stored)));
-}
-
-/** Calls `listener` with the normalized state whenever it changes in any context. */
-export function subscribePrLocal(listener: (state: PrLocalState) => void): Unsubscribe {
-  return subscribe(STORAGE_KEYS.prLocal, (value) => listener(normalizePrLocal(value)));
 }

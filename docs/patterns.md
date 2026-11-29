@@ -124,8 +124,7 @@ appending a newer one.
 - A component re-renders only when the signals it reads or its props change: call `useNow(ms)`
   in the component that shows a relative time, and read `Date.now()` there.
 - Settings change only through `saveSettings(patch | updater, { refresh })` (`settings.ts`);
-  pass an updater for arrays and objects so quick edits do not lose each other. Use
-  `changePrLimit()` to focus the limit field across the lazy mount.
+  pass an updater for arrays and objects so quick edits do not lose each other.
 - Account-local list context (selected section, folded groups) goes through `selectSection` /
   `toggleFolded` (`listContext.ts`), read once per account after hydration.
 - Sign-in: `validatePat` (`src/lib/github/auth/pat.ts`) or the device flow

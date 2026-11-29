@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadPrLocal } from '../../lib/storage/prLocal';
+import { normalizePrLocal } from '../../lib/storage/prLocal';
 import { defaultSettings } from '../../lib/storage/settings';
+import { getItem } from '../../lib/storage/storage';
 import { activeSectionId } from '../state/listContext';
 import { settings } from '../state/store';
 import { useShortcuts } from './Shortcuts';
@@ -39,7 +40,7 @@ describe('card shortcuts', () => {
     last.focus();
     fireEvent.keyDown(last, { key: 's' });
     await waitFor(async () => {
-      const { snoozed } = await loadPrLocal();
+      const { snoozed } = normalizePrLocal(await getItem('prLocal'));
       expect(Object.keys(snoozed)).toEqual(['PR_2']);
     });
     expect(toasts.value.at(-1)?.message).toBe('Snoozed for 1 hour: Title PR_2');
@@ -51,10 +52,14 @@ describe('card shortcuts', () => {
     const first = screen.getByRole('button', { name: 'Details PR_1' });
     first.focus();
     fireEvent.keyDown(first, { key: 's' });
-    await waitFor(async () => expect(Object.keys((await loadPrLocal()).snoozed)).toEqual(['PR_1']));
+    await waitFor(async () =>
+      expect(Object.keys(normalizePrLocal(await getItem('prLocal')).snoozed)).toEqual(['PR_1']),
+    );
     expect(toasts.value.at(-1)?.action?.label).toBe('Undo');
     toasts.value.at(-1)?.action?.onClick();
-    await waitFor(async () => expect((await loadPrLocal()).snoozed).toEqual({}));
+    await waitFor(async () =>
+      expect(normalizePrLocal(await getItem('prLocal')).snoozed).toEqual({}),
+    );
   });
 
   it('does nothing on a single key once those shortcuts are turned off', async () => {
@@ -66,7 +71,7 @@ describe('card shortcuts', () => {
     fireEvent.keyDown(document.body, { key: 't' });
     expect(toasts.value).toEqual([]);
     expect(activeSectionId.value).not.toBe('your_turn');
-    expect((await loadPrLocal()).snoozed).toEqual({});
+    expect(normalizePrLocal(await getItem('prLocal')).snoozed).toEqual({});
   });
 
   it('t shows the Your turn section when it is on', () => {

@@ -1,4 +1,3 @@
-import { useEffect } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import type { BadgeMode, Language, SortOrder, Theme } from '../../lib/model';
 import {
@@ -10,7 +9,7 @@ import {
 import { NumberField } from '../components/NumberField';
 import { Select, type SelectOption } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
-import { PR_LIMIT_ID, saveSettings, settingsFocus } from '../state/settings';
+import { saveSettings } from '../state/settings';
 import { settings } from '../state/store';
 import { AccountSettings } from './SettingsAccount';
 import { SettingsGroup, settingsGroupId } from './SettingsGroup';
@@ -45,7 +44,6 @@ function PollingSettings() {
   return (
     <SettingsGroup title={t('refresh')}>
       <NumberField
-        id={PR_LIMIT_ID}
         label={t('pullRequestsPerSection')}
         value={maxPerSection}
         min={MIN_PER_SECTION}
@@ -166,14 +164,6 @@ function SectionLinks() {
 
 /** Everything the user can configure. Every control saves as soon as it changes. */
 export function SettingsView() {
-  useEffect(() => {
-    if (settingsFocus.peek() !== 'pr-limit') return;
-    settingsFocus.value = undefined;
-    const field = document.getElementById(PR_LIMIT_ID);
-    field?.scrollIntoView({ block: 'center' });
-    field?.focus({ preventScroll: true });
-  }, []);
-
   return (
     <div class="settings">
       <h2 class="settings__title">{t('settings')}</h2>
