@@ -151,6 +151,9 @@ async function publishMergeState(
       mergeStateAt: { ...latest.mergeStateAt, [id]: new Date().toISOString() },
       mergeStateDue: latest.mergeStateDue?.filter((other) => other !== id),
       mergeUnread: latest.mergeUnread?.filter((other) => other !== id),
+      mergeLastRead:
+        latest.mergeLastRead &&
+        Object.fromEntries(Object.entries(latest.mergeLastRead).filter(([other]) => other !== id)),
     };
     await setItem('snapshot', next);
     await updateBadge();

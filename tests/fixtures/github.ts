@@ -138,6 +138,21 @@ export function prNode(
   };
 }
 
+/** What `ProwlSearch` selects of `node`: no merge facts, which only `ProwlMergeState` reads. */
+export function searchNode(node: FullPullRequestNode): PullRequestNode {
+  const {
+    reviewDecision: _decision,
+    mergeable: _mergeable,
+    mergeStateStatus: _status,
+    viewerCanUpdate: _update,
+    viewerCanMergeAsAdmin: _admin,
+    viewerCanEnableAutoMerge: _enable,
+    viewerCanDisableAutoMerge: _disable,
+    ...search
+  } = node;
+  return search;
+}
+
 /**
  * The `data` of a `ProwlSearch` page over `nodes`, paginated by `first` / `after` the way
  * GitHub does (opaque cursors, here the index of the next node).

@@ -65,8 +65,9 @@ appending a newer one.
   goes through `put`, and `preserve` restores cached members only after a cut scan or a refused
   search. Merge facts carry over with their date while `sameSearchFacts` holds and without it
   while `carriedMergeFacts` (`fetchMergeState.ts`) says the change cannot move GitHub's verdict.
-  Facts never read (`Snapshot.mergeUnread`, from `unreadMergeFacts`) are no news on first read;
-  a write that settles a PR's facts outside a poll must drop it from `mergeUnread` too.
+  Facts never read (`Snapshot.mergeUnread`, from `unreadMergeFacts`) are no news on first read,
+  facts a change reset compare with their last read (`mergeLastRead`); a write that settles a PR's
+  facts outside a poll must drop it from both.
 - Writes: `reviewActions.ts`, `mergeActions.ts`, `maintenanceActions.ts`, `threads.ts`,
   `stackMerge.ts` (the table is in architecture.md, Actions). A stack merges through
   `mergeStackUpTo` (REST `merge-async`), never `mergePullRequest`; pass it the listed run, whose

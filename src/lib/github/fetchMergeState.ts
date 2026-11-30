@@ -71,7 +71,8 @@ export const carriedMergeFacts = (before: PullRequest, pr: PullRequest): MergeFa
 /**
  * The PRs of `fetched` whose merge facts no read settled yet (`Snapshot.mergeUnread`): new to
  * `previous` or unread there, and not read by this poll. One read once stays read, even when a
- * change resets its facts since: its next read may be news.
+ * change resets its facts since: its next read may be news, against the facts read before the
+ * change (`lastReadMergeFacts`).
  */
 export function unreadMergeFacts(
   fetched: Pick<FetchResult, 'pullRequests' | 'mergeStateAt'>,
@@ -83,6 +84,26 @@ export function unreadMergeFacts(
       (!previous?.pullRequests[id] || previous.mergeUnread?.includes(id)),
   );
   return unread.length ? unread : undefined;
+}
+
+/**
+ * The facts last read of the PRs of `fetched` that a change reset (`carriedMergeFacts`) or a read
+ * left in doubt, and that this poll has not read again (`Snapshot.mergeLastRead`): from
+ * `previous` when it knew them, else as it carried them. One a failed poll or the read budget
+ * stores unknown still compares its next read with what was read before the change.
+ */
+export function lastReadMergeFacts(
+  fetched: Pick<FetchResult, 'pullRequests' | 'mergeStateAt'>,
+  previous: Pick<Snapshot, 'pullRequests' | 'mergeLastRead'> | null,
+): Record<string, MergeFacts> | undefined {
+  const lastRead: Record<string, MergeFacts> = {};
+  for (const pr of Object.values(fetched.pullRequests)) {
+    const before = previous?.pullRequests[pr.id];
+    if (!before || fetched.mergeStateAt[pr.id] || mergeFactsKnown(pr)) continue;
+    const facts = mergeFactsKnown(before) ? mergeFacts(before) : previous?.mergeLastRead?.[pr.id];
+    if (facts) lastRead[pr.id] = facts;
+  }
+  return Object.keys(lastRead).length ? lastRead : undefined;
 }
 
 /**

@@ -86,6 +86,19 @@ describe('diffSnapshots on merge facts read for the first time', () => {
     ]);
   });
 
+  it('compares facts a change reset with their last read (`mergeLastRead`)', () => {
+    const next = snapshot([pr(ready())]);
+    const reset = (facts: Partial<PullRequest>) => ({
+      ...snapshot([pr(unknown)]),
+      mergeLastRead: { [base.id]: { ...pr(ready()), ...facts } },
+    });
+    expect(diffSnapshots(reset({}), next, VIEWER)).toEqual([]);
+    expect(types(reset({ mergeStateStatus: 'blocked' }), next)).toEqual([
+      ['ready_to_merge'],
+      ['your_turn', 'ready_to_merge'],
+    ]);
+  });
+
   it('still tells what else changed', () => {
     expect(types(unread(ci('success')), snapshot([pr(ci('failure'))]))).toEqual([
       ['ci_failed'],

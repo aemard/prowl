@@ -113,7 +113,8 @@ function turnChange(
  * ready-to-merge and turn changes, whose time the snapshot does not carry (for a progressive
  * publication, the baseline's: the last complete read before the change). A poll diffs each of
  * its publications against the snapshot it started from (see `unemitted`). Merge facts `prev`
- * never read (`mergeUnread`) are taken as they are read now, so they are no news.
+ * never read (`mergeUnread`) are taken as they are read now, so they are no news; facts a change
+ * reset since their last read (`mergeLastRead`) are compared as last read.
  */
 export function diffSnapshots(
   prev: Snapshot | null,
@@ -127,8 +128,9 @@ export function diffSnapshots(
   for (const pr of Object.values(next.pullRequests)) {
     const stored = prev.pullRequests[pr.id];
     if (!stored && !arrived(prev, next, pr, since)) continue;
-    const before =
-      stored && prev.mergeUnread?.includes(pr.id) ? { ...stored, ...mergeFacts(pr) } : stored;
+    // Facts never read are taken as read now; facts a change reset, as last read before it.
+    const read = prev.mergeUnread?.includes(pr.id) ? mergeFacts(pr) : prev.mergeLastRead?.[pr.id];
+    const before = stored && read ? { ...stored, ...read } : stored;
     const { id: prId, repo, number, title, url } = pr;
     const add: Add = (type, key, actor, at, reason) => {
       if (sameLogin(actor, viewerLogin)) return;

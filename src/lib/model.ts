@@ -3,6 +3,7 @@
  * the GitHub layer and the diff engine. GitHub-specific shapes stay inside src/lib/github;
  * everything else depends only on these types.
  */
+import type { MergeFacts } from './mergeEligibility';
 import type { TurnReason } from './modelSettings';
 
 /** Aggregated CI state for the head commit. `none` = no checks configured. */
@@ -350,6 +351,13 @@ export interface Snapshot {
    * reset by a change, so their first read is no news (`diffSnapshots`). Absent means none.
    */
   mergeUnread?: string[];
+  /**
+   * PR id -> the merge facts last read, for PRs whose facts a change reset to unknown and no read
+   * has settled since: the diff compares their next read with these, so a PR ready before and
+   * after the change is no news, even when a failed poll or the read budget stored it unknown.
+   * Absent means none.
+   */
+  mergeLastRead?: Record<string, MergeFacts>;
 }
 
 export type PrEventType =

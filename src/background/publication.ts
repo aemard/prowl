@@ -1,7 +1,7 @@
 /** A poll's progressive publications: each stored, diffed, badged and notified as it lands. */
 import { carryCiOutcomes } from '../lib/diff/checkTransitions';
 import { carrySettledChecks, diffSnapshots, unemitted } from '../lib/diff/diffSnapshots';
-import { unreadMergeFacts } from '../lib/github/fetchMergeState';
+import { lastReadMergeFacts, unreadMergeFacts } from '../lib/github/fetchMergeState';
 import type { FetchResult } from '../lib/github/fetchPullRequests';
 import type { AuthState, PollState, PrEvent, Settings, Snapshot } from '../lib/model';
 import { baselineSeenFacts, normalizePrLocal, updatePrLocal } from '../lib/storage/prLocal';
@@ -36,6 +36,7 @@ export function snapshotOf(
     mergeStateAt: fetched.mergeStateAt,
     mergeStateDue: fetched.mergeStateDue,
     mergeUnread: unreadMergeFacts(fetched, previous),
+    mergeLastRead: lastReadMergeFacts(fetched, previous),
     ciOutcomes: carryCiOutcomes(previous, fetched.pullRequests),
     settledChecks: carrySettledChecks(previous, fetched.pullRequests),
   };

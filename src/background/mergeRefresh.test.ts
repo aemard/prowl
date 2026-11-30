@@ -92,6 +92,24 @@ it('says nothing when it reads the facts of a card for the first time', async ()
   expect(fakeChrome().__state.notifications.size).toBe(0);
 });
 
+it('compares a card a change reset with its last read, then forgets that read', async () => {
+  serve();
+  await setItem('settings', {
+    ...defaultSettings(),
+    notifications: { ...defaultSettings().notifications, enabled: true },
+  });
+  const ready = mapPullRequest(node);
+  await setItem('snapshot', {
+    ...buildSnapshotOf({ authored: [{ ...pr, mergeable: 'unknown' }] }),
+    mergeLastRead: { [pr.id]: ready, other: ready },
+  });
+  await refreshMergeState(pr.id, pr.headSha);
+  const after = await getItem('snapshot');
+  expect(after?.pullRequests[pr.id]?.mergeStateStatus).toBe('clean');
+  expect(Object.keys(after?.mergeLastRead ?? {})).toEqual(['other']);
+  expect(fakeChrome().__state.notifications.size).toBe(0);
+});
+
 it.each(['b'.repeat(40), undefined])(
   'rejects facts returned for an unverified head (%s)',
   async (headRefOid) => {

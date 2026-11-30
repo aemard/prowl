@@ -185,6 +185,7 @@ absent (older snapshots).
 | `mergeStateAt` | PR id → when its merge facts were actually read |
 | `mergeStateDue` | PR ids whose merge facts are aged, deferred or unread |
 | `mergeUnread` | PR ids whose merge facts no read settled since they joined the list (`unreadMergeFacts`) |
+| `mergeLastRead` | PR id → merge facts last read, for PRs a change reset to unknown and no read settled since (`lastReadMergeFacts`) |
 
 ### Poll outcome
 
@@ -449,7 +450,9 @@ repositories, against its 10 s limit. `ProwlMergeState` (`fetchMergeState.ts`) r
   `your_turn`. Residual: the badge counts it out for the seconds until its batch is read.
 - Facts never read for a PR (`mergeUnread`: new to the list, deferred past the budget) are no
   news when first read: the diff takes them as read now. A PR that arrived gives its turn once
-  per poll, before or after its read. Facts reset by a change stay news.
+  per poll, before or after its read. Facts reset by a change stay news, compared with their last
+  read (`mergeLastRead`): a failed poll or the read budget may store them unknown, and a PR ready
+  before and after the change is still no news.
 - `headRefOid` is selected so facts for another head are dropped. A same-head `UNKNOWN` keeps the
   carried facts and leaves the PR due (`settledMergeFacts`, for polls and consulted cards alike).
   A response with errors leaves its PRs unknown and unread.

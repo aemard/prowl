@@ -3,6 +3,8 @@ import {
   type FullPullRequestNode,
   mergeStateResponse,
   prNode,
+  reviewNode,
+  searchNode,
   searchResponse,
 } from '../../tests/fixtures/github';
 import { jsonResponse } from '../../tests/fixtures/http';
@@ -268,5 +270,54 @@ describe('poll on merge facts read for the first time', () => {
     expect(shown()).toEqual(
       expect.arrayContaining([expect.stringContaining(`${own[0]?.id}:ready_to_merge:`)]),
     );
+  });
+
+  describe('reset by a change that keeps a PR ready', () => {
+    /** `own` approved again, by someone else: the change resets their merge facts. */
+    const approvedAgain = (own: FullPullRequestNode[]) =>
+      own.map((node) => ({
+        ...node,
+        latestReviews: { nodes: [reviewNode('monalisa', 'APPROVED', at(NOW + MINUTE))] },
+        updatedAt: at(NOW + MINUTE),
+      }));
+
+    it('says nothing once a poll that failed before their read is followed', async () => {
+      let own = ready(1);
+      let down = false;
+      github(
+        (query) => {
+          if (query?.includes('user-review-requested:@me') && down)
+            throw new TypeError('Failed to fetch');
+          return searchResponse(query?.includes('author:@me') ? own.map(searchNode) : []);
+        },
+        undefined,
+        (ids) => jsonResponse({ data: mergeStateResponse(ids, own) }),
+      );
+      await twoSections();
+      await poll();
+      own = approvedAgain(own);
+      down = true;
+      later(2 * MINUTE);
+      expect(await poll()).toBeNull();
+      down = false;
+      later(2 * MINUTE);
+      expect((await poll({ reason: 'user' }))?.events).toEqual([]);
+      expect(shown()).toEqual([expect.stringContaining(':approved:')]);
+    });
+
+    it('says nothing for those whose read the budget deferred', async () => {
+      let own = ready(30);
+      ownReady(own);
+      await twoSections(['authored']);
+      await poll();
+      later(3 * MINUTE);
+      await poll();
+      own = approvedAgain(own);
+      ownReady(own);
+      later(3 * MINUTE);
+      expect((await poll())?.snapshot.mergeStateDue).toHaveLength(10);
+      later(3 * MINUTE);
+      expect((await poll())?.events).toEqual([]);
+    });
   });
 });
