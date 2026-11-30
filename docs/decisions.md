@@ -322,3 +322,4 @@ are not repeated here.
 - 2026-11-22 — Auto-merged Dependabot commits start no workflow on `main` (`GITHUB_TOKEN`); accepted and documented in `releasing.md`.
 - 2026-11-22 — No workflow that deploys, releases or holds a secret restores a cache (any branch can write it), guarded by `workflows.test.ts`.
 - 2026-11-22 — Store jobs are gated on repository variables (`CWS_ITEM_ID`, `EDGE_PRODUCT_ID`; `EDGE_CLIENT_ID` too): a job calling a reusable workflow has no environment and reads environment variables as empty. `EDGE_API_KEY` stays an `edge-add-ons` environment secret, passed by name as GitHub requires; guarded by `workflows.test.ts`.
+- 2026-11-30 — Settings sync stamps its copy with a random device id (`writer`) and serializes push/pull on stored values: a device ignores its own copies, so echoes of racing writes cannot loop. Enabling adopts the shared copy (remote wins) unless it is this device's own; then local wins.

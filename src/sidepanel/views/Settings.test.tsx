@@ -271,6 +271,18 @@ describe('SettingsView', () => {
         });
       });
       expect(privacy.getByRole('status').textContent).toBe('Too big for Chrome sync.');
+      // The device id the worker stamps on its synced copies survives the switch.
+      await act(async () => {
+        await chrome.storage.local.set({ sync: { enabled: true, error: null, deviceId: 'a' } });
+      });
+      fireEvent.click(toggle);
+      await waitFor(async () =>
+        expect((await chrome.storage.local.get('sync')).sync).toEqual({
+          enabled: false,
+          error: null,
+          deviceId: 'a',
+        }),
+      );
     });
   });
 });

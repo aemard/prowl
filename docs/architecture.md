@@ -147,7 +147,7 @@ writes them); everything else is normalized on read.
 | `teams` | `TeamsState` | worker (with the snapshot) | Removed at sign-in and sign-out |
 | `panelState` | `PanelState` | panel | Login, selected section, folded groups; never synced |
 | `quietHeld` | `HeldEvent[]` | worker | Events quiet hours held for the digest; newest 50, a day at most |
-| `sync` | `SyncState` | panel, worker | Whether this device mirrors settings; device-local |
+| `sync` | `SyncState` | panel, worker | Whether this device mirrors settings, its `deviceId`; device-local |
 
 Other storage: `chrome.storage.session` keys `notified` (event id → URL, newest 300) and `inbox`
 (the fast lane's `Last-Modified`, next check, off flag, tagged with `auth.createdAt`);
@@ -608,8 +608,15 @@ that ends is noticed at the next poll's prune: no alarm is created for it.
 key `settings` and changes from other devices are applied through `mergeSyncedSettings`
 (`src/lib/storage/syncedSettings.ts`): normalized, and a copy an older Prowl wrote (its
 `version` is lower) keeps this device's values for what was added since (`ADDED_IN`), since that
-Prowl dropped them before pushing its copy back. Turning it on adopts an existing synced copy. Writes happen only when the copies differ, which stops the
-echo. The synced copy also carries the legacy hiding keys, off, for older Prowl versions.
+Prowl dropped them before pushing its copy back. The synced copy also carries the legacy hiding
+keys, off, for older Prowl versions, and `writer`, the device id (`sync.deviceId`) that wrote it.
+No echo can loop: pushes and pulls run one at a time (Web Lock `prowl:sync`) on what is stored
+now, never on an event's value; a device never pulls a copy it wrote itself (its local echo, or a
+stale one); a push writes only when the shared copy differs, so a pull that changes nothing
+pushes nothing. Turning sync on adopts the shared copy (remote wins: the joining device takes the
+profile's settings), unless there is none or it is this device's own earlier copy: then this
+device's settings are shared. Concurrent writes from two devices end on Chrome's last write.
+`src/test/chromeDevices.ts` replays such races deterministically (`sync.devices.test.ts`).
 
 ## Side panel
 

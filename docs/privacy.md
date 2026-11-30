@@ -109,7 +109,9 @@ declared content script, which Prowl does not have.
 
 **Settings sync is off unless you turn it on** (Settings > Privacy and permissions). When it is on,
 your settings, and only your settings, are copied to `chrome.storage.sync`, which Chrome keeps
-in your Google account and copies to Chrome on your other computers. Your token, the pull
+in your Google account and copies to Chrome on your other computers. The copy carries a random
+id Prowl makes for the device (it names nothing about you), so each device can tell its own
+copy from the others'. Your token, the pull
 requests Prowl fetched, your teams, panel organization and local PR choices never go there. The
 choice is per device.
 

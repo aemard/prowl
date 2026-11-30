@@ -39,7 +39,7 @@ describe('settings sync', () => {
     await chrome.storage.local.set({ auth: { token: 'ghp_secret' }, prLocal: {}, teams: {} });
     await settle();
     expect(Object.keys(await synced())).toEqual([SYNCED_KEY]);
-    expect(await syncState()).toEqual({ enabled: true, error: null });
+    expect(await syncState()).toMatchObject({ enabled: true, error: null });
   });
 
   it('adopts the settings other devices share when sync is turned on', async () => {
@@ -66,16 +66,18 @@ describe('settings sync', () => {
       ...defaultSettings(),
       repoInclude: Array.from({ length: 400 }, (_, i) => `owner-${i}/repository-${i}`),
     };
-    await pushSettings(huge);
+    await setItem(STORAGE_KEYS.settings, huge);
+    await pushSettings();
     expect(await synced()).toEqual({});
     expect((await syncState()).error).toMatch(/more than the 8 KB Chrome sync keeps/);
 
+    await setItem(STORAGE_KEYS.settings, defaultSettings());
     vi.spyOn(chrome.storage.sync, 'set').mockRejectedValueOnce(new Error('QUOTA_BYTES'));
-    await pushSettings(defaultSettings());
+    await pushSettings();
     expect((await syncState()).error).toBe(
       'Chrome sync did not take your settings. They stay on this device.',
     );
-    await pushSettings(defaultSettings());
+    await pushSettings();
     expect((await syncState()).error).toBeNull();
   });
 

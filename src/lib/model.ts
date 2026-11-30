@@ -451,6 +451,11 @@ export interface SyncState {
   enabled: boolean;
   /** Why settings could not be written to Chrome sync (over its quota...); null when they were. */
   error: string | null;
+  /**
+   * This device's id (random, made at its first push), stamped as `writer` on the copies it syncs
+   * so it can tell its own writes from another device's.
+   */
+  deviceId?: string;
 }
 
 /** The manifest command that opens the side panel from the keyboard. */
