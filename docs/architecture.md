@@ -164,6 +164,7 @@ Web Locks (origin-wide, shared by panel and worker; none is reentrant):
 | `prowl:session` | Sign-in, sign-out and every account-dependent write (`withSignedIn`); GitHub reads stay outside |
 | `prowl:storage:<key>` | `updateItem` read-modify-write; skips unchanged values |
 | `prowl:badge` | Badge repaints, each reading storage inside the lock |
+| `prowl:sync` | Settings sync pushes and pulls (`sync.ts`), so echoes of racing writes cannot loop |
 
 ### Snapshot
 
