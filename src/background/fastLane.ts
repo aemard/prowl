@@ -15,6 +15,7 @@ import { env } from '../lib/env';
 import { createGitHubClient } from '../lib/github/client';
 import { GitHubError } from '../lib/github/errors';
 import { checkInbox, listedRepos } from '../lib/github/notifications';
+import { setLanguage } from '../lib/i18n';
 import type { AuthState } from '../lib/model';
 import { withSignedIn } from '../lib/storage/session';
 import { normalizeSettings } from '../lib/storage/settings';
@@ -117,7 +118,9 @@ export async function checkFastLane(at = Date.now()): Promise<void> {
     ]);
     if (!auth) return;
     const state = pollState ?? IDLE;
-    const interval = normalizeSettings(settings).pollIntervalMinutes;
+    const { pollIntervalMinutes: interval, language } = normalizeSettings(settings);
+    // A failure it stores is worded in the chosen language.
+    await setLanguage(language);
     // Ask GitHub nothing while no poll may run; a rejected token also stops this alarm (it
     // outlived the poll alarm on versions that cleared only that one).
     const verdict = pollVerdict('inbox', state, null, interval, Date.now());

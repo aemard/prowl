@@ -53,7 +53,7 @@ next snapshot replaces.
 | `src/lib/login.ts` | `sameLogin` (case-insensitive), `sameSignIn` (login and `createdAt`). Pure. | 80% |
 | `src/lib/time/` | Relative time, quiet hours, snooze times, backoff, the cadence policy (`cadence.ts`) | 80% |
 | `src/lib/ai/` | Chrome's on-device AI, feature-detected (`builtInAi.ts`), input fitting (`fitInput.ts`). Panel only. | 80% |
-| `src/lib/i18n.ts`, `src/lib/sectionLabel.ts`, `public/_locales/` | Typed messages, saved language, English fallback, localized counts and dates; built-in section names | 80% |
+| `src/lib/i18n.ts`, `src/lib/sectionLabel.ts`, `public/_locales/` | Typed messages, saved language, English fallback (bundled by the panel only: the worker reads Chrome's catalog or fetches the chosen one), localized counts and dates; built-in section names | 80% |
 | `src/background/` | `register.ts` (listeners), `poller.ts`, `publication.ts` (progressive publications), `pollState.ts` (alarms, failures), `fastLane.ts`, `mergeState.ts` (consulted cards, priority hints), `messages.ts`, `notifier.ts`, `badge.ts`, `sync.ts` | 80% |
 | `src/sidepanel/` | `App.tsx`, `state/`, `views/`, `components/`, `components/ui/` (design system) | 80% |
 | `src/styles/` | `tokens.css`, `tokens.base.css`, `base.css` ([design.md](design.md)) | n/a |

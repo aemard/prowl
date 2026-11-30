@@ -1,5 +1,7 @@
 import { cleanup } from '@testing-library/preact';
 import { afterEach, beforeEach, vi } from 'vitest';
+import english from '../../public/_locales/en/messages.json' with { type: 'json' };
+import { bundleEnglish } from '../../src/lib/i18n';
 import { installFakeChrome } from '../../src/test/chrome';
 
 /**
@@ -34,8 +36,13 @@ if (typeof HTMLElement !== 'undefined' && !HTMLElement.prototype.showPopover) {
   });
 }
 
+// As the panel's entry does, before the modules under test load (some format messages then);
+// again before each test, after a worker test took it back (`bundleEnglish({})`).
+bundleEnglish(english);
+
 beforeEach(() => {
   installFakeChrome();
+  bundleEnglish(english);
   // `unstubGlobals` puts happy-dom's back after each test; a test's own stub replaces this one.
   vi.stubGlobal('fetch', guardFetch(globalThis.fetch));
 });

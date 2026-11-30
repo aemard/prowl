@@ -239,6 +239,10 @@ appending a newer one.
   `Message` renders markup slots as children, never HTML.
 - Show stored sections through `sectionLabel`; never translate ids, queries or repository names.
   Keep worker translations inside functions so a language change applies without a restart.
+- The worker bundles no catalog: a worker path that words a message awaits
+  `setLanguage(settings.language)` first. Only the panel entry calls `bundleEnglish`; never import
+  `messages.json` from code the worker reaches. Tests run as the panel (`tests/unit/setup.ts`);
+  `bundleEnglish({})` makes one run as the worker.
 - Dates and times: one `Intl.DateTimeFormat(uiLocale(), …)` with every part, never parts joined
   by hand (Japanese puts the weekday after the time; `formatSnoozeEnd`).
 

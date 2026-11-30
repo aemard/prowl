@@ -1,24 +1,36 @@
-import english from '../../public/_locales/en/messages.json' with { type: 'json' };
+/**
+ * Messages: Chrome's own catalog in automatic mode, else the packaged catalog of the chosen
+ * language, which `setLanguage` reads. Shared by the panel and the service worker. Only the panel
+ * bundles English (`bundleEnglish`, from its entry), so it shows English at once in any mode and
+ * falls back to it. The worker carries no catalog (its size budget): until a chosen catalog is
+ * read, and for a message it lacks, it reads Chrome's (the browser's language, else English).
+ */
 import type { Language } from './model';
 import { isRecord } from './storage/guards';
 
-export type MessageKey = keyof typeof english;
+export type MessageKey = keyof typeof import('../../public/_locales/en/messages.json');
 type Substitution = string | number;
 type Catalog = Partial<Record<MessageKey, { message: string }>>;
 
 let language: Language = 'system';
-let catalog: Catalog = english;
+let english: Catalog = {};
+let catalog: Catalog = {};
 let pending: Promise<void> | undefined;
 let revision = 0;
+
+/** The panel's entry hands its bundled English over before anything renders. */
+export function bundleEnglish(messages: Catalog): void {
+  english = messages;
+}
 
 /** Read only packaged catalogs: Chrome's message API cannot select an explicit language. */
 export function setLanguage(next: Language): Promise<void> {
   if (next === language && pending) return pending;
   language = next;
-  catalog = english;
+  catalog = {};
   const current = ++revision;
   pending = (async () => {
-    if (next === 'system' || next === 'en') return;
+    if (next === 'system' || (next === 'en' && english.languageTag)) return;
     try {
       const response = await fetch(
         chrome.runtime.getURL(`_locales/${next.replace('-', '_')}/messages.json`),
@@ -27,7 +39,7 @@ export function setLanguage(next: Language): Promise<void> {
       const messages: unknown = await response.json();
       if (current === revision && isRecord(messages)) catalog = messages as Catalog;
     } catch {
-      // English stays usable if a packaged catalog cannot be read.
+      // The bundled English, or Chrome's catalog, stays usable if a packaged one cannot be read.
     }
   })();
   return pending;
@@ -47,18 +59,20 @@ export function substituteMessage(message: string, values: readonly string[]): s
   return message.replace(/\$P([1-9])\$/gi, (_, index: string) => values[Number(index) - 1] ?? '');
 }
 
+/** A catalog entry's text, if it has a usable one (a fetched catalog is untrusted). */
+const text = (entry: { message?: unknown } | undefined) =>
+  typeof entry?.message === 'string' && entry.message ? entry.message : undefined;
+
 export function t(key: MessageKey, ...values: Substitution[]): string {
-  const message = catalog[key]?.message;
   const substitutions = values.map((value) =>
     typeof value === 'number' ? formatNumber(value) : value,
   );
+  const chosen = language === 'system' ? undefined : (text(catalog[key]) ?? text(english[key]));
   return (
-    (language === 'system'
+    (chosen === undefined
       ? globalThis.chrome?.i18n?.getMessage(key, substitutions)
-      : substituteMessage(
-          typeof message === 'string' && message ? message : english[key].message,
-          substitutions,
-        )) || substituteMessage(english[key].message, substitutions)
+      : substituteMessage(chosen, substitutions)) ||
+    substituteMessage(text(english[key]) ?? '', substitutions)
   );
 }
 

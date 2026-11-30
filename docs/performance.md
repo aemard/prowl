@@ -10,7 +10,7 @@ entry's static imports, so lazy chunks do not count toward first load.
 |---|---|
 | Side panel JS loaded at startup | 60 KB |
 | Side panel CSS | 12 KB |
-| Service worker JS | 36 KB |
+| Service worker JS | 27 KB |
 | Whole extension (every file of `dist/`, gzipped) | 400 KB |
 
 `tests/e2e/performance.spec.ts` opens the side panel three times with a cached snapshot. The best
@@ -32,21 +32,19 @@ older than a minute the panel asks the service worker for a poll and renders whe
   PRs that changed, check counts instead of check lists, details only on expand. Figures:
   [architecture.md, "Query cost"](architecture.md#query-cost).
 
-## Headroom and next candidates (2026-11-29)
+## Headroom and next candidates (2026-11-30)
 
 Measured with `pnpm build && pnpm size`; per-module gzip sizes from a `vite build --sourcemap`
 with each chunk's bytes attributed to its sources.
 
 | Budget | Used | Headroom |
 |---|---|---|
-| Panel startup JS | 55.1 KB | 4.9 KB |
+| Panel startup JS | 55.3 KB | 4.7 KB |
 | Panel CSS | 7.5 KB | 4.5 KB |
-| Service worker JS | 34.5 KB | 1.5 KB |
+| Service worker JS | 23.5 KB | 3.5 KB |
 
-Moving sign-in out of the startup chunk saved 3.1 KB of panel JS; the regrouped shared chunks
-cost the worker 0.3 KB and the CSS 0.3 KB of per-file gzip overhead. The startup chunk holds
-the list, the card, the header and the bundled English catalog (11.9 KB, shared with the worker,
-the fallback for every other language). If a feature needs room, move these out next:
+The startup chunk holds the list, the card, the header and the bundled English catalog (11.9 KB,
+the panel's fallback for every other language). If a feature needs room, move these out next:
 
 1. `lib/github/maintenanceActions.ts` and `components/MaintenanceActions.tsx` (1.4 KB): the
    expanded card already lazy-loads them; only `PrMenu`'s draft toggle keeps them at startup.
@@ -56,13 +54,13 @@ the fallback for every other language). If a feature needs room, move these out 
    lazy components that draw them.
 
 The worker cannot load lazily (no `import()` in MV3 workers): room there only comes from
-shrinking what it imports. Measured 2026-11-29, every module it bundles is one it runs; the one
-large piece it barely needs is the bundled English catalog (11.8 KB of 34.5): in automatic mode
-`t` reads `chrome.i18n`, and an explicit language fetches its packaged catalog. The plan when
-the worker needs room: build it in its own Vite pass (no chunk shared with the panel) whose
-`i18n` fetches `_locales/en/messages.json` like the other languages inside `setLanguage`;
-about 11 KB. Not done yet: a second build pass, and every
-worker `t` must then follow `setLanguage`.
+shrinking what it imports. Since 2026-11-30 it bundles no catalog (35.1 KB before, 23.5 KB
+after), in the same build pass as the panel: only the panel's entry imports English and hands
+it to `i18n` (`bundleEnglish`). The worker reads Chrome's catalog in automatic mode, and
+`setLanguage` fetches the packaged catalog of an explicit choice, English included; until it
+lands, and for a message it lacks, `t` reads Chrome's. Every worker path that words a message
+(polls, the badge, sync, panel messages, the fast lane) calls `setLanguage` first. Every module
+it bundles is one it runs.
 
 ## Measuring
 
