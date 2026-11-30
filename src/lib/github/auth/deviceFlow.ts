@@ -15,7 +15,7 @@ import { type PatValidation, validatePat } from './pat';
  * What Prowl asks for: `repo` reads private repositories and lets it approve and merge;
  * `read:org` lists the viewer's teams for team review requests.
  */
-export const DEVICE_SCOPE = 'repo read:org';
+const DEVICE_SCOPE = 'repo read:org';
 
 /** Where the auth docs live; opened from builds that cannot offer the device flow. */
 export const AUTH_DOCS_URL = `${env.webUrl}/aemard/prowl/blob/main/docs/auth.md`;
@@ -26,7 +26,7 @@ const DEFAULT_INTERVAL_SECONDS = 5;
 /** RFC 8628: after `slow_down`, wait 5 seconds longer between polls. */
 const SLOW_DOWN_SECONDS = 5;
 
-export type DeviceFlowFailure = 'expired' | 'denied' | 'unsupported' | 'network' | 'server';
+type DeviceFlowFailure = 'expired' | 'denied' | 'unsupported' | 'network' | 'server';
 
 const MESSAGES: Record<DeviceFlowFailure, string> = {
   get expired() {
@@ -56,7 +56,7 @@ export class DeviceFlowError extends Error {
   }
 }
 
-export interface DeviceFlowOptions {
+interface DeviceFlowOptions {
   /** Defaults to the build's OAuth App client id. */
   clientId?: string;
   /** Where the device endpoints live; defaults to `env.webUrl`. */

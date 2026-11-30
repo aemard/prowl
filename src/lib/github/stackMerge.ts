@@ -107,7 +107,7 @@ interface MergeAsync {
   message?: string;
 }
 
-export interface StackMergeOptions {
+interface StackMergeOptions {
   method: MergeMethod;
   /** Add to the merge queue instead of merging now. */
   queue: boolean;
@@ -116,7 +116,7 @@ export interface StackMergeOptions {
 }
 
 /** How a stack merge ended: done, queued, or still running when Prowl stopped waiting. */
-export type StackMergeOutcome = 'merged' | 'enqueued' | 'pending';
+type StackMergeOutcome = 'merged' | 'enqueued' | 'pending';
 
 /** The REST version that documents `merge-async`. */
 export const MERGE_ASYNC_VERSION = '2026-03-10';

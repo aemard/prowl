@@ -15,7 +15,7 @@ export type BannerKind =
   | 'stale'
   | 'expiring';
 
-export interface Banner {
+interface Banner {
   kind: BannerKind;
   tone: 'danger' | 'warning';
   /** What happened and, where it helps, when Prowl tries again. */

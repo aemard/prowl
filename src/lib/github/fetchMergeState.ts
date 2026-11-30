@@ -14,7 +14,7 @@ import type { FetchResult, FetchSettings } from './fetchPullRequests';
 import { mapMergeState } from './mapPullRequest';
 import { MERGE_STATE_QUERY, type MergeStateData, type MergeStateNode } from './queries';
 
-export type ReadGitHub = <T extends { rateLimit: unknown }>(
+type ReadGitHub = <T extends { rateLimit: unknown }>(
   query: string,
   variables: Record<string, unknown>,
 ) => Promise<T>;
@@ -44,7 +44,7 @@ const searchFacts = (pr: PullRequest) => ({
   viewerCanDisableAutoMerge: null,
 });
 // Chrome storage may reorder keys, including nested ones. Serialization order is not activity.
-export const sameSearchFacts = (a: PullRequest, b: PullRequest) =>
+const sameSearchFacts = (a: PullRequest, b: PullRequest) =>
   jsonEqual(searchFacts(a), searchFacts(b));
 
 /** What GitHub's merge verdict depends on among the search facts. */

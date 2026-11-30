@@ -19,7 +19,7 @@ import type {
 import { jsonEqual } from './guards';
 
 /** The value stored under each key of `STORAGE_KEYS`. */
-export interface StorageSchema {
+interface StorageSchema {
   settings: Settings;
   auth: AuthState;
   snapshot: Snapshot;
@@ -32,7 +32,7 @@ export interface StorageSchema {
 }
 
 /** Called with the new and previous value; `undefined` means the key is absent. */
-export type StorageListener<K extends StorageKey> = (
+type StorageListener<K extends StorageKey> = (
   newValue: StorageSchema[K] | undefined,
   oldValue: StorageSchema[K] | undefined,
 ) => void;

@@ -99,7 +99,7 @@ const rank: Record<AiAvailability, number> = {
 
 /** What Prowl asks the on-device AI: a PR's summary, or why its CI failed. */
 export type AiTask = 'summary' | 'failure';
-export type AiModel = 'summarizer' | 'prompt';
+type AiModel = 'summarizer' | 'prompt';
 /** What Chrome says about each model Prowl may use. */
 export type AiModels = Record<AiModel, AiAvailability>;
 
@@ -155,11 +155,11 @@ const INSTRUCTIONS: Record<AiTask, string> = {
 };
 
 /** A model session created for a task: `answer` once its input is ready, then `destroy`. */
-export interface AiRun extends Destroyable {
+interface AiRun extends Destroyable {
   answer(input: AiInput): Promise<string>;
 }
 
-export interface StartOptions {
+interface StartOptions {
   signal?: AbortSignal;
   /** Download progress, 0 to 1, when the model is not on the device yet. */
   onProgress?: (loaded: number) => void;

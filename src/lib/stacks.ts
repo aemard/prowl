@@ -8,7 +8,7 @@ import type { PullRequest } from './model';
 
 export type StackState = 'ready' | 'progress' | 'blocked' | 'draft';
 
-export type ListItem =
+type ListItem =
   | { kind: 'pr'; pr: PullRequest }
   /** Members bottom (position 1, merges first) to top. */
   | { kind: 'stack'; id: string; members: PullRequest[] };

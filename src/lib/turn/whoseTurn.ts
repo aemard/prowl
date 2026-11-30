@@ -151,7 +151,7 @@ export function yourTurnIds(snapshot: Snapshot): string[] {
 }
 
 /** How long a PR may wait on reviewers before the summary calls it stuck. */
-export const STUCK_MS = 2 * 24 * 60 * 60 * 1000;
+const STUCK_MS = 2 * 24 * 60 * 60 * 1000;
 
 /**
  * The numbers above the "Your turn" list: how many PRs wait on the viewer and since when the

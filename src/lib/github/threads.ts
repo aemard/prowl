@@ -57,7 +57,7 @@ interface ThreadNode {
   opening?: { nodes: CommentNodes | null };
   comments: { totalCount: number; nodes: CommentNodes | null };
 }
-export interface ThreadsData {
+interface ThreadsData {
   node: {
     updatedAt?: string;
     reviewThreads?: {
@@ -71,7 +71,7 @@ export interface ThreadsData {
 const MAX_PAGES = 5;
 
 /** The open conversations Prowl read, and whether those are all of them. */
-export interface OpenThreads {
+interface OpenThreads {
   threads: ReviewThread[];
   /** False when GitHub has more threads than `MAX_PAGES` pages: some may be open. */
   complete: boolean;
@@ -83,7 +83,7 @@ export interface OpenThreads {
  * Maps one thread; exported for tests. A long thread keeps its opening comment, what the
  * conversation is about, before the latest ones.
  */
-export function mapThread(node: ThreadNode): ReviewThread {
+function mapThread(node: ThreadNode): ReviewThread {
   const latest = node.comments.nodes ?? [];
   const opening = node.opening?.nodes?.[0];
   const listed =

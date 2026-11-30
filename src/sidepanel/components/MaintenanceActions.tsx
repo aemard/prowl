@@ -9,7 +9,7 @@ import { Button } from './ui/Button';
 import { Menu } from './ui/Menu';
 
 /** Whether the viewer may re-run checks: GitHub requires write access to the repository. */
-export const canRerun = (pr: PullRequest) =>
+const canRerun = (pr: PullRequest) =>
   pr.state === 'open' && pr.checks.failed > 0 && pr.viewerCanMerge;
 
 /** Whether the viewer may switch draft state: the author or anyone with write access. */
@@ -17,10 +17,10 @@ export const canToggleDraft = (pr: PullRequest, viewer: string) =>
   pr.state === 'open' && (pr.viewerCanMerge || sameLogin(pr.author?.login, viewer));
 
 /** The base branch moved on: whoever may push to the PR can bring it in (GitHub's "behind"). */
-export const canUpdateBranch = (pr: PullRequest) =>
+const canUpdateBranch = (pr: PullRequest) =>
   pr.state === 'open' && pr.mergeStateStatus === 'behind' && pr.viewerCanUpdate;
 
-export const updateBranchWith = (pr: PullRequest, method: 'merge' | 'rebase') =>
+const updateBranchWith = (pr: PullRequest, method: 'merge' | 'rebase') =>
   runPrAction(pr, t('updateBranch'), t('updatedTheBranchOf'), (client) =>
     updateBranch(client, pr.id, pr.headSha, method),
   );

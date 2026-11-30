@@ -76,7 +76,7 @@ export const failingChecksBlock = (pr: PullRequest): boolean =>
  * GitHub merges it without anyone's click: auto-merge is on, or it sits in a merge queue.
  * Such a PR is neither news when it turns ready nor anyone's move.
  */
-export const mergesItself = (pr: PullRequest): boolean =>
+const mergesItself = (pr: PullRequest): boolean =>
   pr.state === 'open' && (pr.autoMerge !== null || pr.inMergeQueue === true);
 
 /** Ready, and waiting for someone to merge it (see `mergesItself`). */

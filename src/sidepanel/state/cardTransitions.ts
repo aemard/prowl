@@ -6,7 +6,7 @@ import { type ActivityKind, pullRequestActivity } from './prActivity';
 // Every card animation (arrive, merge, close, fade) lasts 1100ms; see PullRequestCardMotion.css.
 export const CARD_TRANSITION_MS = 1100;
 export const CARD_ENTER_MS = CARD_TRANSITION_MS;
-export type CardActivities = Record<string, ActivityKind>;
+type CardActivities = Record<string, ActivityKind>;
 
 /** Keep departing cards in their original sections until their exit animation finishes. */
 export function retainDepartingCards(

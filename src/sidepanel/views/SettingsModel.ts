@@ -80,7 +80,7 @@ const NAMED_PERMISSIONS: Record<string, { title: string; detail: string }> = {
   notifications: { title: t('notifications'), detail: t('tellYouWhenAPullRequestChanges') },
 };
 
-export interface PermissionRow {
+interface PermissionRow {
   title: string;
   detail: string;
 }

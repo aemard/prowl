@@ -11,7 +11,7 @@ import type { Snapshot } from '../model';
 import type { GitHubClient } from './client';
 import { headerCount } from './rateLimit';
 
-export interface InboxCheck {
+interface InboxCheck {
   /** A relevant pull request thread was updated since `since` (always false on the first check). */
   changed: boolean;
   /** What to send as `If-Modified-Since` next time. */

@@ -38,7 +38,7 @@ import { progressPublisher, snapshotOf } from './publication';
 export { refreshMergeState, setMergePriority } from './mergeState';
 
 /** What a poll that ran produced: the stored snapshot and the changes since the previous one. */
-export interface PollResult {
+interface PollResult {
   snapshot: Snapshot;
   events: PrEvent[];
 }

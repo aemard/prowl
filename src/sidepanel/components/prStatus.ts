@@ -22,7 +22,7 @@ export type StatusIcon =
   | 'merge'
   | 'bell';
 
-export interface Status {
+interface Status {
   id: 'turn' | 'draft' | 'ci' | 'review' | 'merge';
   tone: Tone;
   icon: StatusIcon;
@@ -33,7 +33,7 @@ export interface Status {
 }
 
 /** How GitHub names each merge method in its merge box. */
-export const MERGE_METHOD_NAMES: Record<MergeMethod, string> = {
+const MERGE_METHOD_NAMES: Record<MergeMethod, string> = {
   get merge() {
     return t('mergeCommit');
   },

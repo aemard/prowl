@@ -25,7 +25,7 @@ interface MergeData {
   mergePullRequest: { pullRequest: { merged: boolean } | null } | null;
 }
 
-export interface MergeOptions {
+interface MergeOptions {
   method: MergeMethod;
   /** The head commit the person looked at (`PullRequest.headSha`). */
   headSha: string;

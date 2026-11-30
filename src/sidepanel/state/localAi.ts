@@ -55,7 +55,7 @@ export async function downloadAi(): Promise<void> {
   await checkAi();
 }
 
-export interface AiAnswer {
+interface AiAnswer {
   loading: boolean;
   text?: string;
   error?: string;

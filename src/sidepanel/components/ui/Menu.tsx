@@ -4,7 +4,7 @@ import { CheckIcon } from '../icons';
 import { cx } from './cx';
 import './Menu.css';
 
-export interface MenuItem {
+interface MenuItem {
   id: string;
   label: string;
   onSelect: () => void;

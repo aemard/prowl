@@ -33,7 +33,7 @@ export type MergePlacement = 'merge' | 'auto' | 'all';
  * ready (the queue is no way around the rules), and auto-merge is GitHub's "Merge when ready".
  * GitHub still has the last word: a refusal shows its reason in the dialog.
  */
-export function mergeVerbs(pr: PullRequest, placement: MergePlacement, queue: boolean) {
+function mergeVerbs(pr: PullRequest, placement: MergePlacement, queue: boolean) {
   const ready = isReadyToMerge(pr);
   const verbs: MergeVerb[] = [];
   // Unverified facts offer nothing.
@@ -50,7 +50,7 @@ export function mergeVerbs(pr: PullRequest, placement: MergePlacement, queue: bo
  * then the repository's default), else the first allowed one. `methods` are the detail's, which
  * the base branch's rules narrowed (`PullRequestDetail.allowedMergeMethods`), where known.
  */
-export const pickMethod = (methods: MergeMethod[], ...preferred: (MergeMethod | undefined)[]) =>
+const pickMethod = (methods: MergeMethod[], ...preferred: (MergeMethod | undefined)[]) =>
   [...preferred, ...methods].find((m): m is MergeMethod => m !== undefined && methods.includes(m));
 
 /**

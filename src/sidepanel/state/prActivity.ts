@@ -2,7 +2,7 @@ import { sameLogin } from '../../lib/login';
 import type { PullRequest, Snapshot } from '../../lib/model';
 
 export type ActivityKind = 'new' | 'merged' | 'closed' | 'fade';
-export interface PullRequestActivity {
+interface PullRequestActivity {
   kind: ActivityKind;
   pr: PullRequest;
 }

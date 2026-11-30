@@ -9,9 +9,9 @@ import { classifyGraphQLType, classifyHttpStatus, GitHubError } from './errors';
 import { headerCount, resetAtFromHeaders } from './rateLimit';
 
 export type FetchLike = (input: string, init: RequestInit) => Promise<Response>;
-export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-export interface GitHubClientOptions {
+interface GitHubClientOptions {
   token: string;
   /** API base URL without a trailing slash, e.g. `https://api.github.com`. */
   apiUrl: string;
@@ -24,7 +24,7 @@ export type PartialError = { message: string; path: readonly unknown[] | null };
 type GraphQLOptions = { partial?: boolean; onPartialErrors?: (errors: PartialError[]) => void };
 
 /** Per-request REST options. */
-export interface RestOptions {
+interface RestOptions {
   /** Extra request headers, e.g. `If-Modified-Since`. */
   headers?: Record<string, string>;
   /** `X-GitHub-Api-Version` for an endpoint documented only under a newer version. */
@@ -69,7 +69,7 @@ const TIMEOUT_MS = 20_000;
  * after its successor ships, and none of 2026-03-10's breaking changes touch what Prowl reads;
  * an endpoint documented only under a newer version passes `apiVersion` (see decisions.md).
  */
-export const API_VERSION = '2022-11-28';
+const API_VERSION = '2022-11-28';
 /** GitHub: without `retry-after`, wait at least a minute after a secondary rate limit. */
 const SECONDARY_RETRY_SECONDS = 60;
 const MAX_MESSAGE_LENGTH = 300;

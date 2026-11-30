@@ -11,7 +11,7 @@ import type { PullRequest, ReviewThread } from '../../lib/model';
 import { readClient } from './readClient';
 import { auth, onAccountChange } from './store';
 
-export interface ThreadsEntry {
+interface ThreadsEntry {
   /**
    * The PR's `updatedAt` the entry was read for: GitHub's at the time of the read, which is
    * already past a reply or resolve made from the panel, else the panel's when it asked.

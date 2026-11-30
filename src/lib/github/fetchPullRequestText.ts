@@ -75,7 +75,7 @@ export interface TextData {
 }
 
 /** What the AI reads: the conversation, and the reports of the failing checks. */
-export interface PullRequestText {
+interface PullRequestText {
   /** Title and description. */
   description: string;
   /** Comments and reviews, oldest first, one `author (kind): text` each. */

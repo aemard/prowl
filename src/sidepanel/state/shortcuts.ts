@@ -6,7 +6,7 @@ import { signal } from '@preact/signals';
 import { t } from '../../lib/i18n';
 import { sendToBackground } from './background';
 
-export type Shortcut =
+type Shortcut =
   | 'next'
   | 'previous'
   | 'open'

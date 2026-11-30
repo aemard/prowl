@@ -110,7 +110,7 @@ export function useListData() {
   };
 }
 
-export type ListData = ReturnType<typeof useListData>;
+type ListData = ReturnType<typeof useListData>;
 export type LoadedListData = ListData & { snap: Snapshot; selected: Section };
 
 /** Marked once when cards first render; the E2E performance budget measures this. */

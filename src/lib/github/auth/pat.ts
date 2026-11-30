@@ -31,7 +31,7 @@ export const TOKEN_URLS = {
   fineGrained: `${env.webUrl}/settings/personal-access-tokens/new?name=Prowl&description=Prowl+side+panel&pull_requests=write&contents=write&actions=write&statuses=read`,
 } as const;
 
-export type TokenType = AuthState['tokenType'];
+type TokenType = AuthState['tokenType'];
 
 /** The type GitHub's token prefix announces; `unknown` for old 40-digit tokens and the rest. */
 export function detectTokenType(token: string): TokenType {

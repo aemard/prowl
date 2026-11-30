@@ -35,7 +35,7 @@ const MAX_SEPARATE = 3;
  * What a poll has notified so far, across its publications: past `MAX_SEPARATE` separate ones,
  * the rest of the poll goes to one summary, replaced as it grows.
  */
-export interface PollNotices {
+interface PollNotices {
   separate: number;
   summarized: PrEvent[];
   summaryId: string | null;
