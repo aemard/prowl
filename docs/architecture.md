@@ -207,8 +207,8 @@ lower bound) and sort before GitHub-dated events of the same poll.
 |---|---|---|---|---|
 | `ci_failed` | checks become `failure`, or are `failure` on a new head | null | `fetchedAt` | head SHA + CI outcome ordinal |
 | `ci_passed` | checks `success` after CI last concluded `failure` (`settledChecks`) | null | `fetchedAt` | head SHA + CI outcome ordinal |
-| `approved`, `changes_requested`, `review_new` | a new review id, state approved / changes requested / commented | reviewer | `submittedAt` | review id |
-| `comment_new` | `commentCount` grows and the latest issue comment is newer | commenter | its `createdAt` | its `createdAt` |
+| `approved`, `changes_requested`, `review_new` | a new review id, state approved / changes requested / commented (`review_new` not by a bot) | reviewer | `submittedAt` | review id |
+| `comment_new` | `commentCount` grows and `lastHumanComment` is newer | commenter | its `createdAt` | its `createdAt` |
 | `ready_to_merge` | `awaitsMerge` turns true (ready, and neither auto-merge nor a queue merges it) | null | `fetchedAt` | head SHA |
 | `merged`, `closed` | `open` → merged / closed | `closedBy` | `updatedAt` | head SHA |
 | `review_requested` | `whoseTurn` becomes `you` for `review_requested` | null | `updatedAt` | `updatedAt` |
@@ -229,8 +229,10 @@ Rules:
   times. Progressive publications recompute from the poll's baseline, so it never advances twice.
 - `ci_passed` compares with the state CI last *concluded* (`carrySettledChecks`): failure →
   pending → success gives one `ci_passed`, success → pending → success none.
-- `comment_new` needs a newer latest issue comment because `commentCount` also counts review
-  comments, which the review events report.
+- `comment_new` needs a newer latest person's issue comment because `commentCount` also counts
+  review comments, which the review events report. Bots' comments (and comment-only reviews) are
+  never news, as for whose turn it is; a stored snapshot without `lastHumanComment` compares with
+  its `lastComment`.
 - Turn events are emitted beside the event that caused them; `filterEvents` shows one of the two
   (see [Notifications](#notifications)).
 
@@ -439,8 +441,8 @@ GitHub refuses one it cannot take.
 - **Enums** are lower-cased when known, else `unknown` (`state`: `open`). A null `reviewDecision`
   is `none` (no review required), so an unrecognized value is never read as "no requirement".
 - **Bots**: `isBot` when `__typename` is `Bot` or the login ends with `[bot]`.
-- `lastComment` is the latest issue comment; `lastHumanComment` the latest non-bot one of the
-  last 20 (`COMMENTS_READ`, so CI reports after a question do not hide it).
+- `lastComment` is the latest issue comment (for `activityKey`); `lastHumanComment` the latest
+  non-bot one of the last 20 (`COMMENTS_READ`, so CI reports after a question do not hide it).
 - `lastCommitAt` is the head commit's `committedDate` (renewed by rebase, amend, update branch).
 - `viewerCanMerge` is `viewerPermission` `WRITE`, `MAINTAIN` or `ADMIN` (GraphQL has no
   `viewerCanMerge`, and `viewerCanUpdate` is also true for an author without write access).

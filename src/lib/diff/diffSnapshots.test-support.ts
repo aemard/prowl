@@ -35,6 +35,12 @@ export const comments = (commentCount: number, author?: string, createdAt = COMM
   lastComment: author ? { author, isBot: false, createdAt } : null,
   lastHumanComment: author ? { author, createdAt } : null,
 });
+/** `comments` followed by a bot's report at `at`: the latest comment, not a person's. */
+export const botReport = (counted: ReturnType<typeof comments>, at = '2026-10-06T08:50:00Z') => ({
+  ...counted,
+  commentCount: counted.commentCount + 1,
+  lastComment: { author: 'codecov', isBot: true, createdAt: at },
+});
 export const ready = (overrides: Partial<PullRequest> = {}): Partial<PullRequest> => ({
   reviewDecision: 'approved',
   mergeStateStatus: 'clean',

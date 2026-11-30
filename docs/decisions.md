@@ -135,6 +135,7 @@ are not repeated here.
 - 2026-11-29 — Merge facts a poll reset (`carriedMergeFacts`) need no restoring for the diff: every publication compares with the baseline's copy, so a ready PR read ready again is no news. Supersedes `lastKnownMergeFacts` (2026-11-29). The badge still counts it out until its read.
 - 2026-11-29 — Merge facts never read for a PR (`Snapshot.mergeUnread`) are no news on their first read: PRs ready all along notified once their deferred read came (20 events after a sign-in with 30). An arrival gives its turn once per poll, before or after its read. Supersedes "unless it arrived".
 - 2026-11-29 — The 3-notification cap counts per poll across its publications (`PollNotices`), the rest going to one summary replaced as it grows: each publication had its own cap, up to about 12 separate notifications a poll.
+- 2026-11-30 — `comment_new` follows `lastHumanComment` and a bot's comment-only review is no news: coverage bots notified on every push and took the credit for a person's comment. `lastComment` stays, only for `activityKey` (changing it would mark every seen PR unread once).
 
 ## Badge
 

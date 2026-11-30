@@ -144,12 +144,16 @@ export interface PullRequest {
   incomplete?: string[];
   /** Issue comments plus review comments (`totalCommentsCount`). */
   commentCount: number;
-  /** The latest issue comment; `isBot` as for `Actor.isBot`. */
+  /**
+   * The latest issue comment, bot's or not; `isBot` as for `Actor.isBot`. Only unread facts
+   * (`activityKey`) and snapshots without `lastHumanComment` read it.
+   */
   lastComment: { author: string; isBot: boolean; createdAt: string } | null;
   /**
    * The latest issue comment not by a bot among the last 20 (`COMMENTS_READ`), so a CI or
-   * coverage report posted after a question does not hide it. Absent in snapshots stored before
-   * Prowl read it (`whoseTurn` then falls back on `lastComment`).
+   * coverage report posted after a question does not hide it: whose turn and `comment_new`
+   * follow it. Absent in snapshots stored before Prowl read it (both then fall back on
+   * `lastComment`).
    */
   lastHumanComment?: { author: string; createdAt: string } | null;
   /** Set once the PR is merged or closed. */

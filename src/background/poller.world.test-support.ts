@@ -22,6 +22,8 @@ import { CHECKS, github, NOW } from './poller.test-support';
 
 export const VIEWER = 'octocat';
 export const OTHERS = ['hubot', 'monalisa'] as const;
+/** An app account: it comments and reviews like a person, but its comments are never news. */
+export const BOT = 'codecov';
 const AVATAR = 'https://avatars.githubusercontent.com/u/1?v=4';
 
 type Checks = 'success' | 'failure' | 'pending';
@@ -108,7 +110,7 @@ export const isReady = (pr: WorldPr) => pr.state === 'OPEN' && verdict(pr) !== '
 export const isListed = (pr: WorldPr) =>
   pr.state === 'OPEN' && (pr.author === VIEWER || pr.requested);
 
-const user = (login: string) => ({ __typename: 'User', login });
+const user = (login: string) => ({ __typename: login === BOT ? 'Bot' : 'User', login });
 
 export class World {
   readonly prs: WorldPr[] = [];

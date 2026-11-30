@@ -15,6 +15,7 @@ import { rateLimitWaitEnd } from '../lib/time/backoff';
 import { fakeChrome, installFakeChrome } from '../test/chrome';
 import { later, MINUTE, NOW, pollState, signIn } from './poller.test-support';
 import {
+  BOT,
   type Fault,
   gh,
   type InitialPr,
@@ -48,6 +49,7 @@ const TURN = new Set(['your_turn', 'review_requested']);
 const MERGE_TURNS = new Set(['ready_to_merge', 'update_branch', 'conflicts', 'unresolved_threads']);
 
 const actor = fc.constantFrom(VIEWER, ...OTHERS);
+const commenter = fc.constantFrom(VIEWER, ...OTHERS, BOT);
 // Most changes go to the first two open PRs, so the same PR changes over several polls.
 const pr = fc.oneof({ weight: 3, arbitrary: fc.nat({ max: 1 }) }, fc.nat({ max: 40 }));
 const checks = fc.constantFrom('success' as const, 'failure' as const, 'pending' as const);
@@ -55,11 +57,11 @@ const mutation: fc.Arbitrary<Mutation> = fc.oneof(
   fc.record({ kind: fc.constant('arrive' as const), author: actor }),
   fc.record({ kind: fc.constant('end' as const), pr, merged: fc.boolean(), by: actor }),
   { weight: 3, arbitrary: fc.record({ kind: fc.constant('ci' as const), pr, to: checks }) },
-  fc.record({ kind: fc.constant('comment' as const), pr, by: actor }),
+  { weight: 2, arbitrary: fc.record({ kind: fc.constant('comment' as const), pr, by: commenter }) },
   fc.record({
     kind: fc.constant('review' as const),
     pr,
-    by: actor,
+    by: commenter,
     state: fc.constantFrom('APPROVED' as const, 'CHANGES_REQUESTED' as const, 'COMMENTED' as const),
   }),
   fc.record({ kind: fc.constant('push' as const), pr }),
@@ -178,11 +180,13 @@ class Run {
     const still = () => isListed(p) && p.version === version;
     if (m.kind === 'end' && m.by !== VIEWER && listed)
       add(m.merged ? 'merged' : 'closed', () => true);
-    if (m.kind === 'comment' && m.by !== VIEWER && listed) {
+    // Told while it stays the latest person's comment, whatever bots post after it.
+    if (m.kind === 'comment' && m.by !== VIEWER && m.by !== BOT && listed) {
       const comment = p.comments.at(-1);
-      add('comment_new', () => still() && p.comments.at(-1) === comment);
+      add('comment_new', () => still() && p.comments.findLast((c) => c.author !== BOT) === comment);
     }
-    if (m.kind === 'review' && m.by !== VIEWER && listed) {
+    const botComment = m.kind === 'review' && m.by === BOT && m.state === 'COMMENTED';
+    if (m.kind === 'review' && m.by !== VIEWER && !botComment && listed) {
       const review = p.reviews.at(-1);
       const type = {
         APPROVED: 'approved',
@@ -275,6 +279,11 @@ function checkRun(run: Run) {
     expect(notes.filter((id) => !id.startsWith('summary:')).length).toBeLessThanOrEqual(3);
     expect(new Set(notes.filter((id) => id.startsWith('summary:'))).size).toBeLessThanOrEqual(1);
     expect(events.every((e) => e.actor !== VIEWER)).toBe(true);
+    const chat = events.filter((e) => e.type === 'comment_new' || e.type === 'review_new');
+    expect(
+      chat.every((e) => e.actor !== BOT),
+      "a bot's comments are never news",
+    ).toBe(true);
   }
   const notes = run.polls.flatMap((p) => p.notes).filter((id) => !id.startsWith('summary:'));
   expect(new Set(notes).size, 'an event is notified once').toBe(notes.length);

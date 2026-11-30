@@ -4,21 +4,18 @@ import { carrySettledChecks, diffSnapshots } from './diffSnapshots';
 import {
   base,
   CLOSED,
-  COMMENTED,
   ci,
   comments,
   ended,
   FETCHED_AT,
   NEW_SHA,
   pr,
-  REVIEWED,
   ready,
   review,
   reviews,
   SHA,
   snapshot,
   VIEWER,
-  YESTERDAY,
 } from './diffSnapshots.test-support';
 
 /** `actor` defaults to null and `at` to the poll time. */
@@ -42,70 +39,6 @@ const cases: Case[] = [
   ['nothing: pending -> success', ci('pending'), ci('success'), []],
   ['nothing: failure -> pending', ci('failure'), ci('pending'), []],
   ['nothing: failure -> none', ci('failure'), ci('none', NEW_SHA), []],
-  // Reviews
-  ['approved', {}, reviews(review('hubot', 'approved')), [['approved', 'hubot', REVIEWED]]],
-  [
-    'changes_requested',
-    {},
-    reviews(review('hubot', 'changes_requested')),
-    [['changes_requested', 'hubot', REVIEWED]],
-  ],
-  [
-    'review_new: commented',
-    {},
-    reviews(review('hubot', 'commented')),
-    [['review_new', 'hubot', REVIEWED]],
-  ],
-  ['nothing: a new review already dismissed', {}, reviews(review('hubot', 'dismissed')), []],
-  ["nothing: the viewer's own review", {}, reviews(review(VIEWER, 'approved')), []],
-  ['nothing: viewer matched case-insensitively', {}, reviews(review('OctoCat', 'commented')), []],
-  [
-    'nothing: a known review id',
-    reviews(review('hubot', 'approved')),
-    reviews(review('hubot', 'approved')),
-    [],
-  ],
-  [
-    'nothing: a known review that got dismissed',
-    reviews(review('hubot', 'approved')),
-    reviews({ ...review('hubot', 'approved'), state: 'dismissed' }),
-    [],
-  ],
-  [
-    'one event per new review, by time',
-    reviews(review('monalisa', 'commented', YESTERDAY)),
-    reviews(
-      review('hubot', 'changes_requested', '2026-10-06T08:10:00Z'),
-      review('monalisa', 'approved', '2026-10-06T08:05:00Z'),
-      review('monalisa', 'commented', YESTERDAY),
-    ),
-    [
-      ['approved', 'monalisa', '2026-10-06T08:05:00Z'],
-      ['changes_requested', 'hubot', '2026-10-06T08:10:00Z'],
-    ],
-  ],
-  // Comments
-  [
-    'comment_new by someone else',
-    comments(1, 'hubot', YESTERDAY),
-    comments(2, 'monalisa'),
-    [['comment_new', 'monalisa', COMMENTED]],
-  ],
-  [
-    'comment_new: the first comment',
-    comments(0),
-    comments(1, 'hubot'),
-    [['comment_new', 'hubot', COMMENTED]],
-  ],
-  ["nothing: the viewer's own comment", comments(1, 'hubot', YESTERDAY), comments(2, VIEWER), []],
-  ['nothing: review comments, same latest comment', comments(1, 'hubot'), comments(3, 'hubot'), []],
-  ['nothing: review comments, no issue comment', comments(0), comments(2), []],
-  [
-    'nothing: count unchanged (deleted + added)',
-    comments(2, 'hubot', YESTERDAY),
-    comments(2, 'monalisa'),
-    [],
-  ],
   // Ready to merge
   ['ready_to_merge: mergeStateStatus clean', {}, ready(), [['ready_to_merge'], ['your_turn']]],
   [

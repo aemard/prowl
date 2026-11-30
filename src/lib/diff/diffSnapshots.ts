@@ -58,26 +58,35 @@ function arrived(prev: Snapshot, next: Snapshot, pr: PullRequest, since: number)
   });
 }
 
+/**
+ * When the latest person's comment `before` read was posted. A snapshot stored before Prowl read
+ * `lastHumanComment` has only `lastComment`: a person's comment newer than it, whoever posted
+ * it, is new.
+ */
+function humanSeen(before: PullRequest): string {
+  const seen = before.lastHumanComment === undefined ? before.lastComment : before.lastHumanComment;
+  return seen?.createdAt ?? '';
+}
+
 /** The events of a PR in both snapshots, except the turn. */
 function changes(prev: Snapshot, next: Snapshot, before: PullRequest, pr: PullRequest, add: Add) {
   const outcome = ciOutcome(prev, before, pr);
   if (outcome)
     add(outcome, `${pr.headSha}:${(prev.ciOutcomes?.[pr.id] ?? 0) + 1}`, null, next.fetchedAt);
 
+  // A bot's comment-only review (Copilot code review, CodeRabbit) is no more news than its issue
+  // comments: both come after every push, and whose turn it is ignores them too.
   const known = new Set(before.reviews.map(({ id }) => id));
   for (const review of pr.reviews) {
     const type = REVIEW_EVENTS[review.state];
-    if (type && !known.has(review.id)) add(type, review.id, review.author, review.submittedAt);
+    if (type && !known.has(review.id) && !(type === 'review_new' && review.isBot))
+      add(type, review.id, review.author, review.submittedAt);
   }
 
   // The count includes review comments, which the review events already report: only a
-  // newer latest issue comment is a new comment.
-  const comment = pr.lastComment;
-  if (
-    comment &&
-    pr.commentCount > before.commentCount &&
-    comment.createdAt > (before.lastComment?.createdAt ?? '')
-  )
+  // newer latest person's issue comment is a new comment. A bot's report never is.
+  const comment = pr.lastHumanComment;
+  if (comment && pr.commentCount > before.commentCount && comment.createdAt > humanSeen(before))
     add('comment_new', comment.createdAt, comment.author, comment.createdAt);
 
   // With auto-merge on or in a merge queue, GitHub merges it itself: `merged` follows.
