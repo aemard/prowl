@@ -307,6 +307,19 @@ the list's sort order like every section; the Your turn section is never searche
   are read on demand from the panel and never stored.
 - **Listeners register synchronously** in `register.ts`; the worker uses no `import()` and no DOM.
   Nothing that matters lives in worker memory: the schedule is the alarms, the rest is storage.
+- **Poll invariants.** Checked by the property test `src/background/poller.properties.test.ts`
+  over random GitHub changes between polls (`poller.world.test-support.ts`), network failures and
+  worker stops at random requests, and restarts:
+  - a card listed by a stored list never leaves a later one and comes back while GitHub did not
+    move it (the pending sections keep their cached cards);
+  - a change by someone else to a listed PR (merge, close, review, comment, CI conclusion) and a
+    review asked are told before the next complete poll ends, and notified; nothing the viewer
+    did is told, and no notification id is shown twice, worker restarts included;
+  - one turn event per PR per poll; at most 3 separate notifications plus one summary per poll;
+  - no `ready_to_merge` or merge-derived `your_turn` (ready, update, conflicts, conversations)
+    beyond the times GitHub's verdict turned ready, so none for facts merely read late;
+  - a failed poll stores a valid baseline: the last complete `fetchedAt`, `lastSuccessAt` kept,
+    the failure counted (from 1 once a publication landed), no rate-limit wait.
 - **Every alarm stops together.** Whatever stops polling (sign-out, a rejected token) clears both
   `poll` and `inbox` (`clearAlarms`); every poll that runs recreates missing ones, since Chrome
   may drop alarms on restart.

@@ -26,7 +26,8 @@ appending a newer one.
 ## Tests
 
 - Unit tests get a fresh `chrome` fake (`src/test/chrome.ts`) before each test:
-  `fakeChrome().__state` exposes alarms, notifications, badge, tabs and granted origins, and
+  `fakeChrome().__state` exposes alarms, notifications (`notificationsCreated`: every id shown, in
+  order), badge, tabs and granted origins, and
   `.emit()` fires its events. Like Chrome, it fires `storage.onChanged` only for real changes.
 - Panel unit tests: build stored values with `src/test/panel.ts` (`buildAuth`, `buildSnapshot`,
   `buildSnapshotOf({ sectionId: prs })`, `buildPullRequest`, `buildDetail`), seed storage,
@@ -35,7 +36,7 @@ appending a newer one.
   merge with `stubStackMergeFetch` (both `src/test/githubFetch.ts`).
 - Preact tests: wrap `dispatchEvent` and fake-timer advances in `act()`. happy-dom has
   `dialog.showModal()` but no Esc: dispatch `new Event('cancel', { cancelable: true })`.
-- GitHub-shaped builders live in `tests/fixtures/` (`github.ts`: `prNode`, `searchResponse`,
+- GitHub-shaped builders live in `tests/fixtures/` (`github.ts`: `prNode`, `searchNode`, `searchResponse`,
   `closedNode`, `nodesResponse`, `detailNode`, `detailResponse`...; `http.ts`; `events.ts`
   `prEvent`; `threads.ts`; `text.ts`; `teams.ts`). `prNode` PRs are authored by the viewer
   (`octocat`): pass `author` for someone else's, `stackEntry` for a stack member.
@@ -45,6 +46,9 @@ appending a newer one.
   List data is `tests/e2e/helpers/listData.ts`, expanded-card data `helpers/detailData.ts`.
 - `poll()` leaves a panel page open that marks cards seen: close `/sidepanel/` pages after it, and
   for later polls send `chrome.runtime.sendMessage({ type: 'poll', reason: 'user' })` from a page.
+- Poll pipeline changes: run `src/background/poller.properties.test.ts` (fast-check, seeded) with
+  `PROWL_PROPERTY_RUNS=1000` and a few `PROWL_PROPERTY_SEED`s; add a GitHub change to the world
+  (`poller.world.test-support.ts`) and its expected event to `Run.expect` rather than a new mock.
 - Flakes: `expectNoA11yViolations` waits for running animations, so call it after
   `emulateMedia`, never mid theme switch.
 

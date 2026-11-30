@@ -27,7 +27,10 @@ export const CHECKS: Record<CheckState, Record<string, number> | null> = {
   none: null,
 };
 
-type Reply = (query: string | undefined) => Response | object | Promise<Response | object>;
+type Reply = (
+  query: string | undefined,
+  variables?: Record<string, unknown>,
+) => Response | object | Promise<Response | object>;
 
 /** "Created by me" answers `nodes()`; every other search finds nothing (`authoredSearch`). */
 export const authoredOnly =
@@ -39,7 +42,7 @@ export const authoredOnly =
 export let teamCalls = 0;
 
 /**
- * Stubs `fetch` as GitHub: every GraphQL request gets `reply(search query)`, every
+ * Stubs `fetch` as GitHub: every GraphQL request gets `reply(search query, variables)`, every
  * `GET /user/teams` gets `teams()` (no team by default). `ProwlMergeState` gets the facts of the
  * PRs the last search returned and stays out of `requests`, like the teams.
  */
@@ -70,7 +73,7 @@ export function github(
         query: variables.query,
         token,
       });
-      const out = await reply(variables.query);
+      const out = await reply(variables.query, variables);
       if (!(out instanceof Response) && 'search' in out) {
         searched = ((out as SearchData).search.nodes ?? []) as FullPullRequestNode[];
       }

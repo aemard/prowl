@@ -133,7 +133,8 @@ function fakeAlarms(alarms: Map<string, chrome.alarms.Alarm>) {
   };
 }
 
-function fakeNotifications(notifications: Map<string, FakeNotification>) {
+/** `created`: the id of every notification created, in order, repeats included. */
+function fakeNotifications(notifications: Map<string, FakeNotification>, created: string[]) {
   let sequence = 0;
   return {
     create: async (
@@ -142,6 +143,7 @@ function fakeNotifications(notifications: Map<string, FakeNotification>) {
     ) => {
       const id = typeof idOrOptions === 'string' ? idOrOptions : `notification-${++sequence}`;
       const options = (typeof idOrOptions === 'string' ? maybeOptions : idOrOptions) ?? {};
+      created.push(id);
       notifications.set(id, {
         id,
         options: options as chrome.notifications.NotificationCreateOptions,
@@ -201,6 +203,23 @@ function fakeRuntime() {
   };
 }
 
+/** `chrome.action`: the badge's text, color and title, kept in `badge`. */
+function fakeAction(badge: { text: string; color: string | number[]; title: string }) {
+  return {
+    setBadgeText: async ({ text }: { text?: string | null }) => {
+      badge.text = text ?? '';
+    },
+    getBadgeText: async () => badge.text,
+    setBadgeBackgroundColor: async ({ color }: { color: string | number[] }) => {
+      badge.color = color;
+    },
+    setBadgeTextColor: async () => undefined,
+    setTitle: async ({ title }: { title: string }) => {
+      badge.title = title;
+    },
+  };
+}
+
 export function createFakeChrome() {
   const storageOnChanged = new FakeEvent<[StorageChanges, string]>();
   const alarms = new Map<string, chrome.alarms.Alarm>();
@@ -215,6 +234,7 @@ export function createFakeChrome() {
   const state = {
     alarms,
     notifications,
+    notificationsCreated: [] as string[],
     badge,
     createdTabs,
     grantedOrigins,
@@ -233,20 +253,8 @@ export function createFakeChrome() {
     },
     alarms: fakeAlarms(alarms),
     windows: { WINDOW_ID_NONE: -1, onFocusChanged: new FakeEvent<[number]>() },
-    notifications: fakeNotifications(notifications),
-    action: {
-      setBadgeText: async ({ text }: { text?: string | null }) => {
-        badge.text = text ?? '';
-      },
-      getBadgeText: async () => badge.text,
-      setBadgeBackgroundColor: async ({ color }: { color: string | number[] }) => {
-        badge.color = color;
-      },
-      setBadgeTextColor: async () => undefined,
-      setTitle: async ({ title }: { title: string }) => {
-        badge.title = title;
-      },
-    },
+    notifications: fakeNotifications(notifications, state.notificationsCreated),
+    action: fakeAction(badge),
     sidePanel: {
       setPanelBehavior: async (_behavior: chrome.sidePanel.PanelBehavior) => undefined,
       open: async (_options: chrome.sidePanel.OpenOptions) => undefined,
