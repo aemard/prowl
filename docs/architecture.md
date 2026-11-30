@@ -208,7 +208,10 @@ stopped mid-poll) and is reset.
 
 `diffSnapshots(prev, next, viewerLogin)` (`src/lib/diff/diffSnapshots.ts`) returns events oldest
 first. Ids are `<pr id>:<type>:<key>` and never include the poll time, so a repeated poll yields
-the same ids for the notifier to dedupe.
+the same ids for the notifier to dedupe. `fetchedAt` in `at` is `next`'s, and a progressive
+publication keeps the baseline's: the snapshot carries no time for these changes, so they are
+dated at the last complete read before them (a lower bound) and sort before GitHub-dated events
+of the same poll.
 
 | Event | When (prev → next) | `actor` | `at` | Id key |
 |---|---|---|---|---|

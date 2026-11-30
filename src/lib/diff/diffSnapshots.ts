@@ -109,10 +109,11 @@ function turnChange(
  * Events for the changes from `prev` to `next`, oldest first. `prev` null (first poll) or taken
  * for another account gives none. Changes the viewer made (their reviews, comments, merges)
  * are left out. Ids are `<pr id>:<type>:<key>` and do not depend on when the poll ran, so a
- * repeated poll yields the same ids; `at` is GitHub's time, or `next.fetchedAt` for check and
- * ready-to-merge changes, whose time the snapshot does not carry. A poll diffs each of its
- * publications against the snapshot it started from (see `unemitted`). Merge facts `prev` never
- * read (`mergeUnread`) are taken as they are read now, so they are no news.
+ * repeated poll yields the same ids; `at` is GitHub's time, or `next.fetchedAt` for check,
+ * ready-to-merge and turn changes, whose time the snapshot does not carry (for a progressive
+ * publication, the baseline's: the last complete read before the change). A poll diffs each of
+ * its publications against the snapshot it started from (see `unemitted`). Merge facts `prev`
+ * never read (`mergeUnread`) are taken as they are read now, so they are no news.
  */
 export function diffSnapshots(
   prev: Snapshot | null,
