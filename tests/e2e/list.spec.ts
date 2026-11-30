@@ -208,7 +208,7 @@ test.describe('with a rich set of pull requests', () => {
     const facts = (await panel.locator(`[id="${describedBy}"]`).textContent()) ?? '';
     expect(facts).toMatch(/^acme\/web#2481, by octocat\. /);
     expect(facts).toContain('Checks failing: 2 failed, 11 passed, 1 skipped (14 checks)');
-    expect(facts).toContain('4 unresolved threads. 12 comments');
+    expect(facts).toContain('4 unresolved conversations. 12 comments');
     expect(facts).toContain('Labels: bug, needs-design, area/checkout, regression');
 
     await expect(cardFor(panel, /^WIP: migrate/)).toContainText('Draft');

@@ -1548,7 +1548,7 @@
     }
   },
   "unresolvedCountOne": {
-    "message": "$P1$ fil non résolu",
+    "message": "$P1$ conversation non résolue",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1556,7 +1556,7 @@
     }
   },
   "unresolvedCountOther": {
-    "message": "$P1$ fils non résolus",
+    "message": "$P1$ conversations non résolues",
     "placeholders": {
       "p1": {
         "content": "$1"

@@ -114,7 +114,7 @@ describe('PullRequestCard', () => {
     for (const fact of [
       'Checks failing',
       'Changes requested',
-      '2 unresolved threads',
+      '2 unresolved conversations',
       '4 comments',
     ])
       expect(description).toContain(fact);

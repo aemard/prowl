@@ -1548,7 +1548,7 @@
     }
   },
   "unresolvedCountOne": {
-    "message": "$P1$ 件の未解決スレッド",
+    "message": "$P1$ 件の未解決の会話",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1556,7 +1556,7 @@
     }
   },
   "unresolvedCountOther": {
-    "message": "$P1$ 件の未解決スレッド",
+    "message": "$P1$ 件の未解決の会話",
     "placeholders": {
       "p1": {
         "content": "$1"

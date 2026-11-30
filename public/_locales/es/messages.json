@@ -1548,7 +1548,7 @@
     }
   },
   "unresolvedCountOne": {
-    "message": "$P1$ hilo sin resolver",
+    "message": "$P1$ conversación sin resolver",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1556,7 +1556,7 @@
     }
   },
   "unresolvedCountOther": {
-    "message": "$P1$ hilos sin resolver",
+    "message": "$P1$ conversaciones sin resolver",
     "placeholders": {
       "p1": {
         "content": "$1"

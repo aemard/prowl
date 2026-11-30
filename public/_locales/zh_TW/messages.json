@@ -1548,7 +1548,7 @@
     }
   },
   "unresolvedCountOne": {
-    "message": "$P1$ 個未解決的討論",
+    "message": "$P1$ 個未解決的對話",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1556,7 +1556,7 @@
     }
   },
   "unresolvedCountOther": {
-    "message": "$P1$ 個未解決的討論",
+    "message": "$P1$ 個未解決的對話",
     "placeholders": {
       "p1": {
         "content": "$1"

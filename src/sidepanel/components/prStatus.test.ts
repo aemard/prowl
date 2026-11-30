@@ -208,7 +208,7 @@ describe('describePullRequest', () => {
     });
     expect(describePullRequest(pr, pullRequestStatuses(pr), true, NOW)).toBe(
       'acme/widgets#42, by bob. Checks failing: 1 failed, 2 passed (3 checks). ' +
-        '2 unresolved threads. 1 comment. Labels: bug, ui. Updated 5 min ago. Opened 3 d ago. Unseen changes',
+        '2 unresolved conversations. 1 comment. Labels: bug, ui. Updated 5 min ago. Opened 3 d ago. Unseen changes',
     );
   });
 

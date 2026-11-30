@@ -1548,7 +1548,7 @@
     }
   },
   "unresolvedCountOne": {
-    "message": "$P1$ ungelöster Thread",
+    "message": "$P1$ ungelöste Unterhaltung",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1556,7 +1556,7 @@
     }
   },
   "unresolvedCountOther": {
-    "message": "$P1$ ungelöste Threads",
+    "message": "$P1$ ungelöste Unterhaltungen",
     "placeholders": {
       "p1": {
         "content": "$1"
