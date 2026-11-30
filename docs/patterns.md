@@ -198,8 +198,9 @@ appending a newer one.
 - Review threads load on demand through `state/reviewThreads.ts` (keyed by the `updatedAt` GitHub
   answered with, so the poll after a reply reads nothing; `threadsStale`), paged,
   `complete: false` past 5 pages; written review drafts survive folding in `state/reviewDrafts.ts`.
-- State one account read resets through `onAccountChange(reset)` (`state/store.ts`); loaders
-  publish only while `auth.value` is their session and their entry is still the request they put.
+- State one sign-in read resets through `onAccountChange(reset)` (`state/store.ts`, keyed like
+  `sameSignIn`); loaders publish only while `auth.value` is their session and their entry is
+  still the request they put: a dropped answer leaves the reset entry, so the next load reads again.
 
 ## Actions
 

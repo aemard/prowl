@@ -70,7 +70,7 @@ describe('loadThreads', () => {
   it('forgets every list when another account signs in', async () => {
     answer.mockResolvedValueOnce(jsonResponse({ data: threadsResponse([threadNode('1')]) }));
     await loadThreads(pr);
-    auth.value = { ...buildAuth(), token: 'ghp_other' };
+    auth.value = { ...buildAuth('hubot'), token: 'ghp_other' };
     expect(reviewThreads.value).toEqual({});
   });
 
@@ -102,7 +102,7 @@ describe('loadThreads', () => {
     let release: (response: Response) => void = () => {};
     answer.mockImplementationOnce(() => new Promise((resolve) => (release = resolve)));
     const loading = loadThreads(pr);
-    auth.value = { ...buildAuth(), token: 'ghp_other' };
+    auth.value = { ...buildAuth('hubot'), token: 'ghp_other' };
     release(jsonResponse({ data: threadsResponse([threadNode('1')]) }));
     await loading;
     // The new account starts from nothing, and the old answer does not land in it.

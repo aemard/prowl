@@ -34,7 +34,7 @@ describe('expanded cards', () => {
     await loadDetail(pr);
     expect(details.value[pr.id]?.detail).toBeDefined();
 
-    auth.value = { ...buildAuth(), token: 'ghp_other' };
+    auth.value = { ...buildAuth('hubot'), token: 'ghp_other' };
     expect(expandedIds.value).toEqual([]);
     expect(details.value).toEqual({});
 

@@ -84,7 +84,7 @@ describe('runAi across accounts', () => {
     const pr = buildPullRequest();
     const running = runAi(pr, 'summary');
     expect(aiAnswers.value[`${pr.id}:summary`]).toMatchObject({ loading: true });
-    auth.value = { ...buildAuth(), token: 'ghp_other' };
+    auth.value = { ...buildAuth('hubot'), token: 'ghp_other' };
     expect(aiAnswers.value).toEqual({});
     expect(signal?.aborted).toBe(true);
     answer(jsonResponse({ data: { node: textNode({}) } }));

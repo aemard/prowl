@@ -615,8 +615,8 @@ echo. The synced copy also carries the legacy hiding keys, off, for older Prowl 
   changes arrive through `onChanged`.
 - Hash routes (`state/router.ts`): `#/` list, `#/settings`, `#/onboarding`; signed out is always
   onboarding. After a route change `<main>` takes focus.
-- Panel state read for one account resets when the account changes (`onAccountChange`,
-  `state/store.ts`): expanded cards and details (`state/prDetail.ts`), review threads, on-device
+- Panel state read for one sign-in resets at the next (`onAccountChange`, `state/store.ts`,
+  keyed on `sameSignIn`'s login and `createdAt`, the rule loaders check): expanded cards and details (`state/prDetail.ts`), review threads, on-device
   AI. Written review drafts (`state/reviewDrafts.ts`) live in memory only, clear when the login
   changes, and are never stored or sent without a click.
 - A card's detail reloads when `detailKey(pr)` changes (activity, check counts, merge facts);

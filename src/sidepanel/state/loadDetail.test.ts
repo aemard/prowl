@@ -126,6 +126,26 @@ describe('loadDetail', () => {
     },
   );
 
+  it('reads again after a sign-in again with the same token while a read was in flight', async () => {
+    let release = () => {};
+    stubDetailFetch(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve(detailNode());
+        }),
+    );
+    const first = loadDetail(pr);
+    auth.value = { ...buildAuth(), createdAt: '2026-10-06T09:00:00.000Z' };
+    release();
+    await first;
+    // The answer belonged to the earlier sign-in: dropped, and nothing is left loading.
+    expect(details.value[pr.id]).toBeUndefined();
+    const fetch = stubDetailFetch();
+    await loadDetail(pr);
+    expect(fetch).toHaveBeenCalled();
+    expect(details.value[pr.id]).toMatchObject({ loading: false });
+  });
+
   it('keeps GitHub’s message on a failure and tries again on the next load', async () => {
     stubDetailFetch(() => jsonResponse({ message: 'Bad credentials' }, { status: 401 }));
     await loadDetail(pr);

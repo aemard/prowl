@@ -28,17 +28,22 @@ export const auth = signal<AuthState | undefined>(undefined);
 export const snapshot = signal<Snapshot | undefined>(undefined);
 export const pollState = signal<PollState | undefined>(undefined);
 
-// Changes only with the token itself, not with every rewrite of `auth`.
-const signedInAs = computed(() => auth.value?.token);
+// One value per sign-in, by the rule loaders check (`sameSignIn`): a rewrite of `auth` for the
+// same sign-in keeps it, signing in again changes it, even with the same token.
+const signIn = computed(() => {
+  const current = auth.value;
+  return current && `${current.createdAt}:${current.viewer.login.toLowerCase()}`;
+});
 
 /**
- * Runs `reset` now and whenever another account (or none) signs in: what the panel read for one
- * account (details, conversations, AI answers) must not show to the next. Loaders also check, as
- * they publish, that `auth.value` is still the session they started in.
+ * Runs `reset` now and at every new sign-in (or sign-out): what the panel read for one sign-in
+ * (details, conversations, AI answers) must not show in the next. Loaders also check, as they
+ * publish, that `auth.value` is still the sign-in they started in (`sameSignIn`), so a read the
+ * reset dropped is asked again.
  */
 export function onAccountChange(reset: () => void): void {
   effect(() => {
-    void signedInAs.value;
+    void signIn.value;
     untracked(reset);
   });
 }
