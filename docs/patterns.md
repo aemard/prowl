@@ -162,7 +162,8 @@ appending a newer one.
   `var(--app-inset-bottom, 0px)`, JS measures `[data-bottom-bar]`.
 - Mount `<ToastRegion />` once and call `showToast`. `Dialog` is controlled and restores focus;
   an action's failure goes in its `error` prop (in-dialog `role="alert"`, `setError` as
-  `runPrAction`'s `onError`), never a toast under the modal.
+  `runPrAction`'s `onError`), never a toast under the modal. While its action is sent, pass
+  `closeBlocked` (the reason) so the close button is disabled and says why.
 - axe: a `<header>` / `<footer>` inside a `<dialog>` is a nested landmark; use `<div>`. Biome
   rejects `role="group"`: use a labelled list. An outline inside `overflow: hidden` is clipped:
   use a negative `outline-offset`. View headings must not contain "Prowl" (smoke.spec).

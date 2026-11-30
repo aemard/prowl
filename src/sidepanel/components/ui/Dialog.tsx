@@ -24,6 +24,11 @@ export interface DialogProps {
   error?: string;
   /** Element focused on open. Defaults to the first focusable element in the body or footer. */
   initialFocus?: RefObject<HTMLElement>;
+  /**
+   * While set, the close button is disabled and takes this label, which says why (an action is
+   * being sent). Esc and the backdrop still call `onClose`, which must ignore them meanwhile.
+   */
+  closeBlocked?: string;
   /** Close when the backdrop is clicked (default true). */
   closeOnBackdrop?: boolean;
   class?: string;
@@ -90,6 +95,7 @@ function DialogContent({
   footer,
   error,
   onClose,
+  closeBlocked,
   titleId,
   descriptionId,
 }: DialogProps & { titleId: string; descriptionId: string }) {
@@ -99,7 +105,13 @@ function DialogContent({
         <h2 id={titleId} class="ui-dialog__title">
           {title}
         </h2>
-        <IconButton label={t('close')} size="sm" class="ui-dialog__close" onClick={onClose}>
+        <IconButton
+          label={closeBlocked ?? t('close')}
+          size="sm"
+          class="ui-dialog__close"
+          disabled={closeBlocked !== undefined}
+          onClick={onClose}
+        >
           <XIcon />
         </IconButton>
       </div>

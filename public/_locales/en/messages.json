@@ -3810,5 +3810,9 @@
         "content": "$1"
       }
     }
+  },
+  "closeOnceSent": {
+    "message": "Close (available once sent)",
+    "description": "Extension text: Close (available once sent)"
   }
 }

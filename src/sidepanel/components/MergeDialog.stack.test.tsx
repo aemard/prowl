@@ -136,14 +136,25 @@ describe('MergeDialog for a stack', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('cannot be dismissed while the merge is sent', () => {
+  it('cannot be dismissed while the merge is sent', async () => {
     const members = [member(1)];
     withDetail(members[0] as PullRequest);
     pendingActions.value = { [member(1).id]: 'Merge 1 pull request' };
     const { dialog } = open(members);
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Cancel' }));
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Close' }));
+    // The close button says why it is off, and Esc does nothing either.
+    const close = within(dialog()).getByRole('button', { name: 'Close (available once sent)' });
+    expect(close).toHaveProperty('disabled', true);
+    fireEvent.click(close);
+    fireEvent(dialog(), new Event('cancel', { cancelable: true }));
     expect(onClose).not.toHaveBeenCalled();
+    pendingActions.value = {};
+    await waitFor(() =>
+      expect(within(dialog()).getByRole('button', { name: 'Close' })).toHaveProperty(
+        'disabled',
+        false,
+      ),
+    );
   });
 
   it('refuses once when a lower head moved since it opened, then merges what it shows', async () => {

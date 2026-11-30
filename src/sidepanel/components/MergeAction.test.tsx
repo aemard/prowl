@@ -217,7 +217,7 @@ describe('merging', () => {
       (within(dialog()).getByRole('button', { name: 'Cancel' }) as HTMLButtonElement).disabled,
     ).toBe(true);
     fireEvent.click(confirm());
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Close' }));
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Close (available once sent)' }));
     act(() => {
       dialog().dispatchEvent(new Event('cancel', { cancelable: true }));
     });

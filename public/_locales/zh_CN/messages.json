@@ -3243,5 +3243,8 @@
         "content": "$1"
       }
     }
+  },
+  "closeOnceSent": {
+    "message": "关闭（发送完成后可用）"
   }
 }

@@ -132,6 +132,7 @@ export function MergeDialog(props: MergeDialogProps) {
     <Dialog
       open
       onClose={state.close}
+      closeBlocked={state.pending === undefined ? undefined : t('closeOnceSent')}
       {...copy(props.target, state.plan)}
       error={state.error}
       footer={<MergeFooter state={state} stack={stack !== undefined} />}
