@@ -25,7 +25,9 @@ function keepSection(incoming: Section[], local: Section[], id: string): Section
 const ADDED_IN: Readonly<Record<number, Keep>> = {
   3: (incoming, local) => ({
     ...incoming,
-    // Version 2 reads the turn badge as its default, "attention".
+    // Version 2 reads the turn badge as its default, "attention". Its copy cannot tell that
+    // default from a deliberate choice, so it never replaces "turn" here: picking "attention" on
+    // a version 2 device does not reach a device that has "turn" (decisions.md, 2026-11-30).
     badge: local.badge === 'turn' && incoming.badge === 'attention' ? 'turn' : incoming.badge,
     sections: keepSection(incoming.sections, local.sections, 'your_turn'),
     notifications: {
