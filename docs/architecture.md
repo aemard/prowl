@@ -200,8 +200,10 @@ the outcome (helpers in `src/lib/time/backoff.ts`, failures in `recordPollFailur
 | `unauthorized` | null | both alarms cleared: only an explicit poll tries again |
 | any other error | now + `interval × 2^failures`, at most 30 min, minus up to 25% jitter; the low budget's `resetAt` if later | failures + 1 |
 
-Waits are capped at one hour, and a stored wait longer than that is ignored (the clock went
-back). A failure that is not a `GitHubError` (a bug) is stored as `server` with a generic message;
+A rate-limit wait (`rateLimitWaitEnd`) holds every poll and the panel's reads: it is a stored
+budget below 100 until its reset, whatever the last outcome, or the `nextAllowedAt` of a rate
+limit or a success. Waits are capped at one hour, and a stored wait longer than that is ignored
+(the clock went back). A failure that is not a `GitHubError` (a bug) is stored as `server` with a generic message;
 details go to the console. A stored `inFlight: true` seen by a skipped poll is stale (the worker
 stopped mid-poll) and is reset.
 

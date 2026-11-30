@@ -63,9 +63,8 @@ function staleAfter(reason: PollReason, intervalMinutes: number): number {
 
 /**
  * May a poll for `reason` run now? `fetchedAt` is the stored list's (null: none). A list dated in
- * the future (the clock went back) counts as stale. A rate-limit wait (after a rate limit, or a
- * success that left a low budget) holds every reason; an error backoff and a rejected token hold
- * all but explicit ones.
+ * the future (the clock went back) counts as stale. A rate-limit wait (`rateLimitWaitEnd`) holds
+ * every reason; an error backoff and a rejected token hold all but explicit ones.
  */
 export function pollVerdict(
   reason: PollReason,

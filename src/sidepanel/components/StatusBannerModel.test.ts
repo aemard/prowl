@@ -128,6 +128,28 @@ describe('describeStatus', () => {
     const plenty = { ...state, rateLimit: { limit: 5000, remaining: 4000, resetAt: at(0) } };
     expect(describeStatus(plenty, at(-minutes(1)), 2, NOW)).toBeNull();
   });
+
+  it('puts the wait for a low budget before a failure of another kind', () => {
+    const budget = { limit: 5000, remaining: 40, resetAt: at(minutes(30)) };
+    const state = failed('server', 'Bad gateway', {
+      nextAllowedAt: at(minutes(30)),
+      rateLimit: budget,
+    });
+    // Refresh would be refused until the reset, so the banner offers none.
+    expect(describeStatus(state, FETCHED, 2, NOW)).toMatchObject({
+      kind: 'rate_limited',
+      detail: `Refreshing resumes at ${clock(minutes(30))}.`,
+      action: null,
+    });
+    expect(
+      describeStatus(
+        { ...state, lastError: { kind: 'unauthorized', message: 'x' } },
+        FETCHED,
+        2,
+        NOW,
+      )?.kind,
+    ).toBe('unauthorized');
+  });
 });
 
 const days = (n: number) => n * 24 * minutes(60);

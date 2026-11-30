@@ -56,14 +56,28 @@ export function isWaiting(until: string | null, now: number): boolean {
   return wait > 0 && wait <= MAX_WAIT_MS;
 }
 
+/** The reset (epoch ms) of a stored budget below `LOW_RATE_LIMIT` while it is ahead, else null. */
+export const lowBudgetWait = (rateLimit: RateLimit | null, now: number): number | null =>
+  rateLimit && rateLimit.remaining < LOW_RATE_LIMIT && isWaiting(rateLimit.resetAt, now)
+    ? Date.parse(rateLimit.resetAt)
+    : null;
+
 /**
- * When the rate-limit wait of `state` ends (epoch ms), or null outside one. A wait follows a rate
- * limit, or a success that left a low budget; the backoff after another error is not one.
+ * When the rate-limit wait of `state` ends (epoch ms), or null outside one. Two things make a
+ * wait: a stored budget below `LOW_RATE_LIMIT` whose reset is ahead (whatever the last poll did,
+ * as `lowBudgetUntil` holds polls for it), or a `nextAllowedAt` set by a rate limit or by a
+ * success. The backoff after any other error is not a wait on its own.
  */
 export function rateLimitWaitEnd(
-  { nextAllowedAt, lastError }: Pick<PollState, 'nextAllowedAt' | 'lastError'>,
+  {
+    nextAllowedAt,
+    lastError,
+    rateLimit,
+  }: Pick<PollState, 'nextAllowedAt' | 'lastError' | 'rateLimit'>,
   now: number,
 ): number | null {
+  const budget = lowBudgetWait(rateLimit, now);
+  if (budget !== null) return budget;
   if (nextAllowedAt === null || !isWaiting(nextAllowedAt, now)) return null;
   return lastError === null || lastError.kind === 'rate_limited' ? Date.parse(nextAllowedAt) : null;
 }

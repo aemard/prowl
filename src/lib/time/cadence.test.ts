@@ -56,6 +56,16 @@ describe('pollVerdict', () => {
     }
   });
 
+  it('holds every reason while a low budget resets, even after another error', () => {
+    const state = buildPollState({
+      nextAllowedAt: at(NOW + 20 * MINUTE),
+      lastError: { kind: 'server', message: 'x' },
+      rateLimit: { limit: 5000, remaining: 12, resetAt: at(NOW + 20 * MINUTE) },
+    });
+    for (const reason of REASONS)
+      expect(verdict(reason, state)).toEqual({ run: false, why: 'rate_limited' });
+  });
+
   it('ignores a wait longer than an hour: the clock went back', () => {
     const state = buildPollState({
       nextAllowedAt: at(NOW + 3 * 60 * MINUTE),

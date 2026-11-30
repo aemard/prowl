@@ -4,7 +4,7 @@
  */
 import { countMessage, t } from '../../lib/i18n';
 import type { PollState } from '../../lib/model';
-import { isWaiting, LOW_RATE_LIMIT } from '../../lib/time/backoff';
+import { isWaiting, lowBudgetWait } from '../../lib/time/backoff';
 import { formatClock, formatRelativeTime } from '../../lib/time/relative';
 
 export type BannerKind =
@@ -66,18 +66,20 @@ export function describeStatus(
     : t('retryingSoon');
   const error = poll.lastError;
 
-  if (error) return describePollError(error, waiting, until, retrying, age);
-  // Low on points: the poller waits for the reset, and nothing else says why the list stands still.
-  if (waiting && poll.rateLimit && poll.rateLimit.remaining < LOW_RATE_LIMIT) {
+  // Low on points: every poll waits for the reset (`rateLimitWaitEnd`), so that is the news,
+  // even after a failure of another kind; a rate limit or a rejected token says more.
+  const budgetReset = lowBudgetWait(poll.rateLimit, now);
+  if (budgetReset !== null && error?.kind !== 'unauthorized' && error?.kind !== 'rate_limited') {
     return {
       kind: 'rate_limited',
       tone: 'warning',
       title: t('githubRateLimitAlmostUsedUp'),
-      detail: t('refreshingResumesAt', formatClock(until)),
+      detail: t('refreshingResumesAt', formatClock(budgetReset)),
       age,
       action: null,
     };
   }
+  if (error) return describePollError(error, waiting, until, retrying, age);
   return describeStale(poll, fetchedAt, intervalMinutes, now, age);
 }
 

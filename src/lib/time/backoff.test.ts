@@ -6,6 +6,7 @@ import {
   MAX_BACKOFF_MS,
   MAX_WAIT_MS,
   rateLimitedUntil,
+  rateLimitWaitEnd,
   retryAt,
 } from './backoff';
 
@@ -91,5 +92,41 @@ describe('retryAt', () => {
     expect(retryAt(NOW, failure('rate_limited', reset), 2, 1, noJitter)).toBe(Date.parse(reset));
     expect(retryAt(NOW, failure('rate_limited'), 2, 1, noJitter)).toBe(NOW + 4 * MINUTE);
     expect(retryAt(NOW, failure('unauthorized'), 2, 1, noJitter)).toBeNull();
+  });
+});
+
+describe('rateLimitWaitEnd', () => {
+  const at = (ms: number) => new Date(NOW + ms).toISOString();
+  const network = { kind: 'network' as const, message: 'x' };
+  const budget = (remaining: number, reset: number) => ({
+    limit: 5000,
+    remaining,
+    resetAt: at(reset),
+  });
+
+  it('waits after a rate limit or a success, not after another error alone', () => {
+    const state = { nextAllowedAt: at(5 * MINUTE), rateLimit: null };
+    expect(rateLimitWaitEnd({ ...state, lastError: null }, NOW)).toBe(NOW + 5 * MINUTE);
+    expect(
+      rateLimitWaitEnd({ ...state, lastError: { kind: 'rate_limited', message: 'x' } }, NOW),
+    ).toBe(NOW + 5 * MINUTE);
+    expect(rateLimitWaitEnd({ ...state, lastError: network }, NOW)).toBeNull();
+  });
+
+  it('waits for the reset of a low budget even after another error', () => {
+    const state = { nextAllowedAt: at(20 * MINUTE), lastError: network };
+    expect(rateLimitWaitEnd({ ...state, rateLimit: budget(10, 20 * MINUTE) }, NOW)).toBe(
+      NOW + 20 * MINUTE,
+    );
+    // A budget that is not low, or whose reset has passed, leaves the backoff alone.
+    expect(rateLimitWaitEnd({ ...state, rateLimit: budget(4000, 20 * MINUTE) }, NOW)).toBeNull();
+    expect(
+      rateLimitWaitEnd({ ...state, nextAllowedAt: null, rateLimit: budget(10, -MINUTE) }, NOW),
+    ).toBeNull();
+  });
+
+  it('ignores a low budget resetting more than an hour away (the clock went back)', () => {
+    const state = { nextAllowedAt: null, lastError: network };
+    expect(rateLimitWaitEnd({ ...state, rateLimit: budget(10, MAX_WAIT_MS + 1) }, NOW)).toBeNull();
   });
 });
