@@ -48,6 +48,8 @@ test('re-runs failed Actions jobs and other failed check suites', async ({
 }) => {
   github.onGraphQL('ProwlFailedSuites', () => ({
     node: {
+      // The head the card shows: a re-run is pinned to it.
+      headRefOid: authored[0]?.headRefOid,
       repository: { owner: { login: 'acme' }, name: 'web' },
       commits: {
         nodes: [

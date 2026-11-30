@@ -121,6 +121,12 @@ const RUNNING_RUNS = ['IN_PROGRESS', 'QUEUED'];
 const RUNNING_STATUSES = ['PENDING'];
 
 /**
+ * Check run states (and check suite conclusions) that "Re-run failed" restarts. An
+ * `ACTION_REQUIRED` run waits for someone, a commit status belongs to another service: neither can.
+ */
+export const RERUNNABLE: ReadonlySet<string> = new Set(['FAILURE', 'TIMED_OUT', 'STARTUP_FAILURE']);
+
+/**
  * Summary of the head commit's checks, from the per-state counts. The state is derived from
  * the counts rather than read from `statusCheckRollup.state`, which reports a cancelled run
  * as a failure and changes when `contexts` is selected in the same query.
@@ -137,11 +143,15 @@ function mapChecks(runs: StateCount[], statuses: StateCount[]): CheckSummary {
   };
   add(runs, RUNNING_RUNS);
   add(statuses, RUNNING_STATUSES);
+  const rerunnable = runs.reduce(
+    (sum, { state, count }) => sum + (RERUNNABLE.has(state) ? count : 0),
+    0,
+  );
   let state: CheckSummary['state'] = 'none';
   if (summary.failed > 0) state = 'failure';
   else if (summary.pending > 0) state = 'pending';
   else if (summary.total > 0) state = 'success';
-  return { ...summary, state, running };
+  return { ...summary, state, running, rerunnable };
 }
 
 const mapLabel = ({ name, color }: { name: string; color: string }): Label => ({

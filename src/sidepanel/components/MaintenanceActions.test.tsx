@@ -36,7 +36,28 @@ describe('MaintenanceActions', () => {
     });
     show({ checks: failing, viewerCanMerge: true, state: 'merged' });
     show({ viewerCanMerge: true });
+    // Failed commit statuses and runs waiting for an action cannot be re-run.
+    show({ checks: { ...failing, rerunnable: 0 }, viewerCanMerge: true });
     expect(screen.getAllByRole('button', { name: /^Re-run/ })).toHaveLength(1);
+  });
+
+  it('pins a re-run to the head the card shows', async () => {
+    const node = {
+      headRefOid: 'f'.repeat(40),
+      repository: { owner: { login: 'acme' }, name: 'web' },
+      commits: { nodes: [] },
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ data: { node } })),
+    );
+    show({ checks: { ...failing, rerunnable: 1 }, viewerCanMerge: true });
+    fireEvent.click(screen.getByRole('button', { name: /^Re-run failed checks acme/ }));
+    await waitFor(() =>
+      expect(toastTexts()[0]).toBe(
+        'danger: Re-run failed checks failed: The head commit changed. Refresh and try again.',
+      ),
+    );
   });
 
   it('labels the draft toggle by state, for the author or a writer', () => {

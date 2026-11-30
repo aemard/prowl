@@ -8,9 +8,12 @@ import { GitPullRequestIcon, SyncIcon } from './icons';
 import { Button } from './ui/Button';
 import { Menu } from './ui/Menu';
 
-/** Whether the viewer may re-run checks: GitHub requires write access to the repository. */
+/**
+ * Whether there is a failed check run to re-run (commit statuses and runs waiting for an action
+ * cannot be) and the viewer may: GitHub requires write access to the repository.
+ */
 const canRerun = (pr: PullRequest) =>
-  pr.state === 'open' && pr.checks.failed > 0 && pr.viewerCanMerge;
+  pr.state === 'open' && (pr.checks.rerunnable ?? pr.checks.failed) > 0 && pr.viewerCanMerge;
 
 /** Whether the viewer may switch draft state: the author or anyone with write access. */
 export const canToggleDraft = (pr: PullRequest, viewer: string) =>
@@ -30,7 +33,7 @@ export const draftActionName = (pr: PullRequest) =>
 
 export const rerun = (pr: PullRequest) =>
   runPrAction(pr, t('reRunFailedChecks'), t('reRunningFailedChecksOf'), (client) =>
-    rerunFailedChecks(client, pr.id),
+    rerunFailedChecks(client, pr.id, pr.headSha),
   );
 
 export const toggleDraft = (pr: PullRequest) =>

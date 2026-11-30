@@ -49,7 +49,7 @@ it('reads every check-suite page before restarting failed runs', async () => {
       return new Response(null, { status: 201 });
     },
   });
-  await expect(rerunFailedChecks(client, 'PR_1')).resolves.toBe(1);
+  await expect(rerunFailedChecks(client, 'PR_1', 'a')).resolves.toBe(1);
   expect(operations).toEqual(['read', 'read', 'restart']);
 });
 
@@ -97,7 +97,10 @@ it.each(['repeated', 'missing', 'cap', 'head'])(
         return new Response(null, { status: 201 });
       },
     });
-    await expect(rerunFailedChecks(client, 'PR_1')).rejects.toHaveProperty('kind', 'validation');
+    await expect(rerunFailedChecks(client, 'PR_1', 'a')).rejects.toHaveProperty(
+      'kind',
+      'validation',
+    );
     expect(restarts).toBe(0);
     expect(reads).toBeLessThanOrEqual(5);
   },

@@ -25,6 +25,11 @@ export interface CheckSummary {
    * for a reviewer). Absent in snapshots stored before Prowl told them apart.
    */
   running?: number;
+  /**
+   * Of `failed`, the check runs that "Re-run failed" can restart (`RERUNNABLE`): not commit
+   * statuses nor runs waiting for an action. Absent in snapshots stored before Prowl counted them.
+   */
+  rerunnable?: number;
   /** Skipped, neutral and cancelled-by-user checks. */
   neutral: number;
 }

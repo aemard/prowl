@@ -437,7 +437,8 @@ GitHub refuses one it cannot take.
   `statusCheckRollup.state`. failed: FAILURE, ERROR, TIMED_OUT, STARTUP_FAILURE, ACTION_REQUIRED;
   pending: PENDING, EXPECTED, QUEUED, IN_PROGRESS, WAITING, REQUESTED; passed: SUCCESS; anything
   else neutral. `running` counts only IN_PROGRESS / QUEUED runs and PENDING statuses (what the CI
-  watch follows). State: failure, else pending, else success, else none.
+  watch follows); `rerunnable` only FAILURE / TIMED_OUT / STARTUP_FAILURE runs (`RERUNNABLE`, what
+  "Re-run failed" restarts). State: failure, else pending, else success, else none.
 - **Enums** are lower-cased when known, else `unknown` (`state`: `open`). A null `reviewDecision`
   is `none` (no review required), so an unrecognized value is never read as "no requirement".
 - **Bots**: `isBot` when `__typename` is `Bot` or the login ends with `[bot]`.
@@ -503,7 +504,7 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `mergePullRequest(client, prId, { method, headSha, title? })` | `ProwlMerge` | `mergePullRequest`, `expectedHeadOid`, `commitHeadline` (not for rebase) |
 | `setAutoMerge(client, prId, method \| null, headSha, title?)` | `ProwlEnableAutoMerge` / `ProwlDisableAutoMerge` | `enablePullRequestAutoMerge` (with `expectedHeadOid`) / `disablePullRequestAutoMerge` |
 | `enqueuePullRequest` / `dequeuePullRequest` | `ProwlEnqueue` / `ProwlDequeue` | `enqueuePullRequest` (with `expectedHeadOid`) / `dequeuePullRequest` |
-| `rerunFailedChecks(client, prId)` | `ProwlFailedSuites`, then REST | `rerun-failed-jobs` per failed Actions run, `rerequest` for other failed suites; up to 5 pages of 50 suites before any restart |
+| `rerunFailedChecks(client, prId, headSha)` | `ProwlFailedSuites`, then REST | `rerun-failed-jobs` per failed Actions run, `rerequest` for other failed suites; up to 5 pages of 50 suites before any restart; refused when the head is no longer `headSha` |
 | `setDraft(client, prId, draft)` | `ProwlConvertToDraft` / `ProwlMarkReady` | `convertPullRequestToDraft` / `markPullRequestReadyForReview` |
 | `updateBranch(client, prId, headSha, method)` | `ProwlUpdateBranch` | `updatePullRequestBranch`, `MERGE` or `REBASE`, `expectedHeadOid` |
 | `fetchReviewThreads(client, prId)` | `ProwlReviewThreads` | read on demand, up to 5 pages |

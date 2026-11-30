@@ -5,6 +5,7 @@
 import { t } from '../i18n';
 import type { GitHubClient } from './client';
 import { GitHubError } from './errors';
+import { RERUNNABLE } from './mapPullRequest';
 
 /**
  * The check suites of the head commit, to find what failed. Each suite is either a GitHub
@@ -56,26 +57,27 @@ interface FailedSuitesData {
 /** Bound the read to 250 suites; incomplete reads never start partial restarts. */
 const MAX_SUITE_PAGES = 5;
 
-/** Suite conclusions worth a re-run. Cancelled and skipped suites are left alone. */
-const RERUNNABLE = new Set(['FAILURE', 'TIMED_OUT', 'STARTUP_FAILURE']);
-
 /**
- * Re-runs what failed on the head commit: the failed jobs of each failed Actions run
- * (`rerun-failed-jobs`), and every other failed suite (`rerequest`). Resolves to the number of
+ * Re-runs what failed on the head commit the viewer saw (`headSha`): the failed jobs of each
+ * failed Actions run (`rerun-failed-jobs`), and every other failed suite (`rerequest`); cancelled
+ * and skipped suites are left alone. Refuses when the head moved on. Resolves to the number of
  * runs and suites restarted. When some restarts fail, it throws with how many worked.
  */
-export async function rerunFailedChecks(client: GitHubClient, prId: string): Promise<number> {
+export async function rerunFailedChecks(
+  client: GitHubClient,
+  prId: string,
+  headSha: string,
+): Promise<number> {
   let { node } = await client.graphql<FailedSuitesData>(FAILED_SUITES_QUERY, {
     id: prId,
     after: null,
   });
   if (!node?.repository) throw new GitHubError('not_found', t('githubDidNotFindPullRequest'));
   const repo = `/repos/${encodeURIComponent(node.repository.owner.login)}/${encodeURIComponent(node.repository.name)}`;
-  const head = node.headRefOid;
   const cursors = new Set<string>();
   const paths = new Set<string>();
   for (let page = 0; ; page++) {
-    if (!node || (head && node.headRefOid && head !== node.headRefOid)) {
+    if (!node || node.headRefOid !== headSha) {
       throw new GitHubError('validation', t('headCommitChangedRefreshAndTryAgain'));
     }
     const suites: FailedSuitesConnection | null | undefined =

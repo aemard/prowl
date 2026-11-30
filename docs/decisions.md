@@ -230,6 +230,7 @@ are not repeated here.
 - 2026-11-29 — Panel actions and loaders tell sign-ins apart by login and `auth.createdAt` (`sameSignIn`), not by object identity: any rewrite of `auth` for the same account dropped an action's toast and its follow-up poll.
 - 2026-11-29 — Worker writes (`withSignedIn`) and consulted-card reads use `sameSignIn` too, not the token: a sign-in again with the same token (new scopes) let a poll in flight store its old teams over the cleared ones. One rule for one session.
 - 2026-11-29 — A sign-in as another login forgets what the previous one was notified (`notified`, shown notifications, held digest) as sign-out does (`forgetNotifications`): its notifications stayed on screen, still opening its pull requests.
+- 2026-11-30 — "Re-run failed" shows for `checks.rerunnable` (failed, timed-out, never-started check runs), not `failed`: failed statuses and ACTION_REQUIRED runs offered a re-run that could only refuse. The re-run is pinned to the head the card showed, like Update branch.
 
 ## Your turn and stacks
 

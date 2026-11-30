@@ -224,6 +224,8 @@ appending a newer one.
   are; never re-case or re-join translated text (German nouns, CJK punctuation).
 - A stack merge GitHub accepted (`merge-async` pending) closes its dialog via `onAccepted`; the
   rest is toasts: `onError` returns `false` once closed, `run`'s `current()` guards the account.
+- A write that acts on what the card showed passes `pr.headSha` (Update branch, Re-run failed) and
+  refuses with `headCommitChangedRefreshAndTryAgain`. Gate Re-run on `checks.rerunnable`, not `failed`.
 - To make a merged PR leave the list in E2E, drop it from the `ProwlSearch` answer and answer
   `ProwlNodes` with `closedNode(id)`.
 - Shortcuts: one case in `shortcutFor` (`state/shortcuts.ts`), one row in `SHORTCUTS` and its
