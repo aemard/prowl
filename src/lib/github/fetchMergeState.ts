@@ -1,4 +1,4 @@
-/** Merge-fact caching, bounded refreshes and progressive publication during a poll. */
+/** Merge facts during a poll: which to keep, which to read (a bounded number), which to trust. */
 import {
   type MergeFacts,
   mergeabilityPending,
@@ -26,10 +26,11 @@ export const isNode = <T extends { id: string }>(
 
 /** PRs per `ProwlMergeState`: about 7 s when GitHub has to compute every one of them. */
 const MERGE_STATE_BATCH = 10;
-/** Bound expensive GitHub computations even on a cold cache. Remaining PRs wait for a poll. */
+/** PRs read per poll, even on a cold cache: each costs GitHub a branch-rule evaluation. */
 const MERGE_STATE_PER_POLL = 20;
 /** Merge facts no search field gives away (a base branch that moved on) are read again after this. */
 const MERGE_STATE_MAX_AGE_MS = 15 * 60 * 1000;
+/** A snoozed PR is out of sight: its unchanged facts can wait longer. */
 const SNOOZED_MERGE_STATE_MAX_AGE_MS = 60 * 60 * 1000;
 
 /** What the search says about a PR, for telling whether anything changed since the last poll. */
@@ -43,7 +44,7 @@ const searchFacts = (pr: PullRequest) => ({
   viewerCanEnableAutoMerge: null,
   viewerCanDisableAutoMerge: null,
 });
-// Chrome storage may reorder keys, including nested ones. Serialization order is not activity.
+// Compared by value, not as JSON text: Chrome storage may reorder keys, nested ones included.
 const sameSearchFacts = (a: PullRequest, b: PullRequest) =>
   jsonEqual(searchFacts(a), searchFacts(b));
 
@@ -59,20 +60,21 @@ const verdictInputs = (pr: PullRequest) => ({
 });
 
 /**
- * The merge facts `pr` starts a poll with, from its previous copy `before`. Kept, though due for
- * a read, when what changed cannot move GitHub's verdict (a comment, a label, the title, the
- * requested reviewers): resetting them on any change made a ready PR leave "Your turn" until its
- * batch was read, then come back as news. Unknown when checks, reviews, conversations, the
- * draft flag, the head or the base changed: a cached `clean` must not outlive a failing check.
+ * The merge facts `pr` starts a poll with, given its previous copy `before`. They are kept (though
+ * due for a read) when only things that cannot move GitHub's verdict changed: a comment, a label,
+ * the title, requested reviewers. Resetting them on any change made a ready PR leave "Your turn"
+ * until its batch was read, then come back as news. They turn unknown when checks, reviews,
+ * conversations, the draft flag, the head or the base changed: a cached `clean` must not outlive
+ * a failing check.
  */
 export const carriedMergeFacts = (before: PullRequest, pr: PullRequest): MergeFacts =>
   jsonEqual(verdictInputs(before), verdictInputs(pr)) ? mergeFacts(before) : mapMergeState({});
 
 /**
- * The PRs of `fetched` whose merge facts no read settled yet (`Snapshot.mergeUnread`): new to
- * `previous` or unread there, and not read by this poll. One read once stays read, even when a
- * change resets its facts since: its next read may be news, against the facts read before the
- * change (`lastReadMergeFacts`).
+ * PRs of `fetched` whose merge facts no read has settled (`Snapshot.mergeUnread`): new to
+ * `previous` or still unread there, and not read by this poll. Their first read is no news. A PR
+ * read once stays read, even when a change resets its facts: its next read can be news, compared
+ * with the facts read before the change (`lastReadMergeFacts`).
  */
 export function unreadMergeFacts(
   fetched: Pick<FetchResult, 'pullRequests' | 'mergeStateAt'>,
@@ -87,10 +89,11 @@ export function unreadMergeFacts(
 }
 
 /**
- * The facts last read of the PRs of `fetched` that a change reset (`carriedMergeFacts`) or a read
- * left in doubt, and that this poll has not read again (`Snapshot.mergeLastRead`): from
- * `previous` when it knew them, else as it carried them. One a failed poll or the read budget
- * stores unknown still compares its next read with what was read before the change.
+ * The facts last read (`Snapshot.mergeLastRead`) of the PRs of `fetched` whose facts are unknown
+ * now, because a change reset them (`carriedMergeFacts`) or a read left them in doubt, and that
+ * this poll has not read again. Taken from `previous`, and carried from poll to poll: a PR that a
+ * failed poll or the read budget leaves unknown still compares its next read with what was read
+ * before the change.
  */
 export function lastReadMergeFacts(
   fetched: Pick<FetchResult, 'pullRequests' | 'mergeStateAt'>,
@@ -107,16 +110,19 @@ export function lastReadMergeFacts(
 }
 
 /**
- * The merge facts a read of `node` (for the PR's current head) settles, or null while GitHub is
- * still computing them (after the base moved): the facts carried for this head then stand, and
- * the PR stays due, rather than flipping out of ready and back as news. Polls and consulted-card
- * reads both apply this rule.
+ * The merge facts a read of `node` (the PR's current head) settles, or null while GitHub is still
+ * computing them, as after the base moved. On null the carried facts stand and the PR stays due,
+ * so a ready PR does not flip out of ready and back as news. Polls and card reads share this rule.
  */
 export function settledMergeFacts(node: Partial<MergeStateNode>): MergeFacts | null {
   const facts = mapMergeState(node);
   return mergeabilityPending(facts) ? null : facts;
 }
 
+/**
+ * Open PRs whose merge facts are due, listed in `mergeStateDue`. Also carries each read date that
+ * still holds, which is only while the PR's search facts are unchanged.
+ */
 function staleMergeStates(
   result: FetchResult,
   previous: Pick<Snapshot, 'pullRequests' | 'mergeStateAt'> | null,
@@ -143,7 +149,7 @@ function staleMergeStates(
       stale.push(pr);
     }
   }
-  // Visible PRs first, then the oldest successful read so deferred PRs get a turn.
+  // Unsnoozed first, then the oldest read, so deferred PRs get their turn.
   const age = (pr: PullRequest) => Date.parse(previous?.mergeStateAt?.[pr.id] ?? '') || 0;
   stale.sort((a, b) => Number(snoozed(a)) - Number(snoozed(b)) || age(a) - age(b));
   return stale;
@@ -164,6 +170,11 @@ function doubtedNodes(errors: readonly PartialError[], size: number): Set<number
   return doubted;
 }
 
+/**
+ * Takes the next batch out of `stale`, priority hints first (`priorityIds`: consulted cards, then
+ * cards on screen). The poll's last batch keeps 2 slots for the oldest reads, so constant hints
+ * cannot starve the rest.
+ */
 function takeMergeBatch(
   stale: PullRequest[],
   count: number,
@@ -176,7 +187,6 @@ function takeMergeBatch(
       (priority.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
       (priority.get(b.id) ?? Number.MAX_SAFE_INTEGER),
   );
-  // Reserve the last two slots for the oldest reads, even under continuous visible hints.
   const fair =
     count + MERGE_STATE_BATCH >= MERGE_STATE_PER_POLL
       ? [...stale]
@@ -197,8 +207,12 @@ function takeMergeBatch(
 }
 
 /**
- * Fills in the merge facts of the PRs found: kept from `previous` while still valid, else read
- * in batches. A batch GitHub gives up on keeps the previous facts and is tried again next poll.
+ * Fills in the merge facts of the PRs in `result`. Facts from `previous` stand while they are
+ * known, the PR's search facts are unchanged, and they were read under 15 minutes ago (an hour
+ * when snoozed). The others are read in batches of 10, at most 20 PRs per poll; the rest keep
+ * their facts and stay in `mergeStateDue`. Each batch is published first (`onProgress` with its
+ * ids, which the cards show as pending), and the result once more at the end. A batch GitHub
+ * gives up on (`server`) keeps the previous facts and is tried again next poll.
  */
 export async function readMergeState({
   result,
@@ -250,8 +264,8 @@ export async function readMergeState({
     const readAt = new Date().toISOString();
     batch.forEach((pr, index) => {
       const node = nodes?.[index];
-      // A hole or a failed batch leaves the baseline above; facts computed for another head, or
-      // a node an error names, are unknown for this one, and unread, so the next poll asks again.
+      // A hole, or a failed batch, keeps the carried facts. Facts for another head, or for a node
+      // an error names, are unknown and unread: the next poll asks again.
       if (!isNode(node)) return;
       if (node.headRefOid !== pr.headSha || doubted.has(index)) {
         result.pullRequests[pr.id] = { ...pr, ...mapMergeState({}) };

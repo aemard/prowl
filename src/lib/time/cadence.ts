@@ -11,23 +11,23 @@ const MINUTE = 60_000;
 /** The panel refreshes a list older than this when it opens or is shown again. */
 const PANEL_STALE_MS = MINUTE;
 /**
- * CI-watch polls run on a list at least this old: on the minute alarm, one every 2 minutes, the
- * floor of the poll interval (10 s of slack for alarm jitter; a list is dated when its poll
- * started, so the poll's own duration takes nothing off).
+ * CI-watch polls run on a list at least this old: with the minute alarm, one every 2 minutes, the
+ * shortest poll interval. The 10 s of slack absorb alarm jitter. A list is dated when its poll
+ * started, so the poll's own duration takes nothing off.
  */
 const CI_STALE_MS = 2 * MINUTE - 10_000;
 /**
- * The fast lane reads the inbox on a list at least this old, so inbox news polls at most once a
- * minute and never right after another poll. Deferring the read loses nothing: the next one
- * still asks with the same `If-Modified-Since`. Not a floor of the `inbox` poll itself, which
- * trails a poll in flight that may have read GitHub before the news.
+ * The fast lane reads the inbox only on a list at least this old: inbox news polls at most once a
+ * minute, never right after another poll. Deferring a read loses nothing, as the next one sends
+ * the same `If-Modified-Since`. The `inbox` poll itself has no floor: it trails a poll in flight,
+ * which may have read GitHub before the news.
  */
 const INBOX_STALE_MS = MINUTE;
 /**
- * The poll alarm skips a list read less than this ago. The fast lane's minute alarm runs on its
- * own phase, so an inbox or CI-watch poll (or the panel, a person) can come seconds before it:
- * that read stands for the scheduled one. The alarm's previous poll is always older, as the
- * interval is at least 2 minutes and a poll lasts seconds (one past a minute delays the next).
+ * The poll alarm skips a list read less than this ago. The fast lane's alarm runs on its own
+ * phase, so its polls (or the panel's, a person's) can come seconds before; that read stands for
+ * the scheduled one. The alarm's own previous poll is always older: the interval is at least 2
+ * minutes and a poll lasts seconds (one that lasts over a minute only delays the next).
  */
 const SCHEDULE_STALE_MS = MINUTE;
 
@@ -84,11 +84,11 @@ export function pollVerdict(
 }
 
 /**
- * CI runs (not merely waits) on one of the viewer's own listed open pull requests that changed
- * within `CI_WATCH_MS`: the cue for a `ci` poll until it settles. Only their own, because CI
- * decides whose turn it is only for the author (`whoseTurn`: failing CI, waiting on checks,
- * ready to merge); someone else's CI shows up at the next scheduled poll. Bounded so a check
- * that stays queued, or a clock gone wrong, never keeps the fast cadence for long.
+ * True while CI runs (not merely waits) on one of the viewer's own listed open PRs that changed
+ * within `CI_WATCH_MS`: the cue for `ci` polls. Only their own, because CI decides whose turn it is
+ * only for the author (`whoseTurn`: failing CI, waiting on checks, ready to merge); someone else's
+ * CI shows at the next scheduled poll. Bounded, so a check stuck in the queue or a wrong clock
+ * never keeps the fast cadence for long.
  */
 export function ciWatched(snapshot: Snapshot | undefined, now: number): boolean {
   if (!snapshot) return false;

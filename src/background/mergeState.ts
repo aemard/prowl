@@ -1,4 +1,7 @@
-/** Merge-state refreshes and priority hints, serialized with scheduled polls. */
+/**
+ * Consulted-card merge reads, and the priority hints that order a poll's merge batches. Card reads
+ * take the poll lock, so they never overlap a poll.
+ */
 import { diffSnapshots } from '../lib/diff/diffSnapshots';
 import { env } from '../lib/env';
 import { createGitHubClient } from '../lib/github/client';
@@ -18,19 +21,25 @@ import { updateBadge } from './badge';
 import { notifyEvents } from './notifier';
 import { IDLE, iso, recordPollFailure } from './pollState';
 
+/** PR id -> card reads of it waiting or running. */
 const consulted = new Map<string, number>();
+/** Panel document -> the ids of its cards on screen, and when it sent them. */
 const visibleCards = new Map<string, { ids: string[]; at: number }>();
 
 export function clearMergePriority(): void {
   visibleCards.clear();
 }
 
-/** Per-document hints expire if a panel closes without sending its cleanup message. */
+/**
+ * Records the cards a panel document shows. Hints expire after a minute (`mergePriority`), so a
+ * panel that closes without clearing them stops counting.
+ */
 export function setMergePriority(document: string, ids: string[]): void {
   if (ids.length === 0) visibleCards.delete(document);
   else visibleCards.set(document, { ids, at: Date.now() });
 }
 
+/** PR ids whose merge facts a poll reads first: consulted cards, then cards on screen. */
 export function mergePriority(): string[] {
   for (const [document, entry] of visibleCards) {
     if (Date.now() - entry.at > 60_000) visibleCards.delete(document);
@@ -41,8 +50,8 @@ export function mergePriority(): string[] {
 }
 
 /**
- * Refresh one consulted card, serialized with polls and other card reads. A recent read is
- * shared across panels/reopens; head and account checks drop results overtaken by changes.
+ * Reads one consulted card's merge facts, under the poll lock. A read under a minute old is reused
+ * across panels and reopens. A result overtaken by a new head or another sign-in is dropped.
  */
 export async function refreshMergeState(id: string, headSha: string): Promise<void> {
   const requestedAuth = await getItem('auth');

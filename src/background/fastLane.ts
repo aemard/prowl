@@ -1,15 +1,15 @@
 /**
- * Near-real-time news between polls, from the `inbox` alarm (every minute). It only asks for
- * polls; whether one runs is the cadence policy's call (`pollVerdict`), like every other trigger.
- * - a conditional read of the notifications inbox (`checkInbox`), no more often than GitHub's
- *   `X-Poll-Interval` and only on a list at least a minute old (`inboxDue`); a pull request
- *   thread updated since the last check, in a repository the list shows or for a reason a
- *   section searches, asks for an `inbox` poll. Off for tokens that cannot read the inbox
- *   (fine-grained ones, or a 403/404) for the browser session.
- * - while CI runs on one of the viewer's own listed pull requests that changed in the last hour
- *   (`ciWatched`), a `ci` poll every 2 minutes, so a red or green build shows up quickly
- *   (third-party CI never reaches the inbox).
- * Also a `focus` poll when Chrome comes back to the foreground.
+ * News between polls, on the `inbox` alarm (every minute). The lane only asks for polls;
+ * `pollVerdict` decides whether they run, as for every trigger.
+ * - Inbox: a conditional read of the notifications (`checkInbox`), no more often than GitHub's
+ *   `X-Poll-Interval` and only on a list at least a minute old (`inboxDue`). A pull request thread
+ *   updated since the last check, in a repository the list shows or for a reason a section
+ *   searches, asks for an `inbox` poll. A token that cannot read the inbox (fine-grained, or a
+ *   403/404) turns the lane off for the browser session.
+ * - CI watch: while CI runs on one of the viewer's own listed PRs that changed in the last hour
+ *   (`ciWatched`), a `ci` poll every 2 minutes, so a red or green build shows quickly. Third-party
+ *   CI never reaches the inbox.
+ * Chrome coming back to the foreground asks for a `focus` poll.
  */
 import { env } from '../lib/env';
 import { createGitHubClient } from '../lib/github/client';
@@ -28,11 +28,10 @@ import { clearAlarms, IDLE, INBOX_STATE, iso, ownSnapshot, recordPollFailure } f
 const MINUTE = 60_000;
 
 /**
- * `chrome.storage.session` key `inbox`: GitHub's `Last-Modified` of the last answer, when the
- * next check may run (`X-Poll-Interval` after the last one), and whether the lane is off, for
- * the sign-in `signIn` names (`auth.createdAt`). Another sign-in (an account or token switched
- * without a sign-out in between) starts afresh: its token may read the inbox, and the previous
- * account's `Last-Modified` says nothing of its own.
+ * `chrome.storage.session` key `inbox`: GitHub's last `Last-Modified`, when the next check may run
+ * (`X-Poll-Interval` after the last), and whether the lane is off. Tagged with the sign-in
+ * (`signIn`: `auth.createdAt`). Another sign-in starts afresh, even without a sign-out between:
+ * its token may read the inbox, and the old `Last-Modified` says nothing about its account.
  */
 type InboxState = {
   lastModified: string | null;
@@ -84,10 +83,10 @@ async function inboxChanged(
 }
 
 /**
- * The inbox check failed. A token without inbox access stops asking for this browser session. A
- * rate limit backs off only the lane: `/notifications` spends the REST budget, polls the GraphQL
- * one (separate pools). A rejected token holds every poll, as if a poll had met it: recorded on
- * the poll state as it is under the poll lock, since a poll may have finished during the read.
+ * The inbox check failed. Without inbox access, the lane stops for this browser session. A rate
+ * limit backs off only the lane: `/notifications` spends the REST budget, polls spend GraphQL's,
+ * and the two are separate pools. A rejected token holds every poll, as a poll's 401 would. It is
+ * recorded under the poll lock, because a poll may have finished during the read.
  */
 async function laneFailed(error: GitHubError, lane: LaneContext, lastModified: string | null) {
   const { auth, interval } = lane;

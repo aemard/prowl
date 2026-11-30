@@ -1,7 +1,7 @@
 /**
- * What changed between two polls, as `PrEvent`s for the notifier. Pure. PRs are compared one
- * by one. A PR only in `prev` gives nothing: it simply left the search scope. A PR only in
- * `next` has no baseline: it only says when it arrived as the viewer's move (see `arrived`).
+ * What changed between two polls, as `PrEvent`s for the notifier. Pure. PRs are compared one by
+ * one. A PR only in `prev` gives nothing: leaving the search scope is not news. A PR only in
+ * `next` has no baseline, so the only news it can be is the viewer's move (see `arrived`).
  */
 
 import { sameLogin } from '../login';
@@ -35,9 +35,9 @@ type Add = (
 ) => void;
 
 /**
- * Up to when `prev` saw GitHub, in GitHub's time: when its poll started (`fetchedAt`), or the
- * newest update it read when that is earlier, so a local clock running ahead never hides a
- * change. The start, not the end: a section searched early misses what changed during the poll.
+ * How far `prev` saw GitHub, in GitHub's time: when its poll started (`fetchedAt`), or its newest
+ * `updatedAt` if that is earlier, so a local clock running ahead never hides a change. The start,
+ * not the end, because a section searched early misses what changed later in the poll.
  */
 function seenUntil(prev: Snapshot): number {
   const fetched = Date.parse(prev.fetchedAt);
@@ -106,15 +106,17 @@ function turnChange(
 }
 
 /**
- * Events for the changes from `prev` to `next`, oldest first. `prev` null (first poll) or taken
- * for another account gives none. Changes the viewer made (their reviews, comments, merges)
- * are left out. Ids are `<pr id>:<type>:<key>` and do not depend on when the poll ran, so a
- * repeated poll yields the same ids; `at` is GitHub's time, or `next.fetchedAt` for check,
- * ready-to-merge and turn changes, whose time the snapshot does not carry (for a progressive
- * publication, the baseline's: the last complete read before the change). A poll diffs each of
- * its publications against the snapshot it started from (see `unemitted`). Merge facts `prev`
- * never read (`mergeUnread`) are taken as they are read now, so they are no news; facts a change
- * reset since their last read (`mergeLastRead`) are compared as last read.
+ * Events for the changes from `prev` to `next`, oldest first. None when `prev` is null (first
+ * poll) or another account's, and none for what the viewer did (their reviews, comments, merges).
+ *
+ * Ids are `<pr id>:<type>:<key>` and never hold the poll time, so a repeated poll yields the same
+ * ids for the notifier to dedupe. `at` is GitHub's time where the snapshot has one. Check,
+ * ready-to-merge and turn changes have none and take `next.fetchedAt`; for a publication that is
+ * the baseline's, the last complete read before the change.
+ *
+ * Merge facts `prev` never read (`mergeUnread`) count as read now, so a first read is no news.
+ * Facts a change reset (`mergeLastRead`) are compared as last read. A poll diffs each of its
+ * publications against its baseline (see `unemitted`).
  */
 export function diffSnapshots(
   prev: Snapshot | null,
@@ -147,10 +149,10 @@ export function diffSnapshots(
 }
 
 /**
- * The `events` of a publication that the poll's earlier publications did not give, recorded in
- * `emitted`. Each publication is diffed against the poll's baseline, so a change read early is
- * told once, and one read late (a PR merged out of the first section's search) is still told.
- * A PR becomes the viewer's move once per poll, whatever reason its later reads give.
+ * The `events` of a publication that no earlier publication of the poll gave; records them in
+ * `emitted`. Every publication is diffed against the poll's baseline, so a change read early is
+ * told once and a change read late (a PR merged out of the first section) is still told. A PR
+ * becomes the viewer's move once per poll, whatever reason a later read gives.
  */
 export function unemitted(events: PrEvent[], emitted: Set<string>): PrEvent[] {
   const key = ({ id, prId, type }: PrEvent) =>

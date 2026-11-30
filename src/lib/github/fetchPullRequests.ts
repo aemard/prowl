@@ -1,7 +1,7 @@
 /**
- * One poll's worth of GitHub reads: every enabled section's search, the merge facts of the PRs
- * that left all sections, then merge facts of the PRs that changed. Requests run one after
- * another, as GitHub asks of clients to stay clear of secondary rate limits.
+ * One poll's GitHub reads, in order: each enabled section's search, the open PRs no search found
+ * (merged or closed?), then merge facts. One request at a time: concurrent requests trip GitHub's
+ * secondary rate limits.
  */
 import { t } from '../i18n';
 import type {
@@ -43,21 +43,22 @@ export type FetchSettings = Pick<
 
 const IDS_PER_QUERY = 100;
 /**
- * Fetches every enabled section (`maxPerSection` most recently updated PRs each), dedupes PRs
- * across sections and applies the repo filters. A search GitHub refuses or gives up on, or a
- * custom query that is invalid, is reported in `sectionErrors` while the others still load; so
- * is the team section without `teams` to search. Any other failure throws the `GitHubError`, and
- * so does the first search failure (a `server` one first) when no search succeeded. Merge facts are read again only for PRs that
- * changed since `previous`, whose facts are unknown or older than `MERGE_STATE_MAX_AGE_MS`; the
- * others keep theirs. At most 20 merge states are fetched per poll, visible PRs first, oldest
- * reads first within each priority. Snoozed facts last one hour when unchanged; deferred facts
- * keep their values but are marked due for the next poll. Open PRs of `previous` that are no
- * longer in any section are looked up by id: merged or closed ones are kept (in no section) so
- * the diff can tell who merged or closed them; still-open ones are dropped. `onProgress`
- * publishes the list after each section while others are still to search (`pendingPublication`),
- * then before merge reads, then after each batch, with the ids of the next merge batch (empty
- * when finishing). This call stays alive
- * until enrichment finishes.
+ * Reads every enabled section (its `maxPerSection` most recently updated PRs), dedupes PRs across
+ * sections and applies the repo filters.
+ *
+ * Failures: a section whose search GitHub refuses or gives up on, whose custom query is invalid,
+ * or (the team section) that has no `teams`, gets a `sectionErrors` entry; the others still load.
+ * Any other failure throws. When no search succeeded, the first search failure throws too (a
+ * `server` one first): the poll backs off rather than pass with nothing but errors.
+ *
+ * Open PRs of `previous` that no section found are read by id. Merged or closed ones stay, in no
+ * section, so the diff can tell who merged or closed them; still-open ones are dropped.
+ *
+ * Merge facts: see `readMergeState`.
+ *
+ * `onProgress` publishes the list as it goes: after each section while others are still to
+ * search (`pendingPublication`), before each merge batch with that batch's ids, and at the end
+ * with none. It is awaited, so this call resolves once the last publication is done.
  */
 export async function fetchPullRequests(
   client: GitHubClient,
@@ -112,11 +113,11 @@ function unfound(context: SearchContext): PullRequest[] {
 }
 
 /**
- * The result mid-search, as the panel and the diff see it. A section still to search keeps its
- * cached cards, coverage and error, as searched the way the previous poll did, if at all (what its
- * search finds is new to that). A searched section keeps the cached cards no search found yet: a
- * later section may, else `readGone` tells whether they were merged or closed. No card leaves the
- * list to come back, and the diff never takes a PR not read yet as gone.
+ * The list to publish while sections in `pending` are still to search. No card may leave and come
+ * back, and the diff must never take a PR not read yet as gone. So a pending section keeps its
+ * cached cards, coverage, error and the scope of its previous search (what its search finds is
+ * new to that scope). A searched section keeps the cached cards no search found yet: a later
+ * section may find them, or `readGone` tells whether they were merged or closed.
  */
 function pendingPublication(context: SearchContext, pending: Set<string>): FetchResult {
   const { result, previous } = context;

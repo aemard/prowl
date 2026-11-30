@@ -78,13 +78,17 @@ const stronger = (a: PollReason | null, b: PollReason): PollReason =>
 const ran = (run: Run) => (run === SKIPPED ? null : run);
 
 /**
- * Polls GitHub when signed in and the cadence policy admits `reason` (see `pollVerdict`: a
- * rejected token, a backoff, a rate-limit wait or a list fresh enough for that reason skip it);
- * `refreshTeams` discovers the viewer's teams again even when they are not due. Ordinary reasons
- * share the poll in flight, and ask again once if it skipped (a Refresh during an alarm's poll
- * of a fresh list); trailing ones (`isTrailing`: inbox news, a change) and team refreshes share
- * one poll after it, which reads the latest configuration. Resolves to null when the poll was
- * skipped, failed (see `pollState.lastError`) or was dropped by a sign-out; never rejects.
+ * Polls GitHub when signed in and `pollVerdict` admits `reason`: a rejected token, a backoff, a
+ * rate-limit wait or a list fresh enough for that reason skip it. `refreshTeams` discovers the
+ * viewer's teams again even when they are not due.
+ *
+ * One poll runs at a time. Ordinary reasons share the poll in flight, and ask once more if it
+ * skipped (a Refresh during an alarm's poll of a fresh list). Trailing reasons (`isTrailing`:
+ * inbox news, a change) and team refreshes need newer data than that poll read, so they share
+ * one poll after it, which also reads the latest settings.
+ *
+ * Resolves to null when the poll skipped, failed (see `pollState.lastError`) or was dropped by a
+ * sign-out. Never rejects.
  */
 export function poll({
   reason = 'schedule',
@@ -230,8 +234,8 @@ async function finishPoll(
       inFlight: false,
     },
   });
-  // Absence from a bounded search is not closure. Only discard choices for confirmed closed
-  // PRs; snoozes expire by date even if a PR is outside the current search scope.
+  // Absence from a bounded search is not closure: only PRs confirmed closed lose their choices.
+  // Snoozes still expire by date, in the search scope or not.
   const closed = new Set(
     Object.values(snapshot.pullRequests)
       .filter((pr) => pr.state !== 'open')

@@ -1,4 +1,4 @@
-/** Bounded section searches, coverage metadata and cached membership after cut scans. */
+/** Section searches: bounded scans, their coverage, and the cached members a cut scan keeps. */
 import { t } from '../i18n';
 import type {
   ErrorKind,
@@ -59,6 +59,7 @@ export class SearchContext {
   private get partialMessages() {
     return this.partial.map(({ message }) => message);
   }
+  /** One GraphQL read. Keeps its partial errors for the caller, and the budget it reported. */
   async read<T extends { rateLimit: unknown }>(
     query: string,
     variables: Record<string, unknown>,
@@ -74,6 +75,11 @@ export class SearchContext {
     return data;
   }
 
+  /**
+   * Pages through `query` until `maxPerSection` PRs are kept or the scan budget is spent. A
+   * section-level failure on the first page throws; on a later page, the pages read are kept and
+   * the coverage is marked partial and stale.
+   */
   async search(query: string, teamSearch = false): Promise<SearchResult> {
     const found = new Map<string, PullRequest>();
     const problems: string[] = [];
@@ -83,7 +89,7 @@ export class SearchContext {
     let total: number | undefined;
     let examined = 0;
     let pages = 0;
-    // Bound both examined nodes and requests when repository filters reject whole pages.
+    // Repository filters can reject whole pages: bound the nodes examined and the requests.
     const scanBudget = Math.min(500, Math.max(100, this.settings.maxPerSection * 5));
     do {
       pages++;
@@ -212,9 +218,9 @@ export class SearchContext {
     this.result.pullRequests[pr.id] = before ? { ...pr, ...carriedMergeFacts(before, pr) } : pr;
   };
   /**
-   * A search cut short (or refused) cannot tell which PRs left the section: keeps the cached
-   * members up to `maxPerSection`, with the teams asked of them, never over a copy this poll
-   * loaded.
+   * A search cut short or refused cannot tell which PRs left the section, so the section keeps its
+   * cached members (up to `maxPerSection`) with their team requests. A copy this poll already
+   * loaded wins over the cached one.
    */
   preserve = (section: Section) => {
     const members = new Set(this.result.sections[section.id]);
@@ -246,10 +252,10 @@ export class SearchContext {
   }
 
   /**
-   * Searches one section into `result`, newest updates first unless its query sorts. A custom
-   * query that is invalid, or a search refused or given up on (`sectionLevel`), is reported in
-   * `sectionErrors` and keeps the cached members; the team section searches even without team
-   * discovery, and only complete evidence excludes a PR (`teamEvidence`).
+   * Searches one section into `result`, most recently updated first unless its query sorts. An
+   * invalid custom query, or a search GitHub refuses or gives up on (`sectionLevel`), sets
+   * `sectionErrors` and keeps the cached members. The team section searches even without
+   * discovered teams: only complete evidence excludes a PR (`teamEvidence`).
    */
   async searchSection(section: Section): Promise<void> {
     const { id } = section;

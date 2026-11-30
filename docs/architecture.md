@@ -64,35 +64,23 @@ next snapshot replaces.
 
 ## Data flow of a poll
 
-1. A trigger asks `poll({ reason })` (`poller.ts`): the `poll` alarm, startup, the fast lane,
-   window focus or a panel message. `pollVerdict` decides whether it runs (see
-   [Poll reasons](#poll-reasons-and-cadence)). Polls are single-flight under the `prowl:poll`
-   lock; another reason shares the poll in flight and asks again once if that one skipped;
-   `inbox` and `change` reasons and team refreshes share one trailing poll instead.
-2. No `auth`: both alarms are cleared and nothing runs. Otherwise both alarms are ensured
-   (`scheduleAlarms`) and `pollState` is written with `inFlight: true`.
+1. A trigger asks `poll({ reason })` (`poller.ts`); `pollVerdict` decides whether it runs
+   ([Poll reasons](#poll-reasons-and-cadence)). One poll runs at a time (`prowl:poll`): other
+   reasons share it, `inbox`, `change` and team refreshes share one trailing poll after it.
+2. No `auth`: both alarms are cleared. Otherwise both are ensured (`scheduleAlarms`) and
+   `pollState` gets `inFlight: true`.
 3. Teams are discovered first when due or asked (see [Teams](#teams)).
-4. `fetchPullRequests` (`src/lib/github/fetchPullRequests.ts`) searches each enabled section in
-   turn (`ProwlSearch`), then reads missing open PRs by id (`ProwlNodes`) to learn whether they
-   were merged or closed, then reads merge facts (`ProwlMergeState`) in batches. Requests go one
-   at a time (GitHub's advice against secondary limits).
-5. The poller publishes a snapshot after each section while others are still to search, once a
-   search succeeded (`pendingPublication`), then before merge reads and after each merge batch.
-   Mid-search, a section still to search keeps its cached cards, coverage and error, and a
-   searched one keeps the cached cards no search found yet, until `ProwlNodes` says whether they
-   were merged or closed: no card leaves to come back. Each publication is diffed against the
-   poll's baseline (the snapshot it started from) and emits only what no earlier publication of
-   the poll emitted (`unemitted`), then repaints the badge and notifies. A publication keeps the
-   baseline's `fetchedAt`: a poll that fails midway leaves its partial list dated as the last
-   complete read, and that list is the next baseline. Its `pollState` clears `lastError` and
-   `nextAllowedAt` (GitHub answered; a backoff left without its error would read as a rate-limit
-   wait). A publication that changes nothing the panel or the badge shows (only merge-read
-   bookkeeping) stores its `pollState` but not the snapshot.
+4. `fetchPullRequests` searches each enabled section (`ProwlSearch`), reads missing open PRs by
+   id (`ProwlNodes`: merged or closed?), then merge facts (`ProwlMergeState`) in batches. One
+   request at a time, as GitHub advises against secondary limits.
+5. The poller publishes the list as it goes (a worked example ends [Invariants](#invariants)):
+   after each section while others are still to search, before each merge batch and after the
+   last. Each publication keeps the baseline's `fetchedAt`, tells only what no earlier one told
+   (`unemitted`), repaints the badge and notifies. Its `pollState` clears `lastError` and
+   `nextAllowedAt` (GitHub answered); one that changes nothing on screen stores no snapshot.
 6. The final snapshot is stored, dated when the poll started, with `pollState` (and `teams` when
-   discovered). Ended
-   snoozes, and local choices of PRs confirmed closed, are then pruned from `prLocal`.
-7. On error the failure is classified and stored, and the next attempt waits (see
-   [Poll outcome](#poll-outcome)).
+   discovered); ended snoozes and choices for PRs confirmed closed leave `prLocal`.
+7. A failure is classified and stored; the next attempt waits ([Poll outcome](#poll-outcome)).
 
 ## Contracts
 
@@ -127,10 +115,9 @@ is the one cadence policy. Callers never gate a trigger on age or backoff themse
 | `user` | Refresh, shortcut, banner retry, team refresh | always | yes |
 | `change` | settings saved, action done, sign-in | always (trailing) | yes |
 
-A rate-limit wait (after a rate limit, or a success that left fewer than 100 points) holds every
-reason, explicit ones included. A list dated in the future (the clock went back) counts as stale.
-The trailing poll runs for the strongest reason asked (explicit, then `inbox`) and reads the
-latest settings.
+A rate-limit wait ([Poll outcome](#poll-outcome)) holds every reason, explicit ones included. A
+list dated in the future (the clock went back) counts as stale. The trailing poll runs for the
+strongest reason asked (explicit, then `inbox`) and reads the latest settings.
 
 ### Storage keys
 
@@ -202,21 +189,19 @@ the outcome (helpers in `src/lib/time/backoff.ts`, failures in `recordPollFailur
 | `unauthorized` | null | both alarms cleared: only an explicit poll tries again |
 | any other error | now + `interval × 2^failures`, at most 30 min, minus up to 25% jitter; the low budget's `resetAt` if later | failures + 1 |
 
-A rate-limit wait (`rateLimitWaitEnd`) holds every poll and the panel's reads: it is a stored
-budget below 100 until its reset, whatever the last outcome, or the `nextAllowedAt` of a rate
-limit or a success. Waits are capped at one hour, and a stored wait longer than that is ignored
-(the clock went back). A failure that is not a `GitHubError` (a bug) is stored as `server` with a generic message;
-details go to the console. A stored `inFlight: true` seen by a skipped poll is stale (the worker
-stopped mid-poll) and is reset.
+A rate-limit wait (`rateLimitWaitEnd`) holds every poll and the panel's reads: a stored budget
+below 100 until its reset, whatever the last outcome, or the `nextAllowedAt` of a rate limit or a
+success. Waits are capped at an hour; a longer one is ignored (the clock went back). A failure
+that is no `GitHubError` (a bug) is stored as `server`, details to the console. A stored
+`inFlight: true` seen by a skipped poll is stale (the worker stopped mid-poll) and is reset.
 
 ### Events
 
 `diffSnapshots(prev, next, viewerLogin)` (`src/lib/diff/diffSnapshots.ts`) returns events oldest
-first. Ids are `<pr id>:<type>:<key>` and never include the poll time, so a repeated poll yields
-the same ids for the notifier to dedupe. `fetchedAt` in `at` is `next`'s, and a progressive
-publication keeps the baseline's: the snapshot carries no time for these changes, so they are
-dated at the last complete read before them (a lower bound) and sort before GitHub-dated events
-of the same poll.
+first. Ids are `<pr id>:<type>:<key>`, never the poll time, so a repeated poll yields the same ids
+for the notifier to dedupe. `fetchedAt` in `at` is `next`'s, the baseline's for a publication:
+the snapshot has no time for these changes, so they take the last complete read before them (a
+lower bound) and sort before GitHub-dated events of the same poll.
 
 | Event | When (prev → next) | `actor` | `at` | Id key |
 |---|---|---|---|---|
@@ -239,9 +224,6 @@ Rules:
   `prev.fetchedAt`, its poll's start, and the newest `updatedAt` it read, so a fast local clock
   hides nothing) and a section that has it ran with the same `sectionScopes` fingerprint in
   `prev`. A PR that appears because a section, query, filter or limit changed is not news.
-- A poll diffs every publication against its baseline, never against the publication before:
-  `unemitted` drops the events an earlier publication emitted, and keeps one turn event per PR
-  per poll, whatever reason a later read gives. A change read in any section is told once.
 - The CI ordinal (`carryCiOutcomes`) increments on each observed failure or recovery and survives
   restarts and scope changes, so a repeated outcome on the same SHA gets a new id without poll
   times. Progressive publications recompute from the poll's baseline, so it never advances twice.
@@ -311,22 +293,43 @@ the list's sort order like every section; the Your turn section is never searche
   are read on demand from the panel and never stored.
 - **Listeners register synchronously** in `register.ts`; the worker uses no `import()` and no DOM.
   Nothing that matters lives in worker memory: the schedule is the alarms, the rest is storage.
-- **Poll invariants.** Checked by the property test `src/background/poller.properties.test.ts`
-  over random GitHub changes between polls (`poller.world.test-support.ts`), network failures and
-  worker stops at random requests, and restarts:
-  - a card listed by a stored list never leaves a later one and comes back while GitHub did not
-    move it (the pending sections keep their cached cards);
-  - a change by someone else to a listed PR (merge, close, review, comment, CI conclusion) and a
-    review asked are told before the next complete poll ends, and notified; nothing the viewer
-    did is told, and no notification id is shown twice, worker restarts included;
-  - one turn event per PR per poll; at most 3 separate notifications plus one summary per poll;
-  - no `ready_to_merge` or merge-derived `your_turn` (ready, update, conflicts, conversations)
-    beyond the times GitHub's verdict turned ready, so none for facts merely read late;
-  - a failed poll stores a valid baseline: the last complete `fetchedAt`, `lastSuccessAt` kept,
-    the failure counted (from 1 once a publication landed), no rate-limit wait.
 - **Every alarm stops together.** Whatever stops polling (sign-out, a rejected token) clears both
   `poll` and `inbox` (`clearAlarms`); every poll that runs recreates missing ones, since Chrome
   may drop alarms on restart.
+
+**A poll, step by step.** "Created by me", "Review requested" and "Mentioned" are on; the
+baseline (the stored list) is from 10:00. At 10:02 `pollVerdict` lets the alarm's poll run.
+
+1. "Created by me": Alice requested changes on #1, the viewer's PR. Publication 1 shows the two
+   other sections' cached cards (`sectionsPending`) and tells `changes_requested` (Alice, at her
+   review's time) and `your_turn` (dated 10:00, the last complete read); one is notified.
+2. "Review requested": #4 is new, updated after 10:00 and found by a search the baseline ran too,
+   so it arrived: `review_requested`. #3 is no longer found but keeps its card. Publication 2
+   derives #1's events again; `unemitted` drops them.
+3. "Mentioned", the last section, publishes nothing yet. `ProwlNodes` reads #3: Bob merged it. It
+   stays in the snapshot, in no section, for the diff.
+4. Merge facts: 12 PRs are due, #1 (its review reset them), #4 (never read) and 10 read over 15
+   minutes ago. Publication 3 tells `merged` (#3, Bob) and spins batch 1's cards (`mergePending`).
+   Publication 4 shows #1 blocked as before (`mergeLastRead`) and #4 read first (`mergeUnread`):
+   no news. Batch 2 only confirms cached facts, so publication 5 stores no snapshot.
+5. `finishPoll` stores the complete list dated 10:02. Had the worker stopped after publication 3,
+   the stored list would still be dated 10:00: the next poll derives the same event ids, and
+   `notified` shows none twice.
+
+**Poll invariants.** Checked by the property test `src/background/poller.properties.test.ts`
+over random GitHub changes between polls (`poller.world.test-support.ts`), network failures and
+worker stops at random requests, and restarts:
+
+- a card listed by a stored list never leaves a later one and comes back while GitHub did not
+  move it (the pending sections keep their cached cards);
+- a change by someone else to a listed PR (merge, close, review, comment, CI conclusion) and a
+  review asked are told before the next complete poll ends, and notified; nothing the viewer
+  did is told, and no notification id is shown twice, worker restarts included;
+- one turn event per PR per poll; at most 3 separate notifications plus one summary per poll;
+- no `ready_to_merge` or merge-derived `your_turn` (ready, update, conflicts, conversations)
+  beyond the times GitHub's verdict turned ready, so none for facts merely read late;
+- a failed poll stores a valid baseline: the last complete `fetchedAt`, `lastSuccessAt` kept,
+  the failure counted (from 1 once a publication landed), no rate-limit wait.
 
 ## GitHub API usage
 
@@ -418,9 +421,6 @@ GitHub refuses one it cannot take.
 - A failed page, a stuck cursor or a refused search keeps the pages read plus the section's
   cached members with their team requests (`preserve`), marked `stale`. Unreadable nodes (SAML) keep nothing; the notice
   says why. A null node in `ProwlNodes` (deleted PR) is skipped.
-- A partial `ProwlMergeState` batch doubts only the nodes its errors name (`path`
-  `nodes.<i>…`): their facts turn unknown and stay due, a hole keeps its baseline, batch-mates
-  keep what they read. An error that names no node doubts the whole batch.
 - Should GitHub drop the stack field, the search repeats without it (`withoutStacks`): a change to
   that feature costs the stacks, never the list.
 - Missing open PRs go through `ProwlNodes`, 100 ids per query: merged or closed ones stay one
@@ -449,34 +449,31 @@ GitHub refuses one it cannot take.
 
 ### Merge facts
 
-`reviewDecision`, `mergeable`, `mergeStateStatus`, `viewerCanUpdate` and the three
-`viewerCanMergeAsAdmin` / `EnableAutoMerge` / `DisableAutoMerge` permissions are out of the
-search: GitHub evaluates branch rules for each on every read, about half a second per PR on busy
-repositories, against its 10 s limit. `ProwlMergeState` (`fetchMergeState.ts`) reads them:
+The search leaves out `reviewDecision`, `mergeable`, `mergeStateStatus`, `viewerCanUpdate` and the
+admin-merge and auto-merge permissions. GitHub evaluates branch rules for each on every read,
+about half a second per PR on busy repositories, against its 10 s limit. `ProwlMergeState`
+(`fetchMergeState.ts`) reads them apart:
 
-- 10 PRs per request, at most 20 per poll, for PRs new, changed in the search, unknown or read
-  over 15 minutes ago (one hour for unchanged snoozed PRs). Order: consulted cards, cards on
-  screen, other unsnoozed PRs, snoozed PRs, oldest read first; 2 of the 20 slots go to the oldest
-  pending so hints cannot starve the rest. Deferred PRs keep their facts and date and are listed
-  in `mergeStateDue`.
-- A date never crosses a change of the PR's search data (`sameSearchFacts`). Facts cross only a
-  change that cannot move GitHub's verdict (a comment, label, title or requested reviewer:
-  `carriedMergeFacts`), so a ready PR does not leave Your turn and come back as news; a new head,
-  base, check, review, conversation count or draft flag starts it `unknown`. Every publication's
-  diff compares with the baseline's copy, so a ready PR read ready again is no `ready_to_merge` /
-  `your_turn`. Residual: the badge counts it out for the seconds until its batch is read.
-- Facts never read for a PR (`mergeUnread`: new to the list, deferred past the budget) are no
-  news when first read: the diff takes them as read now. A PR that arrived gives its turn once
-  per poll, before or after its read. Facts reset by a change stay news, compared with their last
-  read (`mergeLastRead`): a failed poll or the read budget may store them unknown, and a PR ready
-  before and after the change is still no news.
-- `headRefOid` is selected so facts for another head are dropped. A same-head `UNKNOWN` keeps the
-  carried facts and leaves the PR due (`settledMergeFacts`, for polls and consulted cards alike).
-  A response with errors leaves its PRs unknown and unread.
-- A consulted card (`refreshMergeState`, `mergeState.ts`) is moved up in any remaining batch, or
-  read alone under `prowl:poll`; facts under a minute old are shared across reopens. It does not
-  search, advance `fetchedAt` or ignore waits; only `unauthorized` and `rate_limited` failures
-  (`isPollBudgetFailure`) touch `pollState`.
+- **Budget.** 10 PRs per request, 20 per poll. Due: new, changed in the search, unknown, or read
+  over 15 minutes ago (an hour if snoozed and unchanged). Order: consulted cards, cards on screen,
+  other PRs, snoozed PRs, oldest read first; 2 slots go to the oldest reads, so hints cannot
+  starve the rest. Deferred PRs keep their facts and are listed in `mergeStateDue`.
+- **Carried facts.** A change that cannot move GitHub's verdict (a comment, label, title or
+  requested reviewer) keeps the facts (`carriedMergeFacts`), so a ready PR does not leave Your
+  turn and come back as news. A new head or base, checks, reviews, conversations or the draft flag
+  reset them to `unknown`. A read date never survives a search change (`sameSearchFacts`).
+  Residual: the badge counts a reset ready PR out until its batch is read, seconds later.
+- **No false news.** A first read is no news: facts never read (`mergeUnread`) count as read now.
+  Facts a change reset are compared with their last read (`mergeLastRead`), even when a failed
+  poll or the budget stored them unknown meanwhile.
+- **Trusted reads only.** Facts for another head (`headRefOid`) are dropped. A same-head `UNKNOWN`
+  (GitHub still computing) keeps the carried facts and leaves the PR due (`settledMergeFacts`).
+  Nodes a batch's errors name (`nodes.<i>…`) turn unknown and stay due; an error that names no
+  node doubts the batch; a hole keeps its baseline.
+- **Consulted cards.** `refreshMergeState` (`mergeState.ts`) moves the card up in the poll's
+  remaining batches, or reads it alone under `prowl:poll` (facts under a minute old are reused).
+  It does not search, move `fetchedAt` or skip a wait; only `unauthorized` and `rate_limited`
+  failures (`isPollBudgetFailure`) reach `pollState`.
 
 ### Pull request detail
 
@@ -575,12 +572,11 @@ policy: during a wait or after a rejected token it asks GitHub nothing.
   bypasses the HTTP cache, so GitHub's 304 reaches the worker as a 304
   (`tests/e2e/cadence.spec.ts`). That it costs no points is documented, not yet measured live
   ([status.md](status.md)).
-- The same alarm asks for a `ci` poll while `ciWatched`: CI *running* (not merely expected or
-  waiting) on one of the viewer's own open listed PRs that changed in the last hour. Only their
-  own, because CI decides the turn only for the author; otherwise an active team would keep the
-  fastest cadence forever. A scheduled poll skips a list read less than a minute before
-  (`SCHEDULE_STALE_MS`), since the two alarms run on their own phases: with a 2-minute interval
-  the watch adds no poll, it only moves one earlier.
+- The same alarm asks for a `ci` poll while `ciWatched`: CI *running* (not merely waiting) on one
+  of the viewer's own open listed PRs that changed in the last hour. Only their own: CI decides
+  the turn only for the author, and an active team would otherwise keep the fastest cadence. The
+  alarms run on their own phases, so a scheduled poll skips a list read under a minute before
+  (`SCHEDULE_STALE_MS`): with a 2-minute interval the watch only moves a poll earlier.
 
 ### Teams
 

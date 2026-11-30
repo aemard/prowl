@@ -14,9 +14,9 @@ import { notifyEvents, pollNotices } from './notifier';
 import { iso } from './pollState';
 
 /**
- * `fetchedAt` is when the poll started: a PR its search missed because GitHub changed it while
- * the poll ran is newer than that, so it still arrives next poll (`seenUntil`), even when a later
- * section read one changed after it.
+ * `fetchedAt` is when the poll started, not when it ended. A PR that GitHub changed during the
+ * poll, after its section was searched, is newer than that, so it still arrives next poll
+ * (`seenUntil`). This holds even when a later section read another PR changed after the start.
  */
 export function snapshotOf(
   auth: AuthState,
@@ -66,17 +66,22 @@ function onScreen(snapshot: Snapshot): Partial<Snapshot> {
 }
 
 /**
- * Stores each progressive publication and tells what it changed since the poll's baseline
- * (`previous`) that no earlier publication told (`unemitted`). A publication keeps the
- * baseline's `fetchedAt` until the poll completes (`finishPoll`): the list is only as fresh as
- * its last complete read, for the freshness gates, the header and the next poll's baseline
- * should this one fail. GitHub answered, so it ends the previous failures and their backoff: a
- * backoff left in place without its error would read as a rate-limit wait (`rateLimitWaitEnd`),
- * refusing the panel's reads now, and every poll should the worker stop before `finishPoll`. No
- * poll runs during a rate-limit wait, so none is lost. The budget it read is stored with its wait
- * (`lowBudgetUntil`). A later failure of this poll counts from `state()`: the attempt with the
- * latest budget, and no failures once a publication landed. ponytail: reads after the last
- * publication (a section's later page) are not counted.
+ * The poll's publications: each is stored, then tells what changed, repaints the badge and
+ * notifies.
+ *
+ * - It tells what changed since the poll's baseline (`previous`) that no earlier publication
+ *   told (`unemitted`).
+ * - It keeps the baseline's `fetchedAt` until `finishPoll`. The list is only as fresh as its last
+ *   complete read: for the freshness gates, the header, and the next poll's baseline should this
+ *   one fail.
+ * - GitHub answered, so it ends the earlier failures and their backoff. A backoff left without
+ *   its error would read as a rate-limit wait (`rateLimitWaitEnd`): the panel's reads would be
+ *   refused now, and every poll too if the worker stopped before `finishPoll`. No real wait is
+ *   lost, as no poll runs during one. The budget it read is stored with its own wait
+ *   (`lowBudgetUntil`).
+ * - `state()` is what a later failure of this poll counts from: the latest budget, and no failures
+ *   once a publication landed. ponytail: the budget of reads after the last publication (a
+ *   section's later pages) is not in it.
  */
 export function progressPublisher({
   auth,
