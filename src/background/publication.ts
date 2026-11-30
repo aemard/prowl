@@ -44,13 +44,15 @@ export function snapshotOf(
 /**
  * Stores each progressive publication and tells what it changed since the poll's baseline
  * (`previous`) that no earlier publication told (`unemitted`). A publication keeps the
- * baseline's `fetchedAt` until the poll completes (`finishPoll`): the list is only as fresh as its last complete read, for the freshness gates,
- * the header and the next poll's baseline should this one fail. GitHub answered, so it ends the
- * previous failure and its backoff: a backoff left in place without its error would read as a
- * rate-limit wait (`rateLimitWaitEnd`), refusing the panel's reads now, and every poll should
- * the worker stop before `finishPoll`. No poll runs during a rate-limit wait, so none is lost.
- * The budget it read is stored with its wait (`lowBudgetUntil`), and `rateLimit()` gives it to a
- * failure. ponytail: reads after the last publication (a section's later page) are not counted.
+ * baseline's `fetchedAt` until the poll completes (`finishPoll`): the list is only as fresh as
+ * its last complete read, for the freshness gates, the header and the next poll's baseline
+ * should this one fail. GitHub answered, so it ends the previous failures and their backoff: a
+ * backoff left in place without its error would read as a rate-limit wait (`rateLimitWaitEnd`),
+ * refusing the panel's reads now, and every poll should the worker stop before `finishPoll`. No
+ * poll runs during a rate-limit wait, so none is lost. The budget it read is stored with its wait
+ * (`lowBudgetUntil`). A later failure of this poll counts from `state()`: the attempt with the
+ * latest budget, and no failures once a publication landed. ponytail: reads after the last
+ * publication (a section's later page) are not counted.
  */
 export function progressPublisher({
   auth,
@@ -65,7 +67,7 @@ export function progressPublisher({
   settings: Settings;
   now: number;
 }) {
-  let { rateLimit } = attempt;
+  let state = attempt;
   const events: PrEvent[] = [];
   const emitted = new Set<string>();
   const notices = pollNotices();
@@ -81,11 +83,12 @@ export function progressPublisher({
         previous?.fetchedAt ?? new Date(now).toISOString(),
       );
       const changes = unemitted(diffSnapshots(previous, next, auth.viewer.login), emitted);
-      rateLimit = fetched.rateLimit ?? rateLimit;
+      const rateLimit = fetched.rateLimit ?? state.rateLimit;
       const nextAllowedAt = iso(lowBudgetUntil(now, rateLimit));
+      state = { ...attempt, rateLimit, consecutiveFailures: 0 };
       await setItems({
         snapshot: next,
-        pollState: { ...attempt, mergePending, rateLimit, lastError: null, nextAllowedAt },
+        pollState: { ...state, mergePending, lastError: null, nextAllowedAt },
       });
       events.push(...changes);
       await updateBadge();
@@ -97,5 +100,5 @@ export function progressPublisher({
       );
     });
   };
-  return { events, publish, rateLimit: () => rateLimit };
+  return { events, publish, state: () => state };
 }

@@ -173,8 +173,8 @@ type PollAttempt = NonNullable<Awaited<ReturnType<typeof preparePoll>>>;
 async function runPoll(reason: PollReason, refreshTeams = false): Promise<Run> {
   const prepared = await preparePoll(reason);
   if (!prepared) return SKIPPED;
-  const { stored, auth, state, settings, now, attempt, previous } = prepared;
-  const { events, publish, rateLimit: published } = progressPublisher(prepared);
+  const { stored, auth, state, settings, now, previous } = prepared;
+  const { events, publish, state: published } = progressPublisher(prepared);
   let rateLimit = state.rateLimit;
   let { teams } = stored;
   // Discovered at sign-in (the panel drops the stored teams), when due, or on request.
@@ -196,8 +196,7 @@ async function runPoll(reason: PollReason, refreshTeams = false): Promise<Run> {
     snapshot = snapshotOf(auth, previous, fetched, new Date(now).toISOString());
   } catch (error) {
     const handled = await withSignedIn(auth, async () => {
-      const latest = { ...attempt, rateLimit: published() };
-      await recordPollFailure(error, latest, now, settings.pollIntervalMinutes);
+      await recordPollFailure(error, published(), now, settings.pollIntervalMinutes);
       return true;
     });
     return handled ? null : restartOrStop(reason);

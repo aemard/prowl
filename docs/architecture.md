@@ -194,7 +194,7 @@ the outcome (helpers in `src/lib/time/backoff.ts`, failures in `recordPollFailur
 
 | Outcome | `nextAllowedAt` | Other |
 |---|---|---|
-| success, or a progressive publication | `resetAt` when fewer than 100 points remain (`lowBudgetUntil`), else null | failures 0, `lastError` null, `lastSuccessAt` (success only) |
+| success, or a progressive publication | `resetAt` when fewer than 100 points remain (`lowBudgetUntil`), else null | failures 0 (a later failure of the same poll counts from there), `lastError` null, `lastSuccessAt` (success only) |
 | `rate_limited` | later of `resetAt` and now + `retryAfterSeconds` | failures + 1 |
 | `unauthorized` | null | both alarms cleared: only an explicit poll tries again |
 | any other error | now + `interval × 2^failures`, at most 30 min, minus up to 25% jitter; the low budget's `resetAt` if later | failures + 1 |

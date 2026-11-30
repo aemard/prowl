@@ -5,6 +5,7 @@ import { jsonResponse } from '../../tests/fixtures/http';
 import type { PollState } from '../lib/model';
 import { setItem } from '../lib/storage/storage';
 import { rateLimitWaitEnd } from '../lib/time/backoff';
+import { buildPollState } from '../test/panel';
 import { poll } from './poller';
 import { at, github, later, MINUTE, NOW, pollState, polls, signIn } from './poller.test-support';
 
@@ -57,6 +58,23 @@ describe('a poll in flight after a backoff', () => {
     await poll({ reason: 'schedule' });
     expect(polls(requests)).toBe(4);
     expect(await pollState()).toMatchObject({ inFlight: false, lastError: null });
+  });
+
+  it('a failure after a publication counts from none: GitHub just answered', async () => {
+    github(undefined, undefined, () => {
+      throw new TypeError('Failed to fetch');
+    });
+    await signIn();
+    await setItem(
+      'pollState',
+      buildPollState({ consecutiveFailures: 3, lastError: { kind: 'network', message: 'x' } }),
+    );
+    await poll({ reason: 'user' });
+    expect(await pollState()).toMatchObject({
+      consecutiveFailures: 1,
+      lastError: { kind: 'network' },
+      nextAllowedAt: at(NOW + 4 * MINUTE),
+    });
   });
 });
 
