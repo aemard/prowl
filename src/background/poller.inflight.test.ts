@@ -2,12 +2,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mergeStateResponse, prNode, searchResponse } from '../../tests/fixtures/github';
 import { jsonResponse } from '../../tests/fixtures/http';
-import type { PollState } from '../lib/model';
+import type { PollState, Snapshot } from '../lib/model';
 import { setItem } from '../lib/storage/storage';
 import { rateLimitWaitEnd } from '../lib/time/backoff';
 import { buildPollState } from '../test/panel';
 import { poll } from './poller';
-import { at, github, later, MINUTE, NOW, pollState, polls, signIn } from './poller.test-support';
+import {
+  at,
+  github,
+  later,
+  MINUTE,
+  NOW,
+  PR,
+  pollState,
+  polls,
+  signIn,
+} from './poller.test-support';
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
@@ -102,5 +112,45 @@ describe('sharing a poll in flight', () => {
     later(MINUTE);
     await Promise.all([poll({ reason: 'schedule' }), poll({ reason: 'user' })]);
     expect(polls(requests)).toBe(2);
+  });
+});
+
+describe('what a poll stores', () => {
+  /** The snapshots stored by one Refresh, copied when written. */
+  async function storedByRefresh(): Promise<Snapshot[]> {
+    const written: Snapshot[] = [];
+    const set = chrome.storage.local.set.bind(chrome.storage.local);
+    const spy = vi.spyOn(chrome.storage.local, 'set').mockImplementation(((items: {
+      snapshot?: Snapshot;
+    }) => {
+      if (items.snapshot) written.push(structuredClone(items.snapshot));
+      return set(items);
+    }) as typeof chrome.storage.local.set);
+    await poll({ reason: 'user' });
+    spy.mockRestore();
+    return written;
+  }
+
+  it('skips a publication that changes nothing on screen, and stores the poll in full', async () => {
+    let mergeable = 'MERGEABLE';
+    github(undefined, undefined, (ids) =>
+      jsonResponse({ data: mergeStateResponse(ids, [{ ...prNode(), mergeable }]) }),
+    );
+    await signIn();
+    await poll({ reason: 'user' });
+    // Past the merge facts' 15 minutes: read again, and found as they were.
+    later(20 * MINUTE);
+    const confirmed = await storedByRefresh();
+    // "Created by me" while "Review requested" waits, then before the merge read, then the
+    // complete poll: the publication after the read showed nothing new.
+    expect(confirmed.map((s) => s.sectionsPending)).toEqual([
+      ['review_requested'],
+      undefined,
+      undefined,
+    ]);
+    expect(confirmed.at(-1)?.mergeStateAt?.[PR]).toBe(at(Date.now()));
+    later(20 * MINUTE);
+    mergeable = 'CONFLICTING';
+    expect(await storedByRefresh()).toHaveLength(4);
   });
 });

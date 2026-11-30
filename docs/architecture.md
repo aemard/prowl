@@ -86,7 +86,8 @@ next snapshot replaces.
    baseline's `fetchedAt`: a poll that fails midway leaves its partial list dated as the last
    complete read, and that list is the next baseline. Its `pollState` clears `lastError` and
    `nextAllowedAt` (GitHub answered; a backoff left without its error would read as a rate-limit
-   wait).
+   wait). A publication that changes nothing the panel or the badge shows (only merge-read
+   bookkeeping) stores its `pollState` but not the snapshot.
 6. The final snapshot is stored, dated when the poll started, with `pollState` (and `teams` when
    discovered). Ended
    snoozes, and local choices of PRs confirmed closed, are then pruned from `prLocal`.
