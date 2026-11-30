@@ -82,7 +82,8 @@ appending a newer one.
   `unemitted` drops what an earlier one told; never chain publications. The one exception is
   the fast lane's inbox read (`inboxDue`), which defers a read, never a poll.
 - A poll's failure is recorded from the publisher's `state()`, not `attempt`: a publication
-  resets the failures (the API answered) and carries the latest budget.
+  resets the failures (the API answered) and carries the latest budget. Outside a poll (the fast
+  lane's 401), read `pollState` inside the `prowl:poll` lock before `recordPollFailure`.
 - `notifyEvents` caps separate notifications per poll through the `PollNotices` its publisher
   passes; a caller outside a poll (a card's read) gets a fresh one.
 - Inbox threads in tests: `notificationThread` (`tests/fixtures/notifications.ts`); only a listed

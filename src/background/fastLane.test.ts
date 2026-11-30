@@ -19,7 +19,7 @@ const LATER = 'Thu, 05 Nov 2026 10:05:00 GMT';
 const UPDATED = '2026-11-05T10:04:00Z';
 const MINUTE = 60_000;
 const VIEWER = { login: 'octocat', avatarUrl: '', isBot: false };
-let answer: () => Response;
+let answer: () => Response | Promise<Response>;
 const fetch = vi.fn(async (_url: string, _init?: RequestInit) => answer());
 const inbox = async () =>
   (await chrome.storage.session.get<{ inbox?: Record<string, unknown> }>('inbox')).inbox;
@@ -157,6 +157,23 @@ describe('checkFastLane: the cadence policy', () => {
     await checkFastLane();
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(poll).not.toHaveBeenCalled();
+  });
+
+  it('records a rejected token on the poll state a poll stored during the read', async () => {
+    await setItem('auth', buildAuth());
+    const finished = buildPollState({ lastSuccessAt: '2026-11-05T11:59:00.000Z' });
+    answer = async () => {
+      await setItem('pollState', finished);
+      return jsonResponse({ message: 'Bad credentials' }, { status: 401 });
+    };
+    await checkFastLane();
+    expect(await getItem('pollState')).toEqual({
+      ...finished,
+      inFlight: false,
+      consecutiveFailures: 1,
+      nextAllowedAt: null,
+      lastError: { kind: 'unauthorized', message: 'Bad credentials' },
+    });
   });
 
   it('clears an inbox alarm that outlived a rejected token, asking GitHub nothing', async () => {

@@ -15,10 +15,10 @@ import { env } from '../lib/env';
 import { createGitHubClient } from '../lib/github/client';
 import { GitHubError } from '../lib/github/errors';
 import { checkInbox, listedRepos } from '../lib/github/notifications';
-import type { AuthState, PollState } from '../lib/model';
+import type { AuthState } from '../lib/model';
 import { withSignedIn } from '../lib/storage/session';
 import { normalizeSettings } from '../lib/storage/settings';
-import { getItems, withLock } from '../lib/storage/storage';
+import { getItem, getItems, withLock } from '../lib/storage/storage';
 import { isWaiting, rateLimitedUntil } from '../lib/time/backoff';
 import { ciWatched, inboxDue, pollVerdict } from '../lib/time/cadence';
 import { poll } from './poller';
@@ -52,7 +52,6 @@ const saveState = (auth: AuthState, state: InboxState) =>
 
 interface LaneContext {
   auth: AuthState;
-  state: PollState;
   interval: number;
   /** When the alarm was due: `X-Poll-Interval` counts from there, so alarm jitter never skips. */
   at: number;
@@ -60,7 +59,7 @@ interface LaneContext {
 
 /** `repos`: those the list shows (`listedRepos`), where any pull request thread is news. */
 async function inboxChanged(
-  { auth, state, interval, at }: LaneContext,
+  { auth, interval, at }: LaneContext,
   repos: ReadonlySet<string>,
 ): Promise<boolean> {
   if (auth.tokenType === 'fine_grained') return false;
@@ -78,7 +77,7 @@ async function inboxChanged(
     return changed;
   } catch (error) {
     if (!(error instanceof GitHubError)) throw error;
-    await laneFailed(error, { auth, state, interval, at }, stored?.lastModified ?? null);
+    await laneFailed(error, { auth, interval, at }, stored?.lastModified ?? null);
     return false;
   }
 }
@@ -86,10 +85,11 @@ async function inboxChanged(
 /**
  * The inbox check failed. A token without inbox access stops asking for this browser session. A
  * rate limit backs off only the lane: `/notifications` spends the REST budget, polls the GraphQL
- * one (separate pools). A rejected token holds every poll, as if a poll had met it.
+ * one (separate pools). A rejected token holds every poll, as if a poll had met it: recorded on
+ * the poll state as it is under the poll lock, since a poll may have finished during the read.
  */
 async function laneFailed(error: GitHubError, lane: LaneContext, lastModified: string | null) {
-  const { auth, state, interval } = lane;
+  const { auth, interval } = lane;
   if (['forbidden', 'not_found'].includes(error.kind))
     await saveState(auth, { lastModified: null, off: true });
   if (error.kind === 'rate_limited') {
@@ -99,7 +99,10 @@ async function laneFailed(error: GitHubError, lane: LaneContext, lastModified: s
   }
   if (error.kind === 'unauthorized')
     await withLock('prowl:poll', async () => {
-      await withSignedIn(auth, () => recordPollFailure(error, state, Date.now(), interval));
+      await withSignedIn(auth, async () => {
+        const state = (await getItem('pollState')) ?? IDLE;
+        await recordPollFailure(error, state, Date.now(), interval);
+      });
     });
 }
 
@@ -125,7 +128,7 @@ export async function checkFastLane(at = Date.now()): Promise<void> {
     const own = ownSnapshot(snapshot, auth) ?? undefined;
     // A poll just ran: read the inbox at a later alarm (a `ci` poll waits longer still).
     if (!inboxDue(own?.fetchedAt ?? null, Date.now())) return;
-    const lane = { auth, state, interval, at };
+    const lane = { auth, interval, at };
     if (await inboxChanged(lane, listedRepos(own))) await poll({ reason: 'inbox' });
     else if (ciWatched(own, Date.now())) await poll({ reason: 'ci' });
   } catch (error) {
