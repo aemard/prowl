@@ -13,7 +13,7 @@ import { presets } from './settings.test-support';
 describe('DEFAULT_SETTINGS', () => {
   it('matches the product defaults', () => {
     expect(DEFAULT_SETTINGS).toEqual({
-      version: 2,
+      version: 3,
       sections: presets(),
       repoInclude: [],
       repoExclude: [],

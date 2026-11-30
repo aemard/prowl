@@ -33,7 +33,7 @@ export {
 } from './settingsSections';
 export { normalizeRepoPattern, normalizeTime, TEAM_KEY } from './settingsValues';
 
-export const SETTINGS_VERSION: Settings['version'] = 2;
+export const SETTINGS_VERSION: Settings['version'] = 3;
 export const MIN_POLL_INTERVAL_MINUTES = 2;
 export const MAX_POLL_INTERVAL_MINUTES = 60;
 export const MIN_PER_SECTION = 1;
@@ -126,9 +126,14 @@ export type SettingsMigration = (raw: Record<string, unknown>) => Record<string,
  */
 export const SETTINGS_MIGRATIONS: Readonly<Record<number, SettingsMigration>> = Object.freeze({
   1: (raw) => ({ ...raw, language: raw.language ?? 'system' }),
+  // 3 added the turn badge, the your-turn section and events, local AI and single-key
+  // shortcuts: their defaults fill them in. Older copies synced by another device keep this
+  // device's values for them (`syncedSettings.ts`).
+  2: (raw) => raw,
 });
 
-function storedVersion(value: unknown): number {
+/** The version `raw` was written by: unversioned data counts as version 1. */
+export function storedVersion(value: unknown): number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : 1;
 }
 

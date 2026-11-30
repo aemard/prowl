@@ -41,6 +41,7 @@ are not repeated here.
 - 2026-10-06 — New custom sections get `custom-<8 hex>` ids, so a removed id never returns with its old snapshot entry; removal shows Undo, not a confirmation (one query lost, one click back).
 - 2026-10-07 — Settings sync keeps no timestamps: Chrome sync keeps the last write, and turning sync on adopts the shared copy (else shares this one); the on/off choice is a local key in Privacy and permissions.
 - 2026-10-30 — New settings default to desktop notifications off and repository grouping on; stored choices stay authoritative.
+- 2026-11-30 — Settings v3 (turn badge, your-turn section and events, local AI, single-key shortcuts). A synced copy from an older version keeps this device's values for fields added since: an installed older Prowl cannot change, so the newer device protects them.
 
 ## GitHub client and queries
 

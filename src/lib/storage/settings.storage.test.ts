@@ -18,7 +18,7 @@ describe('migrateSettings', () => {
       settings: { version: 1, theme: 'dark', sort: 'repo', groupByRepo: false },
     });
     expect(await loadSettings()).toMatchObject({
-      version: 2,
+      version: SETTINGS_VERSION,
       language: 'system',
       theme: 'dark',
       sort: 'repo',

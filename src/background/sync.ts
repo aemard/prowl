@@ -1,7 +1,8 @@
 /**
  * Optional settings sync (US-041). While this device's `sync.enabled` is on, settings are mirrored
  * to `chrome.storage.sync` (Chrome's own sync, one key), and settings another device synced come
- * back through `normalizeSettings`, like any untrusted stored value. Chrome sync resolves
+ * back through `mergeSyncedSettings`: normalized like any untrusted stored value, and a copy an
+ * older Prowl wrote keeps this device's values for the fields it does not know. Chrome sync resolves
  * concurrent writes by keeping the last one. Only settings go there: the token, the snapshot,
  * local PR state and teams never leave the device. A write happens only when the two copies
  * differ, which also stops each side from echoing the other.
@@ -11,6 +12,7 @@ import { type Settings, STORAGE_KEYS } from '../lib/model';
 import { jsonEqual } from '../lib/storage/guards';
 import { loadSettings, normalizeSettings, subscribeSettings } from '../lib/storage/settings';
 import { getItem, subscribe, updateItem } from '../lib/storage/storage';
+import { mergeSyncedSettings } from '../lib/storage/syncedSettings';
 
 /** The only key Prowl writes to `chrome.storage.sync`. */
 export const SYNCED_KEY = 'settings';
@@ -49,13 +51,13 @@ export async function pushSettings(settings: Settings): Promise<void> {
   await recordError(error);
 }
 
-/** Applies settings another device synced, validated like any stored value. */
+/** Applies settings another device synced (`mergeSyncedSettings`). */
 export async function pullSettings(remote: unknown): Promise<void> {
   if (remote === undefined) return;
-  const settings = normalizeSettings(remote);
-  await updateItem(STORAGE_KEYS.settings, (local) =>
-    local !== undefined && jsonEqual(local, settings) ? local : settings,
-  );
+  await updateItem(STORAGE_KEYS.settings, (local) => {
+    const settings = mergeSyncedSettings(remote, normalizeSettings(local));
+    return local !== undefined && jsonEqual(local, settings) ? local : settings;
+  });
 }
 
 /** Turning sync on adopts the copy already shared by other devices, else shares this one. */

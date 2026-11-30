@@ -86,7 +86,7 @@ export type Language = 'system' | 'en' | 'ja' | 'zh-CN' | 'zh-TW' | 'fr' | 'de' 
 export type SortOrder = 'updated' | 'created' | 'repo';
 
 export interface Settings {
-  version: 2;
+  version: 3;
   sections: Section[];
   /** `owner/name` or `owner`. Empty = all repositories. */
   repoInclude: string[];

@@ -122,6 +122,8 @@ appending a newer one.
 - The legacy hiding keys (`hideStaleAfterDays`, `hideDrafts`, `hideBots`) are not settings:
   normalization drops them, and only `pushSettings` (`src/background/sync.ts`) still writes them,
   off, into the sync copy for older Prowl versions on other devices.
+- Adding a setting (or a value, a section kind, an event type): bump `SETTINGS_VERSION`, add a
+  migration and an `ADDED_IN` entry (`syncedSettings.ts`) so an older device's copy cannot reset it.
 - Compare stored values with `jsonEqual` (Chrome reorders object keys). Optional snapshot fields
   (`sectionErrors`, `teamRequests`, `settledChecks`...) read as empty when absent.
 - Domain types: `model.ts` re-exports `modelSettings.ts`; always import from `model`.

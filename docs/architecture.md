@@ -139,7 +139,7 @@ writes them); everything else is normalized on read.
 
 | Key | Type | Written by | Notes |
 |---|---|---|---|
-| `settings` | `Settings` | panel (`saveSettings`), sync | Version 2, migrated on read (`SETTINGS_MIGRATIONS`) |
+| `settings` | `Settings` | panel (`saveSettings`), sync | Version 3, migrated on read (`SETTINGS_MIGRATIONS`) |
 | `auth` | `AuthState` | panel (sign-in / sign-out) | The only place the token lives |
 | `snapshot` | `Snapshot` | worker | See [Snapshot](#snapshot) |
 | `pollState` | `PollState` | worker | Last attempt, success, error, wait, rate limit, `inFlight`, `mergePending` |
@@ -602,8 +602,10 @@ that ends is noticed at the next poll's prune: no alarm is created for it.
 ### Settings sync
 
 `sync.ts` (off by default): while `sync.enabled`, `settings` is mirrored to `chrome.storage.sync`
-key `settings` and changes from other devices are applied through `normalizeSettings`. Turning it
-on adopts an existing synced copy. Writes happen only when the copies differ, which stops the
+key `settings` and changes from other devices are applied through `mergeSyncedSettings`
+(`src/lib/storage/syncedSettings.ts`): normalized, and a copy an older Prowl wrote (its
+`version` is lower) keeps this device's values for what was added since (`ADDED_IN`), since that
+Prowl dropped them before pushing its copy back. Turning it on adopts an existing synced copy. Writes happen only when the copies differ, which stops the
 echo. The synced copy also carries the legacy hiding keys, off, for older Prowl versions.
 
 ## Side panel
