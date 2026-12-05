@@ -2,11 +2,17 @@ import type { Page } from '@playwright/test';
 import { prNode, searchResponse, viewerNode } from '../fixtures/github';
 import { rateLimitHeaders } from '../fixtures/http';
 import { expect, saveScreenshot, test } from './fixtures';
+import { ago } from './helpers/listData';
 import { MOCK_ORIGIN, type MockGitHub, type MockResponse } from './mock-github/server';
 
 const TOKEN = 'ghp_E2eNewClassicTokenValue0123456789abcdefABCD';
 const pullRequest = {
-  ...prNode({ repository: 'acme/web', number: 12, title: 'Cache the repository list' }),
+  ...prNode({
+    repository: 'acme/web',
+    number: 12,
+    title: 'Cache the repository list',
+    updatedAt: ago(2),
+  }),
   url: `${MOCK_ORIGIN}/acme/web/pull/12`,
 };
 
