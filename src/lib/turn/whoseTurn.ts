@@ -6,7 +6,13 @@
 import type { MessageKey } from '../i18n';
 import { sameLogin } from '../login';
 import { failingChecksBlock, isReadyToMerge, mergeFactsKnown } from '../mergeEligibility';
-import type { PullRequest, Snapshot, Turn, TurnReason } from '../model';
+import {
+  listedPullRequests,
+  type PullRequest,
+  type Snapshot,
+  type Turn,
+  type TurnReason,
+} from '../model';
 
 /** The short words for each reason it is the viewer's move, on cards (the badge counts its own way). */
 export const TURN_LABELS: Partial<Record<TurnReason, MessageKey>> = {
@@ -143,9 +149,7 @@ export const turnIn = (snapshot: Snapshot, pr: PullRequest): Turn =>
  * section lists (in the list's sort order, like every section) and the `turn` badge counts.
  */
 export function yourTurnIds(snapshot: Snapshot): string[] {
-  const ids = new Set(Object.values(snapshot.sections).flat());
-  return [...ids]
-    .flatMap((id) => snapshot.pullRequests[id] ?? [])
+  return listedPullRequests(snapshot)
     .filter((pr) => turnIn(snapshot, pr).owner === 'you')
     .map((pr) => pr.id);
 }
@@ -159,10 +163,7 @@ const STUCK_MS = 2 * 24 * 60 * 60 * 1000;
  * (one that is ready and waits only for someone to merge it, `waiting_on_merge`, is not).
  */
 export function turnSummary(snapshot: Snapshot, now: number) {
-  const ids = new Set(Object.values(snapshot.sections).flat());
-  const turns = [...ids]
-    .flatMap((id) => snapshot.pullRequests[id] ?? [])
-    .map((pr) => turnIn(snapshot, pr));
+  const turns = listedPullRequests(snapshot).map((pr) => turnIn(snapshot, pr));
   const yours = turns.filter((turn) => turn.owner === 'you');
   return {
     waiting: yours.length,

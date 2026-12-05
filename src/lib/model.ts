@@ -369,6 +369,15 @@ export interface Snapshot {
   mergeLastRead?: Record<string, MergeFacts>;
 }
 
+/**
+ * The pull requests the sections list, each once. `pullRequests` holds more: a PR merged or
+ * closed since the last poll is kept one poll to tell it.
+ */
+export const listedPullRequests = (snapshot: Snapshot): PullRequest[] =>
+  [...new Set(Object.values(snapshot.sections).flat())].flatMap(
+    (id) => snapshot.pullRequests[id] ?? [],
+  );
+
 export type PrEventType =
   | 'ci_failed'
   | 'ci_passed'

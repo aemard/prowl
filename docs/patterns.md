@@ -137,6 +137,8 @@ appending a newer one.
 - Compare stored values with `jsonEqual` (Chrome reorders object keys). Optional snapshot fields
   (`sectionErrors`, `teamRequests`, `settledChecks`...) read as empty when absent.
 - Domain types: `model.ts` re-exports `modelSettings.ts`; always import from `model`.
+- Count or walk what the list shows with `listedPullRequests(snapshot)` (each listed PR once), never
+  `snapshot.pullRequests`: it also keeps PRs merged or closed since the last poll.
 
 ## Side panel state (`src/sidepanel/state/`)
 

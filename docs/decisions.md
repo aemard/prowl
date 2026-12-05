@@ -207,6 +207,7 @@ are not repeated here.
 - 2026-11-22 — Single-key shortcuts can be turned off (Settings → List, default on), per WCAG 2.1.4; `s` gets Undo since one stray key snoozes.
 - 2026-11-23 — The glass overrides are folded into each component stylesheet as base rules; their radii, insets and durations are tokens, which `tokens.test.ts` enforces. Rendering unchanged.
 - 2026-11-23 — `GitHubLink` renders an off-`env.webUrl` URL as plain text: an `<a>` without `href` looked like a link but was skipped by Tab.
+- 2026-11-30 — The refresh announcement counts the cards the list shows (`listedPullRequests`, unsnoozed), not `snapshot.pullRequests`, which also holds PRs merged or closed since the last poll and counts a PR once whatever its sections. Badge, cadence and whose turn share the helper.
 
 ## Actions and merging
 

@@ -6,7 +6,14 @@
 import { activityKey } from '../activity';
 import { countMessage, type MessageKey, t } from '../i18n';
 import { awaitsMerge, failingChecksBlock } from '../mergeEligibility';
-import type { BadgeMode, PrLocalState, PullRequest, Snapshot, TurnReason } from '../model';
+import {
+  type BadgeMode,
+  listedPullRequests,
+  type PrLocalState,
+  type PullRequest,
+  type Snapshot,
+  type TurnReason,
+} from '../model';
 import { isSeen, isSnoozed } from '../storage/prLocal';
 import { RED_TURNS, turnIn } from '../turn/whoseTurn';
 
@@ -116,10 +123,7 @@ export function computeBadge(
   now: number,
 ): BadgeView {
   if (!snapshot || mode === 'off') return NO_BADGE;
-  const ids = new Set(Object.values(snapshot.sections).flat());
-  const awake = [...ids]
-    .flatMap((id) => snapshot.pullRequests[id] ?? [])
-    .filter((pr) => !isSnoozed(local, pr.id, now));
+  const awake = listedPullRequests(snapshot).filter((pr) => !isSnoozed(local, pr.id, now));
   if (mode === 'turn') return turnBadge(snapshot, awake);
   const counted = awake.filter((pr) =>
     mode === 'attention'

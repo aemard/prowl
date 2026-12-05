@@ -1,10 +1,11 @@
 import { signal, useSignalEffect } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { countMessage, t } from '../../lib/i18n';
-import { snooze, unsnooze, updatePrLocal } from '../../lib/storage/prLocal';
+import { listedPullRequests, type Snapshot } from '../../lib/model';
+import { isSnoozed, snooze, unsnooze, updatePrLocal } from '../../lib/storage/prLocal';
 import { selectSection } from '../state/listContext';
 import { refreshRequested, requestRefresh, SHORTCUTS, shortcutFor } from '../state/shortcuts';
-import { pollState, settings, snapshot } from '../state/store';
+import { pollState, prLocal, settings, snapshot } from '../state/store';
 import { Dialog } from './ui/Dialog';
 import { showToast } from './ui/Toast';
 import './Shortcuts.css';
@@ -115,6 +116,15 @@ export function ShortcutsDialog() {
 }
 
 /**
+ * The pull requests the list shows as cards: each listed one once, not those merged or closed
+ * since the last poll (kept to tell them) nor the snoozed ones set aside behind their fold.
+ */
+const listedCount = (snap: Snapshot | undefined) =>
+  snap
+    ? listedPullRequests(snap).filter(({ id }) => !isSnoozed(prLocal.value, id, Date.now())).length
+    : 0;
+
+/**
  * Reads out the result of a refresh the user asked for (button or `r`); background polls stay
  * silent so a screen reader is not interrupted every two minutes.
  */
@@ -135,7 +145,7 @@ export function RefreshAnnouncer() {
       (wasBusy.current || attempted >= requested - 1000 || succeeded >= requested)
     ) {
       const error = state?.lastError;
-      const count = Object.keys(snapshot.value?.pullRequests ?? {}).length;
+      const count = listedCount(snapshot.value);
       setMessage(
         error
           ? t('refreshFailed', error.message)

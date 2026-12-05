@@ -4,7 +4,7 @@
  * through it, so a rejected token, a backoff and a rate-limit wait stop them all alike. Pure.
  */
 import { sameLogin } from '../login';
-import type { PollReason, PollState, Snapshot } from '../model';
+import { listedPullRequests, type PollReason, type PollState, type Snapshot } from '../model';
 import { isWaiting, rateLimitWaitEnd } from './backoff';
 
 const MINUTE = 60_000;
@@ -93,9 +93,8 @@ export function pollVerdict(
 export function ciWatched(snapshot: Snapshot | undefined, now: number): boolean {
   if (!snapshot) return false;
   const viewer = snapshot.viewer.login;
-  return [...new Set(Object.values(snapshot.sections).flat())].some((id) => {
-    const pr = snapshot.pullRequests[id];
-    if (pr?.state !== 'open' || !pr.checks.running) return false;
+  return listedPullRequests(snapshot).some((pr) => {
+    if (pr.state !== 'open' || !pr.checks.running) return false;
     if (!sameLogin(pr.author?.login, viewer)) return false;
     const age = now - Math.max(Date.parse(pr.lastCommitAt), Date.parse(pr.updatedAt));
     return age >= 0 && age < CI_WATCH_MS;
