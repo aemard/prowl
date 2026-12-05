@@ -5,8 +5,8 @@
 import { GitHubError } from '../lib/github/errors';
 import { t } from '../lib/i18n';
 import { sameLogin } from '../lib/login';
-import type { AuthState, PollState, Snapshot } from '../lib/model';
-import { setItem } from '../lib/storage/storage';
+import type { AuthState, PollState, Snapshot, SnapshotStamp } from '../lib/model';
+import { getItem, setItem } from '../lib/storage/storage';
 import { lowBudgetUntil, retryAt } from '../lib/time/backoff';
 
 export const POLL_ALARM = 'poll';
@@ -56,6 +56,18 @@ export const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toI
 /** The stored list if it is `auth`'s account's: another account's is no baseline, nor news. */
 export const ownSnapshot = (snapshot: Snapshot | undefined, auth: AuthState): Snapshot | null =>
   snapshot && sameLogin(snapshot.viewer.login, auth.viewer.login) ? snapshot : null;
+
+/**
+ * `ownSnapshot(...)?.fetchedAt` from the stored list's stamp, without reading the list. A list
+ * stored before Prowl stamped it has none: the list is read once, until the next poll stamps it.
+ */
+export async function ownFetchedAt(
+  stamp: SnapshotStamp | undefined,
+  auth: AuthState,
+): Promise<string | null> {
+  if (!stamp) return ownSnapshot(await getItem('snapshot'), auth)?.fetchedAt ?? null;
+  return sameLogin(stamp.login, auth.viewer.login) ? stamp.fetchedAt : null;
+}
 
 /**
  * Stores a failed poll or card read and when to try again: the backoff, or the reset of a low

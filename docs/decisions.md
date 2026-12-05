@@ -110,6 +110,7 @@ are not repeated here.
 - 2026-11-29 — A reason that shared a poll in flight asks again once when that poll skipped: a Refresh during the alarm's poll of a fresh list did nothing.
 - 2026-11-29 — A window focus takes the cadence verdict from one storage read before asking for a poll: every focus change took both locks, read six keys, set the language and read two alarms just to skip a fresh list. `poll` decides again under its lock.
 - 2026-11-29 — Publications and failed polls store the latest budget the poll read, with its low-budget wait (`lowBudgetUntil`; a failure waits for the later of backoff and reset): a poll that spent the budget below 100 and then failed otherwise set no wait.
+- 2026-11-30 — Window focus and the fast lane judge freshness from `snapshotStamp` (login and `fetchedAt`, written and removed with `snapshot` by `storage.ts`), reading the list only when the inbox is due: each focus change read the whole list (about 480 KB at 400 PRs).
 
 ## Diff and notifications
 

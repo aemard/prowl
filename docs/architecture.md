@@ -110,7 +110,7 @@ is the one cadence policy. Callers never gate a trigger on age or backoff themse
 | `startup` | install, browser start | always | no |
 | `inbox` | fast lane: a relevant PR thread changed | always (trailing) | no |
 | `ci` | fast lane: CI running on the viewer's own listed PR (`ciWatched`) | 110 s (`CI_STALE_MS`) | no |
-| `focus` | a Chrome window got focus (verdict first taken from one storage read, no lock: `onChromeFocused`) | the poll interval | no |
+| `focus` | a Chrome window got focus (verdict first taken from one read of small keys, `snapshotStamp` not the list, no lock: `onChromeFocused`) | the poll interval | no |
 | `panel` | the panel opened or became visible (`refreshIfStale`) | 1 min | no |
 | `user` | Refresh, shortcut, banner retry, team refresh | always | yes |
 | `change` | settings saved, action done, sign-in | always (trailing) | yes |
@@ -130,6 +130,7 @@ writes them); everything else is normalized on read.
 | `settings` | `Settings` | panel (`saveSettings`), sync | Version 3, migrated on read (`SETTINGS_MIGRATIONS`) |
 | `auth` | `AuthState` | panel (sign-in / sign-out) | The only place the token lives |
 | `snapshot` | `Snapshot` | worker | See [Snapshot](#snapshot) |
+| `snapshotStamp` | `SnapshotStamp` | `storage.ts`, with every `snapshot` write and removal | Its login and `fetchedAt` (58 bytes against about 480 KB for 400 PRs): focus and the fast lane judge freshness from it |
 | `pollState` | `PollState` | worker | Last attempt, success, error, wait, rate limit, `inFlight`, `mergePending` |
 | `prLocal` | `PrLocalState` | both, via `updatePrLocal` | Snooze, mute, seen timestamps and `seenFacts`; never sent anywhere |
 | `teams` | `TeamsState` | worker (with the snapshot) | Removed at sign-in and sign-out |

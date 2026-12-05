@@ -1,5 +1,5 @@
 import type { Worker } from '@playwright/test';
-import type { PollState } from '../../src/lib/model';
+import type { PollState, Snapshot } from '../../src/lib/model';
 import { headCommit, prNode, RECENT_COMMIT, searchResponse } from '../fixtures/github';
 import { notificationThread } from '../fixtures/notifications';
 import { expect, test } from './fixtures';
@@ -11,13 +11,18 @@ const LATEST = '2026-11-05T10:04:45Z';
 
 /**
  * Ages the list past the fast lane's floors (a minute for the inbox, 2 for the CI watch), then
- * fires the worker's `inbox` alarm now (unpacked extensions have no minimum delay).
+ * fires the worker's `inbox` alarm now (unpacked extensions have no minimum delay). The stamp
+ * ages with it, as `setItem` would keep it.
  */
 const fireInbox = (worker: Worker) =>
   worker.evaluate(async () => {
-    const { snapshot } = await chrome.storage.local.get<{ snapshot?: object }>('snapshot');
+    const { snapshot } = await chrome.storage.local.get<{ snapshot?: Snapshot }>('snapshot');
     const fetchedAt = new Date(Date.now() - 3 * 60_000).toISOString();
-    if (snapshot) await chrome.storage.local.set({ snapshot: { ...snapshot, fetchedAt } });
+    if (snapshot)
+      await chrome.storage.local.set({
+        snapshot: { ...snapshot, fetchedAt },
+        snapshotStamp: { login: snapshot.viewer.login, fetchedAt },
+      });
     await chrome.alarms.create('inbox', { when: Date.now() + 50 });
   });
 /** Stores the lane's last `Last-Modified` for the current sign-in, as a previous check would. */

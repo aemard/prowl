@@ -113,7 +113,9 @@ appending a newer one.
   `schedule` advance the clock past `SCHEDULE_STALE_MS` (1 min) or the second one is skipped.
 - A `pollState` write that stores a budget sets its wait with `lowBudgetUntil` (`backoff.ts`).
 - The account's own stored list is `ownSnapshot(snapshot, auth)` (`pollState.ts`); a frequent
-  trigger gates on `pollVerdict` over it before calling `poll` (`onChromeFocused`).
+  trigger gates on `pollVerdict` over `ownFetchedAt(snapshotStamp, auth)` before calling `poll` or
+  reading the list (`onChromeFocused`, `checkFastLane`). Write `snapshot` only through `setItem` /
+  `setItems`, which stamp it; a raw E2E write must set `snapshotStamp` too (`fireInbox`).
 - Notifications: `notifyEvents` (`notifier.ts`) over the pure `filterEvents` (`src/lib/notify`)
   and `isQuietNow`. The diff always emits turn events; `filterEvents` drops a `your_turn` that
   a kept event of its PR tells (`TOLD_BY`), so filter before the dedupe. Reported ids live in `chrome.storage.session` key `notified`, held events in

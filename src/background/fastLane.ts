@@ -23,7 +23,15 @@ import { getItem, getItems, withLock } from '../lib/storage/storage';
 import { isWaiting, rateLimitedUntil } from '../lib/time/backoff';
 import { ciWatched, inboxDue, pollVerdict } from '../lib/time/cadence';
 import { poll } from './poller';
-import { clearAlarms, IDLE, INBOX_STATE, iso, ownSnapshot, recordPollFailure } from './pollState';
+import {
+  clearAlarms,
+  IDLE,
+  INBOX_STATE,
+  iso,
+  ownFetchedAt,
+  ownSnapshot,
+  recordPollFailure,
+} from './pollState';
 
 const MINUTE = 60_000;
 
@@ -109,9 +117,9 @@ async function laneFailed(error: GitHubError, lane: LaneContext, lastModified: s
 /** Runs on the `inbox` alarm (`at`: its scheduled time). Never rejects. */
 export async function checkFastLane(at = Date.now()): Promise<void> {
   try {
-    const { auth, snapshot, pollState, settings } = await getItems([
+    const { auth, snapshotStamp, pollState, settings } = await getItems([
       'auth',
-      'snapshot',
+      'snapshotStamp',
       'pollState',
       'settings',
     ]);
@@ -127,9 +135,10 @@ export async function checkFastLane(at = Date.now()): Promise<void> {
       if (verdict.why === 'unauthorized') await withSignedIn(auth, clearAlarms);
       return;
     }
-    const own = ownSnapshot(snapshot, auth) ?? undefined;
-    // A poll just ran: read the inbox at a later alarm (a `ci` poll waits longer still).
-    if (!inboxDue(own?.fetchedAt ?? null, Date.now())) return;
+    // A poll just ran: read the inbox at a later alarm (a `ci` poll waits longer still). Only
+    // then is the list itself read, for its repositories and CI.
+    if (!inboxDue(await ownFetchedAt(snapshotStamp, auth), Date.now())) return;
+    const own = ownSnapshot(await getItem('snapshot'), auth) ?? undefined;
     const lane = { auth, interval, at };
     if (await inboxChanged(lane, listedRepos(own))) await poll({ reason: 'inbox' });
     else if (ciWatched(own, Date.now())) await poll({ reason: 'ci' });
@@ -140,19 +149,20 @@ export async function checkFastLane(at = Date.now()): Promise<void> {
 
 /**
  * A Chrome window got focus: a `focus` poll, when the list is older than the interval. Focus
- * changes come often, so the verdict is first taken from one storage read, without the poll's
- * locks and preparation; `poll` takes it again under its lock.
+ * changes come often, so the verdict is first taken from one read of small keys (the list's
+ * stamp, not the list), without the poll's locks and preparation; `poll` takes it again under
+ * its lock.
  */
 export async function onChromeFocused(windowId: number): Promise<void> {
   if (windowId === chrome.windows.WINDOW_ID_NONE) return;
-  const { auth, snapshot, pollState, settings } = await getItems([
+  const { auth, snapshotStamp, pollState, settings } = await getItems([
     'auth',
-    'snapshot',
+    'snapshotStamp',
     'pollState',
     'settings',
   ]);
   if (!auth) return;
-  const fetchedAt = ownSnapshot(snapshot, auth)?.fetchedAt ?? null;
+  const fetchedAt = await ownFetchedAt(snapshotStamp, auth);
   const interval = normalizeSettings(settings).pollIntervalMinutes;
   if (pollVerdict('focus', pollState ?? IDLE, fetchedAt, interval, Date.now()).run)
     await poll({ reason: 'focus' });

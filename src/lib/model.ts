@@ -370,6 +370,16 @@ export interface Snapshot {
 }
 
 /**
+ * Whose the stored snapshot is and when its poll read GitHub: a few bytes that say how fresh the
+ * list is without reading it (up to about 0.5 MB), for triggers that wake often (window focus,
+ * the fast lane's minute alarm).
+ */
+export interface SnapshotStamp {
+  login: string;
+  fetchedAt: string;
+}
+
+/**
  * The pull requests the sections list, each once. `pullRequests` holds more: a PR merged or
  * closed since the last poll is kept one poll to tell it.
  */
@@ -493,6 +503,8 @@ export const STORAGE_KEYS = {
   settings: 'settings',
   auth: 'auth',
   snapshot: 'snapshot',
+  /** `SnapshotStamp` of `snapshot`, written and removed with it by `src/lib/storage/storage.ts`. */
+  snapshotStamp: 'snapshotStamp',
   pollState: 'pollState',
   prLocal: 'prLocal',
   teams: 'teams',

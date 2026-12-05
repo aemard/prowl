@@ -60,8 +60,8 @@ export const panelState = signal<PanelState | undefined>(undefined);
 /** False until the first read of storage has been applied: show a skeleton, not a guess. */
 export const hydrated = signal(false);
 
-/** What the panel shows; the quiet-hours digest (`quietHeld`) is the worker's alone. */
-type PanelKey = Exclude<StorageKey, 'quietHeld'>;
+/** What the panel shows; the quiet-hours digest and the snapshot's stamp are the worker's alone. */
+type PanelKey = Exclude<StorageKey, 'quietHeld' | 'snapshotStamp'>;
 
 // Settings and prLocal are normalized on every read; auth, snapshot, pollState and teams are
 // only written by Prowl, so their stored shape is trusted.
