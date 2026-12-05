@@ -30,18 +30,20 @@ it('coalesces scope changes and team refreshes made during a poll into one run',
     }
     return searchResponse([prNode({ number: query?.includes('user-review-requested') ? 2 : 1 })]);
   });
-  await signIn();
-  const initial = poll();
-  await started;
-  await setItem('settings', {
+  const sections = (kinds: string[]) => ({
     ...defaultSettings(),
     sections: defaultSettings().sections.map((section) => ({
       ...section,
-      enabled: section.kind === 'authored' || section.kind === 'review_requested',
+      enabled: kinds.includes(section.kind),
     })),
   });
-  const following = poll({ force: true, afterCurrent: true });
-  expect(poll({ force: true, afterCurrent: true })).toBe(following);
+  await setItem('settings', sections(['authored']));
+  await signIn();
+  const initial = poll();
+  await started;
+  await setItem('settings', sections(['authored', 'review_requested']));
+  const following = poll({ reason: 'change' });
+  expect(poll({ reason: 'change' })).toBe(following);
   // A team refresh asked meanwhile joins the same trailing run.
   expect(poll({ refreshTeams: true })).toBe(following);
   release();

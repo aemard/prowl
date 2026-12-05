@@ -1,4 +1,3 @@
-import { useEffect } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import type { BadgeMode, Language, SortOrder, Theme } from '../../lib/model';
 import {
@@ -10,10 +9,11 @@ import {
 import { NumberField } from '../components/NumberField';
 import { Select, type SelectOption } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
-import { PR_LIMIT_ID, saveSettings, settingsFocus } from '../state/settings';
+import { saveSettings } from '../state/settings';
 import { settings } from '../state/store';
 import { AccountSettings } from './SettingsAccount';
 import { SettingsGroup, settingsGroupId } from './SettingsGroup';
+import { LocalAiSettings } from './SettingsLocalAi';
 import { BADGE_HINTS } from './SettingsModel';
 import { NotificationsSettings } from './SettingsNotifications';
 import { PrivacySettings } from './SettingsPrivacy';
@@ -32,6 +32,7 @@ const SORTS: SelectOption<SortOrder>[] = [
 ];
 
 const BADGES: SelectOption<BadgeMode>[] = [
+  { value: 'turn', label: t('yourTurnSection') },
   { value: 'attention', label: t('needsAttention') },
   { value: 'unseen', label: t('unseenChanges') },
   { value: 'off', label: t('off') },
@@ -43,7 +44,6 @@ function PollingSettings() {
   return (
     <SettingsGroup title={t('refresh')}>
       <NumberField
-        id={PR_LIMIT_ID}
         label={t('pullRequestsPerSection')}
         value={maxPerSection}
         min={MIN_PER_SECTION}
@@ -75,7 +75,7 @@ const LANGUAGES: SelectOption<Language>[] = [
 ];
 
 function AppearanceSettings() {
-  const { theme, sort, groupByRepo, badge } = settings.value;
+  const { theme, sort, groupByRepo, badge, singleKeyShortcuts } = settings.value;
   return (
     <SettingsGroup title={t('list')}>
       <Select
@@ -111,6 +111,13 @@ function AppearanceSettings() {
         hint={BADGE_HINTS[badge]}
         onValueChange={(value) => void saveSettings({ badge: value })}
       />
+      <Switch
+        label={t('singleKeyShortcutsLabel')}
+        description={t('singleKeyShortcutsDescription')}
+        checked={singleKeyShortcuts}
+        onChange={(checked) => void saveSettings({ singleKeyShortcuts: checked })}
+      />
+      <LocalAiSettings />
     </SettingsGroup>
   );
 }
@@ -157,14 +164,6 @@ function SectionLinks() {
 
 /** Everything the user can configure. Every control saves as soon as it changes. */
 export function SettingsView() {
-  useEffect(() => {
-    if (settingsFocus.peek() !== 'pr-limit') return;
-    settingsFocus.value = undefined;
-    const field = document.getElementById(PR_LIMIT_ID);
-    field?.scrollIntoView({ block: 'center' });
-    field?.focus({ preventScroll: true });
-  }, []);
-
   return (
     <div class="settings">
       <h2 class="settings__title">{t('settings')}</h2>

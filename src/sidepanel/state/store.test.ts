@@ -6,6 +6,7 @@ import {
   auth,
   hydrated,
   hydrateStore,
+  onAccountChange,
   pollState,
   prLocal,
   settings,
@@ -101,5 +102,26 @@ describe('hydrateStore', () => {
     stop?.();
     await setItem('auth', buildAuth('ghost'));
     expect(auth.value).toBeUndefined();
+  });
+});
+
+describe('onAccountChange', () => {
+  it('resets at each sign-in, by the rule loaders check, and not on rewrites of one', () => {
+    auth.value = undefined;
+    let resets = 0;
+    onAccountChange(() => {
+      resets += 1;
+    });
+    const first = buildAuth();
+    auth.value = first;
+    // The same sign-in rewritten (scopes refreshed), or its login cased differently.
+    auth.value = { ...first, scopes: ['repo', 'read:org'] };
+    auth.value = { ...first, viewer: { ...first.viewer, login: 'OctoCat' } };
+    expect(resets).toBe(2);
+    // Signing in again with the same token is another sign-in: reads in flight are dropped.
+    auth.value = { ...first, createdAt: '2026-10-06T09:00:00.000Z' };
+    expect(resets).toBe(3);
+    auth.value = undefined;
+    expect(resets).toBe(4);
   });
 });

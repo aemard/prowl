@@ -1,11 +1,11 @@
-import { countMessage, t, uiLocale } from '../../lib/i18n';
 /**
  * What the status banner says about the last poll, or about a token that expires soon. Pure: the
  * component only renders it.
  */
+import { countMessage, t } from '../../lib/i18n';
 import type { PollState } from '../../lib/model';
-import { isWaiting, LOW_RATE_LIMIT } from '../../lib/time/backoff';
-import { formatRelativeTime } from '../../lib/time/relative';
+import { isWaiting, lowBudgetWait } from '../../lib/time/backoff';
+import { formatClock, formatRelativeTime } from '../../lib/time/relative';
 
 export type BannerKind =
   | 'unauthorized'
@@ -15,7 +15,7 @@ export type BannerKind =
   | 'stale'
   | 'expiring';
 
-export interface Banner {
+interface Banner {
   kind: BannerKind;
   tone: 'danger' | 'warning';
   /** What happened and, where it helps, when Prowl tries again. */
@@ -35,9 +35,6 @@ const EXPIRY_WARNING_DAYS = 7;
 /** With no error to explain it, a snapshot older than this many poll intervals is stale. */
 const STALE_INTERVALS = 5;
 const STALE_MIN_MS = 10 * MINUTE;
-
-const clock = (ms: number) =>
-  new Date(ms).toLocaleTimeString(uiLocale(), { hour: 'numeric', minute: '2-digit' });
 
 const RETRY = {
   type: 'retry',
@@ -69,18 +66,20 @@ export function describeStatus(
     : t('retryingSoon');
   const error = poll.lastError;
 
-  if (error) return describePollError(error, waiting, until, retrying, age);
-  // Low on points: the poller waits for the reset, and nothing else says why the list stands still.
-  if (waiting && poll.rateLimit && poll.rateLimit.remaining < LOW_RATE_LIMIT) {
+  // Low on points: every poll waits for the reset (`rateLimitWaitEnd`), so that is the news,
+  // even after a failure of another kind; a rate limit or a rejected token says more.
+  const budgetReset = lowBudgetWait(poll.rateLimit, now);
+  if (budgetReset !== null && error?.kind !== 'unauthorized' && error?.kind !== 'rate_limited') {
     return {
       kind: 'rate_limited',
       tone: 'warning',
       title: t('githubRateLimitAlmostUsedUp'),
-      detail: t('refreshingResumesAt', clock(until)),
+      detail: t('refreshingResumesAt', formatClock(budgetReset)),
       age,
       action: null,
     };
   }
+  if (error) return describePollError(error, waiting, until, retrying, age);
   return describeStale(poll, fetchedAt, intervalMinutes, now, age);
 }
 
@@ -124,7 +123,7 @@ function describePollError(
       return {
         kind: 'rate_limited',
         tone: 'warning',
-        title: waiting ? t('rateLimitedUntil', clock(until)) : t('githubRateLimitHasReset'),
+        title: waiting ? t('rateLimitedUntil', formatClock(until)) : t('githubRateLimitHasReset'),
         detail: waiting
           ? t('githubIsLimitingProwlSRequestsSoRefreshingIs')
           : t('prowlRefreshesAgainShortly'),

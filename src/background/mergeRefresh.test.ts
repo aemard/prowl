@@ -74,6 +74,42 @@ it('updates the badge and reports a readiness change only once', async () => {
   expect([...fakeChrome().__state.notifications.keys()][0]).toContain(':ready_to_merge:');
 });
 
+it('says nothing when it reads the facts of a card for the first time', async () => {
+  serve();
+  await setItem('settings', {
+    ...defaultSettings(),
+    notifications: { ...defaultSettings().notifications, enabled: true },
+  });
+  const unread = { ...pr, mergeable: 'unknown' as const };
+  await setItem('snapshot', {
+    ...buildSnapshotOf({ authored: [unread] }),
+    mergeUnread: [pr.id],
+  });
+  await refreshMergeState(pr.id, pr.headSha);
+  const after = await getItem('snapshot');
+  expect(after?.pullRequests[pr.id]?.mergeStateStatus).toBe('clean');
+  expect(after?.mergeUnread).toEqual([]);
+  expect(fakeChrome().__state.notifications.size).toBe(0);
+});
+
+it('compares a card a change reset with its last read, then forgets that read', async () => {
+  serve();
+  await setItem('settings', {
+    ...defaultSettings(),
+    notifications: { ...defaultSettings().notifications, enabled: true },
+  });
+  const ready = mapPullRequest(node);
+  await setItem('snapshot', {
+    ...buildSnapshotOf({ authored: [{ ...pr, mergeable: 'unknown' }] }),
+    mergeLastRead: { [pr.id]: ready, other: ready },
+  });
+  await refreshMergeState(pr.id, pr.headSha);
+  const after = await getItem('snapshot');
+  expect(after?.pullRequests[pr.id]?.mergeStateStatus).toBe('clean');
+  expect(Object.keys(after?.mergeLastRead ?? {})).toEqual(['other']);
+  expect(fakeChrome().__state.notifications.size).toBe(0);
+});
+
 it.each(['b'.repeat(40), undefined])(
   'rejects facts returned for an unverified head (%s)',
   async (headRefOid) => {
@@ -88,6 +124,14 @@ it.each(['b'.repeat(40), undefined])(
     expect((await getItem('snapshot'))?.mergeStateAt?.[pr.id]).toBeUndefined();
   },
 );
+
+it('keeps the carried facts, still due, while GitHub is still computing them for this head', async () => {
+  const computing = prNode({ mergeable: 'UNKNOWN', mergeStateStatus: 'UNKNOWN' });
+  serve(() => jsonResponse({ data: mergeStateResponse([pr.id], [computing]) }));
+  const before = await getItem('snapshot');
+  await refreshMergeState(pr.id, pr.headSha);
+  expect(await getItem('snapshot')).toEqual(before);
+});
 
 it('honors rate-limit waits and rejects stale heads and absent PRs without fetching', async () => {
   const fetch = serve();

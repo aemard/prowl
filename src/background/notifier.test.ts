@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { prEvent } from '../../tests/fixtures/events';
 import type { PrLocalState } from '../lib/model';
 import { emptyPrLocal, mute } from '../lib/storage/prLocal';
+import { forgetNotifications } from '../lib/storage/session';
 import { defaultSettings } from '../lib/storage/settings';
 import { fakeChrome } from '../test/chrome';
 import {
-  forgetNotified,
   notifyEvents,
   onNotificationButtonClicked,
   onNotificationClicked,
+  pollNotices,
 } from './notifier';
 
 const settings = () => ({ ...defaultSettings().notifications, enabled: true });
@@ -56,6 +57,25 @@ describe('notifyEvents', () => {
     });
   });
 
+  it('counts three separate notifications per poll, not per call', async () => {
+    const poll = pollNotices();
+    const list = events(5);
+    const publish = (from: number, to: number) =>
+      notifyEvents(list.slice(from, to), settings(), emptyPrLocal(), poll);
+    await publish(0, 2);
+    await publish(2, 4);
+    await publish(4, 5);
+    // Past three, the rest of the poll goes to one summary, replaced as it grows.
+    const ids = [...shown().keys()];
+    const summary = ids.filter((id) => id.startsWith('summary:'));
+    expect(ids.filter((id) => !summary.includes(id))).toEqual(list.slice(0, 2).map((e) => e.id));
+    expect(summary).toHaveLength(1);
+    expect(shown().get(summary[0] ?? '')?.options.title).toBe('3 pull request updates');
+    expect(Object.keys((await stored()) ?? {}).sort()).toEqual(
+      [...list.map((e) => e.id), ...summary].sort(),
+    );
+  });
+
   it('reports an event once, even across calls and worker restarts', async () => {
     const [first, second] = events(2) as [ReturnType<typeof prEvent>, ReturnType<typeof prEvent>];
     await notify(first);
@@ -64,6 +84,21 @@ describe('notifyEvents', () => {
     expect([...shown().keys()]).toEqual([second.id]);
     await notify(first, second);
     expect(shown().size).toBe(1);
+  });
+
+  it('shows a turn or the event that tells it, never both, even when a poll repeats', async () => {
+    const comment = prEvent({ type: 'comment_new', actor: 'monalisa' });
+    const turn = prEvent({ type: 'your_turn', reason: 'feedback' });
+    await notify(comment, turn);
+    expect([...shown().keys()]).toEqual([comment.id]);
+    await notify(comment, turn);
+    expect(shown().size).toBe(1);
+    shown().clear();
+    // Comments off: the turn tells it.
+    const quiet = settings();
+    quiet.events = { ...quiet.events, comment_new: false };
+    await notifyEvents([comment, { ...turn, id: `${turn.id}:2` }], quiet, emptyPrLocal());
+    expect([...shown().keys()]).toEqual([`${turn.id}:2`]);
   });
 
   it('reports the events of a summary once as well', async () => {
@@ -163,10 +198,10 @@ describe('onNotificationClicked', () => {
   });
 });
 
-describe('forgetNotified', () => {
+describe('forgetNotifications', () => {
   it('forgets what was reported', async () => {
     await notify(prEvent());
-    await forgetNotified();
+    await forgetNotifications();
     expect(await stored()).toBeUndefined();
   });
 });

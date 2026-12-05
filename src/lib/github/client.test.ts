@@ -128,7 +128,7 @@ describe('graphql', () => {
         data: { nodes: [null, null, { id: 'a' }] },
         errors: [
           graphqlError('FORBIDDEN', `Resource protected by SAML enforcement for ${TOKEN}`),
-          graphqlError('NOT_FOUND', 'gone'),
+          graphqlError('NOT_FOUND', 'gone', ['nodes', 1]),
           'not an error object',
         ],
       };
@@ -136,8 +136,8 @@ describe('graphql', () => {
       const onPartialErrors = vi.fn();
       await client.graphql('query V { x }', {}, { partial: true, onPartialErrors });
       expect(onPartialErrors).toHaveBeenCalledExactlyOnceWith([
-        'Resource protected by SAML enforcement for [redacted]',
-        'gone',
+        { message: 'Resource protected by SAML enforcement for [redacted]', path: null },
+        { message: 'gone (nodes.1)', path: ['nodes', 1] },
       ]);
       onPartialErrors.mockClear();
       const clean = setup(jsonResponse({ data: { nodes: [] } }));
@@ -200,6 +200,30 @@ describe('rest', () => {
       Authorization: `Bearer ${TOKEN}`,
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
+    });
+  });
+
+  it('sends a newer API version only to the request that asks for it', async () => {
+    const { client, fetch } = setup(jsonResponse({}), jsonResponse({}));
+    await client.rest('GET', '/a', undefined, { apiVersion: '2026-03-10' });
+    await client.rest('GET', '/b');
+    const versions = fetch.mock.calls.map(
+      ([, init]) => (init.headers as Record<string, string>)['X-GitHub-Api-Version'],
+    );
+    expect(versions).toEqual(['2026-03-10', '2022-11-28']);
+  });
+
+  it('answers with an accepted status instead of failing, and only that one', async () => {
+    const { client } = setup(
+      jsonResponse({ details: { uuid: 'u' } }, { status: 409 }),
+      jsonResponse({ message: 'gone' }, { status: 410 }),
+    );
+    expect(await client.restResponse('PUT', '/x', {}, { accept: [409] })).toMatchObject({
+      status: 409,
+      data: { details: { uuid: 'u' } },
+    });
+    await expect(client.restResponse('PUT', '/x', {}, { accept: [409] })).rejects.toMatchObject({
+      kind: 'not_found',
     });
   });
 

@@ -114,7 +114,7 @@ describe('PullRequestCard', () => {
     for (const fact of [
       'Checks failing',
       'Changes requested',
-      '2 unresolved threads',
+      '2 unresolved conversations',
       '4 comments',
     ])
       expect(description).toContain(fact);
@@ -151,6 +151,11 @@ describe('PullRequestCard', () => {
     expect(screen.getByText('2 unresolved')).toBeTruthy();
     expect(screen.getByTitle('4 comments').textContent).toBe('4');
     expect(screen.getByTitle('Fix the flaky test').textContent).toBe('Fix the flaky test');
+  });
+
+  it('shows a lower bound when GitHub has more conversations than were read', () => {
+    renderCard({ unresolvedThreads: 100, incomplete: ['conversations'] });
+    expect(screen.getByText('100+ unresolved')).toBeTruthy();
   });
 
   it('names no author on your own pull requests', () => {
@@ -214,9 +219,9 @@ describe('PullRequestCard', () => {
   });
 
   it('never links outside GitHub', () => {
-    const link = renderCard({ url: 'https://evil.example/acme/widgets/pull/42' });
-    expect(link.getAttribute('href')).toBeNull();
-    fireEvent.click(link);
+    renderCard({ url: 'https://evil.example/acme/widgets/pull/42' });
+    expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.click(screen.getByText('Fix the flaky test'));
     expect(fakeChrome().__state.createdTabs).toEqual([]);
   });
 

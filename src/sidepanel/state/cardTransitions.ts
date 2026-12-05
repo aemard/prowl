@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
+import { sameLogin } from '../../lib/login';
 import type { PollState, Snapshot } from '../../lib/model';
 import { type ActivityKind, pullRequestActivity } from './prActivity';
 
 // Every card animation (arrive, merge, close, fade) lasts 1100ms; see PullRequestCardMotion.css.
 export const CARD_TRANSITION_MS = 1100;
 export const CARD_ENTER_MS = CARD_TRANSITION_MS;
-export type CardActivities = Record<string, ActivityKind>;
+type CardActivities = Record<string, ActivityKind>;
 
 /** Keep departing cards in their original sections until their exit animation finishes. */
 export function retainDepartingCards(
@@ -133,7 +134,7 @@ export function useCardTransitions(source: Snapshot | undefined, poll?: PollStat
       source &&
       state.source &&
       state.scope === scope &&
-      state.source.viewer.login.toLowerCase() === source.viewer.login.toLowerCase();
+      sameLogin(state.source.viewer.login, source.viewer.login);
     const transitions = sameViewer ? { ...state.transitions } : {};
     if (source && sameViewer && state.visible && state.source) {
       reconcile(state.visible, source, poll, transitions);

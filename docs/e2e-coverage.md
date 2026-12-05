@@ -9,29 +9,29 @@ Pure logic behind each row is also unit-tested (`src/**/*.test.ts`).
 | **Surface**: MV3, native side panel | `smoke` loads the extension, checks MV3 and `side_panel`; `shell` |
 | **Scope**: authored by default | `poller` (default query), `list` › sections in a bar at the bottom |
 | Scope presets: review requested (direct), mentioned, assigned, custom search | `scope` (every preset and a custom query reach `ProwlSearch`), `settings` › scope |
-| Team review requests: teams discovered with `GET /user/teams`, one search per team, merged; missing `read:org` shown in the section; refresh on request | `teams` (discovery, searches, counts including a draft, badge, axe; missing scope, then `refreshTeams`), `scope` (the team preset reaches `ProwlSearch`) |
+| Team review requests: one `team-review-requested-user:@me` search, filtered to the teams followed; teams discovered with `GET /user/teams`; missing `read:org` explained in Settings only; refresh on request | `teams` (discovery, the one search, counts including a draft, badge, axe; follow and unfollow in Settings; missing scope, then Refresh), `teams.filtering` (unfollowed teams filtered before the limit, more than ten teams, a refused team query retried), `scope` (the team preset reaches `ProwlSearch`) |
 | Repo include / exclude | `scope` (`user:`/`-repo:` qualifiers and client-side exclusion), `settings` › include and exclude lists |
-| **PR state**: CI rollup, review decision, mergeable/conflicts, draft, labels, last activity, age, unresolved comments | `list` › a card says everything about its pull request, label text is readable; `detail` › why it is blocked |
-| **Notifications**: CI failed | `notifications` › CI going from pending to failed notifies once per commit |
+| **PR state**: CI rollup, review decision, mergeable/conflicts, draft, labels, last activity, age, unresolved comments | `list` › a card says everything about its pull request, labels show their color as a dot beside the name; `detail` › why it is blocked |
+| **Notifications**: CI failed | `notifications` › CI going from pending to failed notifies once per observed failure |
 | CI passed after failure, new review, approved, changes requested, new comment, ready to merge, merged/closed by someone else | `notifications` › every kind of change by someone else notifies with its own event |
 | Per-event toggles, quiet hours | `notifications` › switched-off events and quiet hours; `settings` › the switches, quiet hours can cross midnight |
 | Muted / snoozed PRs silent | `notifications` › a muted pull request produces no notification; `local-actions` |
 | More than three events → one summary | `notifications` › more than three events in one poll become one summary |
 | Action-icon badge | `badge` (attention count, red on failure, follows snooze/seen/mode, cleared by sign-out); `local-actions` |
-| **Updates**: `chrome.alarms`, default 2 min, min 1 | `poller` › schedules the next; `settings` › reschedules polling when the interval changes |
+| **Updates**: `chrome.alarms`, default 2 min, min 2 (`MIN_POLL_INTERVAL_MINUTES`) | `poller` › schedules the next; `settings` › reschedules polling when the interval changes and refuses less than 2 minutes; `cadence` (the inbox decides when to poll, the CI watch) |
 | Rate-limit aware | `poller` › waits for the rate limit to reset, even for a forced poll; `errors` › rate limited |
 | Backoff on errors | `errors` › offline: banner counts down to the retry; a GitHub error |
 | **Actions**: approve | `review` › approves in one click |
 | Request changes (confirm dialog) | `review` › requests changes only with a message, in a dialog |
 | Comment | `review` › comments on your own pull request |
-| Merge, method picker limited to repo, confirm | `merge` (methods, default, confirm, cancel/Escape, refusal, no button without write access) |
+| Merge, method picker limited to repo, confirm | `merge` (methods, default, branch rules, confirm, cancel/Escape, refusal, no button without write access); `automerge` (auto-merge on and off, merge queue); `stacks` (a stack's ready run, which the dialog hands to toasts once GitHub accepted it) |
 | Re-run failed checks | `maintenance` › re-runs failed Actions jobs and other failed check suites |
 | Ready for review / convert to draft | `maintenance` › marks a draft ready and converts a ready PR to draft |
 | Snooze (local), mute (local) | `local-actions` › snoozes out of the list and the badge, and back; mutes |
 | Open in GitHub, copy branch name | `local-actions` › mutes, copies its branch and opens it on GitHub; `list` › opens the PR |
 | **Auth**: OAuth device flow | `device-flow` (approve, denied, device flow disabled, cancel) |
 | PAT, classic or fine-grained | `auth` › classic, no-repo-scope warning, fine-grained warning, invalid token, sign-out |
-| **Privacy**: cannot read or change the pages visited | `permissions` (the loaded e2e and production builds hold exactly the locked permissions and hosts); `settings` › privacy and permissions (the promise, the rows Chrome reports, axe in light and dark, the privacy link) |
+| **Privacy**: cannot read or change the pages visited | `permissions` (the loaded e2e and production builds hold exactly the locked permissions and hosts); `settings.preferences` › privacy and permissions (the promise, the rows Chrome reports, axe in light and dark, the privacy link, settings sync adopting another device’s copy and never its own) |
 | **Backend**: none, GitHub only | All E2E runs offline against the mock; `review` › never the token in errors; `performance` › no network on open |
 | Errors, offline, revoked token | `errors` (401, 403 rate limit, 502, refused connection, stale data) |
 | Keyboard and accessibility | `keyboard` (shortcuts, axe light/dark on list, expanded card, settings, shortcuts dialog); axe in every spec |
@@ -47,16 +47,25 @@ Flake check for v1.0.0: the full suite (93 tests) ran three times in a row, 93/9
 ## Settings simplification (2026-11-08)
 
 `auth.spec.ts` covers GitHub-first sign-in, token/help disclosure and 320px layout;
-`device-flow.spec.ts` covers denied web permission and device flow recovery. Fixtures wait
+`device-flow.spec.ts` covers access denied on GitHub, an OAuth App without the device flow, and cancel. Fixtures wait
 only for visible finite animations before axe (closed disclosures cannot block scans).
 `settings.spec.ts` covers the always-visible refresh interval, cost estimate, loaded limit and notification
-choices surviving the master switch. `coverage.spec.ts` checks Change limit focuses that field.
+choices surviving the master switch. `coverage.spec.ts` explains coverage only when more results exist (loaded count, View on GitHub, the quick filter's note).
 `settings.preferences.spec.ts` finds version/shortcut/documentation under Account.
-`teams.spec.ts` reaches the shared inline Edit teams picker from the section header and
-Settings → Sections, checks organization switches, refresh and missing-scope recovery.
+`teams.spec.ts` follows and unfollows teams in Settings (organization groups, switches, Refresh;
+the list has no team picker) and recovers from a missing `read:org`.
 The cap is information, with no section error (unit coverage in `fetchPullRequests.teams.test.ts`
-and `Settings.teams.test.tsx`). `first-run.spec.ts` replaces the deleted wizard spec and covers first-run list/header visibility,
-notifications, the team action and persistent dismissal; no wizard or Account rerun remains.
+and `Settings.teams.test.tsx`). `first-run.spec.ts` replaces the deleted wizard spec: a fresh install lands on the list, with no
+note or notification prompt, before and after a reload; no wizard or Account rerun remains.
 Unit tests cover install/update markers, old progress, no-op defaults, immediate team saves,
 cap labels, loading, no teams, singular counts and the single missing read:org notice.
-E2E updated here but not run in this environment.
+`your-turn.spec.ts` checks the Your turn section and badge on a small dataset. `card-tools.spec.ts`
+runs on the rich list data with Your turn and the on-device AI on: the Your turn queue, a summary
+and a CI explanation from a fake of Chrome's `LanguageModel` / `Summarizer` (installed with
+`context.addInitScript`, since the real model cannot run in CI), review conversations, and a merge
+queue position. Each passes axe and writes a screenshot (`your-turn`, `local-ai`,
+`review-threads`, `merge-queue`) shown in the README.
+`stacks.spec.ts` covers a GitHub stack of six as one list item, its members on the rail, the merge confirmation and the `merge-async` call (the dialog closes once GitHub accepted it, focus back on Merge, and toasts report the outcome), with axe, and writes the `stack` screenshot.
+Specs not mapped above: `design` (themes, reduced motion and transparency, icons), `i18n` and
+`language`, `list.states`, `progressive-refresh`, `refresh-config`, `review-requested`,
+`shell.signed-out` and `smoke` (Trusted Types).

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { sameLogin } from '../../lib/login';
 import type { Section, Snapshot } from '../../lib/model';
 import { isSeen } from '../../lib/storage/prLocal';
 import { useNow } from '../components/useNow';
@@ -22,17 +23,21 @@ export {
 } from '../state/listContext';
 
 import { activityKey } from '../../lib/activity';
+import { yourTurnIds } from '../../lib/turn/whoseTurn';
 import { activeSectionId, filterQuery, foldedGroups, foldKey } from '../state/listContext';
 
 const NOTHING: SectionParts = { shown: [], snoozed: [] };
-export const pullRequestsOf = (snap: Snapshot, sectionId: string) =>
-  (snap.sections[sectionId] ?? []).flatMap((id) => snap.pullRequests[id] ?? []);
+/** A section's PRs; "Your turn" is derived from the others (`yourTurnIds`). */
+export const pullRequestsOf = (snap: Snapshot, section: Section) =>
+  (section.kind === 'your_turn' ? yourTurnIds(snap) : (snap.sections[section.id] ?? [])).flatMap(
+    (id) => snap.pullRequests[id] ?? [],
+  );
 
 function currentSnapshot() {
   // Never show a snapshot left by another account when sign-out raced a poll.
-  const viewer = auth.value?.viewer.login.toLowerCase();
+  const viewer = auth.value?.viewer.login;
   const raw = snapshot.value;
-  return raw && (!viewer || raw.viewer.login.toLowerCase() === viewer) ? raw : undefined;
+  return raw && (!viewer || sameLogin(raw.viewer.login, viewer)) ? raw : undefined;
 }
 
 /**
@@ -49,11 +54,10 @@ function sectionParts(enabled: Section[], snap: Snapshot | undefined, query: str
       snap
         ? splitSection(
             sortPullRequests(
-              filterPullRequests(pullRequestsOf(snap, section.id), query),
+              filterPullRequests(pullRequestsOf(snap, section), query),
               current.sort,
             ),
             local,
-            current,
             clock,
           )
         : NOTHING,
@@ -106,7 +110,7 @@ export function useListData() {
   };
 }
 
-export type ListData = ReturnType<typeof useListData>;
+type ListData = ReturnType<typeof useListData>;
 export type LoadedListData = ListData & { snap: Snapshot; selected: Section };
 
 /** Marked once when cards first render; the E2E performance budget measures this. */
@@ -187,13 +191,15 @@ function useMarkSeen(
   }, [renderedKey]);
   // Scrolling and folding only adjust the next poll's order; they never fetch on their own.
   const onScreenKey = onScreen.join('\n');
-  const fetchedAt = snapshot.value?.fetchedAt;
+  // Every publication renews the hint (it expires after a minute), including a poll's partial
+  // ones, which keep the previous `fetchedAt` until the poll completes.
+  const published = snapshot.value;
   useEffect(() => {
     void sendToBackground({ type: 'mergePriority', prIds: panelVisible ? onScreen : [] });
     return () => {
       void sendToBackground({ type: 'mergePriority', prIds: [] });
     };
-  }, [panelVisible, onScreenKey, fetchedAt]);
+  }, [panelVisible, onScreenKey, published]);
   useEffect(() => {
     const unseen = new Set(unseenKey.split('\n'));
     const prIds = onScreen.filter((id) => unseen.has(id));
