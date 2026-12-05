@@ -51,33 +51,77 @@ export function stackMembers(prs: Iterable<PullRequest>, id: string): PullReques
     .sort((a, b) => (a.stack?.position ?? 0) - (b.stack?.position ?? 0));
 }
 
-/** Where a member stands: draft, ready to merge, blocked (red CI, changes, conflicts), else in progress. */
-export function stackState(pr: PullRequest): StackState {
+/**
+ * A member's one fact, in the words the card chips use ("Draft", "Ready to merge", failing or
+ * running checks, "Changes requested", "Conflicts", "Review required"), most pressing first;
+ * `not_ready` when none of them explains why it cannot merge yet.
+ */
+export type StackFact =
+  | 'draft'
+  | 'ready'
+  | 'checks_failing'
+  | 'changes_requested'
+  | 'conflicts'
+  | 'checks_pending'
+  | 'review_required'
+  | 'not_ready';
+
+/** The legend's order: what can merge, what is broken, what is on its way, drafts last. */
+export const STACK_FACTS: readonly StackFact[] = [
+  'ready',
+  'checks_failing',
+  'changes_requested',
+  'conflicts',
+  'checks_pending',
+  'review_required',
+  'not_ready',
+  'draft',
+];
+
+export function stackFact(pr: PullRequest): StackFact {
   if (pr.isDraft) return 'draft';
   if (isReadyToMerge(pr)) return 'ready';
-  if (
-    failingChecksBlock(pr) ||
-    pr.reviewDecision === 'changes_requested' ||
-    pr.mergeable === 'conflicting'
-  )
-    return 'blocked';
-  return 'progress';
+  if (failingChecksBlock(pr)) return 'checks_failing';
+  if (pr.reviewDecision === 'changes_requested') return 'changes_requested';
+  if (pr.mergeable === 'conflicting') return 'conflicts';
+  if (pr.checks.state === 'pending') return 'checks_pending';
+  if (pr.reviewDecision === 'review_required') return 'review_required';
+  return 'not_ready';
 }
 
+/** The color of each fact on the bar, the rail and the legend. */
+export const FACT_STATE: Record<StackFact, StackState> = {
+  draft: 'draft',
+  ready: 'ready',
+  checks_failing: 'blocked',
+  changes_requested: 'blocked',
+  conflicts: 'blocked',
+  checks_pending: 'progress',
+  review_required: 'progress',
+  not_ready: 'progress',
+};
+
+/** The color of a member's fact on the bar and the rail: ready, blocked, in progress, draft. */
+export const stackState = (pr: PullRequest): StackState => FACT_STATE[stackFact(pr)];
+
 /**
- * The stack's counts, how many of its pull requests are open (`total`), and the members that can
- * merge now: the ready run from the lowest open position (GitHub's `bottom`, else 1) with none
- * missing, which GitHub merges in one go by merging the top one. A bottom Prowl does not know
- * (in none of the viewer's sections) merges nothing: GitHub would merge it unseen.
+ * How many members have each fact, how many of its pull requests are open (`total`), and the
+ * members that can merge now: the ready run from the lowest open position (GitHub's `bottom`,
+ * else 1) with none missing, which GitHub merges in one go by merging the top one. A bottom
+ * Prowl does not know (in none of the viewer's sections) merges nothing: GitHub would merge it
+ * unseen.
  */
 export function stackSummary(members: readonly PullRequest[]) {
-  const counts: Record<StackState, number> = { ready: 0, progress: 0, blocked: 0, draft: 0 };
-  for (const pr of members) counts[stackState(pr)] += 1;
+  const counts: Partial<Record<StackFact, number>> = {};
+  for (const pr of members) {
+    const fact = stackFact(pr);
+    counts[fact] = (counts[fact] ?? 0) + 1;
+  }
   const stack = members[0]?.stack;
   const bottom = stack?.bottom ?? 1;
   const mergeable: PullRequest[] = [];
   for (const pr of members) {
-    if (pr.stack?.position !== bottom + mergeable.length || stackState(pr) !== 'ready') break;
+    if (pr.stack?.position !== bottom + mergeable.length || stackFact(pr) !== 'ready') break;
     mergeable.push(pr);
   }
   return { counts, mergeable, total: stack?.open ?? stack?.size ?? members.length };

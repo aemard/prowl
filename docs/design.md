@@ -303,17 +303,41 @@ Built from the components above, in `components/` (behaviour is in each file's h
 | `StatusBanner` | A strip under the header: tone icon, semibold title, one or two `--text-sm` lines, at most one `sm` button. `danger` for a rejected token and GitHub errors, `warning` for rate limits, offline and stale data; text stays `--color-fg` on the tint, so icon and words carry the meaning. |
 | `SectionTabs` | The floating bar at the bottom: up to five equal slots (icon, count `Badge`, short label; the selected one on an accent tint), past five a "More" `Menu`. APG tabs with one tab stop. Icons and short names per kind are in `KINDS` (`views/sectionKinds.ts`). |
 | `RepoGroup` | A repository's header in a grouped list: chevron, `owner/name` in `--text-sm` semibold, count badge; folded, its cards are not rendered. |
-| `StackItem` | A GitHub stack as one item: stack icon, name and base, progress bar, turn chips and Merge; opened, its cards on a numbered rail. |
+| `StackItem` | A GitHub stack as one item: stack icon, name and base, progress bar with its legend (fact counts, see [Glossary](#glossary)), turn chips (no "Merge it" beside its Merge button) and Merge; opened, its cards on a numbered rail. |
 | `MergeAction`, `MergeDialog` | Every merge (now, auto-merge, merge queue, a stack's run): emphasized only when ready; the dialog repeats the blockers, the method and the commit title. |
 | `RepoFilter`, `NumberField`, `SettingsGroup` | Settings building blocks: mono chips with a remove button; a number field that saves as you type; a titled `h2` block with hairlines between groups. |
 | `ReviewThreads`, `LocalAi`, `Deployments`, `TurnSummary`, `SignOutDialog` | Expanded-card and list extras; a URL off GitHub is shown as text, never a link. |
 
-**Status chips** (`prStatus.ts`): `Badge variant="plain"`, icon and word in the tone's `-fg` on a
-faint tint: Draft (neutral); CI "2 failing" / "3 pending" / "8 passed" (none without checks);
-Approved / Changes requested / Review required (hidden on drafts); Conflicts (warning) or Ready to
-merge (success, replacing Approved). When it is the viewer's turn, the chip stating that fact
-becomes the action (`withTurn`): a bell, accent instead of attention, and words saying what to do
-("Fix CI · 1 failing", "Review", "Merge it"); a reason without a chip of its own adds one up front.
+**Status chips** (`prStatus.ts`): facts are `Badge variant="plain"`, icon and word in the tone's
+`-fg` with no fill: Draft (neutral); CI "2 failing" / "3 pending" / "8 passed" (none without
+checks); Approved / Changes requested / Review required (hidden on drafts); Conflicts (warning),
+In merge queue, Auto-merge, or Ready to merge (success, replacing Approved and passing checks).
+When it is the viewer's turn, the chip stating that fact becomes the action (`withTurn`): the one
+filled chip on the card (`variant="subtle"`), with a bell, accent instead of attention, and words
+saying what to do ("Fix CI · 1 failing", "Review", "Merge it"); a reason without a chip of its own
+adds one up front. One chip per fact, and none for a fact another chip already says.
+
+### Glossary
+
+One word per state, everywhere Prowl names it: card chips, the stack legend, the badge tooltip,
+notifications, the Your turn summary and the expanded card. Facts take GitHub's words; only the
+viewer's move (the turn chip, a `your_turn` notification) takes a verb. Counts use the "N + fact"
+phrases below with one/other plurals.
+
+| State | Fact (chip, detail) | Counted (badge tooltip, stack legend) | Viewer's move |
+|---|---|---|---|
+| Draft | Draft | 1 draft · 2 drafts | |
+| Checks failing (blocking) | 2 failing · Checks failing: … | 1 with failing CI | Fix CI |
+| Checks running | 3 pending · Checks running: … | 1 with CI running | |
+| Changes requested | Changes requested | 1 with changes requested | Address changes |
+| Review required | Review required | 1 with review required | Review (asked of you), Review again |
+| Conflicts | Conflicts | 1 with conflicts | Resolve conflicts |
+| Ready to merge | Ready to merge | 1 ready to merge | Merge it |
+| None of the above yet | (no chip) | 1 not ready to merge | |
+| Merging by itself | In merge queue · Auto-merge | | |
+
+A stack's legend is one item per fact its members have, in the bar's colors (ready, blocked,
+in progress, draft) with a swatch, never "Ready / Blocked / In progress".
 
 ## Patterns
 

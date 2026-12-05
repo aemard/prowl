@@ -120,10 +120,14 @@
   min-width: 0;
 }
 
-.pr-card__chips .ui-badge {
-  padding: var(--space-0-5) var(--space-1-5);
+/* Facts are icon and word in their hue; only the viewer's move is a filled chip. */
+.pr-card__chips {
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.pr-card__chips .ui-badge[data-variant="subtle"] {
   border-radius: var(--radius-md);
-  background: var(--badge-bg);
 }
 
 /* Labels and counts share a line when they fit; otherwise the counts wrap below. */

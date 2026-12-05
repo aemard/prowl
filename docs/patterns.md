@@ -193,6 +193,8 @@ appending a newer one.
   rule takes `yourTurnIds` so a PR that waits on the viewer never folds.
 - A new section kind is one entry in `KINDS` (`views/sectionKinds.ts`). Bar names are short;
   E2E finds a tab with `getByRole('tab', { name: /^Review/ })`.
+- Words for a PR state come from the Glossary in `docs/design.md` (facts in GitHub's words, a verb
+  only for the viewer's move); reuse its messages, never coin a synonym.
 - Card chips and accessible names: `pullRequestStatuses` and `describePullRequest`
   (`components/prStatus.ts`); whose turn comes from `whoseTurn` / `turnIn` / `yourTurnIds`
   (`src/lib/turn`), the one rule for section, chips, badge and events. Merge eligibility
@@ -210,7 +212,7 @@ appending a newer one.
 - Expanded cards: module signals in `state/prDetail.ts` (`expandedIds`, `details`, `detailOf`);
   `loadDetail` sits in `state/loadDetail.ts` so the query ships with the details chunk. A detail
   answer must match both its loading entry and the auth it started with.
-- Stacks: `listItems` (groups open members; a merged or closed one is a plain card) / `stackMembers` (open members only) / `stackState` / `stackSummary` (ready
+- Stacks: `listItems` (groups open members; a merged or closed one is a plain card) / `stackMembers` (open members only) / `stackFact` (one fact per member, counted by the legend) / `stackState` (its color) / `stackSummary` (ready
   run from `stack.bottom`) in `src/lib/stacks.ts`; `StackItem` loads lazily, so tests wait for it
   with `findBy…`. The stack and a stacked card's "Merge up to here" are a `MergeButton` with a
   stack `MergeTarget`; the dialog needs the top's detail (unit tests seed `details`).

@@ -2636,9 +2636,6 @@
       }
     }
   },
-  "awaitingReview": {
-    "message": "Pendiente de revisión"
-  },
   "stackHeading": {
     "message": "$P1$ · pila #$P2$ · $P3$ hacia $P4$",
     "placeholders": {
@@ -2671,18 +2668,6 @@
         "content": "$1"
       }
     }
-  },
-  "stackReady": {
-    "message": "Listas"
-  },
-  "stackProgress": {
-    "message": "En curso"
-  },
-  "stackBlocked": {
-    "message": "Bloqueadas"
-  },
-  "stackDrafts": {
-    "message": "Borradores"
   },
   "stackBar": {
     "message": "Pila #$P1$, de abajo arriba: $P2$",
@@ -3066,17 +3051,6 @@
   "notifyTurnReadyToMerge": {
     "message": "Tu turno: fusionarla"
   },
-  "stackStateCount": {
-    "message": "$P1$ $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listSeparator": {
     "message": ", "
   },
@@ -3305,6 +3279,70 @@
       },
       "p2": {
         "content": "$2"
+      }
+    }
+  },
+  "stackCountChecksPendingOne": {
+    "message": "$P1$ con CI en curso",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountChecksPendingOther": {
+    "message": "$P1$ con CI en curso",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOne": {
+    "message": "$P1$ con revisión requerida",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOther": {
+    "message": "$P1$ con revisión requerida",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOne": {
+    "message": "$P1$ aún no lista para fusionar",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOther": {
+    "message": "$P1$ aún no listas para fusionar",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOne": {
+    "message": "$P1$ borrador",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOther": {
+    "message": "$P1$ borradores",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
       }
     }
   }

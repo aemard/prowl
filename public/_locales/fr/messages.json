@@ -2636,9 +2636,6 @@
       }
     }
   },
-  "awaitingReview": {
-    "message": "En attente de review"
-  },
   "stackHeading": {
     "message": "$P1$ · pile #$P2$ · $P3$ vers $P4$",
     "placeholders": {
@@ -2671,18 +2668,6 @@
         "content": "$1"
       }
     }
-  },
-  "stackReady": {
-    "message": "Prêtes"
-  },
-  "stackProgress": {
-    "message": "En cours"
-  },
-  "stackBlocked": {
-    "message": "Bloquées"
-  },
-  "stackDrafts": {
-    "message": "Brouillons"
   },
   "stackBar": {
     "message": "Pile #$P1$, de bas en haut : $P2$",
@@ -3066,17 +3051,6 @@
   "notifyTurnReadyToMerge": {
     "message": "À vous : la fusionner"
   },
-  "stackStateCount": {
-    "message": "$P1$ $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listSeparator": {
     "message": ", "
   },
@@ -3305,6 +3279,70 @@
       },
       "p2": {
         "content": "$2"
+      }
+    }
+  },
+  "stackCountChecksPendingOne": {
+    "message": "$P1$ avec la CI en cours",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountChecksPendingOther": {
+    "message": "$P1$ avec la CI en cours",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOne": {
+    "message": "$P1$ avec revue requise",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOther": {
+    "message": "$P1$ avec revue requise",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOne": {
+    "message": "$P1$ pas encore prête à fusionner",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOther": {
+    "message": "$P1$ pas encore prêtes à fusionner",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOne": {
+    "message": "$P1$ brouillon",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOther": {
+    "message": "$P1$ brouillons",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
       }
     }
   }

@@ -24,6 +24,8 @@ export type StatusIcon =
 
 interface Status {
   id: 'turn' | 'draft' | 'ci' | 'review' | 'merge';
+  /** The viewer's move ("Fix CI", "Review"), the one chip drawn as a pill; the rest are facts. */
+  turn?: true;
   tone: Tone;
   icon: StatusIcon;
   /** Short chip text. */
@@ -116,7 +118,7 @@ function reviewStatus(pr: PullRequest): Status | null {
             id: 'review',
             tone: 'attention',
             icon: 'eye',
-            label: t('awaitingReview'),
+            label: t('reviewRequired'),
             detail: t('reviewRequired'),
           };
     default:
@@ -147,9 +149,14 @@ function withTurn(chips: Status[], turn: Turn | undefined, now: number): Status[
   const target = TURN_CHIP[turn.reason];
   const index = chips.findIndex((chip) => chip.id === target);
   const fact = chips[index];
-  if (!fact) return [{ id: 'turn', tone: 'accent', icon: 'bell', label: action, detail }, ...chips];
+  if (!fact)
+    return [
+      { id: 'turn', turn: true, tone: 'accent', icon: 'bell', label: action, detail },
+      ...chips,
+    ];
   const merged: Status = {
     ...fact,
+    turn: true,
     // Someone else's review state is neutral news; asked of you, it is your action.
     tone: fact.tone === 'attention' ? 'accent' : fact.tone,
     icon: 'bell',
@@ -187,15 +194,18 @@ function mergeStatus(pr: PullRequest, ready: boolean): Status | null {
   return mergeChip(t('readyToMerge2'), detail, 'success');
 }
 
-/** Chips in reading order: Draft, CI, review, then the merge chip; see `withTurn`. */
+/**
+ * Chips in reading order: Draft, CI, review, then the merge chip; see `withTurn`. One chip per
+ * fact, and none for a fact another says: "Ready to merge" already says approved and passing.
+ */
 export function pullRequestStatuses(pr: PullRequest, turn?: Turn, now = Date.now()): Status[] {
   const ready = isReadyToMerge(pr);
+  const ci = ciStatus(pr.checks, failingChecksBlock(pr));
   const chips: (Status | null)[] = [
     pr.isDraft
       ? { id: 'draft', tone: 'neutral', icon: 'draft', label: t('draft'), detail: t('draft') }
       : null,
-    ciStatus(pr.checks, failingChecksBlock(pr)),
-    // "Ready to merge" already says approved.
+    ready && ci?.tone === 'success' ? null : ci,
     ready && pr.reviewDecision === 'approved' ? null : reviewStatus(pr),
     mergeStatus(pr, ready),
   ];

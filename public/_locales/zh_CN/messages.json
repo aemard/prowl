@@ -2636,9 +2636,6 @@
       }
     }
   },
-  "awaitingReview": {
-    "message": "等待审查"
-  },
   "stackHeading": {
     "message": "$P1$ · 堆栈 #$P2$ · $P3$，合并到 $P4$",
     "placeholders": {
@@ -2671,18 +2668,6 @@
         "content": "$1"
       }
     }
-  },
-  "stackReady": {
-    "message": "就绪"
-  },
-  "stackProgress": {
-    "message": "进行中"
-  },
-  "stackBlocked": {
-    "message": "受阻"
-  },
-  "stackDrafts": {
-    "message": "草稿"
   },
   "stackBar": {
     "message": "堆栈 #$P1$，从下到上：$P2$",
@@ -3066,17 +3051,6 @@
   "notifyTurnReadyToMerge": {
     "message": "轮到你：合并它"
   },
-  "stackStateCount": {
-    "message": "$P2$ $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listSeparator": {
     "message": "、"
   },
@@ -3305,6 +3279,70 @@
       },
       "p2": {
         "content": "$2"
+      }
+    }
+  },
+  "stackCountChecksPendingOne": {
+    "message": "CI 运行中 $P1$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountChecksPendingOther": {
+    "message": "CI 运行中 $P1$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOne": {
+    "message": "需要审查 $P1$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOther": {
+    "message": "需要审查 $P1$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOne": {
+    "message": "尚不可合并 $P1$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOther": {
+    "message": "尚不可合并 $P1$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOne": {
+    "message": "草稿 $P1$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOther": {
+    "message": "草稿 $P1$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
       }
     }
   }

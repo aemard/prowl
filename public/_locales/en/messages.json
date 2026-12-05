@@ -3112,10 +3112,6 @@
       }
     }
   },
-  "awaitingReview": {
-    "message": "Awaiting review",
-    "description": "Extension text: Awaiting review"
-  },
   "stackHeading": {
     "message": "$P1$ · stack #$P2$ · $P3$ into $P4$",
     "description": "Extension text: $P1$ · stack #$P2$ · $P3$ into $P4$",
@@ -3151,22 +3147,6 @@
         "content": "$1"
       }
     }
-  },
-  "stackReady": {
-    "message": "Ready",
-    "description": "Extension text: Ready"
-  },
-  "stackProgress": {
-    "message": "In progress",
-    "description": "Extension text: In progress"
-  },
-  "stackBlocked": {
-    "message": "Blocked",
-    "description": "Extension text: Blocked"
-  },
-  "stackDrafts": {
-    "message": "Drafts",
-    "description": "Extension text: Drafts"
   },
   "stackBar": {
     "message": "Stack #$P1$, bottom to top: $P2$",
@@ -3609,18 +3589,6 @@
     "message": "Your turn: merge it",
     "description": "Extension text: Your turn: merge it"
   },
-  "stackStateCount": {
-    "message": "$P1$ $P2$",
-    "description": "Extension text: $P1$ $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listSeparator": {
     "message": ", ",
     "description": "Extension text: , "
@@ -3882,6 +3850,78 @@
       },
       "p2": {
         "content": "$2"
+      }
+    }
+  },
+  "stackCountChecksPendingOne": {
+    "message": "$P1$ with CI running",
+    "description": "Extension text: $P1$ with CI running",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountChecksPendingOther": {
+    "message": "$P1$ with CI running",
+    "description": "Extension text: $P1$ with CI running",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOne": {
+    "message": "$P1$ with review required",
+    "description": "Extension text: $P1$ with review required",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOther": {
+    "message": "$P1$ with review required",
+    "description": "Extension text: $P1$ with review required",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOne": {
+    "message": "$P1$ not ready to merge",
+    "description": "Extension text: $P1$ not ready to merge",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOther": {
+    "message": "$P1$ not ready to merge",
+    "description": "Extension text: $P1$ not ready to merge",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOne": {
+    "message": "$P1$ draft",
+    "description": "Extension text: $P1$ draft",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOther": {
+    "message": "$P1$ drafts",
+    "description": "Extension text: $P1$ drafts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
       }
     }
   }

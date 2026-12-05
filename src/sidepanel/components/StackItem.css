@@ -87,25 +87,34 @@
   box-shadow: inset 0 0 0 1px var(--color-border-control);
 }
 
+/* The bar's legend: a swatch of each segment color before its count in words. */
 .stack-item__counts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
   margin: 0;
+  padding: 0;
   color: var(--color-fg-muted);
   font-size: var(--text-sm);
+  list-style: none;
 }
 
-.stack-item__counts > div {
+.stack-item__counts > li {
   display: flex;
-  flex-direction: row-reverse;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-1-5);
 }
 
-.stack-item__counts dd {
-  margin: 0;
-  color: var(--stack-fg);
-  font-weight: var(--weight-semibold);
+.stack-item__counts > li::before {
+  content: "";
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--stack-fill);
+}
+
+.stack-item__counts > [data-state="draft"]::before {
+  box-shadow: inset 0 0 0 1px var(--color-border-control);
 }
 
 /* Members: the usual cards on a rail numbered by position, top of the stack first. */

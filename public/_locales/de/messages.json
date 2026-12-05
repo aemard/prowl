@@ -2636,9 +2636,6 @@
       }
     }
   },
-  "awaitingReview": {
-    "message": "Wartet auf Review"
-  },
   "stackHeading": {
     "message": "$P1$ · Stack #$P2$ · $P3$ nach $P4$",
     "placeholders": {
@@ -2671,18 +2668,6 @@
         "content": "$1"
       }
     }
-  },
-  "stackReady": {
-    "message": "Bereit"
-  },
-  "stackProgress": {
-    "message": "In Arbeit"
-  },
-  "stackBlocked": {
-    "message": "Blockiert"
-  },
-  "stackDrafts": {
-    "message": "Entwürfe"
   },
   "stackBar": {
     "message": "Stack #$P1$, von unten nach oben: $P2$",
@@ -3066,17 +3051,6 @@
   "notifyTurnReadyToMerge": {
     "message": "Du bist dran: jetzt mergen"
   },
-  "stackStateCount": {
-    "message": "$P1$ $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listSeparator": {
     "message": ", "
   },
@@ -3305,6 +3279,70 @@
       },
       "p2": {
         "content": "$2"
+      }
+    }
+  },
+  "stackCountChecksPendingOne": {
+    "message": "$P1$ mit laufender CI",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountChecksPendingOther": {
+    "message": "$P1$ mit laufender CI",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOne": {
+    "message": "$P1$ mit erforderlichem Review",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOther": {
+    "message": "$P1$ mit erforderlichem Review",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOne": {
+    "message": "$P1$ noch nicht bereit zum Mergen",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOther": {
+    "message": "$P1$ noch nicht bereit zum Mergen",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOne": {
+    "message": "$P1$ Entwurf",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOther": {
+    "message": "$P1$ Entwürfe",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
       }
     }
   }

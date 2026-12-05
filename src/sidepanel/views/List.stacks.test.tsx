@@ -58,7 +58,7 @@ describe('GitHub stacks in the list', () => {
     expect(within(stack).getByRole('link', { name: 'Part 1' })).toBeTruthy();
     expect(stack.querySelector('.stack-item__title')?.textContent).toBe('Part 1, and 3 more');
     expect(within(stack).getByRole('img').getAttribute('aria-label')).toBe(
-      'Stack #7, bottom to top: 2 Ready, 0 In progress, 0 Blocked, 1 Drafts',
+      'Stack #7, bottom to top: 2 ready to merge, 1 draft',
     );
     expect(stack.querySelectorAll('.pr-card')).toHaveLength(0);
     expect(screen.getByRole('link', { name: /^On its own/ })).toBeTruthy();
@@ -100,9 +100,16 @@ describe('GitHub stacks in the list', () => {
     render(<ListView />);
     const stack = await stackItem();
     expect(within(stack).getByRole('img').getAttribute('aria-label')).toBe(
-      'Stack #7, bottom to top: 2 Ready, 0 In progress, 0 Blocked, 1 Drafts',
+      'Stack #7, bottom to top: 2 ready to merge, 1 draft',
     );
     expect(within(stack).getByRole('button', { name: 'Merge 2 of 4' })).toBeTruthy();
+    // The legend says the same in the card chips' words; the Merge button alone offers the
+    // merge, no "Merge it" chip beside it.
+    const legend = [...stack.querySelectorAll('.stack-item__counts li')].map(
+      (li) => li.textContent,
+    );
+    expect(legend).toEqual(['2 ready to merge', '1 draft']);
+    expect(within(stack).queryByText(/Merge it/)).toBeNull();
     fireEvent.click(
       within(stack).getByRole('button', { name: 'Show the pull requests of stack #7' }),
     );

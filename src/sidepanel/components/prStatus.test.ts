@@ -109,7 +109,7 @@ describe('pullRequestStatuses', () => {
 
   it('asks for a review unless the PR is a draft', () => {
     const pr = buildPullRequest({ reviewDecision: 'review_required' });
-    expect(labels(pr)).toEqual(['Awaiting review']);
+    expect(labels(pr)).toEqual(['Review required']);
     expect(labels({ ...pr, isDraft: true })).toEqual(['Draft']);
   });
 
@@ -138,6 +138,8 @@ describe('pullRequestStatuses', () => {
       ['turn', 'Answer feedback'],
       ['ci', '1 failing'],
     ]);
+    // Only the move is drawn as a chip; the other facts are plain.
+    expect(feedback.map(({ turn }) => turn === true)).toEqual([true, false]);
     expect(
       pullRequestStatuses(asked, { owner: 'them', reason: 'waiting_on_author', since }, now),
     ).toHaveLength(1);
@@ -167,15 +169,21 @@ describe('pullRequestStatuses', () => {
     expect(chip?.detail).toContain('。');
   });
 
-  it('folds "approved" into "ready to merge", and keeps it when something blocks the merge', () => {
+  it('folds "approved" and passing checks into "ready to merge", and keeps them when something blocks the merge', () => {
     const passing = checks({ state: 'success', total: 2, passed: 2 });
     const ready = buildPullRequest({
       reviewDecision: 'approved',
       checks: passing,
       mergeStateStatus: 'clean',
     });
-    expect(labels(ready)).toEqual(['2 passed', 'Ready to merge']);
-    expect(labels({ ...ready, reviewDecision: 'none' })).toEqual(['2 passed', 'Ready to merge']);
+    expect(labels(ready)).toEqual(['Ready to merge']);
+    expect(labels({ ...ready, reviewDecision: 'none' })).toEqual(['Ready to merge']);
+    // Optional checks failing: the merge goes ahead, and the failure is news worth a chip.
+    const optional = checks({ state: 'failure', total: 2, failed: 1, passed: 1 });
+    expect(labels({ ...ready, checks: optional, mergeStateStatus: 'unstable' })).toEqual([
+      '1 failing',
+      'Ready to merge',
+    ]);
 
     const waiting = {
       ...ready,

@@ -76,6 +76,11 @@ test('a GitHub stack is one item: counts, members on a rail, and Merge for the r
   await expect(stack.getByRole('button', { name: 'Merge 3 of 6' })).toHaveAccessibleDescription(
     'Merge the 3 ready pull requests at the bottom of stack #7',
   );
+  // The legend counts in the card chips' words, and the button alone offers the merge.
+  await expect(stack.getByRole('img', { name: /^Stack #7/ })).toHaveAccessibleName(
+    /^Stack #7, bottom to top: 3 ready to merge, /,
+  );
+  await expect(stack).not.toContainText('Merge it');
 
   await stack.getByRole('button', { name: 'Show the pull requests of stack #7' }).click();
   await expect(stack.locator('.pr-card')).toHaveCount(6);

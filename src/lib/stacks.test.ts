@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildPullRequest } from '../test/panel';
 import type { PullRequest } from './model';
-import { listItems, stackMembers, stackState, stackSummary } from './stacks';
+import { listItems, stackFact, stackMembers, stackState, stackSummary } from './stacks';
 
 const member = (position: number, overrides: Partial<PullRequest> = {}) =>
   buildPullRequest({
@@ -18,6 +18,7 @@ const failing = {
   pending: 0,
   neutral: 0,
 } as const;
+const pending = { ...failing, state: 'pending', failed: 0, pending: 1 } as const;
 
 describe('listItems', () => {
   it('groups the members of a GitHub stack where the first one appears, bottom first', () => {
@@ -58,7 +59,7 @@ describe('stackSummary', () => {
       member(4, { ...ready }),
     ];
     expect(stackSummary(members)).toEqual({
-      counts: { ready: 3, progress: 0, blocked: 1, draft: 0 },
+      counts: { ready: 3, checks_failing: 1 },
       mergeable: members.slice(0, 2),
       total: 4,
     });
@@ -77,7 +78,7 @@ describe('stackSummary', () => {
   it('merges nothing when GitHub says a lower open member is not in the list', () => {
     const stack = { id: 'S7', number: 7, size: 4, base: 'main', open: 4, bottom: 1 };
     expect(stackSummary([member(2, { ...ready, stack: { ...stack, position: 2 } })])).toEqual({
-      counts: { ready: 1, progress: 0, blocked: 0, draft: 0 },
+      counts: { ready: 1 },
       mergeable: [],
       total: 4,
     });
@@ -86,6 +87,27 @@ describe('stackSummary', () => {
   it('merges nothing when the bottom is missing from the list', () => {
     expect(stackSummary([member(2, ready)]).mergeable).toEqual([]);
   });
+
+  it.each([
+    [{ isDraft: true, checks: failing }, 'draft', 'draft'],
+    [ready, 'ready', 'ready'],
+    [{ checks: failing, reviewDecision: 'changes_requested' }, 'checks_failing', 'blocked'],
+    [
+      { reviewDecision: 'changes_requested', mergeable: 'conflicting' },
+      'changes_requested',
+      'blocked',
+    ],
+    [{ mergeable: 'conflicting' }, 'conflicts', 'blocked'],
+    [{ checks: pending, reviewDecision: 'review_required' }, 'checks_pending', 'progress'],
+    [{ reviewDecision: 'review_required' }, 'review_required', 'progress'],
+    [{}, 'not_ready', 'progress'],
+  ] as const)(
+    'names the one fact of %j, the most pressing (%s), colored %s',
+    (overrides, fact, state) => {
+      expect(stackFact(member(1, overrides))).toBe(fact);
+      expect(stackState(member(1, overrides))).toBe(state);
+    },
+  );
 
   it('tells drafts, conflicts, changes requested and work in progress apart', () => {
     expect(stackState(member(1, { isDraft: true }))).toBe('draft');

@@ -2,7 +2,13 @@ import type { JSX } from 'preact';
 import { useId } from 'preact/hooks';
 import { countMessage, formatNumber, type MessageKey, t } from '../../lib/i18n';
 import type { PullRequest, Snapshot, TurnReason } from '../../lib/model';
-import { type StackState, stackState, stackSummary } from '../../lib/stacks';
+import {
+  FACT_STATE,
+  STACK_FACTS,
+  type StackFact,
+  stackState,
+  stackSummary,
+} from '../../lib/stacks';
 import { RED_TURNS, TURN_LABELS, turnIn } from '../../lib/turn/whoseTurn';
 import { openStacks, toggleStack } from '../state/stacks';
 import { GitHubLink } from './GitHubLink';
@@ -13,18 +19,39 @@ import { Badge } from './ui/Badge';
 import { IconButton } from './ui/IconButton';
 import './StackItem.css';
 
-const STATES: { state: StackState; label: MessageKey }[] = [
-  { state: 'ready', label: 'stackReady' },
-  { state: 'progress', label: 'stackProgress' },
-  { state: 'blocked', label: 'stackBlocked' },
-  { state: 'draft', label: 'stackDrafts' },
-];
+/**
+ * How the legend counts each fact, in the badge tooltip's words where it has them ("2 ready to
+ * merge", "1 with failing CI"), with their plural: the glossary is in docs/design.md.
+ */
+const FACT_COUNTS: Record<StackFact, [MessageKey, MessageKey]> = {
+  ready: ['badgeReadyToMergeOne', 'badgeReadyToMergeOther'],
+  checks_failing: ['badgeCiFailedOne', 'badgeCiFailedOther'],
+  changes_requested: ['badgeChangesRequestedOne', 'badgeChangesRequestedOther'],
+  conflicts: ['badgeConflictsOne', 'badgeConflictsOther'],
+  checks_pending: ['stackCountChecksPendingOne', 'stackCountChecksPendingOther'],
+  review_required: ['stackCountReviewRequiredOne', 'stackCountReviewRequiredOther'],
+  not_ready: ['stackCountNotReadyOne', 'stackCountNotReadyOther'],
+  draft: ['stackCountDraftOne', 'stackCountDraftOther'],
+};
 
-/** What waits on the viewer in the stack, one chip per reason: "Review 2", "Fix CI · #2473". */
-function turnChips(snapshot: Snapshot, members: PullRequest[]) {
+/** The facts of the stack's members, counted, in the legend's order; none at zero. */
+function factCounts(counts: Partial<Record<StackFact, number>>) {
+  return STACK_FACTS.flatMap((fact) => {
+    const n = counts[fact] ?? 0;
+    const [one, other] = FACT_COUNTS[fact];
+    return n > 0 ? [{ fact, text: countMessage(n, one, other) }] : [];
+  });
+}
+
+/**
+ * What waits on the viewer in the stack, one chip per reason: "Review 2", "Fix CI · #2473".
+ * Not "Merge it" while the stack's own Merge button offers it (`merging`): one control per move.
+ */
+function turnChips(snapshot: Snapshot, members: PullRequest[], merging: boolean) {
   const byReason = new Map<TurnReason, PullRequest[]>();
   for (const pr of members) {
     const turn = turnIn(snapshot, pr);
+    if (merging && turn.reason === 'ready_to_merge') continue;
     if (turn.owner === 'you' && TURN_LABELS[turn.reason])
       byReason.set(turn.reason, [...(byReason.get(turn.reason) ?? []), pr]);
   }
@@ -65,9 +92,8 @@ export function StackItem({ members, shown, snapshot, card }: StackItemProps) {
   const open = openStacks.value.includes(id);
   const { counts, mergeable, total } = stackSummary(members);
   const top = mergeable.at(-1);
-  const summary = STATES.map(({ state, label }) =>
-    t('stackStateCount', formatNumber(counts[state]), t(label)),
-  ).join(t('listSeparator'));
+  const facts = factCounts(counts);
+  const summary = facts.map(({ text }) => text).join(t('listSeparator'));
   return (
     <li class="stack-item" data-stack-id={id}>
       <div class="stack-item__head">
@@ -103,15 +129,15 @@ export function StackItem({ members, shown, snapshot, card }: StackItemProps) {
           <span key={pr.id} data-state={stackState(pr)} />
         ))}
       </div>
-      <dl class="stack-item__counts">
-        {STATES.map(({ state, label }) => (
-          <div key={state} data-state={state}>
-            <dt>{t(label)}</dt>
-            <dd>{formatNumber(counts[state])}</dd>
-          </div>
+      {/* The bar's legend, which the bar's name already reads out. */}
+      <ul class="stack-item__counts" aria-hidden="true">
+        {facts.map(({ fact, text }) => (
+          <li key={fact} data-state={FACT_STATE[fact]}>
+            {text}
+          </li>
         ))}
-      </dl>
-      <TurnChips snapshot={snapshot} members={members} />
+      </ul>
+      <TurnChips snapshot={snapshot} members={members} merging={top?.viewerCanMerge === true} />
       {open && (
         <>
           <ol id={listId} class="pr-list stack-item__list" reversed>
@@ -135,8 +161,16 @@ export function StackItem({ members, shown, snapshot, card }: StackItemProps) {
   );
 }
 
-function TurnChips({ snapshot, members }: { snapshot: Snapshot; members: PullRequest[] }) {
-  const chips = turnChips(snapshot, members);
+function TurnChips({
+  snapshot,
+  members,
+  merging,
+}: {
+  snapshot: Snapshot;
+  members: PullRequest[];
+  merging: boolean;
+}) {
+  const chips = turnChips(snapshot, members, merging);
   if (chips.length === 0) return null;
   return (
     <span class="pr-card__chips">
@@ -144,7 +178,7 @@ function TurnChips({ snapshot, members }: { snapshot: Snapshot; members: PullReq
         <Badge
           key={reason}
           tone={RED_TURNS.has(reason) ? 'danger' : 'accent'}
-          variant="plain"
+          variant="subtle"
           icon={<BellIcon size={12} />}
           title={t('yourTurnSection')}
         >

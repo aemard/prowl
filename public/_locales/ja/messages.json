@@ -2636,9 +2636,6 @@
       }
     }
   },
-  "awaitingReview": {
-    "message": "レビュー待ち"
-  },
   "stackHeading": {
     "message": "$P1$ · スタック #$P2$ · $P4$ への $P3$",
     "placeholders": {
@@ -2671,18 +2668,6 @@
         "content": "$1"
       }
     }
-  },
-  "stackReady": {
-    "message": "準備完了"
-  },
-  "stackProgress": {
-    "message": "進行中"
-  },
-  "stackBlocked": {
-    "message": "ブロック中"
-  },
-  "stackDrafts": {
-    "message": "下書き"
   },
   "stackBar": {
     "message": "スタック #$P1$（下から上）: $P2$",
@@ -3066,17 +3051,6 @@
   "notifyTurnReadyToMerge": {
     "message": "あなたの番: マージする"
   },
-  "stackStateCount": {
-    "message": "$P2$ $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listSeparator": {
     "message": "、"
   },
@@ -3305,6 +3279,70 @@
       },
       "p2": {
         "content": "$2"
+      }
+    }
+  },
+  "stackCountChecksPendingOne": {
+    "message": "CI 実行中 $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountChecksPendingOther": {
+    "message": "CI 実行中 $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOne": {
+    "message": "レビューが必要 $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOther": {
+    "message": "レビューが必要 $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOne": {
+    "message": "まだマージ不可 $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOther": {
+    "message": "まだマージ不可 $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOne": {
+    "message": "ドラフト $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOther": {
+    "message": "ドラフト $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
       }
     }
   }

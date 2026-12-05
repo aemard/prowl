@@ -194,12 +194,18 @@ export function CardChips({
 function StatusBadges({ statuses }: { statuses: Statuses }) {
   return (
     <>
-      {statuses.map(({ id, tone, icon, label, detail }) => {
+      {statuses.map(({ id, turn, tone, icon, label, detail }) => {
         const Icon = STATUS_ICONS[icon];
         return (
-          <Badge key={id} tone={tone} variant="plain" icon={<Icon size={12} />} title={detail}>
+          <Badge
+            key={id}
+            tone={tone}
+            variant={turn ? 'subtle' : 'plain'}
+            icon={<Icon size={12} />}
+            title={detail}
+          >
             {/* A turn chip reads like an action ("Fix CI") but is a status: say whose move it is. */}
-            {icon === 'bell' && <span class="sr-only">{t('yourTurnPrefix')} </span>}
+            {turn && <span class="sr-only">{t('yourTurnPrefix')} </span>}
             {label}
           </Badge>
         );
