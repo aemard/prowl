@@ -172,7 +172,7 @@ describe('checkFastLane: the cadence policy', () => {
       inFlight: false,
       consecutiveFailures: 1,
       nextAllowedAt: null,
-      lastError: { kind: 'unauthorized', message: 'Bad credentials' },
+      lastError: { kind: 'unauthorized', message: 'Bad credentials', status: 401 },
     });
   });
 

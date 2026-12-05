@@ -735,14 +735,6 @@
   "retry": {
     "message": "Reintentar"
   },
-  "lastUpdated": {
-    "message": "Última actualización $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "retryingInMin": {
     "message": "reintentando en $P1$ min",
     "placeholders": {
@@ -3345,5 +3337,33 @@
         "content": "$1"
       }
     }
+  },
+  "bannerListAge": {
+    "message": "Se muestra la lista actualizada $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerCheckConnection": {
+    "message": "Comprueba tu conexión o vuelve a intentarlo ahora."
+  },
+  "bannerGithubTrouble": {
+    "message": "GitHub tuvo un problema (HTTP $P1$). Vuelve a intentarlo ahora o espera al próximo intento.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerForbidden": {
+    "message": "GitHub rechazó una búsqueda: puede que el token no tenga acceso a un repositorio u organización."
+  },
+  "bannerNotFound": {
+    "message": "GitHub no encuentra un repositorio u organización que busca una sección. Revisa tus secciones."
+  },
+  "bannerRequestRefused": {
+    "message": "GitHub no pudo responder a una solicitud de Prowl. Vuelve a intentarlo ahora o espera al próximo intento."
   }
 }

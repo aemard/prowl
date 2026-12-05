@@ -735,14 +735,6 @@
   "retry": {
     "message": "重试"
   },
-  "lastUpdated": {
-    "message": "上次刷新 $P1$。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "retryingInMin": {
     "message": "$P1$ 分钟后重试",
     "placeholders": {
@@ -3345,5 +3337,33 @@
         "content": "$1"
       }
     }
+  },
+  "bannerListAge": {
+    "message": "显示的是 $P1$更新的列表。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerCheckConnection": {
+    "message": "请检查网络连接，或立即重试。"
+  },
+  "bannerGithubTrouble": {
+    "message": "GitHub 出现问题（HTTP $P1$）。请立即重试，或等待下一次尝试。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerForbidden": {
+    "message": "GitHub 拒绝了一次搜索：令牌可能无权访问某个仓库或组织。"
+  },
+  "bannerNotFound": {
+    "message": "GitHub 找不到某个分区搜索的仓库或组织。请检查你的分区。"
+  },
+  "bannerRequestRefused": {
+    "message": "GitHub 无法响应 Prowl 的一个请求。请立即重试，或等待下一次尝试。"
   }
 }

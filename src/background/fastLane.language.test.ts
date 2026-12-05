@@ -27,5 +27,6 @@ it('words a failure it stores in the chosen language, in a worker that bundles n
   expect((await getItem('pollState'))?.lastError).toEqual({
     kind: 'unauthorized',
     message: french.githubRespondedWithHttp.message.replace('$P1$', '401'),
+    status: 401,
   });
 });

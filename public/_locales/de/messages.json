@@ -735,14 +735,6 @@
   "retry": {
     "message": "Erneut versuchen"
   },
-  "lastUpdated": {
-    "message": "Zuletzt aktualisiert $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "retryingInMin": {
     "message": "erneuter Versuch in $P1$ Min.",
     "placeholders": {
@@ -3345,5 +3337,33 @@
         "content": "$1"
       }
     }
+  },
+  "bannerListAge": {
+    "message": "Angezeigt wird die Liste, aktualisiert $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerCheckConnection": {
+    "message": "Prüfe deine Verbindung oder versuche es jetzt erneut."
+  },
+  "bannerGithubTrouble": {
+    "message": "GitHub hatte ein Problem (HTTP $P1$). Versuche es jetzt erneut oder warte auf den nächsten Versuch.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerForbidden": {
+    "message": "GitHub hat eine Suche abgelehnt: Das Token hat womöglich keinen Zugriff auf ein Repository oder eine Organisation."
+  },
+  "bannerNotFound": {
+    "message": "GitHub findet ein Repository oder eine Organisation nicht, die ein Bereich durchsucht. Prüfe deine Bereiche."
+  },
+  "bannerRequestRefused": {
+    "message": "GitHub konnte eine Anfrage von Prowl nicht beantworten. Versuche es jetzt erneut oder warte auf den nächsten Versuch."
   }
 }

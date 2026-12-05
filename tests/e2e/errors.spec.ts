@@ -152,7 +152,7 @@ test('rate limited: banner with the reset time, no retry, the list stays readabl
   await saveScreenshot(panel, 'banner-rate-limit');
 });
 
-test('a GitHub error: banner with its message, and Retry now recovers', async ({
+test('a GitHub error: banner in plain words, and Retry now recovers', async ({
   github,
   openPanel,
   poll,
@@ -168,7 +168,12 @@ test('a GitHub error: banner with its message, and Retry now recovers', async ({
 
   const status = panel.getByRole('status').filter({ hasText: 'GitHub error' });
   await expect(status).toContainText(/GitHub error — retrying in [34] min/);
-  await expect(status).toContainText('Bad gateway');
+  // Plain words and the status, which list is shown; GitHub's raw message stays in the tooltip.
+  const plain = status.getByText(
+    'GitHub had a problem (HTTP 502). Retry now, or wait for the next try.',
+  );
+  await expect(plain).toHaveAttribute('title', 'Bad gateway');
+  await expect(panel.getByText(/^Showing the list updated /)).toBeVisible();
   await expect(card(panel)).toBeVisible();
   await expectNoA11yViolations(panel);
 
@@ -201,7 +206,8 @@ test('offline: banner counts down to the retry, the list stays readable', async 
 
   const status = panel.getByRole('status').filter({ hasText: 'Could not reach GitHub' });
   await expect(status).toContainText(/Could not reach GitHub — retrying in [34] min/);
-  await expect(status).toContainText('Could not reach GitHub.');
+  await expect(status).toContainText('Check your connection, or retry now.');
+  await expect(status).not.toContainText('Could not reach GitHub.');
   await expect(card(panel)).toBeVisible();
   await expectNoA11yViolations(panel);
 
@@ -234,7 +240,7 @@ test('data that stopped updating without an error is marked with its age', async
 
   const status = panel.getByRole('status').filter({ hasText: 'out of date' });
   await expect(status).toBeVisible();
-  await expect(panel.getByText('Last updated 3 h ago.')).toBeVisible();
+  await expect(panel.getByText('Showing the list updated 3 h ago.')).toBeVisible();
   await expect(card(panel)).toBeVisible();
   await expectNoA11yViolations(panel);
 

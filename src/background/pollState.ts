@@ -95,7 +95,11 @@ export async function recordPollFailure(
     nextAllowedAt: iso(
       retryAfter(retryAt(now, failure, interval, failures), lowBudgetUntil(now, state.rateLimit)),
     ),
-    lastError: { kind: failure.kind, message: failure.message },
+    lastError: {
+      kind: failure.kind,
+      message: failure.message,
+      ...(failure.status === null ? {} : { status: failure.status }),
+    },
   });
 }
 

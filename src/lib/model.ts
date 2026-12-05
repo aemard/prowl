@@ -450,7 +450,8 @@ export interface PollState {
   nextAllowedAt: string | null;
   consecutiveFailures: number;
   rateLimit: RateLimit | null;
-  lastError: { kind: ErrorKind; message: string } | null;
+  /** Why the last poll failed; `status` is the HTTP status when GitHub answered with one. */
+  lastError: { kind: ErrorKind; message: string; status?: number } | null;
   /** True while the serialized poll runs, including background merge enrichment. */
   inFlight: boolean;
   /** Present once the list is published; ids of the merge batch currently being read.

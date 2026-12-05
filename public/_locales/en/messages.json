@@ -894,15 +894,6 @@
     "message": "Retry",
     "description": "Extension text: Retry"
   },
-  "lastUpdated": {
-    "message": "Last updated $P1$.",
-    "description": "Extension text: Last updated $1.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "retryingInMin": {
     "message": "retrying in $P1$ min",
     "description": "Extension text: retrying in $1 min",
@@ -3924,5 +3915,39 @@
         "content": "$1"
       }
     }
+  },
+  "bannerListAge": {
+    "message": "Showing the list updated $P1$.",
+    "description": "Extension text: Showing the list updated $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerCheckConnection": {
+    "message": "Check your connection, or retry now.",
+    "description": "Extension text: Check your connection, or retry now."
+  },
+  "bannerGithubTrouble": {
+    "message": "GitHub had a problem (HTTP $P1$). Retry now, or wait for the next try.",
+    "description": "Extension text: GitHub had a problem (HTTP $P1$). Retry now, or wait for the next try.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerForbidden": {
+    "message": "GitHub refused a search: the token may not reach a repository or organization.",
+    "description": "Extension text: GitHub refused a search: the token may not reach a repository or organization."
+  },
+  "bannerNotFound": {
+    "message": "GitHub found no repository or organization that a section searches. Check your sections.",
+    "description": "Extension text: GitHub found no repository or organization that a section searches. Check your sections."
+  },
+  "bannerRequestRefused": {
+    "message": "GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try.",
+    "description": "Extension text: GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try."
   }
 }

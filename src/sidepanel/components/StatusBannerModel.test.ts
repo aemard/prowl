@@ -22,10 +22,15 @@ describe('describeStatus', () => {
     expect(describeStatus(buildPollState({ inFlight: true }), undefined, 2, NOW)).toBeNull();
   });
 
-  it('leaves the age out while the data is under a minute old', () => {
+  it('says which list is on screen by its age, even a fresh one', () => {
     const state = failed('server', 'x');
-    expect(describeStatus(state, at(-30_000), 2, NOW)?.age).toBe('');
-    expect(describeStatus(state, at(-minutes(1)), 2, NOW)?.age).toBe('Last updated 1 min ago.');
+    expect(describeStatus(state, at(-30_000), 2, NOW)?.age).toBe(
+      'Showing the list updated just now.',
+    );
+    expect(describeStatus(state, at(-minutes(1)), 2, NOW)?.age).toBe(
+      'Showing the list updated 1 min ago.',
+    );
+    expect(describeStatus(state, undefined, 2, NOW)?.age).toBe('');
   });
 
   it('sends a rejected token to re-authentication, and says how old the list is', () => {
@@ -34,7 +39,7 @@ describe('describeStatus', () => {
       tone: 'danger',
       title: 'Your GitHub token was revoked or expired',
       detail: 'Prowl stopped refreshing. Sign in again to continue.',
-      age: 'Last updated 14 min ago.',
+      age: 'Showing the list updated 14 min ago.',
       action: { type: 'reauthenticate', label: 'Sign in again' },
     });
   });
@@ -70,7 +75,8 @@ describe('describeStatus', () => {
     expect(offline(at(minutes(3) - 1000))).toMatchObject({
       kind: 'offline',
       title: 'Could not reach GitHub — retrying in 3 min',
-      detail: 'Could not reach GitHub.',
+      // What to do, not the title again.
+      detail: 'Check your connection, or retry now.',
       action: { type: 'retry', label: 'Retry' },
     });
     expect(offline(at(5000))?.title).toBe('Could not reach GitHub — retrying in 1 min');
@@ -79,20 +85,55 @@ describe('describeStatus', () => {
     expect(offline(null)?.title).toBe('Could not reach GitHub — retrying soon');
   });
 
-  it.each<ErrorKind>(['server', 'graphql', 'forbidden', 'validation', 'not_found'])(
-    'shows GitHub’s message for a %s error, with a retry',
-    (kind) => {
-      const state = failed(kind, 'Bad gateway', { nextAllowedAt: at(minutes(4)) });
+  it.each<[ErrorKind, number | undefined, string]>([
+    ['server', 502, 'GitHub had a problem (HTTP 502). Retry now, or wait for the next try.'],
+    [
+      'graphql',
+      200,
+      'GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try.',
+    ],
+    [
+      'validation',
+      422,
+      'GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try.',
+    ],
+    [
+      'forbidden',
+      403,
+      'GitHub refused a search: the token may not reach a repository or organization.',
+    ],
+    [
+      'not_found',
+      404,
+      'GitHub found no repository or organization that a section searches. Check your sections.',
+    ],
+  ])(
+    'words a %s error (HTTP %s) plainly, keeps GitHub’s message as a tooltip, with a retry',
+    (kind, status, detail) => {
+      const state = buildPollState({
+        lastError: { kind, message: 'Server Error', status },
+        consecutiveFailures: 1,
+        nextAllowedAt: at(minutes(4)),
+      });
       expect(describeStatus(state, undefined, 2, NOW)).toEqual({
         kind: 'error',
         tone: 'danger',
         title: 'GitHub error — retrying in 4 min',
-        detail: 'Bad gateway',
+        detail,
+        raw: 'Server Error',
         age: '',
         action: { type: 'retry', label: 'Retry' },
       });
     },
   );
+
+  it('shows its own plain sentence for a failure without an HTTP status', () => {
+    const state = failed('server', 'Something went wrong while refreshing.');
+    expect(describeStatus(state, undefined, 2, NOW)).toMatchObject({
+      detail: 'Something went wrong while refreshing.',
+    });
+    expect(describeStatus(state, undefined, 2, NOW)).not.toHaveProperty('raw');
+  });
 
   it('ignores a wait longer than an hour, which the clock going back would cause', () => {
     const state = failed('server', 'x', { nextAllowedAt: at(minutes(90)) });
@@ -104,7 +145,7 @@ describe('describeStatus', () => {
     expect(stale).toMatchObject({
       kind: 'stale',
       title: 'Pull requests may be out of date',
-      age: 'Last updated 11 min ago.',
+      age: 'Showing the list updated 11 min ago.',
       action: { type: 'retry', label: 'Refresh now' },
     });
     // A long interval allows a longer gap; a refresh in flight is not "stale" yet.

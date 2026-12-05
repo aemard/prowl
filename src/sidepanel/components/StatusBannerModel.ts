@@ -20,9 +20,11 @@ interface Banner {
   tone: 'danger' | 'warning';
   /** What happened and, where it helps, when Prowl tries again. */
   title: string;
-  /** Why, in GitHub's words, or what Prowl does about it. Empty when the title says it all. */
+  /** Why, in plain words, or what the user can do about it. Empty when the title says it all. */
   detail: string;
-  /** How old the list on screen is; empty without a snapshot or when it is under a minute old. */
+  /** GitHub's own message behind `detail`, for its tooltip; absent when `detail` is it. */
+  raw?: string;
+  /** Which list is on screen, by its age; empty without a snapshot. */
   age: string;
   /** `reauthenticate` opens the sign-in screen, `retry` forces a poll; null: nothing to do. */
   action: { type: 'reauthenticate' | 'retry'; label: string } | null;
@@ -54,11 +56,8 @@ export function describeStatus(
   now: number,
 ): Banner | null {
   if (!poll) return null;
-  // The header already says "just now"; the banner names an age worth noticing.
-  const age =
-    fetchedAt && now - Date.parse(fetchedAt) >= MINUTE
-      ? t('lastUpdated', formatRelativeTime(fetchedAt, now))
-      : '';
+  // Every problem leaves the list on screen: say which one, so its age is never a guess.
+  const age = fetchedAt ? t('bannerListAge', formatRelativeTime(fetchedAt, now)) : '';
   const waiting = isWaiting(poll.nextAllowedAt, now);
   const until = poll.nextAllowedAt ? Date.parse(poll.nextAllowedAt) : 0;
   const retrying = waiting
@@ -135,20 +134,35 @@ function describePollError(
         kind: 'offline',
         tone: 'warning',
         title: t('offlineRetryTitle', retrying),
-        detail: error.message,
+        detail: t('bannerCheckConnection'),
         age,
         action: RETRY,
       };
-    default:
+    default: {
+      const detail = plainError(error);
       return {
         kind: 'error',
         tone: 'danger',
         title: t('githubError', retrying),
-        detail: error.message,
+        detail,
+        ...(detail === error.message ? {} : { raw: error.message }),
         age,
         action: RETRY,
       };
+    }
   }
+}
+
+/**
+ * What a failed poll means, in words: GitHub's own message is a raw "Server Error" or a GraphQL
+ * error in English. A failure with no HTTP status is Prowl's own sentence, already plain.
+ */
+function plainError({ kind, message, status }: NonNullable<PollState['lastError']>): string {
+  if (kind === 'forbidden') return t('bannerForbidden');
+  if (kind === 'not_found') return t('bannerNotFound');
+  if (kind === 'graphql' || kind === 'validation') return t('bannerRequestRefused');
+  if (status === undefined) return message;
+  return t('bannerGithubTrouble', String(status));
 }
 
 /**
