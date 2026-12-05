@@ -44,6 +44,8 @@ appending a newer one.
   `seedStorage()`, `poll()`, `expectNoA11yViolations(page)`, `saveScreenshot(page, name)` and
   `github` (the mock: `onGraphQL(operation, fn)`, `on(method, path, fn)`, `requestsFor(...)`).
   List data is `tests/e2e/helpers/listData.ts`, expanded-card data `helpers/detailData.ts`.
+  Its review requests ask octocat (`requestedReviewer`), so Your turn holds reviews as well as
+  authored PRs; mind the Your turn count (7) when the data changes.
 - `poll()` leaves a panel page open that marks cards seen: close `/sidepanel/` pages after it, and
   for later polls send `chrome.runtime.sendMessage({ type: 'poll', reason: 'user' })` from a page.
 - Poll pipeline changes: run `src/background/poller.properties.test.ts` (fast-check, seeded) with

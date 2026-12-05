@@ -290,13 +290,13 @@ export function detailReview(login: string | null, state = 'APPROVED') {
   return { state, author: login === null ? null : { login, avatarUrl: AVATAR } };
 }
 
-/** `reviewRequests` entry for a user (`{}` instead for a team, which is not selected). */
 /** A review requested from a team, for the permission-safe team search variant. */
 export const requestedTeam = (key: string) => {
   const [org = '', slug = ''] = key.split('/');
   return { requestedReviewer: { slug, organization: { login: org } } };
 };
 
+/** `reviewRequests` entry for a user (`{}` instead for a team, which is not selected). */
 export function requestedReviewer(login: string | null) {
   return { requestedReviewer: login === null ? {} : { login, avatarUrl: AVATAR } };
 }

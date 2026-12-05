@@ -88,7 +88,7 @@ test.describe('other states', () => {
       'Mine8',
       'StaleCould not load',
       'Review3',
-      'Your turn4',
+      'Your turn7',
     ]);
     await panel.getByRole('tab', { name: /Stale/ }).click();
     await expect(panel.getByText(/Could not load “Stale”/)).toBeVisible();
