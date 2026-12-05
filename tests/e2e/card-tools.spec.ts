@@ -65,7 +65,9 @@ test.describe('card tools', () => {
   }) => {
     const panel = await openPanel();
     await panel.getByRole('tab', { name: /^Your turn/ }).click();
-    await expect(panel.locator('.turn-summary')).toContainText('Waiting on you');
+    await expect(panel.locator('.turn-summary')).toContainText(
+      /^\d+ waiting on you · oldest \d+ (minutes?|hours?|days?)\./,
+    );
     await expect(panel.getByText(/^Your turn: Fix CI · \d+ failing$/).first()).toBeVisible();
     await expectNoA11yViolations(panel);
     await saveScreenshot(panel, 'your-turn');

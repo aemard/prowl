@@ -2620,17 +2620,6 @@
   "deployFailed": {
     "message": "Fallido"
   },
-  "turnSummaryWaiting": {
-    "message": "Esperando tu acción: $P1$, la más antigua desde $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "turnSummaryStuckOne": {
     "message": "$P1$ de tus pull requests lleva más de 2 días esperando revisión.",
     "placeholders": {
@@ -3296,5 +3285,27 @@
   },
   "moreEvents": {
     "message": "Más eventos"
+  },
+  "turnSummaryWaitingOne": {
+    "message": "$P1$ espera tu acción · la más antigua: $P2$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "turnSummaryWaitingOther": {
+    "message": "$P1$ esperan tu acción · la más antigua: $P2$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }

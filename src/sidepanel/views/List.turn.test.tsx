@@ -91,7 +91,7 @@ describe('Your turn section', () => {
     fireEvent.click(screen.getByRole('tab', { name: /^Your turn/ }));
     await waitFor(() => expect(document.querySelector('.turn-summary')).not.toBeNull());
     expect(document.querySelector('.turn-summary')?.textContent).toMatch(
-      /^Waiting on you: 2, the oldest since .+ ago\./,
+      /^2 waiting on you · oldest 4 days\./,
     );
   });
 

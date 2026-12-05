@@ -3094,18 +3094,6 @@
     "message": "Failed",
     "description": "Extension text: Failed"
   },
-  "turnSummaryWaiting": {
-    "message": "Waiting on you: $P1$, the oldest since $P2$.",
-    "description": "Extension text: Waiting on you: $P1$, the oldest since $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "turnSummaryStuckOne": {
     "message": "$P1$ of your pull requests has waited on reviewers for more than 2 days.",
     "description": "Extension text: $P1$ of your pull requests has waited on reviewers for more than 2 days.",
@@ -3872,5 +3860,29 @@
   "moreEvents": {
     "message": "More events",
     "description": "Extension text: More events"
+  },
+  "turnSummaryWaitingOne": {
+    "message": "$P1$ waiting on you · oldest $P2$.",
+    "description": "Extension text: $P1$ waiting on you · oldest $P2$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "turnSummaryWaitingOther": {
+    "message": "$P1$ waiting on you · oldest $P2$.",
+    "description": "Extension text: $P1$ waiting on you · oldest $P2$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }
