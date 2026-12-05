@@ -136,6 +136,10 @@ appending a newer one.
   is this device; test multi-device races with `installFakeDevices` (`src/test/chromeDevices.ts`).
 - Adding a setting (or a value, a section kind, an event type): bump `SETTINGS_VERSION`, add a
   migration and an `ADDED_IN` entry (`syncedSettings.ts`) so an older device's copy cannot reset it.
+  Changing a default: the migration writes the old default into what older stored copies lack
+  (as `SETTINGS_MIGRATIONS[3]` does for events); unversioned test input counts as version 1.
+- Tests of events beyond the four on by default take `everyNotification()`
+  (`settings.test-support.ts`), not `{ ...defaultSettings().notifications, enabled: true }`.
 - Compare stored values with `jsonEqual` (Chrome reorders object keys). Optional snapshot fields
   (`sectionErrors`, `teamRequests`, `settledChecks`...) read as empty when absent.
 - Domain types: `model.ts` re-exports `modelSettings.ts`; always import from `model`.

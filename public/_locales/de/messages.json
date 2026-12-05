@@ -3290,5 +3290,11 @@
   },
   "foldInactiveHint": {
     "message": "Sie bleiben gezählt in ihrem Abschnitt, eingeklappt am Ende; jede Aktivität holt sie zurück. PRs, die auf dich warten, werden nie eingeklappt."
+  },
+  "notificationsAndBadge": {
+    "message": "Benachrichtigungen und Badge"
+  },
+  "moreEvents": {
+    "message": "Weitere Ereignisse"
   }
 }

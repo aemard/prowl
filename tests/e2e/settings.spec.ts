@@ -44,7 +44,7 @@ test('shows the six settings groups in order', async ({ openPanel }) => {
   await expect(panel.getByRole('heading', { level: 3 })).toHaveText([
     'Sections',
     'Refresh',
-    'Notifications',
+    'Notifications and badge',
     'List',
     'Account',
     'Privacy and permissions',
@@ -248,8 +248,13 @@ test.describe('notifications', () => {
     await expect(panel.getByRole('switch', { name: 'CI passes' })).toHaveCount(0);
     await expect(panel.getByRole('button', { name: 'Send test notification' })).toHaveCount(0);
     await master.click();
-    await expect(panel.getByRole('switch', { name: 'CI passes' })).toBeEnabled();
     await expect(ciFails).toHaveAttribute('aria-checked', 'false');
+    // Events that ask nothing of the user are off by default, under the collapsed "More events".
+    const ciPasses = panel.getByRole('switch', { name: 'CI passes' });
+    await expect(ciPasses).toBeHidden();
+    await panel.getByText('More events').click();
+    await expect(ciPasses).toBeVisible();
+    await expect(ciPasses).toHaveAttribute('aria-checked', 'false');
   });
 
   test('quiet hours can cross midnight', async ({ openPanel, serviceWorker }) => {

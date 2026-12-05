@@ -9,6 +9,7 @@ import type { Language } from './model';
 import { loadLanguage } from './storage/language';
 import { emptyPrLocal } from './storage/prLocal';
 import { defaultSettings } from './storage/settings';
+import { everyNotification } from './storage/settings.test-support';
 import { formatDuration, formatRelativeTime } from './time/relative';
 
 const catalog = (code: string) =>
@@ -119,11 +120,7 @@ describe('manual language preference', () => {
   it('translates notification text and buttons even when the worker modules were imported first', async () => {
     await setLanguage('ja');
     const event = prEvent({ type: 'ci_failed' });
-    await notifyEvents(
-      [event],
-      { ...defaultSettings().notifications, enabled: true },
-      emptyPrLocal(),
-    );
+    await notifyEvents([event], everyNotification(), emptyPrLocal());
     expect(fakeChrome().__state.notifications.get(event.id)?.options).toMatchObject({
       title: t('ciFailed'),
       buttons: [{ title: t('open') }, { title: t('snooze1H') }],

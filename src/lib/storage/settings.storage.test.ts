@@ -5,6 +5,7 @@ import {
   loadSettings,
   migrateSettings,
   normalizeSettings,
+  PR_EVENT_TYPES,
   SETTINGS_MIGRATIONS,
   SETTINGS_VERSION,
   type SettingsMigration,
@@ -24,6 +25,22 @@ describe('migrateSettings', () => {
       sort: 'repo',
       groupByRepo: false,
     });
+  });
+
+  it('keeps on every event that notification settings stored before version 4 lack', () => {
+    const stored = {
+      version: 3,
+      notifications: { enabled: true, events: { merged: false, comment_new: 'yes' } },
+    };
+    const { events } = normalizeSettings(stored).notifications;
+    expect(events).toEqual({
+      ...Object.fromEntries(PR_EVENT_TYPES.map((type) => [type, true])),
+      merged: false,
+    });
+    // Without stored notification settings, the new defaults apply when they are turned on.
+    expect(normalizeSettings({ version: 3, theme: 'dark' }).notifications).toEqual(
+      DEFAULT_SETTINGS.notifications,
+    );
   });
 
   it('accepts every supported language and repairs unsupported stored values', () => {

@@ -3,12 +3,12 @@ import { prEvent } from '../../../tests/fixtures/events';
 import type { NotificationSettings, PrEventType, TurnReason } from '../model';
 import { emptyPrLocal, mute, snooze } from '../storage/prLocal';
 import { defaultSettings } from '../storage/settings';
+import { everyNotification } from '../storage/settings.test-support';
 import { filterEvents } from './filterEvents';
 
 const NOW = new Date(2026, 9, 6, 12, 0);
 const settings = (change: (s: NotificationSettings) => void = () => {}): NotificationSettings => {
-  const { notifications } = defaultSettings();
-  notifications.enabled = true;
+  const notifications = everyNotification();
   change(notifications);
   return notifications;
 };

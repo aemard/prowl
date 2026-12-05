@@ -1,5 +1,5 @@
 import { t } from '../../lib/i18n';
-import type { BadgeMode, Language, SortOrder, Theme } from '../../lib/model';
+import type { Language, SortOrder, Theme } from '../../lib/model';
 import {
   INACTIVE_FOLD_DAYS,
   MAX_PER_SECTION,
@@ -16,7 +16,6 @@ import { settings } from '../state/store';
 import { AccountSettings } from './SettingsAccount';
 import { SettingsGroup, settingsGroupId } from './SettingsGroup';
 import { LocalAiSettings } from './SettingsLocalAi';
-import { BADGE_HINTS } from './SettingsModel';
 import { NotificationsSettings } from './SettingsNotifications';
 import { PrivacySettings } from './SettingsPrivacy';
 import { ScopeSettings } from './SettingsScope';
@@ -38,13 +37,6 @@ const FOLD_CHOICES: SelectOption<string>[] = INACTIVE_FOLD_DAYS.map((days) => ({
   value: String(days),
   label: days === 0 ? t('off') : formatDuration(days * DAY_MS),
 }));
-
-const BADGES: SelectOption<BadgeMode>[] = [
-  { value: 'turn', label: t('yourTurnSection') },
-  { value: 'attention', label: t('needsAttention') },
-  { value: 'unseen', label: t('unseenChanges') },
-  { value: 'off', label: t('off') },
-];
 
 /** How often Prowl asks GitHub, and what that costs of the hourly rate limit. */
 function PollingSettings() {
@@ -83,8 +75,7 @@ const LANGUAGES: SelectOption<Language>[] = [
 ];
 
 function AppearanceSettings() {
-  const { theme, sort, foldInactiveAfterDays, groupByRepo, badge, singleKeyShortcuts } =
-    settings.value;
+  const { theme, sort, foldInactiveAfterDays, groupByRepo, singleKeyShortcuts } = settings.value;
   return (
     <SettingsGroup title={t('list')}>
       <Select
@@ -125,13 +116,6 @@ function AppearanceSettings() {
         checked={groupByRepo}
         onChange={(checked) => void saveSettings({ groupByRepo: checked })}
       />
-      <Select
-        label={t('toolbarBadge')}
-        value={badge}
-        options={BADGES}
-        hint={BADGE_HINTS[badge]}
-        onValueChange={(value) => void saveSettings({ badge: value })}
-      />
       <Switch
         label={t('singleKeyShortcutsLabel')}
         description={t('singleKeyShortcutsDescription')}
@@ -147,7 +131,7 @@ function AppearanceSettings() {
 const SECTIONS = [
   [t('sections'), t('sections')],
   [t('refresh'), t('refresh')],
-  [t('notifications'), t('notifications')],
+  [t('notificationsAndBadge'), t('notificationsAndBadge')],
   [t('list'), t('list')],
   [t('account2'), t('account2')],
   [t('privacyAndPermissions'), t('privacyAndPermissions')],

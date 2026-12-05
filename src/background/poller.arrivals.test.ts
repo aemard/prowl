@@ -9,6 +9,7 @@ import {
 } from '../../tests/fixtures/github';
 import { jsonResponse } from '../../tests/fixtures/http';
 import { defaultSettings, updateSettings } from '../lib/storage/settings';
+import { everyNotification } from '../lib/storage/settings.test-support';
 import { getItem, setItem } from '../lib/storage/storage';
 import { fakeChrome } from '../test/chrome';
 import { poll } from './poller';
@@ -27,7 +28,7 @@ const shown = () => [...fakeChrome().__state.notifications.keys()];
 /** Notifications on, "Created by you" searched before "Review requested" (or `kinds`). */
 async function twoSections(kinds = ['authored', 'review_requested']) {
   const settings = defaultSettings();
-  settings.notifications.enabled = true;
+  settings.notifications = everyNotification();
   settings.sections = settings.sections.map((section) => ({
     ...section,
     enabled: kinds.includes(section.kind),

@@ -89,7 +89,9 @@ Details: [sign-in guide](docs/auth.md).
   passed after a failure, new review, approved, changes requested, new comment, ready to merge,
   merged or closed by someone else, with Open and Snooze 1 h buttons. Per-event toggles and
   quiet hours (what happens during them arrives as one digest afterwards, even after Chrome was
-  closed). Notifications are off until you turn them on.
+  closed). Notifications are off until you turn them on; then only the events that ask something
+  of you are (your turn, review requested, CI failed, changes requested), the others are one
+  switch away under "More events".
 - **Actions**: approve, request changes, comment, merge (with confirmation, the methods the
   repository allows and GitHub's own commit title), turn auto-merge on or off, update a branch
   that is behind, re-run failed checks, ready for review / convert to draft, snooze, mute, open

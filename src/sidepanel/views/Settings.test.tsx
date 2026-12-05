@@ -12,7 +12,7 @@ describe('SettingsView', () => {
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Sections',
       'Refresh',
-      'Notifications',
+      'Notifications and badge',
       'List',
       'Account',
       'Privacy and permissions',

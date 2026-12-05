@@ -9,6 +9,7 @@ import {
 import { jsonResponse } from '../../tests/fixtures/http';
 import type { CheckState, PollState } from '../lib/model';
 import { defaultSettings } from '../lib/storage/settings';
+import { everyNotification } from '../lib/storage/settings.test-support';
 import { getItem, getItems, removeItems, setItem, setItems } from '../lib/storage/storage';
 import { fakeChrome } from '../test/chrome';
 import { buildAuth, buildPollState } from '../test/panel';
@@ -94,7 +95,7 @@ describe('poll', () => {
     await signIn();
     await setItem('settings', {
       ...defaultSettings(),
-      notifications: { ...defaultSettings().notifications, enabled: true },
+      notifications: everyNotification(),
     });
     await poll();
     checks = 'failure';

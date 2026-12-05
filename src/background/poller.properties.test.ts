@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PrEvent, PrEventType, Snapshot } from '../lib/model';
 import { NOTIFIED } from '../lib/storage/session';
 import { defaultSettings, PR_EVENT_TYPES } from '../lib/storage/settings';
+import { everyNotification } from '../lib/storage/settings.test-support';
 import { getItem, setItem } from '../lib/storage/storage';
 import { rateLimitWaitEnd } from '../lib/time/backoff';
 import { fakeChrome, installFakeChrome } from '../test/chrome';
@@ -138,7 +139,7 @@ class Run {
         if (checks.state !== 'pending') this.concluded.set(id, checks.state);
     });
     const settings = defaultSettings();
-    settings.notifications.enabled = true;
+    settings.notifications = everyNotification();
     settings.notifications.events = Object.fromEntries(
       PR_EVENT_TYPES.map((type) => [type, true]),
     ) as Record<PrEventType, boolean>;

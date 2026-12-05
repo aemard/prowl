@@ -3290,5 +3290,11 @@
   },
   "foldInactiveHint": {
     "message": "Elles restent dans leur section, comptées, repliées à la fin ; toute activité les fait revenir. Les PR qui attendent votre action ne sont jamais repliées."
+  },
+  "notificationsAndBadge": {
+    "message": "Notifications et badge"
+  },
+  "moreEvents": {
+    "message": "Autres événements"
   }
 }

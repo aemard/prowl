@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/preact';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '../../lib/storage/settings';
 import { fakeChrome } from '../../test/chrome';
@@ -14,23 +14,49 @@ const chosen = {
 
 describe('SettingsView', () => {
   describe('notifications', () => {
-    it('turns every kind of notification on or off on its own', async () => {
+    it('turns on the events that ask something of you, and keeps the others under More events', async () => {
       await open({ notifications: { ...defaultSettings().notifications, enabled: true } });
-      const notifications = group('Notifications');
+      const notifications = group('Notifications and badge');
+      const asking = within(notifications.getByRole('list', { name: 'Notify me when' }));
+      expect(asking.getAllByRole('switch')).toHaveLength(4);
+      for (const name of ['Your turn', 'Review requested', 'CI fails', 'Changes requested'])
+        expect(asking.getByRole('switch', { name }).getAttribute('aria-checked')).toBe('true');
+
+      const more = notifications.getByText('More events').closest('details') as HTMLDetailsElement;
+      expect(more.open).toBe(false);
+      fireEvent.click(notifications.getByText('More events'));
+      expect(more.open).toBe(true);
+      const others = within(notifications.getByRole('list', { name: 'More events' }));
+      expect(others.getAllByRole('switch')).toHaveLength(7);
+      for (const box of others.getAllByRole('switch'))
+        expect(box.getAttribute('aria-checked')).toBe('false');
       fireEvent.click(toggle('CI passes', notifications));
       fireEvent.click(toggle('Merged', notifications));
+      fireEvent.click(toggle('CI fails', notifications));
       await waitFor(async () => {
         const { events } = (await saved()).notifications;
-        expect(events.ci_passed).toBe(false);
-        expect(events.merged).toBe(false);
-        expect(events.ci_failed).toBe(true);
+        expect(events.ci_passed).toBe(true);
+        expect(events.merged).toBe(true);
+        expect(events.ci_failed).toBe(false);
       });
-      expect(notifications.getAllByRole('switch')).toHaveLength(1 + 11 + 1);
+    });
+
+    it('keeps the toolbar badge beside desktop notifications', async () => {
+      await open();
+      const notifications = group('Notifications and badge');
+      fireEvent.change(notifications.getByLabelText('Toolbar badge'), {
+        target: { value: 'unseen' },
+      });
+      await waitFor(async () => expect((await saved()).badge).toBe('unseen'));
+      await waitFor(() =>
+        expect(notifications.getByText(/changes you have not looked at/)).toBeTruthy(),
+      );
+      expect(group('List').queryByLabelText('Toolbar badge')).toBeNull();
     });
 
     it('reveals notification options only when enabled, retaining the saved choices', async () => {
       await open({ notifications: chosen });
-      const notifications = group('Notifications');
+      const notifications = group('Notifications and badge');
       fireEvent.click(toggle('Desktop notifications', notifications));
       await waitFor(() =>
         expect(notifications.queryByRole('switch', { name: 'CI fails' })).toBeNull(),
@@ -48,7 +74,7 @@ describe('SettingsView', () => {
 
     it('sets quiet hours that cross midnight', async () => {
       await open({ notifications: { ...defaultSettings().notifications, enabled: true } });
-      const notifications = group('Notifications');
+      const notifications = group('Notifications and badge');
       expect((notifications.getByLabelText('From') as HTMLInputElement).disabled).toBe(true);
 
       fireEvent.click(toggle('Quiet hours', notifications));
@@ -78,7 +104,9 @@ describe('SettingsView', () => {
           quietHours: { enabled: true, start: '22:00', end: '08:00' },
         },
       });
-      fireEvent.input(group('Notifications').getByLabelText('From'), { target: { value: '' } });
+      fireEvent.input(group('Notifications and badge').getByLabelText('From'), {
+        target: { value: '' },
+      });
       expect((await saved()).notifications.quietHours.start).toBe('22:00');
     });
 

@@ -3290,5 +3290,11 @@
   },
   "foldInactiveHint": {
     "message": "它们仍在各自的分区中计数，折叠在末尾；有任何活动就会回到列表。等你处理的 PR 永远不会折叠。"
+  },
+  "notificationsAndBadge": {
+    "message": "通知和徽章"
+  },
+  "moreEvents": {
+    "message": "更多事件"
   }
 }

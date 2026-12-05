@@ -3864,5 +3864,13 @@
   "foldInactiveHint": {
     "message": "They stay in their section, counted, in a fold at the end; any activity brings them back. Pull requests waiting on you never fold.",
     "description": "Extension text: They stay in their section, counted, in a fold at the end; any activity brings them back. Pull requests waiting on you never fold."
+  },
+  "notificationsAndBadge": {
+    "message": "Notifications and badge",
+    "description": "Extension text: Notifications and badge"
+  },
+  "moreEvents": {
+    "message": "More events",
+    "description": "Extension text: More events"
   }
 }

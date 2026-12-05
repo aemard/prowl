@@ -21,18 +21,19 @@ describe('DEFAULT_SETTINGS', () => {
       maxPerSection: 50,
       notifications: {
         enabled: false,
+        // Only the events that ask something of the viewer.
         events: {
-          ci_failed: true,
-          ci_passed: true,
-          review_new: true,
-          approved: true,
-          changes_requested: true,
-          comment_new: true,
-          ready_to_merge: true,
-          merged: true,
-          closed: true,
-          review_requested: true,
           your_turn: true,
+          review_requested: true,
+          ci_failed: true,
+          changes_requested: true,
+          ci_passed: false,
+          review_new: false,
+          approved: false,
+          comment_new: false,
+          ready_to_merge: false,
+          merged: false,
+          closed: false,
         },
         quietHours: { enabled: false, start: '22:00', end: '08:00' },
       },
@@ -57,9 +58,9 @@ describe('DEFAULT_SETTINGS', () => {
     }).toThrow(TypeError);
 
     const copy = defaultSettings();
-    copy.notifications.events.merged = false;
+    copy.notifications.events.merged = true;
     copy.sections.push({ id: 'x', kind: 'custom', label: 'x', enabled: true, query: 'x' });
-    expect(DEFAULT_SETTINGS.notifications.events.merged).toBe(true);
+    expect(DEFAULT_SETTINGS.notifications.events.merged).toBe(false);
     expect(defaultSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
@@ -125,10 +126,11 @@ describe('normalizeSettings', () => {
 
   it('defaults missing keys and drops unknown ones at every level', () => {
     const settings = normalizeSettings({
+      version: SETTINGS_VERSION,
       theme: 'light',
       token: 'ghp_secret',
       notifications: {
-        events: { merged: false, deployed: true },
+        events: { merged: true, deployed: true },
         quietHours: { enabled: true, color: 'red' },
         sound: 'ping',
       },
@@ -138,7 +140,7 @@ describe('normalizeSettings', () => {
       theme: 'light',
       notifications: {
         enabled: false,
-        events: { ...DEFAULT_SETTINGS.notifications.events, merged: false },
+        events: { ...DEFAULT_SETTINGS.notifications.events, merged: true },
         quietHours: { enabled: true, start: '22:00', end: '08:00' },
       },
     });
@@ -191,23 +193,25 @@ describe('normalizeSettings', () => {
   });
 
   it('repairs notification switches and quiet hours', () => {
+    const version = SETTINGS_VERSION;
     const { notifications } = normalizeSettings({
+      version,
       notifications: {
         enabled: 'yes',
-        events: { ci_failed: 0, approved: false, closed: null },
+        events: { ci_failed: 0, approved: true, closed: null },
         quietHours: { enabled: 1, start: '7:05', end: '24:00' },
       },
     });
     expect(notifications.enabled).toBe(false);
     expect(notifications.events.ci_failed).toBe(true);
-    expect(notifications.events.approved).toBe(false);
-    expect(notifications.events.closed).toBe(true);
+    expect(notifications.events.approved).toBe(true);
+    expect(notifications.events.closed).toBe(false);
     expect(notifications.quietHours).toEqual({ enabled: false, start: '07:05', end: '08:00' });
 
-    expect(normalizeSettings({ notifications: { events: [false] } }).notifications).toEqual(
-      DEFAULT_SETTINGS.notifications,
-    );
-    expect(normalizeSettings({ notifications: 'off' }).notifications).toEqual(
+    expect(
+      normalizeSettings({ version, notifications: { events: [false] } }).notifications,
+    ).toEqual(DEFAULT_SETTINGS.notifications);
+    expect(normalizeSettings({ version, notifications: 'off' }).notifications).toEqual(
       DEFAULT_SETTINGS.notifications,
     );
   });

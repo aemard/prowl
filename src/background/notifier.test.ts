@@ -3,7 +3,7 @@ import { prEvent } from '../../tests/fixtures/events';
 import type { PrLocalState } from '../lib/model';
 import { emptyPrLocal, mute } from '../lib/storage/prLocal';
 import { forgetNotifications } from '../lib/storage/session';
-import { defaultSettings } from '../lib/storage/settings';
+import { everyNotification } from '../lib/storage/settings.test-support';
 import { fakeChrome } from '../test/chrome';
 import {
   notifyEvents,
@@ -12,7 +12,7 @@ import {
   pollNotices,
 } from './notifier';
 
-const settings = () => ({ ...defaultSettings().notifications, enabled: true });
+const settings = () => everyNotification();
 
 const shown = () => fakeChrome().__state.notifications;
 

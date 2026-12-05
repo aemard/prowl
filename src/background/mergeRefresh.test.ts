@@ -8,6 +8,7 @@ import {
 } from '../../tests/fixtures/http';
 import { mapPullRequest } from '../lib/github/mapPullRequest';
 import { defaultSettings } from '../lib/storage/settings';
+import { everyNotification } from '../lib/storage/settings.test-support';
 import { getItem, removeItems, setItem, setItems } from '../lib/storage/storage';
 import { fakeChrome } from '../test/chrome';
 import { buildAuth, buildPollState, buildSnapshotOf } from '../test/panel';
@@ -64,7 +65,7 @@ it('updates the badge and reports a readiness change only once', async () => {
   serve();
   await setItem('settings', {
     ...defaultSettings(),
-    notifications: { ...defaultSettings().notifications, enabled: true },
+    notifications: everyNotification(),
   });
   // Neither fallback readiness nor a clean state before the refresh.
   await setItem('snapshot', buildSnapshotOf({ authored: [{ ...pr, mergeable: 'unknown' }] }));
@@ -78,7 +79,7 @@ it('says nothing when it reads the facts of a card for the first time', async ()
   serve();
   await setItem('settings', {
     ...defaultSettings(),
-    notifications: { ...defaultSettings().notifications, enabled: true },
+    notifications: everyNotification(),
   });
   const unread = { ...pr, mergeable: 'unknown' as const };
   await setItem('snapshot', {
@@ -96,7 +97,7 @@ it('compares a card a change reset with its last read, then forgets that read', 
   serve();
   await setItem('settings', {
     ...defaultSettings(),
-    notifications: { ...defaultSettings().notifications, enabled: true },
+    notifications: everyNotification(),
   });
   const ready = mapPullRequest(node);
   await setItem('snapshot', {

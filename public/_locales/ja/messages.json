@@ -3290,5 +3290,11 @@
   },
   "foldInactiveHint": {
     "message": "PR はセクション末尾の折りたたみに件数付きで残り、更新があると元に戻ります。あなたの対応待ちの PR は折りたたまれません。"
+  },
+  "notificationsAndBadge": {
+    "message": "通知とバッジ"
+  },
+  "moreEvents": {
+    "message": "その他のイベント"
   }
 }

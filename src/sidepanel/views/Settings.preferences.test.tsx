@@ -26,19 +26,15 @@ describe('SettingsView', () => {
       await waitFor(async () => expect((await saved()).language).toBe('system'));
     });
 
-    it('saves theme, sort order and badge mode', async () => {
+    it('saves theme and sort order', async () => {
       await open();
       const appearance = group('List');
       fireEvent.change(appearance.getByLabelText('Theme'), { target: { value: 'dark' } });
       fireEvent.change(appearance.getByLabelText('Sort pull requests by'), {
         target: { value: 'repo' },
       });
-      fireEvent.change(appearance.getByLabelText('Toolbar badge'), { target: { value: 'unseen' } });
       await waitFor(async () =>
-        expect(await saved()).toMatchObject({ theme: 'dark', sort: 'repo', badge: 'unseen' }),
-      );
-      await waitFor(() =>
-        expect(appearance.getByText(/changes you have not looked at/)).toBeTruthy(),
+        expect(await saved()).toMatchObject({ theme: 'dark', sort: 'repo' }),
       );
     });
 
@@ -96,11 +92,16 @@ describe('SettingsView', () => {
 
     it('offers every value the settings know', async () => {
       await open();
-      const options = (label: string) =>
-        [...(group('List').getByLabelText(label) as HTMLSelectElement).options].map((o) => o.value);
+      const options = (label: string, title = 'List') =>
+        [...(group(title).getByLabelText(label) as HTMLSelectElement).options].map((o) => o.value);
       expect(options('Theme')).toEqual(['system', 'light', 'dark']);
       expect(options('Sort pull requests by')).toEqual(['updated', 'created', 'repo']);
-      expect(options('Toolbar badge')).toEqual(['turn', 'attention', 'unseen', 'off']);
+      expect(options('Toolbar badge', 'Notifications and badge')).toEqual([
+        'turn',
+        'attention',
+        'unseen',
+        'off',
+      ]);
     });
   });
 
@@ -112,7 +113,7 @@ describe('SettingsView', () => {
       expect(links.map((link) => link.textContent)).toEqual([
         'Sections',
         'Refresh',
-        'Notifications',
+        'Notifications and badge',
         'List',
         'Account',
         'Privacy and permissions',

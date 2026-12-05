@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { headCommit, prNode, reviewNode, searchResponse } from '../../tests/fixtures/github';
 import type { CheckState } from '../lib/model';
 import { defaultSettings } from '../lib/storage/settings';
+import { everyNotification } from '../lib/storage/settings.test-support';
 import { getItem, setItem } from '../lib/storage/storage';
 import { fakeChrome } from '../test/chrome';
 import { BADGE_COLORS } from './badge';
@@ -52,7 +53,7 @@ describe('poll', () => {
     github((query) => searchWith(checks)(query));
     await setItem('settings', {
       ...defaultSettings(),
-      notifications: { ...defaultSettings().notifications, enabled: true },
+      notifications: everyNotification(),
     });
     await signIn();
     await poll();
@@ -106,7 +107,7 @@ describe('poll', () => {
     await setItem('settings', {
       ...defaultSettings(),
       ...(await getItem('settings')),
-      notifications: { ...defaultSettings().notifications, enabled: true },
+      notifications: everyNotification(),
     });
     await signIn();
     await poll();
@@ -155,7 +156,7 @@ describe('poll', () => {
     await setItem('settings', {
       ...defaultSettings(),
       ...(await getItem('settings')),
-      notifications: { ...defaultSettings().notifications, enabled: true },
+      notifications: everyNotification(),
     });
     await signIn();
     await poll();
@@ -181,7 +182,7 @@ describe('poll', () => {
     await setItem('settings', {
       ...defaultSettings(),
       ...(await getItem('settings')),
-      notifications: { ...defaultSettings().notifications, enabled: true },
+      notifications: everyNotification(),
     });
     await signIn();
     await poll();

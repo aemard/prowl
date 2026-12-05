@@ -40,18 +40,23 @@ export const MAX_POLL_INTERVAL_MINUTES = 60;
 export const MIN_PER_SECTION = 1;
 export const MAX_PER_SECTION = 100;
 
+/**
+ * On by default, first: the events that ask something of the viewer. The others are a switch
+ * away under "More events" (decisions.md, 2026-12-05). Settings stored before version 4 keep the
+ * events they lack on, as they were then (`SETTINGS_MIGRATIONS[3]`).
+ */
 const EVENT_DEFAULTS: Record<PrEventType, boolean> = {
-  ci_failed: true,
-  ci_passed: true,
-  review_new: true,
-  approved: true,
-  changes_requested: true,
-  comment_new: true,
-  ready_to_merge: true,
-  merged: true,
-  closed: true,
-  review_requested: true,
   your_turn: true,
+  review_requested: true,
+  ci_failed: true,
+  changes_requested: true,
+  ci_passed: false,
+  review_new: false,
+  approved: false,
+  comment_new: false,
+  ready_to_merge: false,
+  merged: false,
+  closed: false,
 };
 
 const BADGE_MODES: Record<BadgeMode, true> = {
@@ -135,10 +140,20 @@ export const SETTINGS_MIGRATIONS: Readonly<Record<number, SettingsMigration>> = 
   // shortcuts: their defaults fill them in. Older copies synced by another device keep this
   // device's values for them (`syncedSettings.ts`).
   2: (raw) => raw,
-  // 4 added the inactive fold: its default fills it in. Older copies synced by another device keep
-  // this device's value (`syncedSettings.ts`).
-  3: (raw) => raw,
+  // 4 added the inactive fold (its default fills it in; older copies synced by another device keep
+  // this device's value, `syncedSettings.ts`) and turned most events off by default: stored
+  // notification settings keep every event they lack on, as the defaults were.
+  3: (raw) =>
+    isRecord(raw.notifications) ? { ...raw, notifications: allEventsOn(raw.notifications) } : raw,
 });
+
+function allEventsOn(notifications: Record<string, unknown>): Record<string, unknown> {
+  const events = isRecord(notifications.events) ? notifications.events : {};
+  return {
+    ...notifications,
+    events: Object.fromEntries(PR_EVENT_TYPES.map((type) => [type, bool(events[type], true)])),
+  };
+}
 
 /** The version `raw` was written by: unversioned data counts as version 1. */
 export function storedVersion(value: unknown): number {

@@ -596,7 +596,9 @@ policy: during a wait or after a rejected token it asks GitHub nothing.
 ### Notifications
 
 `notifyEvents(events, settings.notifications, prLocal)` (`notifier.ts`) runs at each publication
-and never rejects.
+and never rejects. Only `your_turn`, `review_requested`, `ci_failed` and `changes_requested` are
+on by default (`EVENT_DEFAULTS`); settings stored before version 4 keep every event they lack on
+(`SETTINGS_MIGRATIONS[3]`), so no existing install loses an event.
 
 1. `filterEvents` (`src/lib/notify/filterEvents.ts`) drops everything when notifications are off,
    then events whose type is off and those of a muted or snoozed PR, then a `your_turn` whose

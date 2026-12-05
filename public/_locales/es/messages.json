@@ -3290,5 +3290,11 @@
   },
   "foldInactiveHint": {
     "message": "Siguen en su sección, contadas, plegadas al final; cualquier actividad las devuelve. Las PR que esperan tu acción nunca se pliegan."
+  },
+  "notificationsAndBadge": {
+    "message": "Notificaciones e insignia"
+  },
+  "moreEvents": {
+    "message": "Más eventos"
   }
 }
