@@ -207,8 +207,8 @@ with an ellipsis and keep the full text in `title`.
   rejects any other raw radius, color or duration outside the token stylesheets.
 - **Borders and focus:** `--border-width` 1 px. Focus: `--focus-width` 2 px solid
   `--color-focus` at `--focus-offset` 2 px, set once in `base.css` on `:focus-visible`; text
-  inputs show a ring on any focus. A PR card with keyboard focus inside (`j` / `k` land on its
-  chevron) gets the same ring around the whole card (`:has(:focus-visible)`).
+  inputs show a ring on any focus. A PR card with keyboard focus in its summary (`j` / `k` land on
+  its chevron) gets the same ring around the whole card; focus in its expanded details does not.
 - **Elevation:** `--shadow-sm` (switch thumb), `--shadow-md` (menus, toasts), `--shadow-lg`
   (dialogs), stronger in dark; glass surfaces use `--glass-shadow`.
 - **Layers:** `--z-sticky` 10 (header, section bar), `--z-menu` 40, `--z-toast` 50; dialogs and

@@ -9,9 +9,10 @@
   list-style: none;
 }
 
-/* Keyboard focus anywhere in a card (j / k land on its small chevron) rings the whole card, so
-   the focused pull request is plain to see; the control keeps its own ring inside. */
-.pr-card:has(:focus-visible) {
+/* Keyboard focus in a card's summary (j / k land on its small chevron) rings the whole card, so
+   the focused pull request is plain to see; the control keeps its own ring inside. Not for focus
+   in the expanded details, whose controls and dialogs ring themselves. */
+.pr-card:has(.pr-card__summary :focus-visible) {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);
 }
@@ -185,10 +186,12 @@
   white-space: nowrap;
 }
 
-/* Short labels keep their whole name: only the last named one gives way to the row. */
+/* Labels keep their name up to 8em; only the last named one gives way to the row, as far as it
+   must. */
 .pr-label:nth-last-child(1 of :not(.pr-label--more)) {
   flex-shrink: 1;
   min-width: 2.5em;
+  max-width: 100%;
 }
 
 .pr-label:not(.pr-label--more)::before {
