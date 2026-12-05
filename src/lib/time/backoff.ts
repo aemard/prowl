@@ -7,7 +7,7 @@ export const MAX_BACKOFF_MS = 30 * MINUTE;
 /** Longest wait honoured at all: GitHub's primary rate limit resets within the hour. */
 export const MAX_WAIT_MS = 60 * MINUTE;
 /** Below this many points left, polls wait for the rate limit to reset. */
-export const LOW_RATE_LIMIT = 100;
+const LOW_RATE_LIMIT = 100;
 
 /**
  * Delay after `failures` consecutive failed polls: `interval × 2^failures`, capped at 30 min,

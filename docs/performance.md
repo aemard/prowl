@@ -39,9 +39,9 @@ with each chunk's bytes attributed to its sources.
 
 | Budget | Used | Headroom |
 |---|---|---|
-| Panel startup JS | 55.3 KB | 4.7 KB |
+| Panel startup JS | 57.1 KB | 2.9 KB |
 | Panel CSS | 7.5 KB | 4.5 KB |
-| Service worker JS | 23.5 KB | 3.5 KB |
+| Service worker JS | 23.8 KB | 3.2 KB |
 
 The startup chunk holds the list, the card, the header and the bundled English catalog (11.9 KB,
 the panel's fallback for every other language). If a feature needs room, move these out next:

@@ -2247,7 +2247,7 @@
     }
   },
   "nothingInLoadedMatches": {
-    "message": "In „$P1$“ passt nichts zu „$P2$“. Diese Suche umfasst nur die geladenen PRs.",
+    "message": "In „$P1$“ passt nichts zu „$P2$“. Diese Suche umfasst nur die geladenen Pull Requests.",
     "description": "Empty filter result when the section has more pull requests on GitHub.",
     "placeholders": {
       "p1": {

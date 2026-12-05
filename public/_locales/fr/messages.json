@@ -2247,7 +2247,7 @@
     }
   },
   "nothingInLoadedMatches": {
-    "message": "Aucun résultat dans « $P1$ » pour « $P2$ ». Cette recherche couvre uniquement les PR chargées.",
+    "message": "Aucun résultat dans « $P1$ » pour « $P2$ ». Cette recherche couvre uniquement les pull requests chargées.",
     "description": "Empty filter result when the section has more pull requests on GitHub.",
     "placeholders": {
       "p1": {

@@ -77,7 +77,7 @@ it('qualifies a local search with no matches when other GitHub results exist', (
   );
   filterQuery.value = 'no-such-pull-request';
   render(<ListView />);
-  expect(screen.getByText(/This search only covers the loaded PRs/)).toBeTruthy();
+  expect(screen.getByText(/This search only covers the loaded pull requests/)).toBeTruthy();
 });
 
 it('says so for a section the running poll has not loaded yet, unless it failed', () => {

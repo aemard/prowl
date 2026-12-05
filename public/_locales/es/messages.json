@@ -2247,7 +2247,7 @@
     }
   },
   "nothingInLoadedMatches": {
-    "message": "Nada en «$P1$» coincide con «$P2$». Esta búsqueda solo incluye las PR cargadas.",
+    "message": "Nada en «$P1$» coincide con «$P2$». Esta búsqueda solo incluye las pull requests cargadas.",
     "description": "Empty filter result when the section has more pull requests on GitHub.",
     "placeholders": {
       "p1": {
