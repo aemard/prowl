@@ -1,5 +1,5 @@
 import { searchResponse } from '../fixtures/github';
-import { expect, test } from './fixtures';
+import { expect, saveScreenshot, test } from './fixtures';
 import {
   AUTHORED,
   allSections,
@@ -24,13 +24,14 @@ test.describe('with a rich set of pull requests', () => {
     for (const page of context.pages()) if (page.url().includes('/sidepanel/')) await page.close();
   });
 
-  test('shows old PRs, drafts and bots without automatic hiding controls', async ({
+  test('shows drafts, bots and old commits without automatic hiding controls', async ({
     openPanel,
     expectNoA11yViolations,
   }) => {
     const panel = await openPanel();
     await expect(panel.getByRole('listitem')).toHaveCount(8);
-    expect(await tabNames(panel)).toEqual(['Mine8', 'Review3', 'Mentions1', 'Assigned3']);
+    expect(await tabNames(panel)).toEqual(['Mine8', 'Review3', 'Mentions1', 'Assigned2']);
+    // No commit for 34 days, but comments 9 days ago: activity keeps it in the list.
     await expect(cardFor(panel, /^Experiment: lazy-load/)).toBeAttached();
     await expect(panel.getByRole('button', { name: /hidden/i })).toHaveCount(0);
     await expect(panel.getByRole('note')).toHaveCount(0);
@@ -40,6 +41,49 @@ test.describe('with a rich set of pull requests', () => {
       panel.getByRole('switch', { name: /Hide draft PRs|Hide PRs opened by bots/ }),
     ).toHaveCount(0);
     await expectNoA11yViolations(panel);
+  });
+
+  test('folds the pull requests with no activity for 30 days, counted, and Settings turns it off', async ({
+    openPanel,
+    expectNoA11yViolations,
+  }) => {
+    const panel = await openPanel();
+    await panel.getByRole('tab', { name: /^Assigned/ }).click();
+    const fold = panel.getByRole('button', { name: 'No activity for 30 days (1)' });
+    const folded = panel.getByRole('list', {
+      name: 'Assigned to me pull requests with no activity for 30 days',
+    });
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await expect(folded).toHaveCount(0);
+    await expect(panel.locator('.pr-card')).toHaveCount(2);
+
+    await fold.click();
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    const card = folded.getByRole('listitem');
+    await expect(card).toContainText('Bump eslint from 9.1.0 to 9.2.0');
+    // In place of "Opened 41 d ago by dependabot".
+    await expect(card.locator('.pr-card__age')).toHaveText('No activity for 41 days');
+    // The keyboard reaches folded cards like any other once the fold is open.
+    await panel.locator('.pr-list .pr-card__toggle').nth(1).focus();
+    await panel.keyboard.press('j');
+    await expect(card.locator('.pr-card__toggle')).toBeFocused();
+    await expectNoA11yViolations(panel);
+    await panel.mouse.move(0, 0);
+    await saveScreenshot(panel, 'list-inactive-fold');
+
+    // The quick filter searches the fold and opens it on a match.
+    await fold.click();
+    await panel.getByRole('searchbox').fill('eslint');
+    await expect(fold).toHaveText('No activity for 30 days (1)');
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await panel.getByRole('searchbox').fill('');
+
+    await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+    await panel.getByLabel('Fold pull requests with no activity for').selectOption('0');
+    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await expect(panel.getByRole('tab', { name: /^Assigned/ })).toHaveText('Assigned3');
+    await expect(panel.getByRole('button', { name: /^No activity/ })).toHaveCount(0);
+    await expect(panel.locator('.pr-card')).toHaveCount(3);
   });
 
   test('groups pull requests by repository with its own switch, and folds a group', async ({

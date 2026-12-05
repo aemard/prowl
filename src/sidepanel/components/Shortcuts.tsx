@@ -1,9 +1,13 @@
 import { signal, useSignalEffect } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { countMessage, t } from '../../lib/i18n';
+import { listedPullRequests, type Snapshot } from '../../lib/model';
+import { isSnoozed, snooze, unsnooze, updatePrLocal } from '../../lib/storage/prLocal';
+import { selectSection } from '../state/listContext';
 import { refreshRequested, requestRefresh, SHORTCUTS, shortcutFor } from '../state/shortcuts';
-import { pollState, snapshot } from '../state/store';
+import { pollState, prLocal, settings, snapshot } from '../state/store';
 import { Dialog } from './ui/Dialog';
+import { showToast } from './ui/Toast';
 import './Shortcuts.css';
 
 export const shortcutsOpen = signal(false);
@@ -32,13 +36,39 @@ function moveFocus(step: 1 | -1) {
   toggles[next]?.scrollIntoView({ block: 'nearest' });
 }
 
+/** `s`: snoozes the focused card's PR for an hour and says so (the card leaves the list). */
+function snoozeFocused() {
+  const card = document.activeElement?.closest('.pr-card');
+  const id = card?.querySelector<HTMLElement>('[data-pr-id]')?.dataset.prId;
+  const title = card?.querySelector('.pr-card__title')?.textContent ?? '';
+  if (!id) return;
+  // Keep focus in the list: on the next card, or the previous one for the last card.
+  moveFocus(1);
+  if (document.activeElement?.closest('.pr-card') === card) moveFocus(-1);
+  void updatePrLocal((state) => snooze(state, id, Date.now() + HOUR));
+  // One key did it: one click takes it back.
+  showToast({
+    message: t('snoozedForAnHour', title),
+    tone: 'success',
+    action: { label: t('undo'), onClick: () => void updatePrLocal((s) => unsnooze(s, id)) },
+  });
+}
+
+/** `t`: selects the "Your turn" section when it is on. */
+function showYourTurn() {
+  const section = settings.value.sections.find((s) => s.kind === 'your_turn' && s.enabled);
+  if (section) void selectSection(section.id);
+}
+
+const HOUR = 60 * 60 * 1000;
+
 /** Wires the list shortcuts to the document while the shell is shown. */
 export function useShortcuts(enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || document.querySelector('dialog[open]')) return;
-      const shortcut = shortcutFor(event);
+      const shortcut = shortcutFor(event, settings.value.singleKeyShortcuts);
       if (!shortcut) return;
       event.preventDefault();
       if (shortcut === 'next') moveFocus(1);
@@ -48,6 +78,8 @@ export function useShortcuts(enabled: boolean): void {
           ?.closest('.pr-card')
           ?.querySelector<HTMLElement>('.pr-card__title')
           ?.click();
+      else if (shortcut === 'snooze') snoozeFocused();
+      else if (shortcut === 'yourTurn') showYourTurn();
       else if (shortcut === 'refresh') requestRefresh();
       else if (shortcut === 'filter')
         document.querySelector<HTMLElement>('.list__filter input')?.focus();
@@ -66,6 +98,7 @@ export function ShortcutsDialog() {
   };
   return (
     <Dialog open onClose={close} title={t('keyboardShortcuts')}>
+      {!settings.value.singleKeyShortcuts && <p>{t('singleKeyShortcutsOff')}</p>}
       <dl class="shortcuts">
         {SHORTCUTS.map(({ keys, action }) => (
           <div class="shortcuts__row" key={action}>
@@ -81,6 +114,15 @@ export function ShortcutsDialog() {
     </Dialog>
   );
 }
+
+/**
+ * The pull requests the list shows as cards: each listed one once, not those merged or closed
+ * since the last poll (kept to tell them) nor the snoozed ones set aside behind their fold.
+ */
+const listedCount = (snap: Snapshot | undefined) =>
+  snap
+    ? listedPullRequests(snap).filter(({ id }) => !isSnoozed(prLocal.value, id, Date.now())).length
+    : 0;
 
 /**
  * Reads out the result of a refresh the user asked for (button or `r`); background polls stay
@@ -103,7 +145,7 @@ export function RefreshAnnouncer() {
       (wasBusy.current || attempted >= requested - 1000 || succeeded >= requested)
     ) {
       const error = state?.lastError;
-      const count = Object.keys(snapshot.value?.pullRequests ?? {}).length;
+      const count = listedCount(snapshot.value);
       setMessage(
         error
           ? t('refreshFailed', error.message)

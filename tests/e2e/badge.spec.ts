@@ -35,7 +35,7 @@ function serve(github: Parameters<Parameters<typeof test>[2]>[0]['github']) {
   return state;
 }
 
-test('counts the pull requests that need attention, red while CI fails', async ({
+test('counts the pull requests waiting on you, red while your CI fails', async ({
   github,
   signIn,
   poll,
@@ -49,7 +49,7 @@ test('counts the pull requests that need attention, red while CI fails', async (
   expect(await icon(serviceWorker)).toEqual({
     text: '2',
     color: DANGER,
-    title: 'Prowl: 2 pull requests needing attention (1 CI failing, 1 ready to merge)',
+    title: 'Prowl: 2 pull requests waiting on you (1 with failing CI, 1 ready to merge)',
   });
 
   state.failing = false;
@@ -57,7 +57,7 @@ test('counts the pull requests that need attention, red while CI fails', async (
   expect(await icon(serviceWorker)).toEqual({
     text: '1',
     color: ACCENT,
-    title: 'Prowl: 1 pull request needing attention (1 ready to merge)',
+    title: 'Prowl: 1 pull request waiting on you (1 ready to merge)',
   });
 });
 
@@ -91,10 +91,10 @@ test('follows what the panel writes: snooze, unsnooze, seen, badge mode', async 
   await write({ settings: { badge: 'unseen' } });
   await expect.poll(text).toBe('3');
   expect((await icon(serviceWorker)).title).toBe('Prowl: 3 pull requests with unseen changes');
-  await panel.evaluate(
-    (prIds) => chrome.runtime.sendMessage({ type: 'markSeen', prIds }),
-    [prId(1), prId(2), prId(3)],
-  );
+  // The panel marks the cards on screen seen. PR 3, idle since October, waits in the "No
+  // activity" fold until the user opens it; PRs 1 and 2 wait on the viewer, so they never fold.
+  await expect.poll(text).toBe('1');
+  await panel.getByRole('button', { name: /^No activity for 30 days/ }).click();
   await expect.poll(text).toBe('');
 
   // Activity after the user looked brings the badge back with the next poll.

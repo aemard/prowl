@@ -1,11 +1,11 @@
-import { countMessage, t, uiLocale } from '../../lib/i18n';
 /**
  * What the status banner says about the last poll, or about a token that expires soon. Pure: the
  * component only renders it.
  */
+import { countMessage, t } from '../../lib/i18n';
 import type { PollState } from '../../lib/model';
-import { isWaiting, LOW_RATE_LIMIT } from '../../lib/time/backoff';
-import { formatRelativeTime } from '../../lib/time/relative';
+import { isWaiting, lowBudgetWait } from '../../lib/time/backoff';
+import { formatClock, formatRelativeTime } from '../../lib/time/relative';
 
 export type BannerKind =
   | 'unauthorized'
@@ -15,14 +15,16 @@ export type BannerKind =
   | 'stale'
   | 'expiring';
 
-export interface Banner {
+interface Banner {
   kind: BannerKind;
   tone: 'danger' | 'warning';
   /** What happened and, where it helps, when Prowl tries again. */
   title: string;
-  /** Why, in GitHub's words, or what Prowl does about it. Empty when the title says it all. */
+  /** Why, in plain words, or what the user can do about it. Empty when the title says it all. */
   detail: string;
-  /** How old the list on screen is; empty without a snapshot or when it is under a minute old. */
+  /** GitHub's own message behind `detail`, for its tooltip; absent when `detail` is it. */
+  raw?: string;
+  /** Which list is on screen, by its age; empty without a snapshot. */
   age: string;
   /** `reauthenticate` opens the sign-in screen, `retry` forces a poll; null: nothing to do. */
   action: { type: 'reauthenticate' | 'retry'; label: string } | null;
@@ -35,9 +37,6 @@ const EXPIRY_WARNING_DAYS = 7;
 /** With no error to explain it, a snapshot older than this many poll intervals is stale. */
 const STALE_INTERVALS = 5;
 const STALE_MIN_MS = 10 * MINUTE;
-
-const clock = (ms: number) =>
-  new Date(ms).toLocaleTimeString(uiLocale(), { hour: 'numeric', minute: '2-digit' });
 
 const RETRY = {
   type: 'retry',
@@ -57,11 +56,8 @@ export function describeStatus(
   now: number,
 ): Banner | null {
   if (!poll) return null;
-  // The header already says "just now"; the banner names an age worth noticing.
-  const age =
-    fetchedAt && now - Date.parse(fetchedAt) >= MINUTE
-      ? t('lastUpdated', formatRelativeTime(fetchedAt, now))
-      : '';
+  // Every problem leaves the list on screen: say which one, so its age is never a guess.
+  const age = fetchedAt ? t('bannerListAge', formatRelativeTime(fetchedAt, now)) : '';
   const waiting = isWaiting(poll.nextAllowedAt, now);
   const until = poll.nextAllowedAt ? Date.parse(poll.nextAllowedAt) : 0;
   const retrying = waiting
@@ -69,18 +65,20 @@ export function describeStatus(
     : t('retryingSoon');
   const error = poll.lastError;
 
-  if (error) return describePollError(error, waiting, until, retrying, age);
-  // Low on points: the poller waits for the reset, and nothing else says why the list stands still.
-  if (waiting && poll.rateLimit && poll.rateLimit.remaining < LOW_RATE_LIMIT) {
+  // Low on points: every poll waits for the reset (`rateLimitWaitEnd`), so that is the news,
+  // even after a failure of another kind; a rate limit or a rejected token says more.
+  const budgetReset = lowBudgetWait(poll.rateLimit, now);
+  if (budgetReset !== null && error?.kind !== 'unauthorized' && error?.kind !== 'rate_limited') {
     return {
       kind: 'rate_limited',
       tone: 'warning',
       title: t('githubRateLimitAlmostUsedUp'),
-      detail: t('refreshingResumesAt', clock(until)),
+      detail: t('refreshingResumesAt', formatClock(budgetReset)),
       age,
       action: null,
     };
   }
+  if (error) return describePollError(error, waiting, until, retrying, age);
   return describeStale(poll, fetchedAt, intervalMinutes, now, age);
 }
 
@@ -124,7 +122,7 @@ function describePollError(
       return {
         kind: 'rate_limited',
         tone: 'warning',
-        title: waiting ? t('rateLimitedUntil', clock(until)) : t('githubRateLimitHasReset'),
+        title: waiting ? t('rateLimitedUntil', formatClock(until)) : t('githubRateLimitHasReset'),
         detail: waiting
           ? t('githubIsLimitingProwlSRequestsSoRefreshingIs')
           : t('prowlRefreshesAgainShortly'),
@@ -136,20 +134,35 @@ function describePollError(
         kind: 'offline',
         tone: 'warning',
         title: t('offlineRetryTitle', retrying),
-        detail: error.message,
+        detail: t('bannerCheckConnection'),
         age,
         action: RETRY,
       };
-    default:
+    default: {
+      const detail = plainError(error);
       return {
         kind: 'error',
         tone: 'danger',
         title: t('githubError', retrying),
-        detail: error.message,
+        detail,
+        ...(detail === error.message ? {} : { raw: error.message }),
         age,
         action: RETRY,
       };
+    }
   }
+}
+
+/**
+ * What a failed poll means, in words: GitHub's own message is a raw "Server Error" or a GraphQL
+ * error in English. A failure with no HTTP status is Prowl's own sentence, already plain.
+ */
+function plainError({ kind, message, status }: NonNullable<PollState['lastError']>): string {
+  if (kind === 'forbidden') return t('bannerForbidden');
+  if (kind === 'not_found') return t('bannerNotFound');
+  if (kind === 'graphql' || kind === 'validation') return t('bannerRequestRefused');
+  if (status === undefined) return message;
+  return t('bannerGithubTrouble', String(status));
 }
 
 /**

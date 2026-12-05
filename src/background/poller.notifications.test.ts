@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { headCommit, prNode, searchResponse } from '../../tests/fixtures/github';
+import { headCommit, prNode, reviewNode, searchResponse } from '../../tests/fixtures/github';
 import type { CheckState } from '../lib/model';
 import { defaultSettings } from '../lib/storage/settings';
+import { everyNotification } from '../lib/storage/settings.test-support';
 import { getItem, setItem } from '../lib/storage/storage';
 import { fakeChrome } from '../test/chrome';
 import { BADGE_COLORS } from './badge';
@@ -30,7 +31,7 @@ describe('poll', () => {
 
   it('reports what changed since the previous poll, across pending checks', async () => {
     let checks: CheckState = 'failure';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     await signIn();
     expect((await poll())?.events).toEqual([]);
 
@@ -44,15 +45,15 @@ describe('poll', () => {
     expect(await types('success')).toEqual(['ci_passed']);
     expect(await types('pending')).toEqual([]);
     expect(await types('success')).toEqual([]);
-    expect(await types('failure')).toEqual(['ci_failed']);
+    expect(await types('failure')).toEqual(['ci_failed', 'your_turn']);
   });
 
   it('notifies each recovery once and stays silent after a worker module reload', async () => {
     let checks: CheckState = 'failure';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     await setItem('settings', {
       ...defaultSettings(),
-      notifications: { ...defaultSettings().notifications, enabled: true },
+      notifications: everyNotification(),
     });
     await signIn();
     await poll();
@@ -75,7 +76,7 @@ describe('poll', () => {
 
   it('updates the badge once the poll has stored its snapshot', async () => {
     let checks: CheckState = 'failure';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     await signIn();
     await poll();
     expect(fakeChrome().__state.badge).toMatchObject({ text: '1', color: BADGE_COLORS.danger });
@@ -102,11 +103,11 @@ describe('poll', () => {
 
   it('notifies about what changed, once, unless the PR is muted', async () => {
     let checks: CheckState = 'pending';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     await setItem('settings', {
       ...defaultSettings(),
       ...(await getItem('settings')),
-      notifications: { ...defaultSettings().notifications, enabled: true },
+      notifications: everyNotification(),
     });
     await signIn();
     await poll();
@@ -155,7 +156,7 @@ describe('poll', () => {
     await setItem('settings', {
       ...defaultSettings(),
       ...(await getItem('settings')),
-      notifications: { ...defaultSettings().notifications, enabled: true },
+      notifications: everyNotification(),
     });
     await signIn();
     await poll();
@@ -168,7 +169,9 @@ describe('poll', () => {
   });
 
   it('notifies and counts a draft opened by a bot despite legacy preferences', async () => {
-    await setItem('settings', { ...defaultSettings(), hideDrafts: true, hideBots: true });
+    // Keys an older version stored: normalization drops them.
+    const legacy = { hideDrafts: true, hideBots: true, badge: 'attention' as const };
+    await setItem('settings', { ...defaultSettings(), ...legacy });
     let checks: CheckState = 'pending';
     const dependabot = { __typename: 'Bot', login: 'dependabot', avatarUrl: 'a' };
     github(() =>
@@ -179,7 +182,7 @@ describe('poll', () => {
     await setItem('settings', {
       ...defaultSettings(),
       ...(await getItem('settings')),
-      notifications: { ...defaultSettings().notifications, enabled: true },
+      notifications: everyNotification(),
     });
     await signIn();
     await poll();
@@ -191,15 +194,49 @@ describe('poll', () => {
     expect(badge.text).toBe('1');
   });
 
+  it('says a PR is ready once: not again when a review or a CI re-run resets its merge facts', async () => {
+    let checks: CheckState = 'pending';
+    let mergeStateStatus = 'BLOCKED';
+    let reviews = [reviewNode('hubot')];
+    github(() =>
+      searchResponse([
+        prNode({
+          mergeStateStatus,
+          reviewDecision: 'APPROVED',
+          commits: headCommit(CHECKS[checks]),
+          latestReviews: { nodes: reviews },
+        }),
+      ]),
+    );
+    await signIn();
+    await poll();
+    const types = async () => {
+      later(2 * MINUTE);
+      return (await poll())?.events.map(({ type }) => type).sort();
+    };
+    checks = 'success';
+    mergeStateStatus = 'CLEAN';
+    expect(await types()).toEqual(['ready_to_merge', 'your_turn']);
+    // Ready before the poll and after its merge read: no news but the review.
+    reviews = [...reviews, reviewNode('octobot', 'COMMENTED')];
+    expect(await types()).toEqual(['review_new']);
+    // The browser restarted, then an optional check re-ran: the stored baseline alone decides.
+    vi.resetModules();
+    const restarted = await import('./poller');
+    checks = 'pending';
+    later(2 * MINUTE);
+    expect((await restarted.poll())?.events).toEqual([]);
+  });
+
   it('keeps the poll result when notifying fails', async () => {
     let checks: CheckState = 'pending';
-    github(() => searchWith(checks)());
+    github((query) => searchWith(checks)(query));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(chrome.notifications, 'create').mockRejectedValue(new Error('no display'));
     await signIn();
     await poll();
     checks = 'failure';
     later(2 * MINUTE);
-    expect((await poll())?.events).toHaveLength(1);
+    expect((await poll())?.events).toHaveLength(2);
   });
 });

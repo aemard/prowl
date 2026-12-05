@@ -32,7 +32,8 @@ test.describe('with a rich set of pull requests', () => {
   }) => {
     const panel = await openPanel();
     await expect(panel.getByRole('tab')).toHaveCount(4);
-    expect(await tabNames(panel)).toEqual(['Mine8', 'Review3', 'Mentions1', 'Assigned3']);
+    // Assigned counts its main list: its Dependabot PR idle for 41 days is in its "No activity" fold.
+    expect(await tabNames(panel)).toEqual(['Mine8', 'Review3', 'Mentions1', 'Assigned2']);
     await expect(panel.getByRole('tab', { name: /^Mine/ })).toHaveAttribute(
       'title',
       'Created by me',
@@ -208,16 +209,21 @@ test.describe('with a rich set of pull requests', () => {
     const facts = (await panel.locator(`[id="${describedBy}"]`).textContent()) ?? '';
     expect(facts).toMatch(/^acme\/web#2481, by octocat\. /);
     expect(facts).toContain('Checks failing: 2 failed, 11 passed, 1 skipped (14 checks)');
-    expect(facts).toContain('4 unresolved threads. 12 comments');
+    expect(facts).toContain('4 unresolved conversations. 12 comments');
     expect(facts).toContain('Labels: bug, needs-design, area/checkout, regression');
 
     await expect(cardFor(panel, /^WIP: migrate/)).toContainText('Draft');
     await expect(cardFor(panel, /^WIP: migrate/)).toContainText('3 pending');
-    await expect(cardFor(panel, /^Fix crash when rotating/)).toContainText('Conflicts');
+    // The viewer's own conflicting PR: the conflicts chip is the action (one chip per fact).
+    await expect(cardFor(panel, /^Fix crash when rotating/)).toContainText('Resolve conflicts');
     await expect(cardFor(panel, /^Add rate limiting/)).toContainText('Ready to merge');
     await expect(cardFor(panel, /^Dark mode: fix contrast/)).toContainText('1 pending');
     await expect(cardFor(panel, /^Dark mode: fix contrast/)).toContainText('Approved');
     await expect(cardFor(panel, /^Update README badges/)).not.toContainText('passed');
+    // Dense: no avatar of the viewer on their own cards, and labels on one line, the rest "+N".
+    await expect(checkout.locator('.ui-avatar')).toHaveCount(0);
+    for (const labels of await panel.locator('.pr-card__labels').all())
+      expect((await labels.boundingBox())?.height).toBeLessThan(24);
 
     // Long titles and names stay inside the card instead of widening the panel.
     const overflow = await panel.evaluate(

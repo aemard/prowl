@@ -167,6 +167,45 @@ test.describe('privacy and permissions', () => {
     expect(page.url()).toBe(`${MOCK_ORIGIN}/aemard/prowl/blob/main/docs/privacy.md`);
     await page.close();
   });
+
+  test('syncs settings through Chrome sync, and never pulls its own copy back', async ({
+    openPanel,
+    serviceWorker,
+  }) => {
+    const panel = await openPanel('#/settings');
+    await panel.getByRole('switch', { name: 'Sync settings with your Chrome profile' }).click();
+    const sort = panel.getByLabel('Sort pull requests by');
+    await sort.selectOption('repo');
+    const shared = () =>
+      serviceWorker.evaluate(async () => {
+        const { settings } = await chrome.storage.sync.get<{ settings: Record<string, unknown> }>(
+          'settings',
+        );
+        const { sync } = await chrome.storage.local.get<{ sync: { deviceId?: string } }>('sync');
+        return { sort: settings?.sort, own: settings?.writer === sync?.deviceId };
+      });
+    await expect.poll(shared).toEqual({ sort: 'repo', own: true });
+
+    // Another device's change is adopted.
+    const write = (sort: string, writer?: string) =>
+      serviceWorker.evaluate(
+        async ([sort, writer]) => {
+          const { settings } = await chrome.storage.sync.get<{ settings: object }>('settings');
+          const { sync } = await chrome.storage.local.get<{ sync: { deviceId?: string } }>('sync');
+          await chrome.storage.sync.set({
+            settings: { ...settings, sort, writer: writer ?? sync.deviceId },
+          });
+        },
+        [sort, writer] as const,
+      );
+    await write('created', 'another-device');
+    await expect(sort).toHaveValue('created');
+    await expect.poll(shared).toEqual({ sort: 'created', own: false });
+    // A stale copy this device wrote itself is not: what is stored here stays.
+    await write('updated');
+    await panel.waitForTimeout(300);
+    await expect(sort).toHaveValue('created');
+  });
 });
 
 test.describe('look', () => {

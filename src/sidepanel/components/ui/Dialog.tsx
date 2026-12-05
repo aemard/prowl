@@ -1,7 +1,7 @@
 import type { ComponentChildren, RefObject, TargetedKeyboardEvent } from 'preact';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { t } from '../../../lib/i18n';
-import { XIcon } from '../icons';
+import { AlertIcon, XIcon } from '../icons';
 import { cx, focusableIn } from './cx';
 import { IconButton } from './IconButton';
 import './Dialog.css';
@@ -17,8 +17,18 @@ export interface DialogProps {
   children?: ComponentChildren;
   /** Action buttons, right-aligned. Put the least destructive one first. */
   footer?: ComponentChildren;
+  /**
+   * Why the dialog's action failed, announced and shown above the footer: the dialog stays open
+   * so the user can try again or cancel (a toast would sit under the modal, unseen).
+   */
+  error?: string;
   /** Element focused on open. Defaults to the first focusable element in the body or footer. */
   initialFocus?: RefObject<HTMLElement>;
+  /**
+   * While set, the close button is disabled and takes this label, which says why (an action is
+   * being sent). Esc and the backdrop still call `onClose`, which must ignore them meanwhile.
+   */
+  closeBlocked?: string;
   /** Close when the backdrop is clicked (default true). */
   closeOnBackdrop?: boolean;
   class?: string;
@@ -83,7 +93,9 @@ function DialogContent({
   description,
   children,
   footer,
+  error,
   onClose,
+  closeBlocked,
   titleId,
   descriptionId,
 }: DialogProps & { titleId: string; descriptionId: string }) {
@@ -93,7 +105,13 @@ function DialogContent({
         <h2 id={titleId} class="ui-dialog__title">
           {title}
         </h2>
-        <IconButton label={t('close')} size="sm" class="ui-dialog__close" onClick={onClose}>
+        <IconButton
+          label={closeBlocked ?? t('close')}
+          size="sm"
+          class="ui-dialog__close"
+          disabled={closeBlocked !== undefined}
+          onClick={onClose}
+        >
           <XIcon />
         </IconButton>
       </div>
@@ -103,6 +121,12 @@ function DialogContent({
         </p>
       )}
       {children && <div class="ui-dialog__body">{children}</div>}
+      {error && (
+        <p class="ui-dialog__error" role="alert">
+          <AlertIcon size={16} />
+          <span>{error}</span>
+        </p>
+      )}
       {footer && <div class="ui-dialog__footer">{footer}</div>}
     </div>
   );

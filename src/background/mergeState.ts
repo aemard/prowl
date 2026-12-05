@@ -1,34 +1,45 @@
-/** Merge-state refreshes and priority hints, serialized with scheduled polls. */
+/**
+ * Consulted-card merge reads, and the priority hints that order a poll's merge batches. Card reads
+ * take the poll lock, so they never overlap a poll.
+ */
 import { diffSnapshots } from '../lib/diff/diffSnapshots';
 import { env } from '../lib/env';
 import { createGitHubClient } from '../lib/github/client';
 import { GitHubError, isPollBudgetFailure } from '../lib/github/errors';
-import { mapMergeState } from '../lib/github/mapPullRequest';
+import { settledMergeFacts } from '../lib/github/fetchMergeState';
 import { MERGE_STATE_QUERY, type MergeStateData } from '../lib/github/queries';
 import { parseRateLimit } from '../lib/github/rateLimit';
+import { sameLogin, sameSignIn } from '../lib/login';
+import { mergeFactsKnown } from '../lib/mergeEligibility';
 import type { AuthState, PollState, Settings, Snapshot } from '../lib/model';
 import { normalizePrLocal } from '../lib/storage/prLocal';
 import { withSignedIn } from '../lib/storage/session';
 import { normalizeSettings } from '../lib/storage/settings';
 import { getItem, getItems, setItem, withLock } from '../lib/storage/storage';
-import { isWaiting, LOW_RATE_LIMIT, rateLimitedUntil } from '../lib/time/backoff';
+import { isWaiting, lowBudgetUntil } from '../lib/time/backoff';
 import { updateBadge } from './badge';
 import { notifyEvents } from './notifier';
 import { IDLE, iso, recordPollFailure } from './pollState';
 
+/** PR id -> card reads of it waiting or running. */
 const consulted = new Map<string, number>();
+/** Panel document -> the ids of its cards on screen, and when it sent them. */
 const visibleCards = new Map<string, { ids: string[]; at: number }>();
 
 export function clearMergePriority(): void {
   visibleCards.clear();
 }
 
-/** Per-document hints expire if a panel closes without sending its cleanup message. */
+/**
+ * Records the cards a panel document shows. Hints expire after a minute (`mergePriority`), so a
+ * panel that closes without clearing them stops counting.
+ */
 export function setMergePriority(document: string, ids: string[]): void {
   if (ids.length === 0) visibleCards.delete(document);
   else visibleCards.set(document, { ids, at: Date.now() });
 }
 
+/** PR ids whose merge facts a poll reads first: consulted cards, then cards on screen. */
 export function mergePriority(): string[] {
   for (const [document, entry] of visibleCards) {
     if (Date.now() - entry.at > 60_000) visibleCards.delete(document);
@@ -39,8 +50,8 @@ export function mergePriority(): string[] {
 }
 
 /**
- * Refresh one consulted card, serialized with polls and other card reads. A recent read is
- * shared across panels/reopens; head and account checks drop results overtaken by changes.
+ * Reads one consulted card's merge facts, under the poll lock. A read under a minute old is reused
+ * across panels and reopens. A result overtaken by a new head or another sign-in is dropped.
  */
 export async function refreshMergeState(id: string, headSha: string): Promise<void> {
   const requestedAuth = await getItem('auth');
@@ -64,25 +75,19 @@ async function refreshCard(id: string, headSha: string, requestedAuth: AuthState
   state.inFlight = false;
   const now = Date.now();
   if (
-    auth?.token !== requestedAuth.token ||
+    !auth ||
+    !sameSignIn(auth, requestedAuth) ||
     !snapshot ||
     !pr ||
     pr.state !== 'open' ||
-    snapshot.viewer.login !== auth.viewer.login ||
+    !sameLogin(snapshot.viewer.login, auth.viewer.login) ||
     pr.headSha !== headSha ||
     state.lastError?.kind === 'unauthorized' ||
     isWaiting(state.nextAllowedAt, now)
   )
     return;
   const readAt = snapshot.mergeStateAt?.[id];
-  if (
-    readAt &&
-    now - Date.parse(readAt) < 60_000 &&
-    pr.mergeable !== 'unknown' &&
-    pr.mergeStateStatus !== 'unknown' &&
-    pr.reviewDecision !== 'unknown'
-  )
-    return;
+  if (readAt && now - Date.parse(readAt) < 60_000 && mergeFactsKnown(pr)) return;
   await readMergeState(auth, id, headSha, state, normalizeSettings(stored.settings), now);
 }
 
@@ -108,10 +113,7 @@ async function readMergeState(
       await setItem('pollState', {
         ...state,
         rateLimit,
-        nextAllowedAt:
-          rateLimit && rateLimit.remaining < LOW_RATE_LIMIT
-            ? iso(rateLimitedUntil(now, { resetAt: rateLimit.resetAt, retryAfterSeconds: null }))
-            : state.nextAllowedAt,
+        nextAllowedAt: iso(lowBudgetUntil(now, rateLimit)) ?? state.nextAllowedAt,
       });
     });
   } catch (error) {
@@ -146,16 +148,21 @@ async function publishMergeState(
     !latest ||
     !latestPr ||
     latestPr.state !== 'open' ||
-    latest.viewer.login !== auth.viewer.login ||
+    !sameLogin(latest.viewer.login, auth.viewer.login) ||
     latestPr.headSha !== headSha
   )
     return false;
-  if (node && node.id === id && node.headRefOid === headSha) {
+  const facts = node?.id === id && node.headRefOid === headSha ? settledMergeFacts(node) : null;
+  if (facts) {
     const next: Snapshot = {
       ...latest,
-      pullRequests: { ...latest.pullRequests, [id]: { ...latestPr, ...mapMergeState(node) } },
+      pullRequests: { ...latest.pullRequests, [id]: { ...latestPr, ...facts } },
       mergeStateAt: { ...latest.mergeStateAt, [id]: new Date().toISOString() },
       mergeStateDue: latest.mergeStateDue?.filter((other) => other !== id),
+      mergeUnread: latest.mergeUnread?.filter((other) => other !== id),
+      mergeLastRead:
+        latest.mergeLastRead &&
+        Object.fromEntries(Object.entries(latest.mergeLastRead).filter(([other]) => other !== id)),
     };
     await setItem('snapshot', next);
     await updateBadge();
