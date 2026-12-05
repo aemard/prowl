@@ -22,8 +22,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: calc(var(--space-3) + var(--space-0-5));
+  gap: var(--space-1-5);
+  padding: var(--space-3);
   border-radius: inherit;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
@@ -55,11 +55,33 @@
   color: var(--color-fg-muted);
 }
 
-/* The repository name gives way first; the number always stays. */
-.pr-card__repo {
+/* Where the PR lives and how old it is, in the room left by the controls: the age gives way
+   first, then the repository name; the number always stays. */
+.pr-card__where {
   display: flex;
   flex: 1;
+  align-items: baseline;
+  gap: var(--space-1);
   min-width: 0;
+}
+
+.pr-card__repo {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.pr-card__age {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr-card__age::before {
+  content: "·" / "";
+  margin-right: var(--space-1);
 }
 
 .pr-card__repo-name {
@@ -112,40 +134,46 @@
   margin: calc(var(--space-1) * -1) calc(var(--space-1-5) * -1) calc(var(--space-1) * -1) 0;
 }
 
-.pr-card__chips,
-.pr-card__labels {
+.pr-card__facts {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
   min-width: 0;
 }
 
-/* Facts are icon and word in their hue; only the viewer's move is a filled chip. */
+.pr-card__facts:empty {
+  display: none;
+}
+
+/* Facts are icon and word in their hue; only the viewer's move is a filled chip. They sit in
+   the row like the labels and counts after them. */
 .pr-card__chips {
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
+  display: contents;
 }
 
 .pr-card__chips .ui-badge[data-variant="subtle"] {
   border-radius: var(--radius-md);
 }
 
-/* Labels and counts share a line when they fit; otherwise the counts wrap below. */
-.pr-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-}
-
+/* Labels keep to one line: past the first three they collapse into "+N"; a label too long for
+   the row shrinks with an ellipsis (its tooltip and the card's description name it whole). */
+/* The labels take the rest of the row once 8em fit beside the chips (else a row of their own),
+   so the counts never wrap onto a line alone. */
 .pr-card__labels {
+  display: flex;
+  flex: 1 1 0;
+  gap: var(--space-1);
+  min-width: 8em;
   max-width: 100%;
+  overflow: hidden;
 }
 
 /* GitHub label: its name in muted text after a dot of its own color. The name carries the
    meaning, so the user-chosen color needs no contrast; a faint ring keeps pale dots visible. */
 .pr-label {
-  max-width: 100%;
+  flex: 0 0 auto;
+  max-width: 8em;
   padding: 0 var(--space-1-5);
   overflow: hidden;
   border: var(--border-width) solid var(--glass-edge);
@@ -155,6 +183,12 @@
   line-height: var(--leading-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Short labels keep their whole name: only the last named one gives way to the row. */
+.pr-label:nth-last-child(1 of :not(.pr-label--more)) {
+  flex-shrink: 1;
+  min-width: 2.5em;
 }
 
 .pr-label:not(.pr-label--more)::before {
@@ -171,9 +205,9 @@
 
 .pr-card__foot {
   display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
   align-items: center;
+  margin-left: auto;
   gap: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
@@ -185,14 +219,6 @@
   align-items: center;
   gap: var(--space-1);
   font-variant-numeric: tabular-nums;
-}
-
-.pr-card__age {
-  margin-left: auto;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .pr-card__flag {

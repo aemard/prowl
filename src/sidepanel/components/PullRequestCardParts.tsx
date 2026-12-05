@@ -47,30 +47,45 @@ const STATUS_ICONS: Record<StatusIcon, IconComponent> = {
 
 type CardHeadProps = Pick<
   PullRequestCardProps,
-  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen'
+  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen' | 'inactive'
 > & { expanded: boolean; detailId: string };
 type Statuses = ReturnType<typeof pullRequestStatuses>;
 /** Labels shown on a card; the rest collapse into "+N". */
 const MAX_LABELS = 3;
 
+/** Who opened `pr` when it is not the viewer: their own PRs fill their sections, no need to say. */
+function othersLogin(pr: PullRequestCardProps['pr']): string | null {
+  const author = pr.author?.login;
+  return author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
+}
+
+/**
+ * One row: unseen dot, the author's avatar (not the viewer's own), repo#number and when it was
+ * opened (or how long it has been idle in the inactive fold), last activity, flags, menu, chevron.
+ */
 export function CardHead({
   pr,
   activity,
   now,
   muted,
   snoozedUntil,
+  inactive,
   grouped,
   unseen,
   expanded,
   detailId,
 }: CardHeadProps) {
+  const by = othersLogin(pr);
   return (
     <span class="pr-card__head">
       {unseen && <span class="pr-card__dot" title={t('unseenChanges')} />}
-      <Avatar src={pr.author?.avatarUrl} title={pr.author?.login} />
-      <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>
-        {!grouped && <span class="pr-card__repo-name">{pr.repo.nameWithOwner}</span>}
-        <span class="pr-card__number">#{pr.number}</span>
+      {by && <Avatar src={pr.author?.avatarUrl} title={by} />}
+      <span class="pr-card__where">
+        <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>
+          {!grouped && <span class="pr-card__repo-name">{pr.repo.nameWithOwner}</span>}
+          <span class="pr-card__number">#{pr.number}</span>
+        </span>
+        <CardAge pr={pr} now={now} inactive={inactive} by={by} />
       </span>
       <CardUpdate pr={pr} now={now} activity={activity} />
       <CardFlags muted={muted} snoozedUntil={snoozedUntil} now={now} />
@@ -214,20 +229,8 @@ function StatusBadges({ statuses }: { statuses: Statuses }) {
   );
 }
 
-export function CardMeta({
-  pr,
-  now,
-  inactive,
-}: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
-  return (
-    <span class="pr-card__meta">
-      <CardLabels pr={pr} />
-      <CardFooter pr={pr} now={now} inactive={inactive} />
-    </span>
-  );
-}
-
-function CardLabels({ pr }: Pick<PullRequestCardProps, 'pr'>) {
+/** The first labels on one line, the rest as "+N" (named in its tooltip). */
+export function CardLabels({ pr }: Pick<PullRequestCardProps, 'pr'>) {
   const labels = pr.labels.slice(0, MAX_LABELS);
   const hidden = pr.labels.slice(MAX_LABELS);
   return (
@@ -250,21 +253,31 @@ function CardLabels({ pr }: Pick<PullRequestCardProps, 'pr'>) {
   );
 }
 
-/** "Opened 9 d ago", or in the inactive fold "No activity for 40 days" (`inactiveFor`). */
-function CardAge({ pr, now, inactive }: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
+/**
+ * "Opened 9 d ago by alice" (the avatar alone is a 16 px picture with a tooltip; no name on
+ * your own), or in the inactive fold "No activity for 40 days" (`inactiveFor`).
+ */
+function CardAge({
+  pr,
+  now,
+  inactive,
+  by,
+}: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'> & { by: string | null }) {
   const date = inactive ? pr.updatedAt : pr.createdAt;
   const full = new Date(date).toLocaleString(uiLocale());
   return (
-    <time dateTime={date} title={inactive ? t('lastActivity', full) : t('opened', full)}>
-      {inactive ? inactiveFor(pr, now) : t('opened', formatRelativeTime(pr.createdAt, now))}
-    </time>
+    <span class="pr-card__age" title={by && !inactive ? t('openedBy', by) : undefined}>
+      <time dateTime={date} title={inactive ? t('lastActivity', full) : t('opened', full)}>
+        {inactive ? inactiveFor(pr, now) : t('opened', formatRelativeTime(pr.createdAt, now))}
+      </time>
+      {by && !inactive && t('by2', by)}
+    </span>
   );
 }
 
-function CardFooter({ pr, now, inactive }: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
-  // Who opened it, in words: the avatar alone is a 16 px picture with a tooltip. Not for your own.
-  const author = pr.author?.login;
-  const by = author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
+/** Comment and unresolved conversation counts, at the end of the row. */
+export function CardStats({ pr }: Pick<PullRequestCardProps, 'pr'>) {
+  if (pr.commentCount === 0 && pr.unresolvedThreads === 0) return null;
   return (
     <span class="pr-card__foot">
       {pr.commentCount > 0 && (
@@ -291,10 +304,6 @@ function CardFooter({ pr, now, inactive }: Pick<PullRequestCardProps, 'pr' | 'no
           )}
         </span>
       )}
-      <span class="pr-card__age" title={by ? t('openedBy', by) : undefined}>
-        <CardAge pr={pr} now={now} inactive={inactive} />
-        {by && !inactive && t('by2', by)}
-      </span>
     </span>
   );
 }

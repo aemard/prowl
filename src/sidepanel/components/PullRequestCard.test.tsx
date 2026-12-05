@@ -158,7 +158,7 @@ describe('PullRequestCard', () => {
     expect(screen.getByText('100+ unresolved')).toBeTruthy();
   });
 
-  it('names no author on your own pull requests', () => {
+  it('names no author and shows no avatar on your own pull requests', () => {
     renderCard({
       author: {
         login: 'OctoCat',
@@ -167,6 +167,21 @@ describe('PullRequestCard', () => {
       },
     });
     expect(screen.getByText(/^Opened /).parentElement?.textContent).not.toMatch(/ by /);
+    expect(screen.queryByTitle('OctoCat')).toBeNull();
+  });
+
+  it("shows someone else's avatar and name", () => {
+    renderCard();
+    expect(screen.getByTitle('alice').getAttribute('src')).toBeTruthy();
+    expect(screen.getByTitle('Opened by alice').textContent).toBe('Opened 5 d ago by alice');
+  });
+
+  it('keeps three labels and folds the rest into "+N", naming them all', () => {
+    const names = ['bug', 'needs-design', 'area/checkout', 'regression', 'p1'];
+    renderCard({ labels: names.map((name) => ({ name, color: 'd73a4a' })) });
+    for (const name of names.slice(0, 3)) expect(screen.getByTitle(name).textContent).toBe(name);
+    expect(screen.getByTitle('regression, p1').textContent).toBe('+2');
+    expect(toggleOf().description).toContain(`Labels: ${names.join(', ')}`);
   });
 
   it('marks unseen changes with a dot and in the description', () => {
