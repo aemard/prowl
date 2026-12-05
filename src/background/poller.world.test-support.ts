@@ -51,6 +51,8 @@ export interface WorldPr {
   comments: { author: string; createdAt: string }[];
   /** A review is asked of the viewer: someone else's PR is then in "Review requested". */
   requested: boolean;
+  /** When the viewer's review was last asked (a `ReviewRequestedEvent`); GitHub keeps it after. */
+  requestedAt: string | null;
   /** GitHub is still computing mergeability (after a push): the next merge read says unknown. */
   computing: boolean;
   /** Bumped whenever the PR starts or stops being listed: a card's presence belongs to one. */
@@ -219,6 +221,11 @@ export class World {
         nodes: pr.reviews.map(({ author, ...review }) => ({ ...review, author: user(author) })),
       },
       reviewRequests: { nodes: pr.requested ? [requestedReviewer(VIEWER)] : [] },
+      reviewRequestEvents: {
+        nodes: pr.requestedAt
+          ? [{ createdAt: pr.requestedAt, requestedReviewer: { login: VIEWER } }]
+          : [],
+      },
       commits: headCommit(CHECKS[pr.checks], {}, pr.pushedAt),
     });
   }
@@ -239,6 +246,7 @@ export class World {
       reviews: [],
       comments: [],
       requested: author !== VIEWER && requested,
+      requestedAt: author !== VIEWER && requested ? at : null,
       computing: false,
       version: 0,
       becameReady: 0,
@@ -310,6 +318,7 @@ export class World {
       case 'request':
         if (pr.author === VIEWER || pr.requested === mutation.on) return undefined;
         pr.requested = mutation.on;
+        if (mutation.on) pr.requestedAt = at;
         break;
       case 'base':
         pr.computing = true;

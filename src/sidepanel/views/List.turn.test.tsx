@@ -35,6 +35,7 @@ describe('Your turn section', () => {
         pr(3, {
           title: 'Asked of me',
           requestedReviewers: [viewer],
+          reviewRequestedAt: { [viewer.toLowerCase()]: '2026-10-03T09:00:00.000Z' },
           lastCommitAt: '2026-10-02T09:00:00.000Z',
         }),
       ],
@@ -91,8 +92,9 @@ describe('Your turn section', () => {
     render(<ListView />);
     fireEvent.click(screen.getByRole('tab', { name: /^Your turn/ }));
     await waitFor(() => expect(document.querySelector('.turn-summary')).not.toBeNull());
+    // The review was asked a day after the push: it has waited since the request.
     expect(document.querySelector('.turn-summary')?.textContent).toMatch(
-      /^2 waiting on you · oldest 4 days\./,
+      /^2 waiting on you · oldest 3 days\./,
     );
   });
 

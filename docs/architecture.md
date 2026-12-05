@@ -257,13 +257,15 @@ the `turn` badge and the turn events. The first match wins:
 | | reviewed, `blocked`, unresolved threads: `unresolved_threads` (a heuristic; the card names the real blocker) | you |
 | | any merge fact `unknown` (`mergeFactsKnown`): `merge_unknown` (never counted as stuck) | none |
 | | otherwise `waiting_on_reviewers` ("stuck" after two days, `STUCK_MS`) | them |
-| someone else's | review asked of the viewer: `review_requested` | you |
+| someone else's | review asked of the viewer: `review_requested`, since the request | you |
 | | the viewer requested changes and a push followed: `re_review` | you |
-| | one of the viewer's teams asked (`snapshot.teamRequests`): `team_review` | team |
+| | one of the viewer's teams asked (`snapshot.teamRequests`): `team_review`, since the earliest team request | team |
 | | otherwise `waiting_on_author` | them |
 
 "Last push" is the head commit's `committedDate`, so a force-push of an old commit can read as
-older than it is. GitHub reports `blocked` ahead of `unstable`, and the search reads check counts,
+older than it is. A request's time is its latest `ReviewRequestedEvent` (`reviewRequestedAt`, the
+last 20 events); when unknown (an older snapshot, more events) the later of opening and the last
+push stands in, flagged `estimated`, and the chip's tooltip says so. GitHub reports `blocked` ahead of `unstable`, and the search reads check counts,
 not which checks are required, so an unapproved PR failing only an optional check reads as
 `ci_failed` (a known heuristic; the loaded card's readiness line names the real blocker).
 `yourTurnIds(snapshot)` lists the PRs of every other section where the owner is `you`, shown in
@@ -536,7 +538,7 @@ by what it returns. `rateLimit.cost` in each response gives the real figure.
 
 | Query | Requests | Points |
 |---|---|---|
-| `ProwlSearch`, page of 25 | 1 + 25 × 8 connections (labels, latestReviews, reviewRequests, reviewThreads, comments, commits, contexts, stack entries) = 201 | about 2 |
+| `ProwlSearch`, page of 25 | 1 + 25 × 9 connections (labels, latestReviews, reviewRequests, review request events, reviewThreads, comments, commits, contexts, stack entries) = 226 | about 2 |
 | `ProwlMergeState`, 10 ids | 1 (no connection) | 1 |
 | `ProwlNodes`, 100 ids | 1 + 100 (timelineItems) = 101 | 1 |
 | `ProwlStackHeads`, before a stack merge | 1 + 1 (the top's stack entries) = 2 | 1 |

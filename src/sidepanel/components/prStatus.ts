@@ -145,7 +145,11 @@ function withTurn(chips: Status[], turn: Turn | undefined, now: number): Status[
   const key = turn?.owner === 'you' ? TURN_LABELS[turn.reason] : undefined;
   if (!turn || !key) return chips;
   const action = t(key);
-  const detail = t('yourTurnSince', action, formatRelativeTime(turn.since, now));
+  const detail = t(
+    turn.estimated ? 'yourTurnSinceUnknown' : 'yourTurnSince',
+    action,
+    formatRelativeTime(turn.since, now),
+  );
   const target = TURN_CHIP[turn.reason];
   const index = chips.findIndex((chip) => chip.id === target);
   const fact = chips[index];

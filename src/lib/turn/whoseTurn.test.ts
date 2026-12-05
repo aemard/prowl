@@ -109,11 +109,30 @@ describe('whoseTurn on your own pull requests', () => {
 
 describe('whoseTurn on other pull requests', () => {
   it('is your move when your review is requested, matching logins case-insensitively', () => {
-    expect(turn(theirs({ requestedReviewers: ['ME'] }))).toMatchObject({
+    expect(turn(theirs({ requestedReviewers: ['ME'] }))).toEqual({
       owner: 'you',
       reason: 'review_requested',
       since: PUSHED,
+      estimated: true,
     });
+  });
+
+  it('waits since the review was asked, not since the push, once the request time is known', () => {
+    const asked = theirs({ requestedReviewers: ['Me'], reviewRequestedAt: { me: AFTER } });
+    expect(turn(asked)).toEqual({ owner: 'you', reason: 'review_requested', since: AFTER });
+    // Asked of others only (or beyond the events read): the push stands in.
+    const other = theirs({ requestedReviewers: ['me'], reviewRequestedAt: { bob: AFTER } });
+    expect(turn(other)).toMatchObject({ since: PUSHED, estimated: true });
+  });
+
+  it("waits on a team since the earliest of its teams' requests", () => {
+    const pr = theirs({ reviewRequestedAt: { 'acme/web': AFTER, 'acme/api': BEFORE } });
+    expect(turn(pr, ['acme/web', 'acme/api'])).toEqual({
+      owner: 'team',
+      reason: 'team_review',
+      since: BEFORE,
+    });
+    expect(turn(pr, ['acme/web', 'acme/ops'])).toMatchObject({ estimated: true });
   });
 
   it('asks you to review again after a push that follows your requested changes', () => {

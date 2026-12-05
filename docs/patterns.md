@@ -206,6 +206,8 @@ appending a newer one.
   settles them. "Red CI" is
   `failingChecksBlock` there (an `unstable` verdict means only optional checks fail), and the red
   turn reasons are `RED_TURNS` in `whoseTurn.ts`: never test `checks.state === 'failure'` alone.
+- A review request waits since its event (`reviewRequestedAt`, lowercase login or `teamKey`);
+  fixtures: `reviewAsked(login, at)`. Without it the turn is `estimated` (last push).
 - Feedback reads `lastHumanComment` (latest non-bot of the last 20 comments, `COMMENTS_READ`); so does `comment_new`;
   `lastComment` (any author) only keys unread facts (`activityKey`). Builders: `comments`, `botReport`.
 - Card code that walks the DOM (`j` / `k`, the seen observer) skips folded groups, stacks and

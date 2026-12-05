@@ -3365,5 +3365,16 @@
   },
   "bannerRequestRefused": {
     "message": "GitHub 无法响应 Prowl 的一个请求。请立即重试，或等待下一次尝试。"
+  },
+  "yourTurnSinceUnknown": {
+    "message": "轮到你：$P1$；请求时间未知，最近推送 $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }

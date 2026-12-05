@@ -140,6 +140,12 @@ export interface PullRequest {
   reviews: Review[];
   /** Logins of the users whose review is requested (team requests are in `Snapshot.teamRequests`). */
   requestedReviewers: string[];
+  /**
+   * When each reviewer still requested was last asked (`ReviewRequestedEvent`), keyed by
+   * lowercase login or `teamKey`. Absent in snapshots stored before Prowl read it; a reviewer
+   * missing from it was asked at an unknown time.
+   */
+  reviewRequestedAt?: Record<string, string>;
   mergeable: Mergeable;
   mergeStateStatus: MergeStateStatus;
   labels: Label[];

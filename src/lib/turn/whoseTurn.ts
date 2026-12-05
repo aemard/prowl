@@ -1,6 +1,7 @@
 /**
  * Whose move a pull request waits for: the viewer's, a team's, someone else's, or nobody's, and
- * why. Pure, from the snapshot alone (no extra GitHub read): the list's "Your turn" section, the
+ * why. Pure, from the snapshot alone (no extra GitHub read; review requests carry their time,
+ * `PullRequest.reviewRequestedAt`): the list's "Your turn" section, the
  * card's turn chip, the `turn` badge and the `your_turn` notification all read it.
  */
 import type { MessageKey } from '../i18n';
@@ -111,16 +112,30 @@ function authorTurn(pr: PullRequest, viewer: string): Turn {
   return mergeTurn(pr, others);
 }
 
+/**
+ * Since when a review asked of `reviewers` (a login, or team keys) waits: the earliest of their
+ * latest requests. Unknown for a snapshot without the events or a request beyond those read: the
+ * later of opening and the last push then stands in, flagged `estimated`.
+ */
+function askedSince(
+  pr: PullRequest,
+  reviewers: readonly string[],
+): Pick<Turn, 'since' | 'estimated'> {
+  const asked = reviewers.map((key) => pr.reviewRequestedAt?.[key.toLowerCase()]);
+  const known = asked.filter((at): at is string => at !== undefined).sort();
+  if (known.length === asked.length && known[0]) return { since: known[0] };
+  return { since: later(pr.createdAt, pr.lastCommitAt), estimated: true };
+}
+
 /** Someone else's PR: a review asked of the viewer, a re-review after a push, or the author's. */
 function reviewerTurn(pr: PullRequest, viewer: string, teams: readonly string[]): Turn {
   const pushed = pr.lastCommitAt;
   if (pr.requestedReviewers.some((login) => sameLogin(login, viewer)))
-    return { owner: 'you', reason: 'review_requested', since: later(pr.createdAt, pushed) };
+    return { owner: 'you', reason: 'review_requested', ...askedSince(pr, [viewer]) };
   const mine = pr.reviews.find((r) => sameLogin(r.author, viewer));
   if (mine?.state === 'changes_requested' && pushed > mine.submittedAt)
     return { owner: 'you', reason: 're_review', since: pushed };
-  if (teams.length > 0)
-    return { owner: 'team', reason: 'team_review', since: later(pr.createdAt, pushed) };
+  if (teams.length > 0) return { owner: 'team', reason: 'team_review', ...askedSince(pr, teams) };
   return { owner: 'them', reason: 'waiting_on_author', since: pr.updatedAt };
 }
 

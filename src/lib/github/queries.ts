@@ -20,6 +20,13 @@ import { RATE_LIMIT_FIELDS } from './rateLimit';
  */
 export const COMMENTS_READ = 20;
 
+/**
+ * Review request events read per PR, for when the viewer's (or their team's) review was asked
+ * (`PullRequest.reviewRequestedAt`); free like `COMMENTS_READ`. ponytail: a request followed by
+ * this many requests of others reads as unknown, and the turn falls back on the last push.
+ */
+const REQUEST_EVENTS_READ = 20;
+
 /** Entries read per stack: a longer stack's open bottom is not known (`PullRequest.stack.bottom`). */
 const STACK_ENTRIES = 20;
 
@@ -82,6 +89,9 @@ query ProwlSearch($query: String!, $first: Int!, $after: String) {
             }
           }
         }
+        reviewRequestEvents: timelineItems(itemTypes: [REVIEW_REQUESTED_EVENT], last: ${REQUEST_EVENTS_READ}) {
+          nodes { ... on ReviewRequestedEvent { createdAt requestedReviewer { ... on User { login } } } }
+        }
         reviewThreads(first: 100) { totalCount pageInfo { hasNextPage } nodes { isResolved } }
         ${STACK_ENTRY}
         comments(last: ${COMMENTS_READ}) { nodes { createdAt author { __typename login } } }
@@ -104,8 +114,11 @@ query ProwlSearch($query: String!, $first: Int!, $after: String) {
   ${RATE_LIMIT_FIELDS}
 }`;
 
-/** Team fields are isolated: repo-only tokens must still load all other sections. */
-export const TEAM_SEARCH_QUERY = SEARCH_QUERY.replace(
+/**
+ * Team fields are isolated: repo-only tokens must still load all other sections. Both the review
+ * requests and their events name teams here.
+ */
+export const TEAM_SEARCH_QUERY = SEARCH_QUERY.replaceAll(
   '... on User { login }',
   '... on User { login } ... on Team { slug organization { login } }',
 );
@@ -171,6 +184,11 @@ export interface StateCount {
   count: number;
 }
 
+/** A `RequestedReviewer` as selected: `{}` for a team outside `TEAM_SEARCH_QUERY`. */
+export type RequestedReviewerNode =
+  | (Partial<Login> & { slug?: string; organization?: Login | null })
+  | null;
+
 export interface PullRequestNode {
   id: string;
   number: number;
@@ -212,8 +230,13 @@ export interface PullRequestNode {
   }> | null;
   /** `{}` for a team (not selected, see `SEARCH_QUERY`). */
   reviewRequests: Nodes<{
-    requestedReviewer: (Partial<Login> & { slug?: string; organization?: Login | null }) | null;
+    requestedReviewer: RequestedReviewerNode;
   }> | null;
+  /** `ReviewRequestedEvent`s, oldest first; a team names itself only in `TEAM_SEARCH_QUERY`. Absent in older fixtures. */
+  reviewRequestEvents?: Nodes<{
+    createdAt: string;
+    requestedReviewer: RequestedReviewerNode;
+  }>;
   reviewThreads: Nodes<{ isResolved: boolean }>;
   /** Null outside a GitHub stack; absent in older fixtures. */
   stackEntry?: {

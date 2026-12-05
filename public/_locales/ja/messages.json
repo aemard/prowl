@@ -3365,5 +3365,16 @@
   },
   "bannerRequestRefused": {
     "message": "GitHub が Prowl のリクエストに応答できませんでした。今すぐ再試行するか、次の試行をお待ちください。"
+  },
+  "yourTurnSinceUnknown": {
+    "message": "あなたの番: $P1$（依頼日時は不明、最後のプッシュ $P2$）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }

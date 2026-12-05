@@ -77,6 +77,11 @@ export interface Turn {
   reason: TurnReason;
   /** Since when, as best the snapshot knows (ISO). */
   since: string;
+  /**
+   * `since` stands in for a time the snapshot lacks: when a review was asked, read as the later
+   * of opening and the last push.
+   */
+  estimated?: true;
 }
 
 export type Theme = 'system' | 'light' | 'dark';

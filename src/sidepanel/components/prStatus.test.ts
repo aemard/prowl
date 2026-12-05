@@ -132,6 +132,12 @@ describe('pullRequestStatuses', () => {
       now,
     );
     expect(review.map(({ tone, label }) => [tone, label])).toEqual([['accent', 'Review']]);
+    expect(review[0]?.detail).toMatch(/^Your turn: Review, since 1 h ago\./);
+    // The request's own time unknown: the tooltip says what the time is instead.
+    const estimated = { owner: 'you', reason: 'review_requested', since, estimated: true } as const;
+    expect(pullRequestStatuses(asked, estimated, now)[0]?.detail).toMatch(
+      /^Your turn: Review; asked at an unknown time, last push 1 h ago\./,
+    );
     // Asked again after asking for changes: an action, not a red problem.
     const again = pullRequestStatuses(
       { ...asked, reviewDecision: 'changes_requested' },

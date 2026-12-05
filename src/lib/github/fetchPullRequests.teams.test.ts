@@ -29,7 +29,8 @@ const opts = (extra = {}) => settings({ sections: [teamSection], ...extra });
 describe('team search', () => {
   it('isolates Team fields from shared searches', () => {
     expect(SEARCH_QUERY).not.toContain('... on Team');
-    expect(TEAM_SEARCH_QUERY).toContain('... on Team { slug organization { login } }');
+    // Both the requests and their events (when each was asked) name the team.
+    expect(TEAM_SEARCH_QUERY.split('... on Team { slug organization { login } }')).toHaveLength(3);
   });
 
   it('uses one query for more than ten teams, with repository filters', async () => {

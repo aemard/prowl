@@ -3949,5 +3949,17 @@
   "bannerRequestRefused": {
     "message": "GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try.",
     "description": "Extension text: GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try."
+  },
+  "yourTurnSinceUnknown": {
+    "message": "Your turn: $P1$; asked at an unknown time, last push $P2$",
+    "description": "Extension text: Your turn: $P1$; asked at an unknown time, last push $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }
