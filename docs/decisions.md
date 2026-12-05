@@ -285,6 +285,7 @@ are not repeated here.
 - 2026-11-29 — The Prompt API input is fenced by a per-session random marker (`<DATA-hex>` … `</DATA-hex>`) named in the system prompt, not a `---` the pull request text could repeat. Containment is unchanged: the answer is plain text and feeds nothing.
 - 2026-11-29 — The Summarizer input stays unfenced: the API takes it as its own argument apart from `sharedContext`, so there is no prompt after it to escape into, and a summarization-tuned model would treat tags as text to summarize. Same containment: plain text that feeds nothing.
 - 2026-11-29 — A snooze's end is one `Intl.DateTimeFormat` with weekday and time, not a weekday and a time joined by a space: locales order and punctuate them their own way (`09:00 (木)`, `Do., 09:00`).
+- 2026-11-30 — A packaged catalog that could not be read is read again at the next `setLanguage`: the worker kept returning the settled failed attempt, so it spoke Chrome's language until it restarted.
 
 ## Review conversations
 

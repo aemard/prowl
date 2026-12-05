@@ -35,11 +35,13 @@ export function setLanguage(next: Language): Promise<void> {
       const response = await fetch(
         chrome.runtime.getURL(`_locales/${next.replace('-', '_')}/messages.json`),
       );
-      if (!response.ok) return;
-      const messages: unknown = await response.json();
-      if (current === revision && isRecord(messages)) catalog = messages as Catalog;
+      const messages: unknown = response.ok ? await response.json() : undefined;
+      if (current !== revision || !isRecord(messages)) throw new Error('unread');
+      catalog = messages as Catalog;
     } catch {
-      // The bundled English, or Chrome's catalog, stays usable if a packaged one cannot be read.
+      // The bundled English, or Chrome's catalog, stays usable if a packaged one cannot be read;
+      // the next `setLanguage` reads it again rather than return this settled attempt.
+      if (current === revision) pending = undefined;
     }
   })();
   return pending;

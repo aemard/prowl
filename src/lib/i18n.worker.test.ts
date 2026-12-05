@@ -46,4 +46,20 @@ describe('messages in the service worker', () => {
     expect(messageLocale()).toBe('ja');
     expect(t('settings')).toBe('Einstellungen');
   });
+
+  it.each([
+    ['answered with an error', () => Promise.resolve(new Response('', { status: 500 }))],
+    ['unreachable', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('reads a catalog again after a read that was %s', async (_, failure) => {
+    fakeChrome().__state.locale = 'de';
+    vi.mocked(fetch).mockImplementationOnce(failure);
+    await setLanguage('fr');
+    expect(t('settings')).toBe('Einstellungen');
+    await setLanguage('fr');
+    expect(t('settings')).toBe('Paramètres');
+    expect(fetch).toHaveBeenCalledTimes(2);
+    // A catalog read stays read.
+    await setLanguage('fr');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });
