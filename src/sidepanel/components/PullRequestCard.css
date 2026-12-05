@@ -9,6 +9,13 @@
   list-style: none;
 }
 
+/* Keyboard focus anywhere in a card (j / k land on its small chevron) rings the whole card, so
+   the focused pull request is plain to see; the control keeps its own ring inside. */
+.pr-card:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
 /* The whole summary is a click target for expanding (the chevron button does the same for the
    keyboard); the title link and any row actions are siblings inside it, never nested. */
 .pr-card__summary {
