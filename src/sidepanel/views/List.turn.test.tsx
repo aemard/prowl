@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { buildSnapshotOf } from '../../test/panel';
+import { buildDetail, buildSnapshotOf } from '../../test/panel';
+import { detailKey, details } from '../state/prDetail';
 import { settings, snapshot } from '../state/store';
 import { ListView } from './List';
 import { cardTitles, pr, withSections } from './List.test-support';
@@ -100,5 +101,33 @@ describe('Your turn section', () => {
     // A status that reads as one: whose move it is, then what to do.
     expect(chip('Your turn: Fix CI · 1 failing')).toBeTruthy();
     expect(chip('Your turn: Review')).toBeUndefined();
+  });
+});
+
+describe('a card whose detail was read after the poll', () => {
+  it('says the merge queue holds it, not "Merge it", once its detail says so', () => {
+    withSections(['authored']);
+    const viewer = snapshot.value?.viewer.login ?? 'octocat';
+    const ready = pr(1, {
+      author: { login: viewer, avatarUrl: '', isBot: false },
+      title: 'Queued since the poll',
+      reviewDecision: 'approved',
+      mergeStateStatus: 'clean',
+    });
+    snapshot.value = buildSnapshotOf({ authored: [ready] });
+    render(<ListView />);
+    expect(chip('Your turn: Merge it')).toBeTruthy();
+
+    act(() => {
+      details.value = {
+        [ready.id]: {
+          key: detailKey(ready),
+          loading: false,
+          detail: buildDetail({ mergeQueue: { position: 2, estimatedSeconds: null } }),
+        },
+      };
+    });
+    expect(chip('Your turn: Merge it')).toBeUndefined();
+    expect(chip('In merge queue')).toBeTruthy();
   });
 });

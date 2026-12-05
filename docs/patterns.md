@@ -209,6 +209,8 @@ appending a newer one.
 - Card code that walks the DOM (`j` / `k`, the seen observer) skips folded groups, stacks and
   section folds for free; code that works from data must check `isFolded` and `inactiveOpen`
   (`useListData().seeable` does). A list fixture updated 30 days before `NOW` folds by default.
+- A list card renders `withDetailFacts(pr)` (`state/prDetail.ts`): a detail read since the poll
+  overrides the list's merge-queue fact for its chips and turn.
 - Expanded cards: module signals in `state/prDetail.ts` (`expandedIds`, `details`, `detailOf`);
   `loadDetail` sits in `state/loadDetail.ts` so the query ships with the details chunk. A detail
   answer must match both its loading entry and the auth it started with.

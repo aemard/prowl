@@ -56,6 +56,18 @@ export function detailOf(pr: PullRequest): { detail?: PullRequestDetail; failed:
   return entry.error === undefined ? { detail: entry.detail, failed: false } : { failed: true };
 }
 
+/**
+ * `pr` with what its loaded detail read later than the list: whether the merge queue holds it.
+ * The list's `isInMergeQueue` is as old as the last poll, so a PR queued since (on GitHub, or by
+ * auto-merge) still read "Merge it" on its card while the expanded card showed its place in the
+ * queue. The card's chips and turn take this instead.
+ */
+export function withDetailFacts(pr: PullRequest): PullRequest {
+  const queue = detailOf(pr).detail?.mergeQueue;
+  if (queue === undefined || (queue !== null) === (pr.inMergeQueue === true)) return pr;
+  return { ...pr, inMergeQueue: queue !== null };
+}
+
 export function toggleExpanded(id: string): void {
   const open = expandedIds.value;
   expandedIds.value = open.includes(id) ? open.filter((other) => other !== id) : [...open, id];

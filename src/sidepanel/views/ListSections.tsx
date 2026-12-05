@@ -22,6 +22,7 @@ import { RepoGroup } from '../components/RepoGroup';
 import { SectionCoverageNotice } from '../components/SectionCoverageNotice';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { withDetailFacts } from '../state/prDetail';
 import { pollState } from '../state/store';
 import {
   filterQuery,
@@ -50,15 +51,17 @@ function ListCard({
   inactive?: boolean;
   snoozed?: boolean;
 }) {
+  // What the card's expanded detail read since the poll wins over the list (the merge queue).
+  const known = withDetailFacts(pr);
   return (
     <PullRequestCard
-      pr={pr}
+      pr={known}
       activity={data.activity[pr.id]}
       now={data.now}
       unseen={!snoozed && !isSeen(data.local, pr.id, pr.updatedAt, activityKey(pr))}
       muted={isMuted(data.local, pr.id)}
       teams={data.snap.teamRequests?.[pr.id]}
-      turn={turnIn(data.snap, pr)}
+      turn={turnIn(data.snap, known)}
       grouped={grouped}
       inactive={inactive}
       snoozedUntil={snoozed ? data.local.snoozed[pr.id] : undefined}

@@ -165,6 +165,10 @@ test.describe('card tools', () => {
     );
     await expect(queued.getByRole('button', { name: 'Remove from merge queue' })).toBeVisible();
     await expect(queued.getByRole('button', { name: /^Merge acme/ })).toHaveCount(0);
+    // The card's own chip follows the detail read since the poll: queued, nothing to merge.
+    const chips = queued.locator('.pr-card__chips');
+    await expect(chips).toContainText('In merge queue');
+    await expect(chips).not.toContainText('Merge it');
     await expectNoA11yViolations(panel);
     await saveScreenshot(panel, 'merge-queue');
   });
