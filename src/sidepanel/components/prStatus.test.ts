@@ -132,6 +132,13 @@ describe('pullRequestStatuses', () => {
       now,
     );
     expect(review.map(({ tone, label }) => [tone, label])).toEqual([['accent', 'Review']]);
+    // Asked again after asking for changes: an action, not a red problem.
+    const again = pullRequestStatuses(
+      { ...asked, reviewDecision: 'changes_requested' },
+      { owner: 'you', reason: 'review_requested', since },
+      now,
+    );
+    expect(again.map(({ tone, label }) => [tone, label])).toEqual([['accent', 'Review']]);
 
     const feedback = pullRequestStatuses(failing, { owner: 'you', reason: 'feedback', since }, now);
     expect(feedback.map(({ id, label }) => [id, label])).toEqual([
