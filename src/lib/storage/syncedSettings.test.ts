@@ -4,7 +4,7 @@ import { defaultSettings, SETTINGS_VERSION } from './settings';
 import { presets } from './settings.test-support';
 import { mergeSyncedSettings } from './syncedSettings';
 
-/** This device: every field version 3 added moved away from its default. */
+/** This device: every field versions 3 and 4 added moved away from its default. */
 const local = (): Settings => {
   const settings = defaultSettings();
   const all = presets({ your_turn: false });
@@ -18,16 +18,24 @@ const local = (): Settings => {
     },
     localAi: true,
     singleKeyShortcuts: false,
+    foldInactiveAfterDays: 60,
   };
+};
+
+/** A version 3 copy: what a version 3 device keeps of `settings`, with a change of its own. */
+const v3Copy = (settings: Settings) => {
+  const { foldInactiveAfterDays: _fold, ...rest } = settings;
+  return { ...rest, version: 3, theme: 'dark' };
 };
 
 /** A version 2 copy: what a version 2 device keeps of `settings`, with changes of its own. */
 const v2Copy = (settings: Settings) => {
-  const { localAi: _ai, singleKeyShortcuts: _keys, ...rest } = settings;
+  const { localAi: _ai, singleKeyShortcuts: _keys, ...rest } = v3Copy(settings);
   const { review_requested: _review, your_turn: _turn, ...events } = settings.notifications.events;
   return {
     ...rest,
     version: 2,
+    theme: settings.theme,
     sort: 'repo',
     badge: settings.badge === 'turn' ? 'attention' : settings.badge,
     sections: settings.sections.filter((section) => section.kind !== 'your_turn'),
@@ -54,6 +62,12 @@ describe('mergeSyncedSettings', () => {
         events: { ...mine.notifications.events, ci_failed: false },
       },
     });
+  });
+
+  it('keeps the inactive fold when a version 3 device wrote the copy', () => {
+    const mine = local();
+    expect(mergeSyncedSettings(v3Copy(mine), mine)).toEqual({ ...mine, theme: 'dark' });
+    expect(mergeSyncedSettings(v3Copy(defaultSettings()), mine).foldInactiveAfterDays).toBe(60);
   });
 
   it('takes a badge a version 2 device chose, unless it is the fallback it reads turn as', () => {

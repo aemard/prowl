@@ -6,6 +6,7 @@
  */
 import {
   type BadgeMode,
+  type InactiveFoldDays,
   type Language,
   type NotificationSettings,
   type PrEventType,
@@ -33,7 +34,7 @@ export {
 } from './settingsSections';
 export { normalizeRepoPattern, normalizeTime, TEAM_KEY } from './settingsValues';
 
-export const SETTINGS_VERSION: Settings['version'] = 3;
+export const SETTINGS_VERSION: Settings['version'] = 4;
 export const MIN_POLL_INTERVAL_MINUTES = 2;
 export const MAX_POLL_INTERVAL_MINUTES = 60;
 export const MIN_PER_SECTION = 1;
@@ -72,6 +73,9 @@ const LANGUAGES: Record<Language, true> = {
 };
 const SORT_ORDERS: Record<SortOrder, true> = { updated: true, created: true, repo: true };
 
+/** The choices of "Fold pull requests with no activity for", in days; 0 is off. */
+export const INACTIVE_FOLD_DAYS: readonly InactiveFoldDays[] = [0, 14, 30, 60, 90];
+
 function keysOf<K extends string>(record: Record<K, unknown>): K[] {
   return Object.keys(record) as K[];
 }
@@ -104,6 +108,7 @@ export const DEFAULT_SETTINGS: Settings = deepFreeze({
   theme: 'system',
   language: 'system',
   sort: 'updated',
+  foldInactiveAfterDays: 30,
   groupByRepo: true,
   localAi: false,
   singleKeyShortcuts: true,
@@ -130,6 +135,9 @@ export const SETTINGS_MIGRATIONS: Readonly<Record<number, SettingsMigration>> = 
   // shortcuts: their defaults fill them in. Older copies synced by another device keep this
   // device's values for them (`syncedSettings.ts`).
   2: (raw) => raw,
+  // 4 added the inactive fold: its default fills it in. Older copies synced by another device keep
+  // this device's value (`syncedSettings.ts`).
+  3: (raw) => raw,
 });
 
 /** The version `raw` was written by: unversioned data counts as version 1. */
@@ -208,6 +216,9 @@ export function normalizeSettings(value: unknown): Settings {
     theme: oneOf(raw.theme, THEMES, DEFAULT_SETTINGS.theme),
     language: oneOf(raw.language, LANGUAGES, DEFAULT_SETTINGS.language),
     sort: oneOf(raw.sort, SORT_ORDERS, DEFAULT_SETTINGS.sort),
+    foldInactiveAfterDays:
+      INACTIVE_FOLD_DAYS.find((days) => days === raw.foldInactiveAfterDays) ??
+      DEFAULT_SETTINGS.foldInactiveAfterDays,
     groupByRepo: bool(raw.groupByRepo, DEFAULT_SETTINGS.groupByRepo),
     localAi: bool(raw.localAi, DEFAULT_SETTINGS.localAi),
     singleKeyShortcuts: bool(raw.singleKeyShortcuts, DEFAULT_SETTINGS.singleKeyShortcuts),

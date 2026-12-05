@@ -13,7 +13,7 @@ import { presets } from './settings.test-support';
 describe('DEFAULT_SETTINGS', () => {
   it('matches the product defaults', () => {
     expect(DEFAULT_SETTINGS).toEqual({
-      version: 3,
+      version: 4,
       sections: presets(),
       repoInclude: [],
       repoExclude: [],
@@ -40,6 +40,7 @@ describe('DEFAULT_SETTINGS', () => {
       theme: 'system',
       language: 'system',
       sort: 'updated',
+      foldInactiveAfterDays: 30,
       groupByRepo: true,
       localAi: false,
       singleKeyShortcuts: true,
@@ -216,6 +217,17 @@ describe('normalizeSettings', () => {
     expect([settings.badge, settings.theme, settings.sort]).toEqual(['turn', 'system', 'updated']);
     const valid = normalizeSettings({ badge: 'off', theme: 'light', sort: 'created' });
     expect([valid.badge, valid.theme, valid.sort]).toEqual(['off', 'light', 'created']);
+  });
+
+  it('folds inactive PRs after 30 days unless one of the offered spans is stored', () => {
+    expect(normalizeSettings({}).foldInactiveAfterDays).toBe(30);
+    expect(normalizeSettings({ version: 3, theme: 'dark' }).foldInactiveAfterDays).toBe(30);
+    for (const junk of [20, '60', -1, null, 30.5])
+      expect(normalizeSettings({ foldInactiveAfterDays: junk }).foldInactiveAfterDays).toBe(30);
+    for (const days of [0, 14, 60, 90] as const)
+      expect(normalizeSettings({ foldInactiveAfterDays: days }).foldInactiveAfterDays).toBe(days);
+    // Never the dropped stale-hiding key, which old installs have stored off.
+    expect(normalizeSettings({ hideStaleAfterDays: 0 }).foldInactiveAfterDays).toBe(30);
   });
 
   it('keeps single-key shortcuts on unless turned off with a boolean', () => {

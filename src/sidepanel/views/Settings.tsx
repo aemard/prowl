@@ -1,11 +1,13 @@
 import { t } from '../../lib/i18n';
 import type { BadgeMode, Language, SortOrder, Theme } from '../../lib/model';
 import {
+  INACTIVE_FOLD_DAYS,
   MAX_PER_SECTION,
   MAX_POLL_INTERVAL_MINUTES,
   MIN_PER_SECTION,
   MIN_POLL_INTERVAL_MINUTES,
 } from '../../lib/storage/settings';
+import { formatDuration } from '../../lib/time/relative';
 import { NumberField } from '../components/NumberField';
 import { Select, type SelectOption } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
@@ -30,6 +32,12 @@ const SORTS: SelectOption<SortOrder>[] = [
   { value: 'created', label: t('newestFirst') },
   { value: 'repo', label: t('repository2') },
 ];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const FOLD_CHOICES: SelectOption<string>[] = INACTIVE_FOLD_DAYS.map((days) => ({
+  value: String(days),
+  label: days === 0 ? t('off') : formatDuration(days * DAY_MS),
+}));
 
 const BADGES: SelectOption<BadgeMode>[] = [
   { value: 'turn', label: t('yourTurnSection') },
@@ -75,7 +83,8 @@ const LANGUAGES: SelectOption<Language>[] = [
 ];
 
 function AppearanceSettings() {
-  const { theme, sort, groupByRepo, badge, singleKeyShortcuts } = settings.value;
+  const { theme, sort, foldInactiveAfterDays, groupByRepo, badge, singleKeyShortcuts } =
+    settings.value;
   return (
     <SettingsGroup title={t('list')}>
       <Select
@@ -97,6 +106,18 @@ function AppearanceSettings() {
         value={sort}
         options={SORTS}
         onValueChange={(value) => void saveSettings({ sort: value })}
+      />
+      <Select
+        label={t('foldInactiveLabel')}
+        value={String(foldInactiveAfterDays)}
+        options={FOLD_CHOICES}
+        hint={t('foldInactiveHint')}
+        onValueChange={(value) =>
+          void saveSettings({
+            foldInactiveAfterDays:
+              INACTIVE_FOLD_DAYS.find((days) => String(days) === value) ?? foldInactiveAfterDays,
+          })
+        }
       />
       <Switch
         label={t('groupPullRequestsByRepository')}

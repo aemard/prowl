@@ -7,7 +7,7 @@
 import { countMessage, t } from '../../lib/i18n';
 import { failingChecksBlock, isReadyToMerge } from '../../lib/mergeEligibility';
 import type { CheckSummary, MergeMethod, PullRequest, Turn } from '../../lib/model';
-import { formatRelativeTime } from '../../lib/time/relative';
+import { formatDuration, formatRelativeTime } from '../../lib/time/relative';
 import { TURN_LABELS } from '../../lib/turn/whoseTurn';
 import type { Tone } from './ui/cx';
 
@@ -206,12 +206,20 @@ export function pullRequestStatuses(pr: PullRequest, turn?: Turn, now = Date.now
   );
 }
 
-/** One sentence per fact, for the card's accessible description (its name is the title). */
+/** "No activity for 40 days", for a card in its section's inactive fold. */
+export const inactiveFor = (pr: Pick<PullRequest, 'updatedAt'>, now: number) =>
+  t('noActivityFor', formatDuration(now - Date.parse(pr.updatedAt), 'short'));
+
+/**
+ * One sentence per fact, for the card's accessible description (its name is the title). A card
+ * in the inactive fold says for how long instead of when it was opened, as it shows.
+ */
 export function describePullRequest(
   pr: PullRequest,
   statuses: Status[],
   unseen: boolean,
   now: number,
+  inactive = false,
 ): string {
   const by = pr.author ? t('authorBy', pr.author.login) : '';
   const facts = [
@@ -221,7 +229,7 @@ export function describePullRequest(
     pr.commentCount > 0 && countMessage(pr.commentCount, 'commentCountOne', 'commentCountOther'),
     pr.labels.length > 0 && t('labels', pr.labels.map((label) => label.name).join(', ')),
     t('updated2', formatRelativeTime(pr.updatedAt, now)),
-    t('opened', formatRelativeTime(pr.createdAt, now)),
+    inactive ? inactiveFor(pr, now) : t('opened', formatRelativeTime(pr.createdAt, now)),
     unseen && t('unseenChanges'),
   ].filter(Boolean);
   return `${pr.repo.nameWithOwner}#${pr.number}${by}. ${facts.join('. ')}`;

@@ -471,7 +471,7 @@
     "message": "未確認の変更"
   },
   "lastActivity": {
-    "message": "最終アクティビティ $P1$",
+    "message": "最終更新: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3246,5 +3246,49 @@
   },
   "closeOnceSent": {
     "message": "閉じる（送信後に可能）"
+  },
+  "noActivityFor": {
+    "message": "最終更新から $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActivityForCount": {
+    "message": "$P1$以上更新なし（$P2$）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inactivePullRequests": {
+    "message": "$P2$以上更新のない $P1$ の PR",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noActivityInLoaded": {
+    "message": "読み込んだ PR はすべて $P1$以上更新がありません。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "foldInactiveLabel": {
+    "message": "更新のない PR を折りたたむまでの期間"
+  },
+  "foldInactiveHint": {
+    "message": "PR はセクション末尾の折りたたみに件数付きで残り、更新があると元に戻ります。あなたの対応待ちの PR は折りたたまれません。"
   }
 }

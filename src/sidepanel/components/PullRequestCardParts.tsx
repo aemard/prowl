@@ -28,7 +28,7 @@ import {
 import type { IconComponent } from './icons/Icon';
 import { PrMenu } from './PrMenu';
 import type { PullRequestCardProps } from './PullRequestCard';
-import type { pullRequestStatuses, StatusIcon } from './prStatus';
+import { inactiveFor, type pullRequestStatuses, type StatusIcon } from './prStatus';
 import { Avatar } from './ui/Avatar';
 import { Badge } from './ui/Badge';
 import { IconButton } from './ui/IconButton';
@@ -208,11 +208,15 @@ function StatusBadges({ statuses }: { statuses: Statuses }) {
   );
 }
 
-export function CardMeta({ pr, now }: Pick<PullRequestCardProps, 'pr' | 'now'>) {
+export function CardMeta({
+  pr,
+  now,
+  inactive,
+}: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
   return (
     <span class="pr-card__meta">
       <CardLabels pr={pr} />
-      <CardFooter pr={pr} now={now} />
+      <CardFooter pr={pr} now={now} inactive={inactive} />
     </span>
   );
 }
@@ -240,7 +244,18 @@ function CardLabels({ pr }: Pick<PullRequestCardProps, 'pr'>) {
   );
 }
 
-function CardFooter({ pr, now }: Pick<PullRequestCardProps, 'pr' | 'now'>) {
+/** "Opened 9 d ago", or in the inactive fold "No activity for 40 days" (`inactiveFor`). */
+function CardAge({ pr, now, inactive }: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
+  const date = inactive ? pr.updatedAt : pr.createdAt;
+  const full = new Date(date).toLocaleString(uiLocale());
+  return (
+    <time dateTime={date} title={inactive ? t('lastActivity', full) : t('opened', full)}>
+      {inactive ? inactiveFor(pr, now) : t('opened', formatRelativeTime(pr.createdAt, now))}
+    </time>
+  );
+}
+
+function CardFooter({ pr, now, inactive }: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
   // Who opened it, in words: the avatar alone is a 16 px picture with a tooltip. Not for your own.
   const author = pr.author?.login;
   const by = author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
@@ -271,13 +286,8 @@ function CardFooter({ pr, now }: Pick<PullRequestCardProps, 'pr' | 'now'>) {
         </span>
       )}
       <span class="pr-card__age" title={by ? t('openedBy', by) : undefined}>
-        <time
-          dateTime={pr.createdAt}
-          title={t('opened', new Date(pr.createdAt).toLocaleString(uiLocale()))}
-        >
-          {t('opened', formatRelativeTime(pr.createdAt, now))}
-        </time>
-        {by && t('by2', by)}
+        <CardAge pr={pr} now={now} inactive={inactive} />
+        {by && !inactive && t('by2', by)}
       </span>
     </span>
   );

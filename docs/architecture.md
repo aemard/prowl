@@ -127,7 +127,7 @@ writes them); everything else is normalized on read.
 
 | Key | Type | Written by | Notes |
 |---|---|---|---|
-| `settings` | `Settings` | panel (`saveSettings`), sync | Version 3, migrated on read (`SETTINGS_MIGRATIONS`) |
+| `settings` | `Settings` | panel (`saveSettings`), sync | Version 4, migrated on read (`SETTINGS_MIGRATIONS`) |
 | `auth` | `AuthState` | panel (sign-in / sign-out) | The only place the token lives |
 | `snapshot` | `Snapshot` | worker | See [Snapshot](#snapshot) |
 | `snapshotStamp` | `SnapshotStamp` | `storage.ts`, with every `snapshot` write and removal | Its login and `fetchedAt` (58 bytes against about 480 KB for 400 PRs): focus and the fast lane judge freshness from it |
@@ -658,6 +658,13 @@ device's settings are shared. Concurrent writes from two devices end on Chrome's
   waiting" needs `viewerCanMergeAsAdmin` and a mergeable branch (no bypass merges conflicts), and
   is never offered on a merge-queue branch.
 - Unseen: cards 60% visible for 1.5 s send `markSeen`; the worker drops versions superseded since.
+- Each section ends with up to two folds (`splitSection`, `views/ListModel.ts`, pure): inactive
+  PRs, with no activity on GitHub (`updatedAt`) for `foldInactiveAfterDays` (30 by default, 0 off)
+  and not the viewer's turn (`yourTurnIds`), then snoozed ones; snoozed wins, and a stack folds
+  only when all its listed open members do. Tab counts cover the main list. The inactive fold is
+  open when the user opened it under the current filter text (`inactiveFolds`, panel session),
+  else when nothing else shows or a filter matches inside it; its cards count as on screen only
+  while it is open. Your turn, the badge and notifications never read it.
 - `StatusBanner` (`describeStatus`, `StatusBannerModel.ts`, pure) shows at most one banner from
   `pollState`, the snapshot age and token expiry, and never hides the list.
 - Settings save at once through `saveSettings(patch | updater, { refresh })`; `refresh` sends one

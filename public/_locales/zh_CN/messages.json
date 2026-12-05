@@ -471,7 +471,7 @@
     "message": "未查看的更改"
   },
   "lastActivity": {
-    "message": "最近活动 $P1$",
+    "message": "最后活动：$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3246,5 +3246,49 @@
   },
   "closeOnceSent": {
     "message": "关闭（发送完成后可用）"
+  },
+  "noActivityFor": {
+    "message": "$P1$无活动",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActivityForCount": {
+    "message": "$P1$无活动（$P2$）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inactivePullRequests": {
+    "message": "$P1$ 中$P2$无活动的 PR",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noActivityInLoaded": {
+    "message": "已加载的 PR 均已$P1$无活动。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "foldInactiveLabel": {
+    "message": "PR 无活动多久后折叠"
+  },
+  "foldInactiveHint": {
+    "message": "它们仍在各自的分区中计数，折叠在末尾；有任何活动就会回到列表。等你处理的 PR 永远不会折叠。"
   }
 }

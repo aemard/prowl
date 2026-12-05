@@ -1,6 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import { type Settings, STORAGE_KEYS } from '../lib/model';
-import { loadSettings, normalizeSettings, updateSettings } from '../lib/storage/settings';
+import {
+  loadSettings,
+  normalizeSettings,
+  SETTINGS_VERSION,
+  updateSettings,
+} from '../lib/storage/settings';
 import { setItem } from '../lib/storage/storage';
 import { SYNCED_KEY, watchSettingsSync } from './sync';
 
@@ -19,10 +24,16 @@ const LEGACY_EVENTS = [
 /**
  * Prowl 1.5.0's `normalizeSettings` (`git show main:src/lib/storage/settings.ts`), for the fields
  * where it differs: version 2, no turn badge (its default is "attention"), no your-turn section,
- * its own event list, no local AI or single-key shortcuts, the hiding settings kept off.
+ * its own event list, no local AI, single-key shortcuts or inactive fold, the hiding settings
+ * kept off.
  */
 function normalizeAs150(value: unknown) {
-  const { localAi: _ai, singleKeyShortcuts: _keys, ...shared } = normalizeSettings(value);
+  const {
+    localAi: _ai,
+    singleKeyShortcuts: _keys,
+    foldInactiveAfterDays: _fold,
+    ...shared
+  } = normalizeSettings(value);
   const { events } = shared.notifications;
   return {
     ...shared,
@@ -47,6 +58,7 @@ it('keeps the settings a 1.5.0 device cannot carry through its round trip', asyn
     badge: 'turn',
     localAi: true,
     singleKeyShortcuts: false,
+    foldInactiveAfterDays: 90,
     sections: settings.sections.map((section) =>
       section.kind === 'your_turn' ? { ...section, enabled: false } : section,
     ),
@@ -70,5 +82,7 @@ it('keeps the settings a 1.5.0 device cannot carry through its round trip', asyn
   const expected: Settings = { ...mine, sort: 'repo' };
   await vi.waitFor(async () => expect(await loadSettings()).toEqual(expected));
   // This device shares the merged copy again, so the next device that knows more gets it all.
-  await vi.waitFor(async () => expect(await remote()).toMatchObject({ ...expected, version: 3 }));
+  await vi.waitFor(async () =>
+    expect(await remote()).toMatchObject({ ...expected, version: SETTINGS_VERSION }),
+  );
 });

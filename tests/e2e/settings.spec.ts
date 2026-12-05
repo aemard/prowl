@@ -2,9 +2,14 @@ import type { Worker } from '@playwright/test';
 import type { Settings } from '../../src/lib/model';
 import { headCommit, prNode, searchResponse } from '../fixtures/github';
 import { expect, test } from './fixtures';
-import { nodesFor } from './helpers/listData';
+import { ago, nodesFor } from './helpers/listData';
 
-const BUG = prNode({ number: 7, title: 'Fix flaky login test', repository: 'acme/web' });
+const BUG = prNode({
+  number: 7,
+  title: 'Fix flaky login test',
+  repository: 'acme/web',
+  updatedAt: ago(1),
+});
 
 /** The scripts the panel sent to GitHub as search queries, oldest first. */
 const searches = (github: Parameters<Parameters<typeof test>[2]>[0]['github']) =>

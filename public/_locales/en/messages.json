@@ -575,7 +575,7 @@
   },
   "lastActivity": {
     "message": "Last activity $P1$",
-    "description": "Extension text: Last activity $1",
+    "description": "Extension text: Last activity $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3814,5 +3814,55 @@
   "closeOnceSent": {
     "message": "Close (available once sent)",
     "description": "Extension text: Close (available once sent)"
+  },
+  "noActivityFor": {
+    "message": "No activity for $P1$",
+    "description": "Extension text: No activity for $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActivityForCount": {
+    "message": "No activity for $P1$ ($P2$)",
+    "description": "Extension text: No activity for $P1$ ($P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inactivePullRequests": {
+    "message": "$P1$ pull requests with no activity for $P2$",
+    "description": "Extension text: $P1$ pull requests with no activity for $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noActivityInLoaded": {
+    "message": "No activity in the loaded pull requests for $P1$.",
+    "description": "Extension text: No activity in the loaded pull requests for $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "foldInactiveLabel": {
+    "message": "Fold pull requests with no activity for",
+    "description": "Extension text: Fold pull requests with no activity for"
+  },
+  "foldInactiveHint": {
+    "message": "They stay in their section, counted, in a fold at the end; any activity brings them back. Pull requests waiting on you never fold.",
+    "description": "Extension text: They stay in their section, counted, in a fold at the end; any activity brings them back. Pull requests waiting on you never fold."
   }
 }

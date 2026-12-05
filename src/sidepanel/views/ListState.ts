@@ -19,14 +19,21 @@ export {
   filterQuery,
   foldedGroups,
   foldKey,
+  inactiveFolds,
   toggleFolded,
 } from '../state/listContext';
 
 import { activityKey } from '../../lib/activity';
 import { yourTurnIds } from '../../lib/turn/whoseTurn';
-import { activeSectionId, filterQuery, foldedGroups, foldKey } from '../state/listContext';
+import {
+  activeSectionId,
+  filterQuery,
+  foldedGroups,
+  foldKey,
+  inactiveFolds,
+} from '../state/listContext';
 
-const NOTHING: SectionParts = { shown: [], snoozed: [] };
+const NOTHING: SectionParts = { shown: [], inactive: [], snoozed: [] };
 /** A section's PRs; "Your turn" is derived from the others (`yourTurnIds`). */
 export const pullRequestsOf = (snap: Snapshot, section: Section) =>
   (section.kind === 'your_turn' ? yourTurnIds(snap) : (snap.sections[section.id] ?? [])).flatMap(
@@ -41,13 +48,17 @@ function currentSnapshot() {
 }
 
 /**
- * Per section, the PRs that pass the filter in the chosen order: cards (counted)
- * and snoozed ones set aside behind one fold at the end.
+ * Per section, the PRs that pass the filter in the chosen order: cards (counted), then the
+ * inactive and the snoozed ones, each set aside behind a fold at the end (`splitSection`).
  */
 function sectionParts(enabled: Section[], snap: Snapshot | undefined, query: string) {
   const current = settings.value;
   const local = prLocal.value;
   const clock = Date.now();
+  const rule = {
+    afterDays: current.foldInactiveAfterDays,
+    yourTurn: new Set(snap ? yourTurnIds(snap) : []),
+  };
   return new Map(
     enabled.map((section) => [
       section.id,
@@ -59,6 +70,7 @@ function sectionParts(enabled: Section[], snap: Snapshot | undefined, query: str
             ),
             local,
             clock,
+            rule,
           )
         : NOTHING,
     ]),
@@ -83,15 +95,18 @@ export function useListData() {
   const enabled = current.sections.filter((section) => section.enabled);
   const selected = enabled.find((section) => section.id === activeSectionId.value) ?? enabled[0];
   const parts = sectionParts(enabled, snap, query);
-  const { shown, snoozed } = (selected && parts.get(selected.id)) || NOTHING;
+  const { shown, inactive, snoozed } = (selected && parts.get(selected.id)) || NOTHING;
+  const inactiveOpen = inactiveFoldOpen(selected?.id ?? '', shown, inactive, query);
   // Grouped, only the cards of open groups are rendered: a folded group is not on screen, so its
-  // cards are not marked seen. Snoozed PRs stay flat, with their repository on the card.
+  // cards are not marked seen. Inactive and snoozed PRs stay flat, with their repository on the
+  // card; inactive ones count as on screen only while their fold is open, snoozed ones never.
   const grouped = current.groupByRepo;
   const groups = grouped ? groupByRepo(shown) : [];
   const isFolded = (repo: string) => foldedGroups.value.includes(foldKey(selected?.id ?? '', repo));
-  const rendered = grouped
-    ? groups.filter(({ repo }) => !isFolded(repo)).flatMap((g) => g.prs)
-    : shown;
+  const rendered = [
+    ...(grouped ? groups.filter(({ repo }) => !isFolded(repo)).flatMap((g) => g.prs) : shown),
+    ...(inactiveOpen ? inactive : []),
+  ];
   return {
     now,
     activity: activityBySection[selected?.id ?? ''] ?? {},
@@ -102,12 +117,35 @@ export function useListData() {
     selected,
     parts,
     shown,
+    inactive,
+    inactiveOpen,
+    inactiveAfterDays: current.foldInactiveAfterDays,
     snoozed,
     grouped,
     groups,
     isFolded,
     seeable: rendered,
   };
+}
+
+/**
+ * Whether a section's "No activity" fold is open: as the user left it under the current filter
+ * text, else open when the section has nothing else to show or a filter matches inside it.
+ */
+function inactiveFoldOpen(
+  sectionId: string,
+  shown: readonly unknown[],
+  inactive: readonly unknown[],
+  query: string,
+) {
+  const choice = inactiveFolds.value[sectionId];
+  if (choice && choice.query === query) return choice.open;
+  return inactive.length > 0 && (shown.length === 0 || query.trim() !== '');
+}
+
+/** Opens or closes a section's "No activity" fold for this panel session. */
+export function setInactiveFoldOpen(sectionId: string, open: boolean) {
+  inactiveFolds.value = { ...inactiveFolds.value, [sectionId]: { open, query: filterQuery.value } };
 }
 
 type ListData = ReturnType<typeof useListData>;

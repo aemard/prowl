@@ -471,7 +471,7 @@
     "message": "Cambios sin ver"
   },
   "lastActivity": {
-    "message": "Última actividad $P1$",
+    "message": "Última actividad: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3246,5 +3246,49 @@
   },
   "closeOnceSent": {
     "message": "Cerrar (disponible cuando se haya enviado)"
+  },
+  "noActivityFor": {
+    "message": "Sin actividad desde hace $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActivityForCount": {
+    "message": "Sin actividad desde hace $P1$ ($P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inactivePullRequests": {
+    "message": "PR sin actividad desde hace $P2$: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noActivityInLoaded": {
+    "message": "Sin actividad en las PR cargadas desde hace $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "foldInactiveLabel": {
+    "message": "Plegar las PR sin actividad desde hace"
+  },
+  "foldInactiveHint": {
+    "message": "Siguen en su sección, contadas, plegadas al final; cualquier actividad las devuelve. Las PR que esperan tu acción nunca se pliegan."
   }
 }

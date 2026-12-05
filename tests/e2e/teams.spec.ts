@@ -11,6 +11,7 @@ import {
   userTeamsPage,
 } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
+import { ago } from './helpers/listData';
 import { MOCK_ORIGIN, type MockGitHub } from './mock-github/server';
 
 const node = (number: number, title: string, overrides: Parameters<typeof prNode>[0] = {}) =>
@@ -23,12 +24,12 @@ const failing = node(1, 'Fix the flaky login test', {
     totalCount: 1,
     pageInfo: { hasNextPage: false },
   },
-  updatedAt: '2026-10-07T09:00:00Z',
+  updatedAt: ago(1),
   commits: headCommit({ SUCCESS: 1, FAILURE: 1 }),
 });
 /** Asked of both teams. */
 const shared = node(2, 'Share the button styles', {
-  updatedAt: '2026-10-07T08:00:00Z',
+  updatedAt: ago(2),
   reviewRequests: {
     nodes: [requestedTeam('acme/core'), requestedTeam('acme/web')],
     totalCount: 2,
@@ -43,11 +44,11 @@ const draft = node(3, 'New page header', {
     pageInfo: { hasNextPage: false },
   },
   isDraft: true,
-  updatedAt: '2026-10-07T07:00:00Z',
+  updatedAt: ago(3),
   commits: headCommit({ FAILURE: 1 }),
 });
 /** Asked of the viewer directly. */
-const direct = node(4, 'Bump the API client', { updatedAt: '2026-10-07T06:00:00Z' });
+const direct = node(4, 'Bump the API client', { updatedAt: ago(4) });
 
 const TEAMS = [teamJson('acme/web', 'Web'), teamJson('acme/core', 'Core')];
 

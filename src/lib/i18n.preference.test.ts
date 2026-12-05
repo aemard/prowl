@@ -9,7 +9,7 @@ import type { Language } from './model';
 import { loadLanguage } from './storage/language';
 import { emptyPrLocal } from './storage/prLocal';
 import { defaultSettings } from './storage/settings';
-import { formatRelativeTime } from './time/relative';
+import { formatDuration, formatRelativeTime } from './time/relative';
 
 const catalog = (code: string) =>
   readFileSync(resolve(import.meta.dirname, `../../public/_locales/${code}/messages.json`), 'utf8');
@@ -45,6 +45,10 @@ describe('manual language preference', () => {
     await setLanguage('de');
     expect(formatNumber(5000)).toBe('5.000');
     expect(formatRelativeTime(0, 180_000)).toBe('vor 3 Min.');
+    expect(formatDuration(86_400_000)).toBe('1 Tag');
+    expect(formatDuration(3 * 86_400_000)).toBe('3 Tage');
+    await setLanguage('fr');
+    expect(formatDuration(40 * 86_400_000, 'short')).toMatch(/^40\sj$/);
     await setLanguage('ja');
     expect(countMessage(1, 'pullCountOne', 'pullCountOther')).toBe('1 件の PR');
     expect(countMessage(2, 'pullCountOne', 'pullCountOther')).toBe('2 件の PR');

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import type { PullRequest, Settings } from '../../lib/model';
 import { defaultSettings } from '../../lib/storage/settings';
 import { buildPullRequest } from '../../test/panel';
+import { inactiveFolds } from '../state/listContext';
 import { details, expandedIds } from '../state/prDetail';
 import { auth, pollState, prLocal, settings, snapshot } from '../state/store';
 import { activeSectionId, filterQuery, foldedGroups } from './List';
@@ -83,6 +84,7 @@ afterEach(() => {
   activeSectionId.value = undefined;
   filterQuery.value = '';
   foldedGroups.value = [];
+  inactiveFolds.value = {};
   location.hash = '';
   auth.value = undefined;
   expandedIds.value = [];

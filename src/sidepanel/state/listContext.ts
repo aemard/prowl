@@ -9,6 +9,11 @@ export const activeSectionId = signal<string | undefined>(undefined);
 export const foldedGroups = signal<string[]>([]);
 /** Search text never survives closing the panel or changing account. */
 export const filterQuery = signal('');
+/**
+ * Section id -> the user opened or closed its "No activity" fold, under that filter text. Panel
+ * session only; another filter text goes back to the automatic state (`inactiveFoldOpen`).
+ */
+export const inactiveFolds = signal<Record<string, { open: boolean; query: string }>>({});
 
 let account: string | undefined;
 let restored = false;
@@ -21,6 +26,7 @@ effect(() => {
       activeSectionId.value = undefined;
       foldedGroups.value = [];
       filterQuery.value = '';
+      inactiveFolds.value = {};
     });
   }
   // Once per account: later storage events are this panel's own writes coming back, and

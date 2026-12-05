@@ -16,7 +16,8 @@ function prNode(overrides: NodeOverrides) {
 }
 
 const HOUR = 3_600_000;
-const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
+/** `hours` before now: the list folds a PR with no activity for 30 days, so fixtures stay recent. */
+export const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
 
 /** A round avatar with the login's initial, as a data URL (the E2E has no network). */
 function avatar(login: string, fill: string): string {
@@ -223,7 +224,8 @@ export const assigned = [
     mergeStateStatus: 'CLEAN',
     labels: labels(['dependencies', '0366d6']),
   }),
-  // Both Dependabot PRs remain visible, including one with no commit for 41 days.
+  // Bots are never set aside by kind; the one with no activity for 41 days waits in the
+  // section's "No activity for 30 days" fold.
   prNode({
     repository: 'acme/web',
     number: 2493,

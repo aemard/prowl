@@ -28,6 +28,8 @@ export interface PullRequestCardProps {
   now: number;
   /** Notifications are off for this PR (local only). */
   muted?: boolean;
+  /** In its section's "No activity" fold: the card says for how long instead of when it opened. */
+  inactive?: boolean;
   /** ISO time the snooze ends, when the PR is snoozed. */
   snoozedUntil?: string | null;
   /** The card sits under its repository's header, so its own row shows only `#number`. */
@@ -83,6 +85,7 @@ export function PullRequestCard({
   unseen,
   now,
   muted,
+  inactive = false,
   snoozedUntil,
   grouped,
   teams,
@@ -132,9 +135,9 @@ export function PullRequestCard({
             teams={teams}
             teamRequest={teamRequest}
           />
-          <CardMeta pr={pr} now={now} />
+          <CardMeta pr={pr} now={now} inactive={inactive} />
           <span id={`${detailId}-facts`} hidden>
-            {describePullRequest(pr, statuses, unseen, now)}
+            {describePullRequest(pr, statuses, unseen, now, inactive)}
             {refreshingMerge && t('updatingMergeStatus2')}
             {teamRequest && `. ${teamRequest}`}
             {pr.stack &&

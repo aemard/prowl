@@ -32,7 +32,8 @@ test.describe('with a rich set of pull requests', () => {
   }) => {
     const panel = await openPanel();
     await expect(panel.getByRole('tab')).toHaveCount(4);
-    expect(await tabNames(panel)).toEqual(['Mine8', 'Review3', 'Mentions1', 'Assigned3']);
+    // Assigned counts its main list: its Dependabot PR idle for 41 days is in its "No activity" fold.
+    expect(await tabNames(panel)).toEqual(['Mine8', 'Review3', 'Mentions1', 'Assigned2']);
     await expect(panel.getByRole('tab', { name: /^Mine/ })).toHaveAttribute(
       'title',
       'Created by me',

@@ -471,7 +471,7 @@
     "message": "Ungesehene Änderungen"
   },
   "lastActivity": {
-    "message": "Letzte Aktivität $P1$",
+    "message": "Letzte Aktivität: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3246,5 +3246,49 @@
   },
   "closeOnceSent": {
     "message": "Schließen (möglich, sobald gesendet)"
+  },
+  "noActivityFor": {
+    "message": "$P1$ ohne Aktivität",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActivityForCount": {
+    "message": "$P1$ ohne Aktivität ($P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inactivePullRequests": {
+    "message": "PRs ohne Aktivität ($P2$): $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noActivityInLoaded": {
+    "message": "Alle geladenen PRs: $P1$ ohne Aktivität.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "foldInactiveLabel": {
+    "message": "PRs ohne Aktivität einklappen"
+  },
+  "foldInactiveHint": {
+    "message": "Sie bleiben gezählt in ihrem Abschnitt, eingeklappt am Ende; jede Aktivität holt sie zurück. PRs, die auf dich warten, werden nie eingeklappt."
   }
 }

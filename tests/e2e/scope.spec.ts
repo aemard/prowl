@@ -2,6 +2,7 @@ import type { Section } from '../../src/lib/model';
 import { defaultSettings } from '../../src/lib/storage/settings';
 import { nodesResponse, prNode, searchResponse, teamJson } from '../fixtures/github';
 import { expect, test } from './fixtures';
+import { ago } from './helpers/listData';
 
 test('every scope preset, a custom search and the repo filters reach GitHub’s search', async ({
   github,
@@ -16,8 +17,8 @@ test('every scope preset, a custom search and the repo filters reach GitHub’s 
     // Every section finds the same two PRs; one is in an excluded repository.
     return searchResponse(
       [
-        prNode({ number: 1, repository: 'acme/web' }),
-        prNode({ number: 2, repository: 'acme/legacy' }),
+        prNode({ number: 1, repository: 'acme/web', updatedAt: ago(1) }),
+        prNode({ number: 2, repository: 'acme/legacy', updatedAt: ago(1) }),
       ],
       variables,
     );

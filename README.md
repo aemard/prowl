@@ -60,7 +60,8 @@ Details: [sign-in guide](docs/auth.md).
   reviews (requests to your teams, found with `read:org`), mentioned, assigned, custom GitHub
   searches, and repository include/exclude filters. Each section sits in a bar at the bottom of
   the panel, with its count. Group a section's PRs by repository, and snooze a PR into a
-  "Snoozed" fold until the time you pick.
+  "Snoozed" fold until the time you pick. PRs with no activity for 30 days (14 to 90, or off)
+  wait in a counted "No activity" fold at the end of their section, never one that waits on you.
 - **Your turn**: a section, the toolbar badge (by default) and a notification say which pull
   requests wait on you and why (your review, a re-review after a push, CI to fix, feedback to
   answer, a merge to make), in your chosen sort order. On a card, the chip that states the fact becomes

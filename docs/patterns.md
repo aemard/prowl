@@ -185,7 +185,8 @@ appending a newer one.
 
 - A section's PRs come from `pullRequestsOf(snap, section)` (`views/ListState.ts`), never
   `snap.sections[id]` (Your turn is never searched). Pure filter, sort and `groupByRepo` are in
-  `views/ListModel.ts`; snoozed PRs fold through `splitSection`.
+  `views/ListModel.ts`; snoozed and inactive PRs fold through `splitSection`, whose inactive
+  rule takes `yourTurnIds` so a PR that waits on the viewer never folds.
 - A new section kind is one entry in `KINDS` (`views/sectionKinds.ts`). Bar names are short;
   E2E finds a tab with `getByRole('tab', { name: /^Review/ })`.
 - Card chips and accessible names: `pullRequestStatuses` and `describePullRequest`
@@ -199,8 +200,9 @@ appending a newer one.
   turn reasons are `RED_TURNS` in `whoseTurn.ts`: never test `checks.state === 'failure'` alone.
 - Feedback reads `lastHumanComment` (latest non-bot of the last 20 comments, `COMMENTS_READ`); so does `comment_new`;
   `lastComment` (any author) only keys unread facts (`activityKey`). Builders: `comments`, `botReport`.
-- Card code that walks the DOM (`j` / `k`, the seen observer) skips folded groups and folded
-  stacks for free; code that works from data must check `isFolded`.
+- Card code that walks the DOM (`j` / `k`, the seen observer) skips folded groups, stacks and
+  section folds for free; code that works from data must check `isFolded` and `inactiveOpen`
+  (`useListData().seeable` does). A list fixture updated 30 days before `NOW` folds by default.
 - Expanded cards: module signals in `state/prDetail.ts` (`expandedIds`, `details`, `detailOf`);
   `loadDetail` sits in `state/loadDetail.ts` so the query ships with the details chunk. A detail
   answer must match both its loading entry and the auth it started with.

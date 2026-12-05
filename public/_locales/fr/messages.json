@@ -471,7 +471,7 @@
     "message": "Modifications non vues"
   },
   "lastActivity": {
-    "message": "Dernière activité $P1$",
+    "message": "Dernière activité : $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3246,5 +3246,49 @@
   },
   "closeOnceSent": {
     "message": "Fermer (possible une fois l’envoi terminé)"
+  },
+  "noActivityFor": {
+    "message": "Aucune activité depuis $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActivityForCount": {
+    "message": "Aucune activité depuis $P1$ ($P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inactivePullRequests": {
+    "message": "PR sans activité depuis $P2$ : $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noActivityInLoaded": {
+    "message": "Aucune activité dans les PR chargées depuis $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "foldInactiveLabel": {
+    "message": "Replier les PR sans activité depuis"
+  },
+  "foldInactiveHint": {
+    "message": "Elles restent dans leur section, comptées, repliées à la fin ; toute activité les fait revenir. Les PR qui attendent votre action ne sont jamais repliées."
   }
 }

@@ -261,6 +261,7 @@ Prowl's own artwork.
 | `CommentIcon`, `CommentDiscussionIcon`, `EyeIcon`, `EyeClosedIcon`, `PersonIcon`, `PeopleIcon`, `MentionIcon`, `FileDiffIcon` | Comments, unresolved conversations, review required (and the Review section), an all-snoozed section, author (and Assigned), team reviews, mentioned, changes requested |
 | `SyncIcon`, `GearIcon`, `KebabHorizontalIcon`, `ChevronDownIcon`, `ChevronUpIcon`, `ChevronRightIcon`, `ArrowLeftIcon` | Refresh, settings, more actions, expand, navigate, back |
 | `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `CopyIcon` | Filter, custom section, notifications, muted, snooze (and the rate-limit and stale banners), open in GitHub, copy |
+| `ArchiveIcon` | The "No activity for 30 days (N)" fold, so it never looks like the snooze fold's clock |
 | `SignOutIcon`, `MarkGithubIcon`, `KeyIcon`, `PlusIcon`, `TrashIcon`, `PencilIcon`, `InboxIcon`, `CloudOfflineIcon` | Account, sign-in, token (and the rejected-token banner), add/remove/edit, empty list, offline (and the offline banner) |
 
 
@@ -296,7 +297,7 @@ Built from the components above, in `components/` (behaviour is in each file's h
 
 | Component | Look |
 |---|---|
-| `PullRequestCard` | A glass card: avatar, repo#number, last activity and chevron; the title (link to GitHub, 2 lines); status chips; label dots; counts and "Opened ... ago". An accent dot in the gutter marks unseen changes. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
+| `PullRequestCard` | A glass card: avatar, repo#number, last activity and chevron; the title (link to GitHub, 2 lines); status chips; label dots; counts and "Opened ... ago" ("No activity for 40 days" in the inactive fold). An accent dot in the gutter marks unseen changes. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
 | `PullRequestDetails` | The expanded part: "Merge status" (one icon and line per blocker), one "Actions for #N" fieldset, then Checks (failures first, passed folded) and Reviewers. |
 | `StatusBanner` | A strip under the header: tone icon, semibold title, one or two `--text-sm` lines, at most one `sm` button. `danger` for a rejected token and GitHub errors, `warning` for rate limits, offline and stale data; text stays `--color-fg` on the tint, so icon and words carry the meaning. |
 | `SectionTabs` | The floating bar at the bottom: up to five equal slots (icon, count `Badge`, short label; the selected one on an accent tint), past five a "More" `Menu`. APG tabs with one tab stop. Icons and short names per kind are in `KINDS` (`views/sectionKinds.ts`). |
@@ -321,5 +322,9 @@ becomes the action (`withTurn`): a bell, accent instead of attention, and words 
   (negative `outline-offset`).
 - **Loading:** skeletons that match the final layout for first loads; refreshes keep the data and
   spin the refresh `IconButton`.
+- **Folds at a section's end:** PRs set aside stay counted in place: a ghost `sm` toggle with its
+  own icon and count ("No activity for 30 days (2)" with `ArchiveIcon`, then "Snoozed (1)" with
+  `ClockIcon`), `aria-expanded`, and a flat labelled list under it (each card names its
+  repository). A fold never hides silently: the section's tab counts its main list only.
 - **Feedback:** a toast for action results, inline errors for validation and for a failed action
   inside a dialog, a `StatusBanner` for persistent problems.

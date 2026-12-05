@@ -42,6 +42,26 @@ describe('SettingsView', () => {
       );
     });
 
+    it('folds inactive pull requests after 30 days by default, and saves another span', async () => {
+      await open();
+      const field = group('List').getByLabelText(
+        'Fold pull requests with no activity for',
+      ) as HTMLSelectElement;
+      expect(field.value).toBe('30');
+      expect([...field.options].map(({ value, textContent }) => [value, textContent])).toEqual([
+        ['0', 'Off'],
+        ['14', '14 days'],
+        ['30', '30 days'],
+        ['60', '60 days'],
+        ['90', '90 days'],
+      ]);
+      expect(group('List').getByText(/Pull requests waiting on you never fold/)).toBeTruthy();
+      fireEvent.change(field, { target: { value: '0' } });
+      await waitFor(async () => expect((await saved()).foldInactiveAfterDays).toBe(0));
+      fireEvent.change(field, { target: { value: '90' } });
+      await waitFor(async () => expect((await saved()).foldInactiveAfterDays).toBe(90));
+    });
+
     it('has no automatic hiding controls', async () => {
       await open();
       expect(group('List').queryByLabelText(/Hide/)).toBeNull();
