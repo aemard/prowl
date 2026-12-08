@@ -14,7 +14,7 @@ export interface FieldProps {
 }
 
 export const hintId = (controlId: string) => `${controlId}-hint`;
-export const errorId = (controlId: string) => `${controlId}-error`;
+const errorId = (controlId: string) => `${controlId}-error`;
 
 /** `aria-describedby` for a control: its error first, then its hint. */
 export function describedBy(controlId: string, hint: unknown, error: unknown): string | undefined {

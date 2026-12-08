@@ -1,24 +1,16 @@
-/**
- * Background polling: the `poll` alarm, single-flight polls, backoff and rate-limit waits.
- * Nothing that matters lives in memory (the worker can stop at any time): the schedule is
- * the alarm, everything else is `pollState` and `snapshot` in storage.
- */
-import { carryCiOutcomes } from '../lib/diff/checkTransitions';
-import { carrySettledChecks, diffSnapshots } from '../lib/diff/diffSnapshots';
 import { env } from '../lib/env';
 import { createGitHubClient } from '../lib/github/client';
-import { type FetchResult, fetchPullRequests } from '../lib/github/fetchPullRequests';
+import { fetchPullRequests } from '../lib/github/fetchPullRequests';
 import { discoverTeams, teamsDue } from '../lib/github/teams';
 import { setLanguage } from '../lib/i18n';
-import type { AuthState, PollState, PrEvent, RateLimit, Snapshot, TeamsState } from '../lib/model';
+import type { PollReason, PollState, PrEvent, RateLimit, Snapshot, TeamsState } from '../lib/model';
 import {
-  baselineSeenFacts,
   forgetSeenFacts,
   normalizePrLocal,
   pruneExpired,
   updatePrLocal,
 } from '../lib/storage/prLocal';
-import { SESSION_LOCK, withSignedIn } from '../lib/storage/session';
+import { forgetNotifications, SESSION_LOCK, withSignedIn } from '../lib/storage/session';
 import { normalizeSettings } from '../lib/storage/settings';
 import {
   getItem,
@@ -28,26 +20,27 @@ import {
   setItems,
   withLock,
 } from '../lib/storage/storage';
-import { isWaiting, LOW_RATE_LIMIT, rateLimitedUntil } from '../lib/time/backoff';
-import { clearBadge, updateBadge } from './badge';
+import { lowBudgetUntil } from '../lib/time/backoff';
+import { isExplicit, isTrailing, pollVerdict } from '../lib/time/cadence';
+import { clearBadge } from './badge';
 import { clearMergePriority, mergePriority } from './mergeState';
-import { forgetNotified, notifyEvents } from './notifier';
-import { IDLE, iso, POLL_ALARM, recordPollFailure } from './pollState';
+import {
+  clearAlarms,
+  IDLE,
+  INBOX_STATE,
+  iso,
+  ownSnapshot,
+  recordPollFailure,
+  scheduleAlarms,
+} from './pollState';
+import { progressPublisher, snapshotOf } from './publication';
 
 export { refreshMergeState, setMergePriority } from './mergeState';
-export { POLL_ALARM } from './pollState';
 
 /** What a poll that ran produced: the stored snapshot and the changes since the previous one. */
-export interface PollResult {
+interface PollResult {
   snapshot: Snapshot;
   events: PrEvent[];
-}
-
-/** (Re)creates the alarm unless it already has this period; `ifScheduled`: only change one. */
-export async function scheduleAlarm(minutes: number, ifScheduled = false): Promise<void> {
-  const alarm = await chrome.alarms.get(POLL_ALARM);
-  if (alarm ? alarm.periodInMinutes === minutes : ifScheduled) return;
-  await chrome.alarms.create(POLL_ALARM, { delayInMinutes: minutes, periodInMinutes: minutes });
 }
 
 /**
@@ -59,51 +52,71 @@ export async function clearSignedOut(): Promise<void> {
     if (await getItem('auth')) return;
     await forgetSeenFacts();
     clearMergePriority();
-    const shown = await chrome.notifications.getAll();
     await Promise.all([
-      chrome.alarms.clear(POLL_ALARM),
+      clearAlarms(),
       removeItems('pollState'),
       clearBadge(),
-      forgetNotified(),
-      ...Object.keys(shown).map((id) => chrome.notifications.clear(id)),
+      forgetNotifications(),
+      chrome.storage.session.remove(INBOX_STATE),
     ]);
   });
 }
 
-let current: Promise<PollResult | null> | null = null;
+/** What `runPoll` resolves to when it asked GitHub nothing: the cadence policy or a sign-out. */
+const SKIPPED = 'skipped';
+type Run = PollResult | null | typeof SKIPPED;
+
+let current: Promise<Run> | null = null;
 let queued: Promise<PollResult | null> | null = null;
-let queuedForce = false;
+let queuedReason: PollReason | null = null;
 let queuedTeams = false;
+
+/** The reason a shared trailing poll runs for: an explicit one wins, then news from the inbox. */
+const stronger = (a: PollReason | null, b: PollReason): PollReason =>
+  a === null || isExplicit(b) || (!isExplicit(a) && b === 'inbox') ? b : a;
+
+const ran = (run: Run) => (run === SKIPPED ? null : run);
+
 /**
- * Polls GitHub unless signed out, stopped by a rejected token, or waiting (backoff, rate
- * limit). `force` (a user action) skips the backoff and retries a rejected token, never a
- * rate-limit wait; `refreshTeams` discovers the viewer's teams again even when they are not
- * due. Ordinary triggers share the current poll; `afterCurrent` (a settings change, action or
- * sign-in) and team refreshes share one trailing poll, which reads the latest configuration.
- * Resolves to null when the poll was skipped, failed (see `pollState.lastError`) or was dropped
- * by a sign-out; never rejects.
+ * Polls GitHub when signed in and `pollVerdict` admits `reason`: a rejected token, a backoff, a
+ * rate-limit wait or a list fresh enough for that reason skip it. `refreshTeams` discovers the
+ * viewer's teams again even when they are not due.
+ *
+ * One poll runs at a time. Ordinary reasons share the poll in flight, and ask once more if it
+ * skipped (a Refresh during an alarm's poll of a fresh list). Trailing reasons (`isTrailing`:
+ * inbox news, a change) and team refreshes need newer data than that poll read, so they share
+ * one poll after it, which also reads the latest settings.
+ *
+ * Resolves to null when the poll skipped, failed (see `pollState.lastError`) or was dropped by a
+ * sign-out. Never rejects.
  */
 export function poll({
-  force = false,
+  reason = 'schedule',
   refreshTeams = false,
-  afterCurrent = false,
 }: {
-  force?: boolean;
+  reason?: PollReason;
   refreshTeams?: boolean;
-  afterCurrent?: boolean;
 } = {}): Promise<PollResult | null> {
-  if (current && (afterCurrent || refreshTeams)) {
-    queuedForce ||= force;
+  if (current && (isTrailing(reason) || refreshTeams)) {
+    queuedReason = stronger(queuedReason, reason);
     queuedTeams ||= refreshTeams;
     queued ??= current.then(() => {
-      const next = { force: queuedForce, refreshTeams: queuedTeams };
-      queuedForce = queuedTeams = false;
+      const next = { reason: queuedReason ?? reason, refreshTeams: queuedTeams };
+      queuedReason = null;
+      queuedTeams = false;
       queued = null;
-      return poll({ ...next, afterCurrent: true });
+      return poll(next);
     });
     return queued;
   }
-  current ??= withLock('prowl:poll', () => runPoll(force, refreshTeams))
+  const shared = current !== null;
+  return start(reason, refreshTeams)
+    .then((run) => (run === SKIPPED && shared ? start(reason, refreshTeams) : run))
+    .then(ran);
+}
+
+function start(reason: PollReason, refreshTeams: boolean): Promise<Run> {
+  current ??= withLock('prowl:poll', () => runPoll(reason, refreshTeams))
     .catch((error: unknown) => {
       console.error('Prowl: poll failed', error);
       return null;
@@ -114,12 +127,12 @@ export function poll({
   return current;
 }
 
-async function preparePoll(force: boolean) {
-  const stored = await getItems(['auth', 'pollState', 'settings', 'teams', 'prLocal']);
+async function preparePoll(reason: PollReason) {
+  const stored = await getItems(['auth', 'pollState', 'settings', 'teams', 'prLocal', 'snapshot']);
   const { auth } = stored;
   if (!auth) {
     await withLock(SESSION_LOCK, async () => {
-      if (!(await getItem('auth'))) await chrome.alarms.clear(POLL_ALARM);
+      if (!(await getItem('auth'))) await clearAlarms();
     });
     return null;
   }
@@ -127,17 +140,22 @@ async function preparePoll(force: boolean) {
   const settings = normalizeSettings(stored.settings);
   await setLanguage(settings.language);
   const now = Date.now();
-  // A rejected token cleared the alarm: only a forced poll (re-auth, refresh) tries again.
-  if (state.lastError?.kind === 'unauthorized' && !force) return null;
+  const previous = ownSnapshot(stored.snapshot, auth);
+  const verdict = pollVerdict(
+    reason,
+    state,
+    previous?.fetchedAt ?? null,
+    settings.pollIntervalMinutes,
+    now,
+  );
+  // A rejected token cleared the alarms: only an explicit poll (re-auth, Refresh) tries again.
+  if (!verdict.run && verdict.why === 'unauthorized') return null;
   const active = await withSignedIn(auth, async () => {
-    await scheduleAlarm(settings.pollIntervalMinutes);
+    await scheduleAlarms(settings.pollIntervalMinutes);
     return true;
   });
-  if (!active) return preparePoll(force);
-  // A wait after another error is a backoff; any other one (after a rate limit, or a success
-  // that left a low budget) is for the rate limit, which even a forced poll respects.
-  const backoff = state.lastError !== null && state.lastError.kind !== 'rate_limited';
-  if (isWaiting(state.nextAllowedAt, now) && !(force && backoff)) {
+  if (!active) return preparePoll(reason);
+  if (!verdict.run) {
     // In flight here means a worker stopped mid-poll: no other poll runs beside this one.
     if (state.inFlight)
       await withSignedIn(auth, () => setItem('pollState', { ...state, inFlight: false }));
@@ -150,60 +168,17 @@ async function preparePoll(force: boolean) {
       return true;
     }))
   )
-    return preparePoll(force);
-  const stale = await getItem('snapshot');
-  // Another account's snapshot is no baseline, and its PRs are not this account's business.
-  const previous = stale?.viewer.login === auth.viewer.login ? stale : null;
+    return preparePoll(reason);
   return { stored, auth, state, settings, now, attempt, previous };
 }
 
 type PollAttempt = NonNullable<Awaited<ReturnType<typeof preparePoll>>>;
 
-function snapshotOf(auth: AuthState, previous: Snapshot | null, fetched: FetchResult): Snapshot {
-  return {
-    fetchedAt: new Date().toISOString(),
-    viewer: auth.viewer,
-    pullRequests: fetched.pullRequests,
-    sections: fetched.sections,
-    sectionCoverage: fetched.sectionCoverage,
-    sectionsPending: fetched.sectionsPending,
-    sectionErrors: fetched.sectionErrors,
-    teamRequests: fetched.teamRequests,
-    mergeStateAt: fetched.mergeStateAt,
-    mergeStateDue: fetched.mergeStateDue,
-    ciOutcomes: carryCiOutcomes(previous, fetched.pullRequests),
-    settledChecks: carrySettledChecks(previous, fetched.pullRequests),
-  };
-}
-
-function progressPublisher({ auth, previous, attempt, settings }: PollAttempt) {
-  let published = previous;
-  const events: PrEvent[] = [];
-  const publish = async (fetched: FetchResult, mergePending: string[]) => {
-    await withSignedIn(auth, async () => {
-      if (previous) await updatePrLocal((state) => baselineSeenFacts(state, previous.pullRequests));
-      const next = snapshotOf(auth, previous, fetched);
-      const changes = previous ? diffSnapshots(published, next, auth.viewer.login) : [];
-      await setItems({ snapshot: next, pollState: { ...attempt, mergePending, lastError: null } });
-      // Clone the baseline: fetchPullRequests enriches its result in place after each batch.
-      published = structuredClone(next);
-      events.push(...changes);
-      await updateBadge();
-      await notifyEvents(
-        changes,
-        settings.notifications,
-        normalizePrLocal(await getItem('prLocal')),
-      );
-    });
-  };
-  return { events, publish };
-}
-
-async function runPoll(force: boolean, refreshTeams = false): Promise<PollResult | null> {
-  const prepared = await preparePoll(force);
-  if (!prepared) return null;
-  const { stored, auth, state, settings, now, attempt, previous } = prepared;
-  const { events, publish } = progressPublisher(prepared);
+async function runPoll(reason: PollReason, refreshTeams = false): Promise<Run> {
+  const prepared = await preparePoll(reason);
+  if (!prepared) return SKIPPED;
+  const { stored, auth, state, settings, now, previous } = prepared;
+  const { events, publish, state: published } = progressPublisher(prepared);
   let rateLimit = state.rateLimit;
   let { teams } = stored;
   // Discovered at sign-in (the panel drops the stored teams), when due, or on request.
@@ -222,19 +197,19 @@ async function runPoll(force: boolean, refreshTeams = false): Promise<PollResult
       mergePriority,
     );
     rateLimit = fetched.rateLimit ?? rateLimit;
-    snapshot = snapshotOf(auth, previous, fetched);
+    snapshot = snapshotOf(auth, previous, fetched, new Date(now).toISOString());
   } catch (error) {
     const handled = await withSignedIn(auth, async () => {
-      await recordPollFailure(error, attempt, now, settings.pollIntervalMinutes);
+      await recordPollFailure(error, published(), now, settings.pollIntervalMinutes);
       return true;
     });
-    return handled ? null : restartOrStop(force);
+    return handled ? null : restartOrStop(reason);
   }
   const finished = await withSignedIn(auth, async () => {
     await finishPoll(prepared, snapshot, discover ? teams : undefined, rateLimit);
     return true;
   });
-  if (!finished) return restartOrStop(force);
+  if (!finished) return restartOrStop(reason);
   // Every progressive publication has already updated the badge and delivered its events.
   return { snapshot, events };
 }
@@ -245,10 +220,6 @@ async function finishPoll(
   teams: TeamsState | undefined,
   rateLimit: RateLimit | null,
 ): Promise<void> {
-  const until =
-    rateLimit && rateLimit.remaining < LOW_RATE_LIMIT
-      ? rateLimitedUntil(now, { resetAt: rateLimit.resetAt, retryAfterSeconds: null })
-      : null;
   await setItems({
     snapshot,
     // Stored with the snapshot so a sign-out during the poll leaves no team list behind.
@@ -256,15 +227,15 @@ async function finishPoll(
     pollState: {
       ...attempt,
       lastSuccessAt: snapshot.fetchedAt,
-      nextAllowedAt: iso(until),
+      nextAllowedAt: iso(lowBudgetUntil(now, rateLimit)),
       consecutiveFailures: 0,
       rateLimit,
       lastError: null,
       inFlight: false,
     },
   });
-  // Absence from a bounded search is not closure. Only discard choices for confirmed closed
-  // PRs; snoozes expire by date even if a PR is outside the current search scope.
+  // Absence from a bounded search is not closure: only PRs confirmed closed lose their choices.
+  // Snoozes still expire by date, in the search scope or not.
   const closed = new Set(
     Object.values(snapshot.pullRequests)
       .filter((pr) => pr.state !== 'open')
@@ -287,8 +258,8 @@ async function finishPoll(
 }
 
 /** The poll's account is gone: start over for whoever signed in, or clean up after sign-out. */
-async function restartOrStop(force: boolean): Promise<PollResult | null> {
-  if (await getItem('auth')) return runPoll(force);
+async function restartOrStop(reason: PollReason): Promise<Run> {
+  if (await getItem('auth')) return runPoll(reason);
   await clearSignedOut();
   return null;
 }

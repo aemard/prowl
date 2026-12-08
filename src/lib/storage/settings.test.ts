@@ -13,7 +13,7 @@ import { presets } from './settings.test-support';
 describe('DEFAULT_SETTINGS', () => {
   it('matches the product defaults', () => {
     expect(DEFAULT_SETTINGS).toEqual({
-      version: 2,
+      version: 4,
       sections: presets(),
       repoInclude: [],
       repoExclude: [],
@@ -21,27 +21,30 @@ describe('DEFAULT_SETTINGS', () => {
       maxPerSection: 50,
       notifications: {
         enabled: false,
+        // Only the events that ask something of the viewer.
         events: {
+          your_turn: true,
+          review_requested: true,
           ci_failed: true,
-          ci_passed: true,
-          review_new: true,
-          approved: true,
           changes_requested: true,
-          comment_new: true,
-          ready_to_merge: true,
-          merged: true,
-          closed: true,
+          ci_passed: false,
+          review_new: false,
+          approved: false,
+          comment_new: false,
+          ready_to_merge: false,
+          merged: false,
+          closed: false,
         },
         quietHours: { enabled: false, start: '22:00', end: '08:00' },
       },
-      badge: 'attention',
+      badge: 'turn',
       theme: 'system',
       language: 'system',
       sort: 'updated',
+      foldInactiveAfterDays: 30,
       groupByRepo: true,
-      hideStaleAfterDays: 0,
-      hideDrafts: false,
-      hideBots: false,
+      localAi: false,
+      singleKeyShortcuts: true,
       unfollowedTeams: [],
     } satisfies Settings);
   });
@@ -55,21 +58,22 @@ describe('DEFAULT_SETTINGS', () => {
     }).toThrow(TypeError);
 
     const copy = defaultSettings();
-    copy.notifications.events.merged = false;
+    copy.notifications.events.merged = true;
     copy.sections.push({ id: 'x', kind: 'custom', label: 'x', enabled: true, query: 'x' });
-    expect(DEFAULT_SETTINGS.notifications.events.merged).toBe(true);
+    expect(DEFAULT_SETTINGS.notifications.events.merged).toBe(false);
     expect(defaultSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
   it('lists every event type and preset kind', () => {
     expect(PR_EVENT_TYPES).toEqual(Object.keys(DEFAULT_SETTINGS.notifications.events));
-    expect(PR_EVENT_TYPES).toHaveLength(9);
+    expect(PR_EVENT_TYPES).toHaveLength(11);
     expect(BUILT_IN_SECTION_KINDS).toEqual([
       'authored',
       'review_requested',
       'team_review_requested',
       'mentioned',
       'assigned',
+      'your_turn',
     ]);
   });
 });
@@ -102,9 +106,6 @@ describe('normalizeSettings', () => {
       theme: 'dark',
       sort: 'repo',
       groupByRepo: true,
-      hideStaleAfterDays: 0,
-      hideDrafts: false,
-      hideBots: false,
       unfollowedTeams: ['acme/core', 'octo-org/web.ui'],
     };
     expect(normalizeSettings(custom)).toEqual(custom);
@@ -125,10 +126,11 @@ describe('normalizeSettings', () => {
 
   it('defaults missing keys and drops unknown ones at every level', () => {
     const settings = normalizeSettings({
+      version: SETTINGS_VERSION,
       theme: 'light',
       token: 'ghp_secret',
       notifications: {
-        events: { merged: false, deployed: true },
+        events: { merged: true, deployed: true },
         quietHours: { enabled: true, color: 'red' },
         sound: 'ping',
       },
@@ -138,7 +140,7 @@ describe('normalizeSettings', () => {
       theme: 'light',
       notifications: {
         enabled: false,
-        events: { ...DEFAULT_SETTINGS.notifications.events, merged: false },
+        events: { ...DEFAULT_SETTINGS.notifications.events, merged: true },
         quietHours: { enabled: true, start: '22:00', end: '08:00' },
       },
     });
@@ -180,13 +182,6 @@ describe('normalizeSettings', () => {
     expect(normalizeSettings({ maxPerSection: value }).maxPerSection).toBe(expected);
   });
 
-  it.each([0, -1, 7.4, 20, 365, 366, Number.POSITIVE_INFINITY, '30', null, undefined])(
-    'normalizes legacy hideStaleAfterDays %j to zero',
-    (value) => {
-      expect(normalizeSettings({ hideStaleAfterDays: value }).hideStaleAfterDays).toBe(0);
-    },
-  );
-
   it.each(['groupByRepo'] as const)('repairs %s: a boolean, else its default', (key) => {
     expect(normalizeSettings({ [key]: true })[key]).toBe(true);
     expect(normalizeSettings({ [key]: false })[key]).toBe(false);
@@ -198,36 +193,51 @@ describe('normalizeSettings', () => {
   });
 
   it('repairs notification switches and quiet hours', () => {
+    const version = SETTINGS_VERSION;
     const { notifications } = normalizeSettings({
+      version,
       notifications: {
         enabled: 'yes',
-        events: { ci_failed: 0, approved: false, closed: null },
+        events: { ci_failed: 0, approved: true, closed: null },
         quietHours: { enabled: 1, start: '7:05', end: '24:00' },
       },
     });
     expect(notifications.enabled).toBe(false);
     expect(notifications.events.ci_failed).toBe(true);
-    expect(notifications.events.approved).toBe(false);
-    expect(notifications.events.closed).toBe(true);
+    expect(notifications.events.approved).toBe(true);
+    expect(notifications.events.closed).toBe(false);
     expect(notifications.quietHours).toEqual({ enabled: false, start: '07:05', end: '08:00' });
 
-    expect(normalizeSettings({ notifications: { events: [false] } }).notifications).toEqual(
-      DEFAULT_SETTINGS.notifications,
-    );
-    expect(normalizeSettings({ notifications: 'off' }).notifications).toEqual(
+    expect(
+      normalizeSettings({ version, notifications: { events: [false] } }).notifications,
+    ).toEqual(DEFAULT_SETTINGS.notifications);
+    expect(normalizeSettings({ version, notifications: 'off' }).notifications).toEqual(
       DEFAULT_SETTINGS.notifications,
     );
   });
 
   it('falls back to the default badge, theme and sort for unknown values', () => {
     const settings = normalizeSettings({ badge: 'count', theme: 'toString', sort: 42 });
-    expect([settings.badge, settings.theme, settings.sort]).toEqual([
-      'attention',
-      'system',
-      'updated',
-    ]);
+    expect([settings.badge, settings.theme, settings.sort]).toEqual(['turn', 'system', 'updated']);
     const valid = normalizeSettings({ badge: 'off', theme: 'light', sort: 'created' });
     expect([valid.badge, valid.theme, valid.sort]).toEqual(['off', 'light', 'created']);
+  });
+
+  it('folds inactive PRs after 30 days unless one of the offered spans is stored', () => {
+    expect(normalizeSettings({}).foldInactiveAfterDays).toBe(30);
+    expect(normalizeSettings({ version: 3, theme: 'dark' }).foldInactiveAfterDays).toBe(30);
+    for (const junk of [20, '60', -1, null, 30.5])
+      expect(normalizeSettings({ foldInactiveAfterDays: junk }).foldInactiveAfterDays).toBe(30);
+    for (const days of [0, 14, 60, 90] as const)
+      expect(normalizeSettings({ foldInactiveAfterDays: days }).foldInactiveAfterDays).toBe(days);
+    // Never the dropped stale-hiding key, which old installs have stored off.
+    expect(normalizeSettings({ hideStaleAfterDays: 0 }).foldInactiveAfterDays).toBe(30);
+  });
+
+  it('keeps single-key shortcuts on unless turned off with a boolean', () => {
+    expect(normalizeSettings({}).singleKeyShortcuts).toBe(true);
+    expect(normalizeSettings({ singleKeyShortcuts: 'no' }).singleKeyShortcuts).toBe(true);
+    expect(normalizeSettings({ singleKeyShortcuts: false }).singleKeyShortcuts).toBe(false);
   });
 
   it('cleans repository filters', () => {
@@ -285,13 +295,16 @@ describe('normalizeSettings', () => {
   });
 });
 
-it('forces all legacy hiding preferences off on every read', () => {
-  expect(
-    normalizeSettings({ version: 1, hideStaleAfterDays: 20, hideDrafts: true, hideBots: true }),
-  ).toMatchObject({
-    version: SETTINGS_VERSION,
-    hideStaleAfterDays: 0,
-    hideDrafts: false,
-    hideBots: false,
+it('drops the legacy hiding preferences on read', () => {
+  const read = normalizeSettings({
+    version: 1,
+    hideStaleAfterDays: 20,
+    hideDrafts: true,
+    hideBots: true,
   });
+  expect(read.version).toBe(SETTINGS_VERSION);
+  expect(Object.keys(read)).not.toEqual(
+    expect.arrayContaining(['hideStaleAfterDays', 'hideDrafts', 'hideBots']),
+  );
+  expect(read).toEqual(DEFAULT_SETTINGS);
 });

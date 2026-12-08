@@ -52,7 +52,10 @@ describe('App', () => {
 
   it('lands signed-out users on onboarding', async () => {
     await open();
-    expect(screen.getByRole('heading', { name: 'See your pull requests here' })).toBeTruthy();
+    // Onboarding is its own chunk, loaded on first use.
+    expect(
+      await screen.findByRole('heading', { name: 'See your pull requests here' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
   });
 

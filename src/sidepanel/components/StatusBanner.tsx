@@ -42,7 +42,11 @@ export function StatusBanner() {
       <div class="status-banner__body">
         <div role={banner.kind === 'unauthorized' ? 'alert' : 'status'}>
           <p class="status-banner__title">{banner.title}</p>
-          {banner.detail && <p class="status-banner__text">{banner.detail}</p>}
+          {banner.detail && (
+            <p class="status-banner__text" title={banner.raw}>
+              {banner.detail}
+            </p>
+          )}
         </div>
         {banner.age && <p class="status-banner__text">{banner.age}</p>}
       </div>
@@ -54,7 +58,7 @@ export function StatusBanner() {
           onClick={() =>
             action.type === 'reauthenticate'
               ? navigate('onboarding')
-              : void sendToBackground({ type: 'poll', force: true })
+              : void sendToBackground({ type: 'poll', reason: 'user' })
           }
         >
           {action.label}

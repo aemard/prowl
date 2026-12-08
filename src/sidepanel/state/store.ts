@@ -4,7 +4,7 @@
  * as a new snapshot, show up without any message). The panel only reads these; the service
  * worker owns `snapshot` and `pollState`.
  */
-import { batch, computed, signal } from '@preact/signals';
+import { batch, computed, effect, signal, untracked } from '@preact/signals';
 import {
   type AuthState,
   type PanelState,
@@ -27,6 +27,26 @@ export const settings = signal<Settings>(defaultSettings());
 export const auth = signal<AuthState | undefined>(undefined);
 export const snapshot = signal<Snapshot | undefined>(undefined);
 export const pollState = signal<PollState | undefined>(undefined);
+
+// One value per sign-in, by the rule loaders check (`sameSignIn`): a rewrite of `auth` for the
+// same sign-in keeps it, signing in again changes it, even with the same token.
+const signIn = computed(() => {
+  const current = auth.value;
+  return current && `${current.createdAt}:${current.viewer.login.toLowerCase()}`;
+});
+
+/**
+ * Runs `reset` now and at every new sign-in (or sign-out): what the panel read for one sign-in
+ * (details, conversations, AI answers) must not show in the next. Loaders also check, as they
+ * publish, that `auth.value` is still the sign-in they started in (`sameSignIn`), so a read the
+ * reset dropped is asked again.
+ */
+export function onAccountChange(reset: () => void): void {
+  effect(() => {
+    void signIn.value;
+    untracked(reset);
+  });
+}
 /** The global loader covers searching only; merge batches carry their own card indicators. */
 export const listRefreshing = computed(
   () => pollState.value?.inFlight === true && pollState.value.mergePending === undefined,
@@ -40,9 +60,12 @@ export const panelState = signal<PanelState | undefined>(undefined);
 /** False until the first read of storage has been applied: show a skeleton, not a guess. */
 export const hydrated = signal(false);
 
+/** What the panel shows; the quiet-hours digest and the snapshot's stamp are the worker's alone. */
+type PanelKey = Exclude<StorageKey, 'quietHeld' | 'snapshotStamp'>;
+
 // Settings and prLocal are normalized on every read; auth, snapshot, pollState and teams are
 // only written by Prowl, so their stored shape is trusted.
-const BINDINGS: Record<StorageKey, (raw: unknown) => void> = {
+const BINDINGS: Record<PanelKey, (raw: unknown) => void> = {
   [STORAGE_KEYS.settings]: (raw) => {
     settings.value = normalizeSettings(raw);
   },
@@ -68,7 +91,7 @@ const BINDINGS: Record<StorageKey, (raw: unknown) => void> = {
     panelState.value = normalizePanelState(raw);
   },
 };
-const KEYS = Object.keys(BINDINGS) as StorageKey[];
+const KEYS = Object.keys(BINDINGS) as PanelKey[];
 
 /**
  * Reads every key into the signals, then keeps them in sync. Returns the function that stops
@@ -77,14 +100,14 @@ const KEYS = Object.keys(BINDINGS) as StorageKey[];
  */
 export async function hydrateStore(): Promise<() => void> {
   hydrated.value = false;
-  const changed = new Set<StorageKey>();
+  const changed = new Set<PanelKey>();
   const stops = KEYS.map((key) =>
     subscribe(key, (value) => {
       changed.add(key);
       BINDINGS[key](value);
     }),
   );
-  const stored: Partial<Record<StorageKey, unknown>> = await getItems(KEYS);
+  const stored: Partial<Record<PanelKey, unknown>> = await getItems(KEYS);
   batch(() => {
     for (const key of KEYS) if (!changed.has(key)) BINDINGS[key](stored[key]);
     hydrated.value = true;

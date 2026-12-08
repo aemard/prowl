@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef } from 'preact/hooks';
-import { t } from '../../lib/i18n';
-import type { PullRequest } from '../../lib/model';
+import { formatNumber, t } from '../../lib/i18n';
+import type { PullRequest, Turn } from '../../lib/model';
+import { stackState } from '../../lib/stacks';
 import type { ActivityKind } from '../state/prActivity';
 import { collapse, expandedIds, toggleExpanded } from '../state/prDetail';
 import { pollState } from '../state/store';
 import { GitHubLink } from './GitHubLink';
 import { lazy } from './lazy';
-import { CardChips, CardHead, CardMeta } from './PullRequestCardParts';
+import { CardChips, CardHead, CardLabels, CardStats } from './PullRequestCardParts';
 import { describePullRequest, pullRequestStatuses } from './prStatus';
 import './PullRequestCard.css';
 import './PullRequestCardMotion.css';
@@ -27,12 +28,16 @@ export interface PullRequestCardProps {
   now: number;
   /** Notifications are off for this PR (local only). */
   muted?: boolean;
+  /** In its section's "No activity" fold: the card says for how long instead of when it opened. */
+  inactive?: boolean;
   /** ISO time the snooze ends, when the PR is snoozed. */
   snoozedUntil?: string | null;
   /** The card sits under its repository's header, so its own row shows only `#number`. */
   grouped?: boolean;
   /** The viewer's teams (`org/slug`) asked to review it, from `snapshot.teamRequests`. */
   teams?: readonly string[];
+  /** Whose move it is (`whoseTurn`); the card shows a chip when it is the viewer's. */
+  turn?: Turn;
 }
 
 function useCardInteractions(id: string) {
@@ -80,14 +85,16 @@ export function PullRequestCard({
   unseen,
   now,
   muted,
+  inactive = false,
   snoozedUntil,
   grouped,
   teams,
+  turn,
 }: PullRequestCardProps) {
   const detailId = useId();
   const card = useCardInteractions(pr.id);
   const expanded = expandedIds.value.includes(pr.id);
-  const statuses = pullRequestStatuses(pr);
+  const statuses = pullRequestStatuses(pr, turn, now);
   const refreshingMerge = pollState.value?.mergePending?.includes(pr.id) === true;
   const teamRequest =
     teams && teams.length > 0 && t('reviewRequestedFrom', teams.map((t) => `@${t}`).join(', '));
@@ -96,6 +103,8 @@ export function PullRequestCard({
     <li
       class="pr-card"
       ref={card}
+      data-stack-position={pr.stack?.position}
+      data-state={pr.stack ? stackState(pr) : undefined}
       data-activity={activity}
       inert={activity !== undefined && activity !== 'new'}
     >
@@ -108,6 +117,7 @@ export function PullRequestCard({
             now={now}
             muted={muted}
             snoozedUntil={snoozedUntil}
+            inactive={inactive}
             grouped={grouped}
             expanded={expanded}
             detailId={detailId}
@@ -120,17 +130,23 @@ export function PullRequestCard({
           >
             {pr.title}
           </GitHubLink>
-          <CardChips
-            statuses={statuses}
-            refreshingMerge={refreshingMerge}
-            teams={teams}
-            teamRequest={teamRequest}
-          />
-          <CardMeta pr={pr} now={now} />
+          {/* Chips, labels and counts share one wrapping row: most cards need a single line. */}
+          <span class="pr-card__facts">
+            <CardChips
+              statuses={statuses}
+              refreshingMerge={refreshingMerge}
+              teams={teams}
+              teamRequest={teamRequest}
+            />
+            <CardLabels pr={pr} />
+            <CardStats pr={pr} />
+          </span>
           <span id={`${detailId}-facts`} hidden>
-            {describePullRequest(pr, statuses, unseen, now)}
+            {describePullRequest(pr, statuses, unseen, now, inactive)}
             {refreshingMerge && t('updatingMergeStatus2')}
             {teamRequest && `. ${teamRequest}`}
+            {pr.stack &&
+              `. ${t('stackPosition', formatNumber(pr.stack.position), formatNumber(pr.stack.size), formatNumber(pr.stack.number))}`}
           </span>
         </div>
         {expanded && <PullRequestDetails pr={pr} id={detailId} />}

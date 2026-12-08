@@ -1,5 +1,8 @@
-/** Pure logic of the pull request list: quick filter, sort order, repositories, PRs set aside. */
-import type { PrLocalState, PullRequest, Settings, SortOrder } from '../../lib/model';
+/**
+ * Pure logic of the pull request list: quick filter, sort order, repositories, PRs set aside
+ * (snoozed, inactive).
+ */
+import type { PrLocalState, PullRequest, SortOrder } from '../../lib/model';
 import { isSnoozed } from '../../lib/storage/prLocal';
 
 /**
@@ -63,20 +66,49 @@ export function groupByRepo(prs: PullRequest[]): RepoGroup[] {
 export interface SectionParts {
   /** Cards, and the section's count. */
   shown: PullRequest[];
+  /** Behind "No activity for N days (N)": idle for `afterDays`, not the viewer's turn. */
+  inactive: PullRequest[];
   /** Behind "Snoozed (N)". */
   snoozed: PullRequest[];
 }
 
+/** When a PR counts as inactive (`splitSection`). */
+export interface InactiveRule {
+  /** `Settings.foldInactiveAfterDays`; 0 folds nothing. */
+  afterDays: number;
+  /** The PRs where it is the viewer's turn (`yourTurnIds`): they never fold. */
+  yourTurn: ReadonlySet<string>;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const openStack = (pr: PullRequest) => (pr.state === 'open' ? pr.stack?.id : undefined);
+
+/**
+ * Sets aside the snoozed PRs, then the inactive ones: no activity on GitHub (`updatedAt`: a push,
+ * a comment, a review) for `afterDays` and not the viewer's turn, so Your turn and the badge never
+ * miss one. Snoozed wins over inactive. A stack's open members fold only together: one active
+ * member keeps the others in the list with it.
+ */
 export function splitSection(
   prs: PullRequest[],
   local: PrLocalState,
-  _settings: Settings,
   now: number,
+  rule: InactiveRule,
 ): SectionParts {
-  const parts: SectionParts = { shown: [], snoozed: [] };
-  for (const pr of prs) {
-    if (isSnoozed(local, pr.id, now)) parts.snoozed.push(pr);
-    else parts.shown.push(pr);
-  }
-  return parts;
+  const idle = (pr: PullRequest) =>
+    rule.afterDays > 0 &&
+    !rule.yourTurn.has(pr.id) &&
+    now - Date.parse(pr.updatedAt) >= rule.afterDays * DAY_MS;
+  const awake = prs.filter((pr) => !isSnoozed(local, pr.id, now));
+  const activeStacks = new Set(awake.filter((pr) => !idle(pr)).map(openStack));
+  const folds = (pr: PullRequest) => {
+    const stack = openStack(pr);
+    return idle(pr) && !(stack && activeStacks.has(stack));
+  };
+  return {
+    shown: awake.filter((pr) => !folds(pr)),
+    inactive: awake.filter(folds),
+    snoozed: prs.filter((pr) => isSnoozed(local, pr.id, now)),
+  };
 }

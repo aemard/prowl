@@ -1,0 +1,102 @@
+/**
+ * The one cadence policy: whether a poll asked for `reason` may call GitHub now. Every trigger
+ * (the poll alarm, startup, the inbox, the CI watch, a focused window, the panel, a person) goes
+ * through it, so a rejected token, a backoff and a rate-limit wait stop them all alike. Pure.
+ */
+import { sameLogin } from '../login';
+import { listedPullRequests, type PollReason, type PollState, type Snapshot } from '../model';
+import { isWaiting, rateLimitWaitEnd } from './backoff';
+
+const MINUTE = 60_000;
+/** The panel refreshes a list older than this when it opens or is shown again. */
+const PANEL_STALE_MS = MINUTE;
+/**
+ * CI-watch polls run on a list at least this old: with the minute alarm, one every 2 minutes, the
+ * shortest poll interval. The 10 s of slack absorb alarm jitter. A list is dated when its poll
+ * started, so the poll's own duration takes nothing off.
+ */
+const CI_STALE_MS = 2 * MINUTE - 10_000;
+/**
+ * The fast lane reads the inbox only on a list at least this old: inbox news polls at most once a
+ * minute, never right after another poll. Deferring a read loses nothing, as the next one sends
+ * the same `If-Modified-Since`. The `inbox` poll itself has no floor: it trails a poll in flight,
+ * which may have read GitHub before the news.
+ */
+const INBOX_STALE_MS = MINUTE;
+/**
+ * The poll alarm skips a list read less than this ago. The fast lane's alarm runs on its own
+ * phase, so its polls (or the panel's, a person's) can come seconds before; that read stands for
+ * the scheduled one. The alarm's own previous poll is always older: the interval is at least 2
+ * minutes and a poll lasts seconds (one that lasts over a minute only delays the next).
+ */
+const SCHEDULE_STALE_MS = MINUTE;
+
+/** Whether the fast lane may read the inbox, given the stored list's `fetchedAt`. */
+export function inboxDue(fetchedAt: string | null, now: number): boolean {
+  const age = now - Date.parse(fetchedAt ?? '');
+  return !(age >= 0 && age < INBOX_STALE_MS);
+}
+/** CI is watched this long after the pull request last changed (a push, a comment). */
+export const CI_WATCH_MS = 60 * MINUTE;
+
+type PollVerdict =
+  | { run: true }
+  | { run: false; why: 'unauthorized' | 'backoff' | 'rate_limited' | 'fresh' };
+
+/** Reasons a person stands behind: they retry a rejected token and skip the error backoff. */
+export const isExplicit = (reason: PollReason) => reason === 'user' || reason === 'change';
+
+/**
+ * Reasons that must not share a poll already in flight, which read GitHub (or the settings)
+ * before the news: they get one trailing poll once it ends.
+ */
+export const isTrailing = (reason: PollReason) => reason === 'inbox' || reason === 'change';
+
+/** How old the list must be before `reason` polls it again. */
+function staleAfter(reason: PollReason, intervalMinutes: number): number {
+  if (reason === 'panel') return PANEL_STALE_MS;
+  if (reason === 'focus') return intervalMinutes * MINUTE;
+  if (reason === 'ci') return CI_STALE_MS;
+  if (reason === 'schedule') return SCHEDULE_STALE_MS;
+  return 0;
+}
+
+/**
+ * May a poll for `reason` run now? `fetchedAt` is the stored list's (null: none). A list dated in
+ * the future (the clock went back) counts as stale. A rate-limit wait (`rateLimitWaitEnd`) holds
+ * every reason; an error backoff and a rejected token hold all but explicit ones.
+ */
+export function pollVerdict(
+  reason: PollReason,
+  state: PollState,
+  fetchedAt: string | null,
+  intervalMinutes: number,
+  now: number,
+): PollVerdict {
+  const explicit = isExplicit(reason);
+  if (state.lastError?.kind === 'unauthorized' && !explicit)
+    return { run: false, why: 'unauthorized' };
+  if (rateLimitWaitEnd(state, now) !== null) return { run: false, why: 'rate_limited' };
+  if (isWaiting(state.nextAllowedAt, now) && !explicit) return { run: false, why: 'backoff' };
+  const age = now - Date.parse(fetchedAt ?? '');
+  if (age >= 0 && age < staleAfter(reason, intervalMinutes)) return { run: false, why: 'fresh' };
+  return { run: true };
+}
+
+/**
+ * True while CI runs (not merely waits) on one of the viewer's own listed open PRs that changed
+ * within `CI_WATCH_MS`: the cue for `ci` polls. Only their own, because CI decides whose turn it is
+ * only for the author (`whoseTurn`: failing CI, waiting on checks, ready to merge); someone else's
+ * CI shows at the next scheduled poll. Bounded, so a check stuck in the queue or a wrong clock
+ * never keeps the fast cadence for long.
+ */
+export function ciWatched(snapshot: Snapshot | undefined, now: number): boolean {
+  if (!snapshot) return false;
+  const viewer = snapshot.viewer.login;
+  return listedPullRequests(snapshot).some((pr) => {
+    if (pr.state !== 'open' || !pr.checks.running) return false;
+    if (!sameLogin(pr.author?.login, viewer)) return false;
+    const age = now - Math.max(Date.parse(pr.lastCommitAt), Date.parse(pr.updatedAt));
+    return age >= 0 && age < CI_WATCH_MS;
+  });
+}

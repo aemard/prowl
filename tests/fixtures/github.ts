@@ -5,16 +5,18 @@
  */
 import type {
   CheckRunNode,
-  ClosedPullRequestNode,
   DetailData,
   DetailPullRequestNode,
+  StatusContextNode,
+} from '../../src/lib/github/detailQuery';
+import type {
+  ClosedPullRequestNode,
   MergeStateData,
   MergeStateNode,
   NodesData,
   PullRequestNode,
   SearchData,
   StateCount,
-  StatusContextNode,
 } from '../../src/lib/github/queries';
 import { graphqlRateLimit } from './http';
 
@@ -85,7 +87,7 @@ export function reviewNode(
     id: `PRR_${login ?? 'ghost'}_${state}_${submittedAt ?? 'pending'}`,
     state,
     submittedAt,
-    author: login === null ? null : { login },
+    author: login === null ? null : { __typename: 'User', login },
   };
 }
 
@@ -124,6 +126,7 @@ export function prNode(
     viewerCanEnableAutoMerge: true,
     viewerCanDisableAutoMerge: true,
     autoMergeRequest: null,
+    isInMergeQueue: false,
     totalCommentsCount: 0,
     labels: { nodes: [] },
     latestReviews: { nodes: [] },
@@ -133,6 +136,21 @@ export function prNode(
     commits: headCommit(),
     ...fields,
   };
+}
+
+/** What `ProwlSearch` selects of `node`: no merge facts, which only `ProwlMergeState` reads. */
+export function searchNode(node: FullPullRequestNode): PullRequestNode {
+  const {
+    reviewDecision: _decision,
+    mergeable: _mergeable,
+    mergeStateStatus: _status,
+    viewerCanUpdate: _update,
+    viewerCanMergeAsAdmin: _admin,
+    viewerCanEnableAutoMerge: _enable,
+    viewerCanDisableAutoMerge: _disable,
+    ...search
+  } = node;
+  return search;
 }
 
 /**
@@ -155,6 +173,18 @@ export function searchResponse(
     },
     rateLimit,
   };
+}
+
+/**
+ * `searchResponse` as GitHub answers each section: the "Created by me" search (`author:@me`)
+ * finds `nodes`, every other search finds nothing, so a test sees what one section tells another.
+ */
+export function authoredSearch(
+  variables: { query?: unknown; first?: unknown; after?: unknown },
+  nodes: SearchData['search']['nodes'],
+): SearchData {
+  const authored = typeof variables.query === 'string' && variables.query.includes('author:@me');
+  return searchResponse(authored ? nodes : [], variables);
 }
 
 /** The `data` of `ProwlMergeState` for `ids`: the facts of the matching node of `nodes`, or null. */
@@ -260,13 +290,13 @@ export function detailReview(login: string | null, state = 'APPROVED') {
   return { state, author: login === null ? null : { login, avatarUrl: AVATAR } };
 }
 
-/** `reviewRequests` entry for a user (`{}` instead for a team, which is not selected). */
 /** A review requested from a team, for the permission-safe team search variant. */
 export const requestedTeam = (key: string) => {
   const [org = '', slug = ''] = key.split('/');
   return { requestedReviewer: { slug, organization: { login: org } } };
 };
 
+/** `reviewRequests` entry for a user (`{}` instead for a team, which is not selected). */
 export function requestedReviewer(login: string | null) {
   return { requestedReviewer: login === null ? {} : { login, avatarUrl: AVATAR } };
 }

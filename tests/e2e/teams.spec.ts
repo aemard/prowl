@@ -11,6 +11,7 @@ import {
   userTeamsPage,
 } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
+import { ago } from './helpers/listData';
 import { MOCK_ORIGIN, type MockGitHub } from './mock-github/server';
 
 const node = (number: number, title: string, overrides: Parameters<typeof prNode>[0] = {}) =>
@@ -23,12 +24,12 @@ const failing = node(1, 'Fix the flaky login test', {
     totalCount: 1,
     pageInfo: { hasNextPage: false },
   },
-  updatedAt: '2026-10-07T09:00:00Z',
+  updatedAt: ago(1),
   commits: headCommit({ SUCCESS: 1, FAILURE: 1 }),
 });
 /** Asked of both teams. */
 const shared = node(2, 'Share the button styles', {
-  updatedAt: '2026-10-07T08:00:00Z',
+  updatedAt: ago(2),
   reviewRequests: {
     nodes: [requestedTeam('acme/core'), requestedTeam('acme/web')],
     totalCount: 2,
@@ -43,11 +44,11 @@ const draft = node(3, 'New page header', {
     pageInfo: { hasNextPage: false },
   },
   isDraft: true,
-  updatedAt: '2026-10-07T07:00:00Z',
+  updatedAt: ago(3),
   commits: headCommit({ FAILURE: 1 }),
 });
 /** Asked of the viewer directly. */
-const direct = node(4, 'Bump the API client', { updatedAt: '2026-10-07T06:00:00Z' });
+const direct = node(4, 'Bump the API client', { updatedAt: ago(4) });
 
 const TEAMS = [teamJson('acme/web', 'Web'), teamJson('acme/core', 'Core')];
 
@@ -139,8 +140,8 @@ test('finds the teams and lists what they are asked to review in Team reviews', 
   await expect.poll(() => cards(panel)).toEqual([failing.id, shared.id, draft.id]);
   await expect(panel.locator('.team-picker')).toHaveCount(0);
   await expect(panel.getByRole('button', { name: 'Edit teams' })).toHaveCount(0);
-  // The badge includes the failing draft too.
-  await expect.poll(() => serviceWorker.evaluate(() => chrome.action.getBadgeText({}))).toBe('2');
+  // The badge counts the review asked of the viewer; team requests are their team's turn.
+  await expect.poll(() => serviceWorker.evaluate(() => chrome.action.getBadgeText({}))).toBe('1');
   // Each card says which of the viewer's teams is asked, in the chip and to a screen reader.
   const sharedCard = panel.locator(`[data-pr-id="${shared.id}"]`);
   await expect(sharedCard.getByTitle('Review requested from @acme/core, @acme/web')).toHaveText(

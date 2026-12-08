@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fakeChrome } from '../../test/chrome';
+import { buildSnapshot } from '../../test/panel';
 import type { PollState } from '../model';
 import {
   getItem,
@@ -76,6 +77,21 @@ describe('get / set / remove', () => {
     const remove = vi.spyOn(chrome.storage.local, 'remove');
     await removeItems();
     expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('stamps the snapshot in the same write, and removes the stamp with it', async () => {
+    const snapshot = buildSnapshot('2026-11-30T10:00:00.000Z');
+    const stamp = { login: snapshot.viewer.login, fetchedAt: snapshot.fetchedAt };
+    const set = vi.spyOn(chrome.storage.local, 'set');
+    await setItem('snapshot', snapshot);
+    await setItems({ snapshot, pollState });
+    expect(
+      set.mock.calls.map(([items]) => (items as Record<string, unknown>).snapshotStamp),
+    ).toEqual([stamp, stamp]);
+    await setItems({ pollState });
+    expect(set.mock.calls[2]?.[0]).not.toHaveProperty('snapshotStamp');
+    await removeItems('snapshot');
+    expect(await getItems(['snapshot', 'snapshotStamp', 'pollState'])).toEqual({ pollState });
   });
 });
 
