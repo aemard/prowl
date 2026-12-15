@@ -193,6 +193,8 @@ appending a newer one.
   `snap.sections[id]` (Your turn is never searched). Pure filter, sort and `groupByRepo` are in
   `views/ListModel.ts`; snoozed and inactive PRs fold through `splitSection`, whose inactive
   rule takes `yourTurnIds` so a PR that waits on the viewer never folds.
+- E2E `signIn` marks the notifications offer answered (`panelState.notifyOfferDismissed`);
+  `first-run.spec.ts` removes it to test the offer. Unit tests meet it with default settings.
 - Show sections through `shownInOrder` (Your turn first, the default tab); never reorder stored
   `settings.sections`. E2E that expects Mine's cards clicks `getByRole('tab', { name: /^Mine/ })`.
 - A new section kind is one entry in `KINDS` (`views/sectionKinds.ts`). Bar names are short;

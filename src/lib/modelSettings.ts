@@ -22,6 +22,8 @@ export interface PanelState {
   login: string;
   activeSectionId?: string;
   foldedGroups: string[];
+  /** "Not now" on the first-run offer of notifications (`NotifyOffer`): it never shows again. */
+  notifyOfferDismissed?: true;
 }
 
 export interface QuietHours {

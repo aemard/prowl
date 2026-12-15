@@ -1328,9 +1328,6 @@
   "desktopNotifications": {
     "message": "桌面通知"
   },
-  "showANotificationWhenAPullRequestChanges": {
-    "message": "PR 有變更時顯示通知。"
-  },
   "notifyMeWhen": {
     "message": "通知我的時機"
   },
@@ -3376,5 +3373,23 @@
         "content": "$2"
       }
     }
+  },
+  "notifyOfferTitle": {
+    "message": "輪到我時通知我？"
+  },
+  "notifyOfferText": {
+    "message": "當有人請你審查、你的 CI 失敗、被要求修改或輪到你時，顯示桌面通知。可在設定中變更。"
+  },
+  "notNow": {
+    "message": "暫不"
+  },
+  "notificationsTurnedOn": {
+    "message": "通知已開啟。可在設定中選擇事件。"
+  },
+  "desktopNotificationsHint": {
+    "message": "為所選事件顯示通知。預設：輪到你、請你審查、CI 失敗和被要求修改。"
+  },
+  "enableNotifications": {
+    "message": "啟用"
   }
 }

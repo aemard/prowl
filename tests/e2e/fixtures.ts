@@ -169,7 +169,10 @@ export const test = base.extend<ExtensionFixtures, { github: MockGitHub }>({
   signIn: async ({ seedStorage }, use) => {
     await use(async (overrides = {}) => {
       const auth = { ...E2E_AUTH, ...overrides };
-      await seedStorage({ auth });
+      // The one-time notifications offer is answered: specs see the list as a returning user
+      // does. `first-run.spec.ts` removes this to meet the offer.
+      const panelState = { login: auth.viewer.login, foldedGroups: [], notifyOfferDismissed: true };
+      await seedStorage({ auth, panelState });
       return auth;
     });
   },

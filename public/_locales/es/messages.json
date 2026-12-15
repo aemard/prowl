@@ -1328,9 +1328,6 @@
   "desktopNotifications": {
     "message": "Notificaciones de escritorio"
   },
-  "showANotificationWhenAPullRequestChanges": {
-    "message": "Mostrar una notificación cuando cambie una PR."
-  },
   "notifyMeWhen": {
     "message": "Notificarme cuando"
   },
@@ -3376,5 +3373,23 @@
         "content": "$2"
       }
     }
+  },
+  "notifyOfferTitle": {
+    "message": "¿Avisarme cuando sea mi turno?"
+  },
+  "notifyOfferText": {
+    "message": "Una notificación de escritorio cuando te pidan una revisión, falle tu CI, se soliciten cambios o sea tu turno. Puedes cambiarlo en Ajustes."
+  },
+  "notNow": {
+    "message": "Ahora no"
+  },
+  "notificationsTurnedOn": {
+    "message": "Notificaciones activadas. Elige los eventos en Ajustes."
+  },
+  "desktopNotificationsHint": {
+    "message": "Mostrar una notificación para los eventos que elijas. Por defecto: tu turno, revisión solicitada, CI fallida y cambios solicitados."
+  },
+  "enableNotifications": {
+    "message": "Activar"
   }
 }

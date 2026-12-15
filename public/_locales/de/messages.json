@@ -1328,9 +1328,6 @@
   "desktopNotifications": {
     "message": "Desktop-Benachrichtigungen"
   },
-  "showANotificationWhenAPullRequestChanges": {
-    "message": "Benachrichtigung bei Änderungen an einem PR anzeigen."
-  },
   "notifyMeWhen": {
     "message": "Benachrichtigen bei"
   },
@@ -3376,5 +3373,23 @@
         "content": "$2"
       }
     }
+  },
+  "notifyOfferTitle": {
+    "message": "Benachrichtigen, wenn ich dran bin?"
+  },
+  "notifyOfferText": {
+    "message": "Eine Desktop-Benachrichtigung, wenn ein Review von dir angefragt wird, deine CI fehlschlägt, Änderungen angefordert werden oder du dran bist. Änderbar in den Einstellungen."
+  },
+  "notNow": {
+    "message": "Nicht jetzt"
+  },
+  "notificationsTurnedOn": {
+    "message": "Benachrichtigungen an. Ereignisse wählst du in den Einstellungen."
+  },
+  "desktopNotificationsHint": {
+    "message": "Eine Benachrichtigung für die gewählten Ereignisse anzeigen. Standard: du bist dran, Review angefragt, CI fehlgeschlagen und Änderungen angefordert."
+  },
+  "enableNotifications": {
+    "message": "Aktivieren"
   }
 }

@@ -134,7 +134,7 @@ writes them); everything else is normalized on read.
 | `pollState` | `PollState` | worker | Last attempt, success, error, wait, rate limit, `inFlight`, `mergePending` |
 | `prLocal` | `PrLocalState` | both, via `updatePrLocal` | Snooze, mute, seen timestamps and `seenFacts`; never sent anywhere |
 | `teams` | `TeamsState` | worker (with the snapshot) | Removed at sign-in and sign-out |
-| `panelState` | `PanelState` | panel | Login, selected section, folded groups; never synced |
+| `panelState` | `PanelState` | panel | Login, selected section, folded groups, the notifications offer dismissed; never synced |
 | `quietHeld` | `HeldEvent[]` | worker | Events quiet hours held for the digest; newest 50, a day at most |
 | `sync` | `SyncState` | panel, worker | Whether this device mirrors settings, its `deviceId`; device-local |
 

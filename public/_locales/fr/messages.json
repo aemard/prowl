@@ -1328,9 +1328,6 @@
   "desktopNotifications": {
     "message": "Notifications de bureau"
   },
-  "showANotificationWhenAPullRequestChanges": {
-    "message": "Afficher une notification lorsqu’une PR change."
-  },
   "notifyMeWhen": {
     "message": "Me prévenir quand"
   },
@@ -3376,5 +3373,23 @@
         "content": "$2"
       }
     }
+  },
+  "notifyOfferTitle": {
+    "message": "Me prévenir quand c’est à moi ?"
+  },
+  "notifyOfferText": {
+    "message": "Une notification de bureau quand on vous demande une revue, que votre CI échoue, que des modifications sont demandées ou que c’est à vous. Modifiable dans les Paramètres."
+  },
+  "notNow": {
+    "message": "Pas maintenant"
+  },
+  "notificationsTurnedOn": {
+    "message": "Notifications activées. Choisissez les événements dans les Paramètres."
+  },
+  "desktopNotificationsHint": {
+    "message": "Afficher une notification pour les événements choisis. Par défaut : à vous, revue demandée, CI en échec et modifications demandées."
+  },
+  "enableNotifications": {
+    "message": "Activer"
   }
 }

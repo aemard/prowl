@@ -1328,9 +1328,6 @@
   "desktopNotifications": {
     "message": "デスクトップ通知"
   },
-  "showANotificationWhenAPullRequestChanges": {
-    "message": "PR に変更があると通知を表示します。"
-  },
   "notifyMeWhen": {
     "message": "通知するイベント"
   },
@@ -3376,5 +3373,23 @@
         "content": "$2"
       }
     }
+  },
+  "notifyOfferTitle": {
+    "message": "自分の番になったら通知しますか？"
+  },
+  "notifyOfferText": {
+    "message": "レビューを依頼されたとき、CI が失敗したとき、変更を求められたとき、あなたの番になったときにデスクトップ通知を表示します。設定でいつでも変更できます。"
+  },
+  "notNow": {
+    "message": "今はしない"
+  },
+  "notificationsTurnedOn": {
+    "message": "通知をオンにしました。イベントは設定で選べます。"
+  },
+  "desktopNotificationsHint": {
+    "message": "選んだイベントで通知を表示します。既定: あなたの番、レビュー依頼、CI の失敗、変更の要求。"
+  },
+  "enableNotifications": {
+    "message": "有効にする"
   }
 }

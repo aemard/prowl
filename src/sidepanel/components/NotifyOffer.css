@@ -1,0 +1,40 @@
+/* Laid out like `StatusBanner`, on the accent tint: an offer, not a problem. */
+.notify-offer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-accent-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-bg);
+  color: var(--color-fg);
+}
+
+.notify-offer > .icon {
+  flex-shrink: 0;
+  margin-top: var(--space-0-5);
+  color: var(--color-accent-fg);
+}
+
+.notify-offer__body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notify-offer__title {
+  font-weight: var(--weight-semibold);
+}
+
+.notify-offer__text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.notify-offer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

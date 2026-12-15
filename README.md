@@ -32,7 +32,8 @@ Your token stays in your browser and is only ever sent to GitHub.
 
 1. Open [Prowl in the Chrome Web Store](https://chromewebstore.google.com/detail/prowl/homnofbclfgoailffidcbgekohciglcf) and click **Add to Chrome**. It updates itself.
 2. Pin Prowl from the puzzle-piece menu, then click its icon to open the side panel.
-3. Sign in: **Continue with GitHub**, or paste a token (see below).
+3. Sign in: **Continue with GitHub**, or paste a token (see below). Once your list loads, Prowl
+   asks once whether to notify you when it is your turn: **Enable** or **Not now**.
 
 Requires Chrome 116 or later. A new version reaches the store a few days after its GitHub
 release, once Google has reviewed it. To run a release without the store, download
@@ -89,7 +90,7 @@ Details: [sign-in guide](docs/auth.md).
   passed after a failure, new review, approved, changes requested, new comment, ready to merge,
   merged or closed by someone else, with Open and Snooze 1 h buttons. Per-event toggles and
   quiet hours (what happens during them arrives as one digest afterwards, even after Chrome was
-  closed). Notifications are off until you turn them on; then only the events that ask something
+  closed). Notifications are off until you turn them on (the list offers it once); then only the events that ask something
   of you are (your turn, review requested, CI failed, changes requested), the others are one
   switch away under "More events".
 - **Actions**: approve, request changes, comment, merge (with confirmation, the methods the

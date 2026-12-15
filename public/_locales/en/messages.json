@@ -1645,10 +1645,6 @@
     "message": "Desktop notifications",
     "description": "Extension text: Desktop notifications"
   },
-  "showANotificationWhenAPullRequestChanges": {
-    "message": "Show a notification when a pull request changes.",
-    "description": "Extension text: Show a notification when a pull request changes."
-  },
   "notifyMeWhen": {
     "message": "Notify me when",
     "description": "Extension text: Notify me when"
@@ -3961,5 +3957,29 @@
         "content": "$2"
       }
     }
+  },
+  "notifyOfferTitle": {
+    "message": "Notify me when it’s my turn?",
+    "description": "Extension text: Notify me when it’s my turn?"
+  },
+  "notifyOfferText": {
+    "message": "A desktop notification when a review is asked of you, your CI fails, changes are requested or it is your move. You can change this in Settings.",
+    "description": "Extension text: A desktop notification when a review is asked of you, your CI fails, changes are requested or it is your move. You can change this in Settings."
+  },
+  "notNow": {
+    "message": "Not now",
+    "description": "Extension text: Not now"
+  },
+  "notificationsTurnedOn": {
+    "message": "Notifications on. Choose the events in Settings.",
+    "description": "Extension text: Notifications on. Choose the events in Settings."
+  },
+  "desktopNotificationsHint": {
+    "message": "Show a notification for the events you choose. By default: your turn, a review asked of you, failing CI and requested changes.",
+    "description": "Extension text: Show a notification for the events you choose. By default: your turn, a review asked of you, failing CI and requested changes."
+  },
+  "enableNotifications": {
+    "message": "Enable",
+    "description": "Extension text: Enable"
   }
 }

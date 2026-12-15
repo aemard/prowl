@@ -142,7 +142,7 @@ export function NotificationsSettings() {
       />
       <Switch
         label={t('desktopNotifications')}
-        description={t('showANotificationWhenAPullRequestChanges')}
+        description={t('desktopNotificationsHint')}
         checked={enabled}
         onChange={(next) => update((n) => ({ ...n, enabled: next }))}
       />

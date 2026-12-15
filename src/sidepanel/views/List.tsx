@@ -3,6 +3,7 @@ import { useId, useRef } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { sectionLabel } from '../../lib/sectionLabel';
 import { AlertIcon, InboxIcon, SearchIcon } from '../components/icons';
+import { NotifyOffer } from '../components/NotifyOffer';
 import { panelId, SectionTabs } from '../components/SectionTabs';
 import { StatusBanner } from '../components/StatusBanner';
 import { Button } from '../components/ui/Button';
@@ -146,6 +147,7 @@ function LoadedList({
     <div class="list">
       {anyPullRequests && <QuickFilter input={filterInput} />}
       <StatusBanner />
+      <NotifyOffer />
       {/* Fixed at the bottom of the panel, but before the list in the DOM: the tabs come before the
           panel they control, and the keyboard reaches them without going through every card. */}
       {tabs.length > 1 && (
