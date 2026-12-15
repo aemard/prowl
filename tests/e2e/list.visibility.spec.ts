@@ -5,6 +5,7 @@ import {
   allSections,
   cardFor,
   enableRepositoryGrouping,
+  expectNoStubs,
   expectRepositoryKeyboardFolding,
   recordMessages,
   stored,
@@ -22,6 +23,20 @@ test.describe('with a rich set of pull requests', () => {
     await poll();
     // `poll()` leaves the page it sent from open, and it would mark cards seen like a panel.
     for (const page of context.pages()) if (page.url().includes('/sidepanel/')) await page.close();
+  });
+
+  test('labels show their GitHub color as a dot beside the name', async ({ openPanel }) => {
+    const panel = await openPanel();
+    await expect(panel.locator('.pr-label').first()).toBeVisible();
+    const dots = await panel.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.pr-label:not(.pr-label--more)')].map((label) => {
+        const hex = label.style.getPropertyValue('--label-color');
+        const rgb = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+        return [getComputedStyle(label, '::before').backgroundColor, `rgb(${rgb.join(', ')})`];
+      }),
+    );
+    expect(dots.length).toBeGreaterThan(8);
+    for (const [shown, expected] of dots) expect(shown).toBe(expected);
   });
 
   test('shows drafts, bots and old commits without automatic hiding controls', async ({
@@ -69,6 +84,7 @@ test.describe('with a rich set of pull requests', () => {
     await expect(card.locator('.pr-card__toggle')).toBeFocused();
     await expectNoA11yViolations(panel);
     await panel.mouse.move(0, 0);
+    await expectNoStubs(panel);
     await saveScreenshot(panel, 'list-inactive-fold');
 
     // The quick filter searches the fold and opens it on a match.

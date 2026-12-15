@@ -1,6 +1,7 @@
 import { defaultSettings } from '../../src/lib/storage/settings';
 import { detailNode, detailResponse, headCommit, prNode, searchResponse } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
+import { expectNoStubs } from './helpers/listAssertions';
 
 const TITLES = [
   'Extract the cart model',
@@ -85,6 +86,7 @@ test('a GitHub stack is one item: counts, members on a rail, and Merge for the r
   await stack.getByRole('button', { name: 'Show the pull requests of stack #7' }).click();
   await expect(stack.locator('.pr-card')).toHaveCount(6);
   await expectNoA11yViolations(panel);
+  await expectNoStubs(panel);
   await saveScreenshot(panel, 'stack');
 
   // A member's own card merges only through the stack, up to itself.

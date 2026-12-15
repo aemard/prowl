@@ -5,9 +5,10 @@ import { stackState } from '../../lib/stacks';
 import type { ActivityKind } from '../state/prActivity';
 import { collapse, expandedIds, toggleExpanded } from '../state/prDetail';
 import { pollState } from '../state/store';
+import { CardLabels } from './CardLabels';
 import { GitHubLink } from './GitHubLink';
 import { lazy } from './lazy';
-import { CardChips, CardHead, CardLabels, CardStats } from './PullRequestCardParts';
+import { CardChips, CardHead, CardStats } from './PullRequestCardParts';
 import { describePullRequest, pullRequestStatuses } from './prStatus';
 import './PullRequestCard.css';
 import './PullRequestCardMotion.css';
@@ -138,7 +139,7 @@ export function PullRequestCard({
               teams={teams}
               teamRequest={teamRequest}
             />
-            <CardLabels pr={pr} />
+            <CardLabels labels={pr.labels} />
             <CardStats pr={pr} />
           </span>
           <span id={`${detailId}-facts`} hidden>

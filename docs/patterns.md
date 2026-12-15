@@ -195,6 +195,8 @@ appending a newer one.
   rule takes `yourTurnIds` so a PR that waits on the viewer never folds.
 - E2E `signIn` marks the notifications offer answered (`panelState.notifyOfferDismissed`);
   `first-run.spec.ts` removes it to test the offer. Unit tests meet it with default settings.
+- Card rows never show stubs: `expectNoStubs(panel)` (E2E, `helpers/listAssertions.ts`) checks
+  the age parts and labels before each list screenshot; labels fit by measure (`CardLabels`).
 - Show sections through `shownInOrder` (Your turn first, the default tab); never reorder stored
   `settings.sections`. E2E that expects Mine's cards clicks `getByRole('tab', { name: /^Mine/ })`.
 - A new section kind is one entry in `KINDS` (`views/sectionKinds.ts`). Bar names are short;

@@ -57,11 +57,12 @@
 }
 
 /* Where the PR lives and how old it is, in the room left by the controls: the age gives way
-   first, then the repository name; the number always stays. */
+   first (its author, then all of it), then the repository name; the number always stays. */
 .pr-card__where {
   display: flex;
   flex: 1;
-  align-items: baseline;
+  /* One 16 px line each; the age's empty first item has no baseline to align on. */
+  align-items: center;
   gap: var(--space-1);
   min-width: 0;
 }
@@ -72,17 +73,33 @@
   min-width: 0;
 }
 
+/* The age's parts wrap onto a second line that is never shown: short of room, "by alice" drops
+   out whole, then the age itself (after the empty `::before`, so even the first part can wrap),
+   instead of being cut mid-word. The tooltips and the card's description still say it. */
 .pr-card__age {
+  display: flex;
   flex: 0 1000 auto;
+  flex-wrap: wrap;
   min-width: 0;
+  height: var(--leading-sm);
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .pr-card__age::before {
+  content: "";
+  /* A full line tall even when alone on it, so what wraps lands below the row. */
+  height: var(--leading-sm);
+}
+
+.pr-card__age > time::before {
   content: "·" / "";
   margin-right: var(--space-1);
+}
+
+/* Its leading space (" by alice") separates it from the age. */
+.pr-card__by {
+  white-space: pre;
 }
 
 .pr-card__repo-name {
@@ -157,8 +174,9 @@
   border-radius: var(--radius-md);
 }
 
-/* Labels keep to one line: past the first three they collapse into "+N"; a label too long for
-   the row shrinks with an ellipsis (its tooltip and the card's description name it whole). */
+/* Labels keep to one line: past the first three, or the ones the row has no room for, they
+   collapse into "+N"; the last one shown may shrink with an ellipsis (its tooltip and the card's
+   description name it whole). */
 /* The labels take the rest of the row once 8em fit beside the chips (else a row of their own),
    so the counts never wrap onto a line alone. */
 .pr-card__labels {
@@ -186,12 +204,18 @@
   white-space: nowrap;
 }
 
-/* Labels keep their name up to 8em; only the last named one gives way to the row, as far as it
-   must. */
-.pr-label:nth-last-child(1 of :not(.pr-label--more)) {
+/* Labels keep their name up to 8em; only the last one shown gives way to the row, down to 4em
+   (`MIN_LABEL_EM`). One that would get less joins the "+N" instead (`CardLabels`): it stays laid
+   out, unseen, so its width is known. */
+.pr-label:nth-last-child(1 of :not(.pr-label--more, [data-overflow])) {
   flex-shrink: 1;
-  min-width: 2.5em;
+  min-width: 4em;
   max-width: 100%;
+}
+
+.pr-label[data-overflow] {
+  position: absolute;
+  visibility: hidden;
 }
 
 .pr-label:not(.pr-label--more)::before {

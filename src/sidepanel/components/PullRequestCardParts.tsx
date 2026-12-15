@@ -50,8 +50,6 @@ type CardHeadProps = Pick<
   'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen' | 'inactive'
 > & { expanded: boolean; detailId: string };
 type Statuses = ReturnType<typeof pullRequestStatuses>;
-/** Labels shown on a card; the rest collapse into "+N". */
-const MAX_LABELS = 3;
 
 /** Who opened `pr` when it is not the viewer: their own PRs fill their sections, no need to say. */
 function othersLogin(pr: PullRequestCardProps['pr']): string | null {
@@ -229,33 +227,10 @@ function StatusBadges({ statuses }: { statuses: Statuses }) {
   );
 }
 
-/** The first labels on one line, the rest as "+N" (named in its tooltip). */
-export function CardLabels({ pr }: Pick<PullRequestCardProps, 'pr'>) {
-  const labels = pr.labels.slice(0, MAX_LABELS);
-  const hidden = pr.labels.slice(MAX_LABELS);
-  return (
-    <>
-      {pr.labels.length > 0 && (
-        <span class="pr-card__labels">
-          {labels.map(({ name, color }) => (
-            <span class="pr-label" key={name} title={name} style={{ '--label-color': `#${color}` }}>
-              {name}
-            </span>
-          ))}
-          {hidden.length > 0 && (
-            <span class="pr-label pr-label--more" title={hidden.map((l) => l.name).join(', ')}>
-              +{formatNumber(hidden.length)}
-            </span>
-          )}
-        </span>
-      )}
-    </>
-  );
-}
-
 /**
  * "Opened 9 d ago by alice" (the avatar alone is a 16 px picture with a tooltip; no name on
- * your own), or in the inactive fold "No activity for 40 days" (`inactiveFor`).
+ * your own), or in the inactive fold "No activity for 40 days" (`inactiveFor`). Short of room,
+ * "by alice" goes first, then the whole age: never cut mid-word (`.pr-card__age`).
  */
 function CardAge({
   pr,
@@ -270,7 +245,7 @@ function CardAge({
       <time dateTime={date} title={inactive ? t('lastActivity', full) : t('opened', full)}>
         {inactive ? inactiveFor(pr, now) : t('opened', formatRelativeTime(pr.createdAt, now))}
       </time>
-      {by && !inactive && t('by2', by)}
+      {by && !inactive && <span class="pr-card__by">{t('by2', by)}</span>}
     </span>
   );
 }

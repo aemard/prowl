@@ -9,6 +9,7 @@ import {
 } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
 import { mockDetail } from './helpers/detailData';
+import { expectNoStubs } from './helpers/listAssertions';
 import { nodesFor } from './helpers/listData';
 import { MOCK_ORIGIN } from './mock-github/server';
 
@@ -84,6 +85,7 @@ test.describe('expanding a card', () => {
     await expectNoA11yViolations(panel);
     await checkout.scrollIntoViewIfNeeded();
     await panel.emulateMedia({ colorScheme: 'light' });
+    await expectNoStubs(panel);
     await saveScreenshot(panel, 'detail');
     await panel.emulateMedia({ colorScheme: 'dark' });
     await expectNoA11yViolations(panel);
