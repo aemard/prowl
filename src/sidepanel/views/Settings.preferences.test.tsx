@@ -26,20 +26,36 @@ describe('SettingsView', () => {
       await waitFor(async () => expect((await saved()).language).toBe('system'));
     });
 
-    it('saves theme, sort order and badge mode', async () => {
+    it('saves theme and sort order', async () => {
       await open();
       const appearance = group('List');
       fireEvent.change(appearance.getByLabelText('Theme'), { target: { value: 'dark' } });
       fireEvent.change(appearance.getByLabelText('Sort pull requests by'), {
         target: { value: 'repo' },
       });
-      fireEvent.change(appearance.getByLabelText('Toolbar badge'), { target: { value: 'unseen' } });
       await waitFor(async () =>
-        expect(await saved()).toMatchObject({ theme: 'dark', sort: 'repo', badge: 'unseen' }),
+        expect(await saved()).toMatchObject({ theme: 'dark', sort: 'repo' }),
       );
-      await waitFor(() =>
-        expect(appearance.getByText(/changes you have not looked at/)).toBeTruthy(),
-      );
+    });
+
+    it('folds inactive pull requests after 30 days by default, and saves another span', async () => {
+      await open();
+      const field = group('List').getByLabelText(
+        'Fold pull requests with no activity for',
+      ) as HTMLSelectElement;
+      expect(field.value).toBe('30');
+      expect([...field.options].map(({ value, textContent }) => [value, textContent])).toEqual([
+        ['0', 'Off'],
+        ['14', '14 days'],
+        ['30', '30 days'],
+        ['60', '60 days'],
+        ['90', '90 days'],
+      ]);
+      expect(group('List').getByText(/Pull requests waiting on you never fold/)).toBeTruthy();
+      fireEvent.change(field, { target: { value: '0' } });
+      await waitFor(async () => expect((await saved()).foldInactiveAfterDays).toBe(0));
+      fireEvent.change(field, { target: { value: '90' } });
+      await waitFor(async () => expect((await saved()).foldInactiveAfterDays).toBe(90));
     });
 
     it('has no automatic hiding controls', async () => {
@@ -66,13 +82,26 @@ describe('SettingsView', () => {
       await waitFor(async () => expect(await saved()).toMatchObject({ groupByRepo: false }));
     });
 
+    it('turns single-key shortcuts off and on (WCAG 2.1.4), on by default', async () => {
+      await open();
+      const shortcuts = toggle('Single-key shortcuts', group('List'));
+      expect(shortcuts.getAttribute('aria-checked')).toBe('true');
+      fireEvent.click(shortcuts);
+      await waitFor(async () => expect(await saved()).toMatchObject({ singleKeyShortcuts: false }));
+    });
+
     it('offers every value the settings know', async () => {
       await open();
-      const options = (label: string) =>
-        [...(group('List').getByLabelText(label) as HTMLSelectElement).options].map((o) => o.value);
+      const options = (label: string, title = 'List') =>
+        [...(group(title).getByLabelText(label) as HTMLSelectElement).options].map((o) => o.value);
       expect(options('Theme')).toEqual(['system', 'light', 'dark']);
       expect(options('Sort pull requests by')).toEqual(['updated', 'created', 'repo']);
-      expect(options('Toolbar badge')).toEqual(['attention', 'unseen', 'off']);
+      expect(options('Toolbar badge', 'Notifications and badge')).toEqual([
+        'turn',
+        'attention',
+        'unseen',
+        'off',
+      ]);
     });
   });
 
@@ -84,7 +113,7 @@ describe('SettingsView', () => {
       expect(links.map((link) => link.textContent)).toEqual([
         'Sections',
         'Refresh',
-        'Notifications',
+        'Notifications and badge',
         'List',
         'Account',
         'Privacy and permissions',

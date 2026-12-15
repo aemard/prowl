@@ -9,15 +9,16 @@ import { lazy } from './components/lazy';
 import { RefreshAnnouncer, ShortcutsDialog, useShortcuts } from './components/Shortcuts';
 import { StatusBanner } from './components/StatusBanner';
 import { ToastRegion } from './components/ui/Toast';
+import { useRefreshOnOpen } from './state/freshness';
 import { type Route, route } from './state/router';
-import { PR_LIMIT_ID, settingsFocus } from './state/settings';
 import { hydrated, settings } from './state/store';
 import { ListView } from './views/List';
-import { OnboardingView } from './views/Onboarding';
 import './App.css';
 
 /** Settings is rarely opened: its own chunk, loaded on first visit. */
 const SettingsView = lazy(() => import('./views/Settings').then((m) => m.SettingsView));
+/** Sign-in (with the PAT and device-flow code) only runs signed out: its own chunk too. */
+const OnboardingView = lazy(() => import('./views/Onboarding').then((m) => m.OnboardingView));
 
 const VIEWS: Record<Route, ComponentType> = {
   list: ListView,
@@ -54,11 +55,11 @@ function Shell() {
   // screen reader users land on what they just opened.
   useEffect(() => {
     if (firstRender.current) firstRender.current = false;
-    else if (settingsFocus.peek() !== 'pr-limit' && document.activeElement?.id !== PR_LIMIT_ID)
-      mainRef.current?.focus();
+    else mainRef.current?.focus();
   }, [current]);
 
   useShortcuts(current === 'list');
+  useRefreshOnOpen();
 
   return (
     <>

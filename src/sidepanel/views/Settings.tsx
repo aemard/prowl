@@ -1,20 +1,21 @@
-import { useEffect } from 'preact/hooks';
 import { t } from '../../lib/i18n';
-import type { BadgeMode, Language, SortOrder, Theme } from '../../lib/model';
+import type { Language, SortOrder, Theme } from '../../lib/model';
 import {
+  INACTIVE_FOLD_DAYS,
   MAX_PER_SECTION,
   MAX_POLL_INTERVAL_MINUTES,
   MIN_PER_SECTION,
   MIN_POLL_INTERVAL_MINUTES,
 } from '../../lib/storage/settings';
+import { formatDuration } from '../../lib/time/relative';
 import { NumberField } from '../components/NumberField';
 import { Select, type SelectOption } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
-import { PR_LIMIT_ID, saveSettings, settingsFocus } from '../state/settings';
+import { saveSettings } from '../state/settings';
 import { settings } from '../state/store';
 import { AccountSettings } from './SettingsAccount';
 import { SettingsGroup, settingsGroupId } from './SettingsGroup';
-import { BADGE_HINTS } from './SettingsModel';
+import { LocalAiSettings } from './SettingsLocalAi';
 import { NotificationsSettings } from './SettingsNotifications';
 import { PrivacySettings } from './SettingsPrivacy';
 import { ScopeSettings } from './SettingsScope';
@@ -31,11 +32,11 @@ const SORTS: SelectOption<SortOrder>[] = [
   { value: 'repo', label: t('repository2') },
 ];
 
-const BADGES: SelectOption<BadgeMode>[] = [
-  { value: 'attention', label: t('needsAttention') },
-  { value: 'unseen', label: t('unseenChanges') },
-  { value: 'off', label: t('off') },
-];
+const DAY_MS = 24 * 60 * 60 * 1000;
+const FOLD_CHOICES: SelectOption<string>[] = INACTIVE_FOLD_DAYS.map((days) => ({
+  value: String(days),
+  label: days === 0 ? t('off') : formatDuration(days * DAY_MS),
+}));
 
 /** How often Prowl asks GitHub, and what that costs of the hourly rate limit. */
 function PollingSettings() {
@@ -43,7 +44,6 @@ function PollingSettings() {
   return (
     <SettingsGroup title={t('refresh')}>
       <NumberField
-        id={PR_LIMIT_ID}
         label={t('pullRequestsPerSection')}
         value={maxPerSection}
         min={MIN_PER_SECTION}
@@ -75,7 +75,7 @@ const LANGUAGES: SelectOption<Language>[] = [
 ];
 
 function AppearanceSettings() {
-  const { theme, sort, groupByRepo, badge } = settings.value;
+  const { theme, sort, foldInactiveAfterDays, groupByRepo, singleKeyShortcuts } = settings.value;
   return (
     <SettingsGroup title={t('list')}>
       <Select
@@ -98,19 +98,31 @@ function AppearanceSettings() {
         options={SORTS}
         onValueChange={(value) => void saveSettings({ sort: value })}
       />
+      <Select
+        label={t('foldInactiveLabel')}
+        value={String(foldInactiveAfterDays)}
+        options={FOLD_CHOICES}
+        hint={t('foldInactiveHint')}
+        onValueChange={(value) =>
+          void saveSettings({
+            foldInactiveAfterDays:
+              INACTIVE_FOLD_DAYS.find((days) => String(days) === value) ?? foldInactiveAfterDays,
+          })
+        }
+      />
       <Switch
         label={t('groupPullRequestsByRepository')}
         description={t('listsEachRepositorySPullRequestsUnderAHeader')}
         checked={groupByRepo}
         onChange={(checked) => void saveSettings({ groupByRepo: checked })}
       />
-      <Select
-        label={t('toolbarBadge')}
-        value={badge}
-        options={BADGES}
-        hint={BADGE_HINTS[badge]}
-        onValueChange={(value) => void saveSettings({ badge: value })}
+      <Switch
+        label={t('singleKeyShortcutsLabel')}
+        description={t('singleKeyShortcutsDescription')}
+        checked={singleKeyShortcuts}
+        onChange={(checked) => void saveSettings({ singleKeyShortcuts: checked })}
       />
+      <LocalAiSettings />
     </SettingsGroup>
   );
 }
@@ -119,7 +131,7 @@ function AppearanceSettings() {
 const SECTIONS = [
   [t('sections'), t('sections')],
   [t('refresh'), t('refresh')],
-  [t('notifications'), t('notifications')],
+  [t('notificationsAndBadge'), t('notificationsAndBadge')],
   [t('list'), t('list')],
   [t('account2'), t('account2')],
   [t('privacyAndPermissions'), t('privacyAndPermissions')],
@@ -157,14 +169,6 @@ function SectionLinks() {
 
 /** Everything the user can configure. Every control saves as soon as it changes. */
 export function SettingsView() {
-  useEffect(() => {
-    if (settingsFocus.peek() !== 'pr-limit') return;
-    settingsFocus.value = undefined;
-    const field = document.getElementById(PR_LIMIT_ID);
-    field?.scrollIntoView({ block: 'center' });
-    field?.focus({ preventScroll: true });
-  }, []);
-
   return (
     <div class="settings">
       <h2 class="settings__title">{t('settings')}</h2>

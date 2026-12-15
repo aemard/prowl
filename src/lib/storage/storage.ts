@@ -6,11 +6,13 @@
  */
 import type {
   AuthState,
+  HeldEvent,
   PanelState,
   PollState,
   PrLocalState,
   Settings,
   Snapshot,
+  SnapshotStamp,
   StorageKey,
   SyncState,
   TeamsState,
@@ -18,19 +20,21 @@ import type {
 import { jsonEqual } from './guards';
 
 /** The value stored under each key of `STORAGE_KEYS`. */
-export interface StorageSchema {
+interface StorageSchema {
   settings: Settings;
   auth: AuthState;
   snapshot: Snapshot;
+  snapshotStamp: SnapshotStamp;
   pollState: PollState;
   prLocal: PrLocalState;
   teams: TeamsState;
   sync: SyncState;
   panelState: PanelState;
+  quietHeld: HeldEvent[];
 }
 
 /** Called with the new and previous value; `undefined` means the key is absent. */
-export type StorageListener<K extends StorageKey> = (
+type StorageListener<K extends StorageKey> = (
   newValue: StorageSchema[K] | undefined,
   oldValue: StorageSchema[K] | undefined,
 ) => void;
@@ -50,11 +54,20 @@ export async function getItems<K extends StorageKey>(
   return chrome.storage.local.get<Partial<Pick<StorageSchema, K>>>([...keys]);
 }
 
+/** `items` plus the stamp of the snapshot they write, so the two never disagree. */
+const stamped = (items: Partial<StorageSchema>): Partial<StorageSchema> =>
+  items.snapshot
+    ? {
+        ...items,
+        snapshotStamp: { login: items.snapshot.viewer.login, fetchedAt: items.snapshot.fetchedAt },
+      }
+    : items;
+
 export async function setItem<K extends StorageKey>(
   key: K,
   value: StorageSchema[K],
 ): Promise<void> {
-  await chrome.storage.local.set<StorageSchema>({ [key]: value });
+  await chrome.storage.local.set<StorageSchema>(stamped({ [key]: value }));
 }
 
 /** Writes several keys atomically (one `onChanged` event). `undefined` entries are skipped. */
@@ -63,12 +76,13 @@ export async function setItems(items: Partial<StorageSchema>): Promise<void> {
     Object.entries(items).filter(([, value]) => value !== undefined),
   ) as Partial<StorageSchema>;
   if (Object.keys(defined).length === 0) return;
-  await chrome.storage.local.set<StorageSchema>(defined);
+  await chrome.storage.local.set<StorageSchema>(stamped(defined));
 }
 
 export async function removeItems(...keys: StorageKey[]): Promise<void> {
   if (keys.length === 0) return;
-  await chrome.storage.local.remove<StorageSchema>(keys);
+  const all: StorageKey[] = keys.includes('snapshot') ? [...keys, 'snapshotStamp'] : keys;
+  await chrome.storage.local.remove<StorageSchema>(all);
 }
 
 /** Calls `listener` whenever `key` changes in `chrome.storage.local`, from any context. */

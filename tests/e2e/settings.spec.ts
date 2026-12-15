@@ -2,9 +2,14 @@ import type { Worker } from '@playwright/test';
 import type { Settings } from '../../src/lib/model';
 import { headCommit, prNode, searchResponse } from '../fixtures/github';
 import { expect, test } from './fixtures';
-import { nodesFor } from './helpers/listData';
+import { ago, nodesFor } from './helpers/listData';
 
-const BUG = prNode({ number: 7, title: 'Fix flaky login test', repository: 'acme/web' });
+const BUG = prNode({
+  number: 7,
+  title: 'Fix flaky login test',
+  repository: 'acme/web',
+  updatedAt: ago(1),
+});
 
 /** The scripts the panel sent to GitHub as search queries, oldest first. */
 const searches = (github: Parameters<Parameters<typeof test>[2]>[0]['github']) =>
@@ -39,7 +44,7 @@ test('shows the six settings groups in order', async ({ openPanel }) => {
   await expect(panel.getByRole('heading', { level: 3 })).toHaveText([
     'Sections',
     'Refresh',
-    'Notifications',
+    'Notifications and badge',
     'List',
     'Account',
     'Privacy and permissions',
@@ -224,7 +229,7 @@ test.describe('notifications', () => {
     const panel = await openPanel('#/settings');
     await panel.getByRole('switch', { name: 'Desktop notifications' }).click();
     const poll = () =>
-      panel.evaluate(() => chrome.runtime.sendMessage({ type: 'poll', force: true }));
+      panel.evaluate(() => chrome.runtime.sendMessage({ type: 'poll', reason: 'user' }));
     await poll();
 
     const ciFails = panel.getByRole('switch', { name: 'CI fails' });
@@ -243,8 +248,13 @@ test.describe('notifications', () => {
     await expect(panel.getByRole('switch', { name: 'CI passes' })).toHaveCount(0);
     await expect(panel.getByRole('button', { name: 'Send test notification' })).toHaveCount(0);
     await master.click();
-    await expect(panel.getByRole('switch', { name: 'CI passes' })).toBeEnabled();
     await expect(ciFails).toHaveAttribute('aria-checked', 'false');
+    // Events that ask nothing of the user are off by default, under the collapsed "More events".
+    const ciPasses = panel.getByRole('switch', { name: 'CI passes' });
+    await expect(ciPasses).toBeHidden();
+    await panel.getByText('More events').click();
+    await expect(ciPasses).toBeVisible();
+    await expect(ciPasses).toHaveAttribute('aria-checked', 'false');
   });
 
   test('quiet hours can cross midnight', async ({ openPanel, serviceWorker }) => {

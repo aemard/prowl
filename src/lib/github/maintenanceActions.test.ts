@@ -1,22 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
 import { jsonResponse } from '../../../tests/fixtures/http';
-import {
-  CONVERT_TO_DRAFT_MUTATION,
-  DISABLE_AUTO_MERGE_MUTATION,
-  ENABLE_AUTO_MERGE_MUTATION,
-  MARK_READY_MUTATION,
-  rerunFailedChecks,
-  setAutoMerge,
-  setDraft,
-  UPDATE_BRANCH_MUTATION,
-  updateBranch,
-} from './actions';
 import { setup } from './actions.test-support';
 import { createGitHubClient, type FetchLike } from './client';
 import { GitHubError } from './errors';
+import {
+  CONVERT_TO_DRAFT_MUTATION,
+  MARK_READY_MUTATION,
+  rerunFailedChecks,
+  setDraft,
+  UPDATE_BRANCH_MUTATION,
+  updateBranch,
+} from './maintenanceActions';
 
-const suites = (nodes: unknown[]) => ({
+/** The head commit the viewer saw. */
+const HEAD = 'a'.repeat(40);
+
+const suites = (nodes: unknown[], headRefOid = HEAD) => ({
   node: {
+    headRefOid,
     repository: { owner: { login: 'acme' }, name: 'web' },
     commits: { nodes: [{ commit: { checkSuites: { nodes } } }] },
   },
@@ -55,7 +56,7 @@ describe('rerunFailedChecks', () => {
         null,
       ]),
     );
-    await expect(rerunFailedChecks(client, 'PR_1')).resolves.toBe(2);
+    await expect(rerunFailedChecks(client, 'PR_1', HEAD)).resolves.toBe(2);
     expect(posted.sort()).toEqual([
       '/repos/acme/web/actions/runs/77/rerun-failed-jobs',
       '/repos/acme/web/check-suites/3/rerequest',
@@ -74,7 +75,7 @@ describe('rerunFailedChecks', () => {
       ]),
       (path) => (path.includes('/1/') ? first : new Response(null, { status: 201 })),
     );
-    const running = rerunFailedChecks(client, 'PR_1');
+    const running = rerunFailedChecks(client, 'PR_1', HEAD);
     const outcome = fails
       ? expect(running).rejects.toMatchObject({ message: 'Re-ran 1 of 2. Refused' })
       : expect(running).resolves.toBe(2);
@@ -95,7 +96,7 @@ describe('rerunFailedChecks', () => {
     const { client, posted } = route(
       suites([{ databaseId: 1, conclusion: 'SUCCESS', workflowRun: null }]),
     );
-    await expect(rerunFailedChecks(client, 'PR_1')).rejects.toMatchObject({
+    await expect(rerunFailedChecks(client, 'PR_1', HEAD)).rejects.toMatchObject({
       kind: 'validation',
       message:
         'No failed check runs to re-run here. Re-run other checks on GitHub or at the service that reported them.',
@@ -103,18 +104,31 @@ describe('rerunFailedChecks', () => {
     expect(posted).toEqual([]);
   });
 
+  it('refuses when the head moved on since the viewer saw it', async () => {
+    const { client, posted } = route(
+      suites([{ databaseId: 1, conclusion: 'FAILURE', workflowRun: null }], 'b'.repeat(40)),
+    );
+    await expect(rerunFailedChecks(client, 'PR_1', HEAD)).rejects.toMatchObject({
+      kind: 'validation',
+      message: 'The head commit changed. Refresh and try again.',
+    });
+    expect(posted).toEqual([]);
+  });
+
   it('handles a missing pull request, commit or suite list', async () => {
-    await expect(rerunFailedChecks(route({ node: null }).client, 'PR_1')).rejects.toMatchObject({
+    await expect(
+      rerunFailedChecks(route({ node: null }).client, 'PR_1', HEAD),
+    ).rejects.toMatchObject({
       kind: 'not_found',
     });
-    const bare = { node: { repository: { owner: { login: 'a' }, name: 'b' } } };
-    await expect(rerunFailedChecks(route(bare).client, 'PR_1')).rejects.toMatchObject({
+    const bare = { node: { headRefOid: HEAD, repository: { owner: { login: 'a' }, name: 'b' } } };
+    await expect(rerunFailedChecks(route(bare).client, 'PR_1', HEAD)).rejects.toMatchObject({
       kind: 'validation',
     });
     const noSuites = {
       node: { ...bare.node, commits: { nodes: [{ commit: { checkSuites: null } }] } },
     };
-    await expect(rerunFailedChecks(route(noSuites).client, 'PR_1')).rejects.toMatchObject({
+    await expect(rerunFailedChecks(route(noSuites).client, 'PR_1', HEAD)).rejects.toMatchObject({
       kind: 'validation',
     });
   });
@@ -128,12 +142,12 @@ describe('rerunFailedChecks', () => {
     const partial = route(failing, (path) =>
       path.includes('check-suites') ? forbidden() : new Response(null, { status: 201 }),
     );
-    await expect(rerunFailedChecks(partial.client, 'PR_1')).rejects.toMatchObject({
+    await expect(rerunFailedChecks(partial.client, 'PR_1', HEAD)).rejects.toMatchObject({
       kind: 'forbidden',
       message: 'Re-ran 1 of 2. Must have admin rights',
     });
     const none = route(failing, forbidden);
-    await expect(rerunFailedChecks(none.client, 'PR_1')).rejects.toMatchObject({
+    await expect(rerunFailedChecks(none.client, 'PR_1', HEAD)).rejects.toMatchObject({
       kind: 'forbidden',
       message: 'Must have admin rights',
     });
@@ -177,36 +191,5 @@ describe('updateBranch', () => {
     await expect(updateBranch(empty.client, 'PR_1', 'abc', 'merge')).rejects.toMatchObject({
       kind: 'server',
     });
-  });
-});
-
-describe('setAutoMerge', () => {
-  it('turns auto-merge on with a method pinned to the head, and off', async () => {
-    const on = setup({
-      enablePullRequestAutoMerge: { pullRequest: { autoMergeRequest: { mergeMethod: 'SQUASH' } } },
-    });
-    await setAutoMerge(on.client, 'PR_1', 'squash', 'abc');
-    expect(on.sent).toEqual([
-      {
-        query: ENABLE_AUTO_MERGE_MUTATION,
-        variables: { id: 'PR_1', method: 'SQUASH', oid: 'abc' },
-      },
-    ]);
-    const off = setup({ disablePullRequestAutoMerge: { pullRequest: { autoMergeRequest: null } } });
-    await setAutoMerge(off.client, 'PR_1', null, 'abc');
-    expect(off.sent).toEqual([{ query: DISABLE_AUTO_MERGE_MUTATION, variables: { id: 'PR_1' } }]);
-  });
-
-  it('fails when GitHub does not confirm the new state', async () => {
-    const stillOff = setup({
-      enablePullRequestAutoMerge: { pullRequest: { autoMergeRequest: null } },
-    });
-    await expect(setAutoMerge(stillOff.client, 'PR_1', 'merge', 'abc')).rejects.toMatchObject({
-      kind: 'server',
-    });
-    const empty = setup({ disablePullRequestAutoMerge: null });
-    await expect(setAutoMerge(empty.client, 'PR_1', null, 'abc')).rejects.toBeInstanceOf(
-      GitHubError,
-    );
   });
 });

@@ -39,7 +39,7 @@ describe('settings sync', () => {
     await chrome.storage.local.set({ auth: { token: 'ghp_secret' }, prLocal: {}, teams: {} });
     await settle();
     expect(Object.keys(await synced())).toEqual([SYNCED_KEY]);
-    expect(await syncState()).toEqual({ enabled: true, error: null });
+    expect(await syncState()).toMatchObject({ enabled: true, error: null });
   });
 
   it('adopts the settings other devices share when sync is turned on', async () => {
@@ -66,16 +66,18 @@ describe('settings sync', () => {
       ...defaultSettings(),
       repoInclude: Array.from({ length: 400 }, (_, i) => `owner-${i}/repository-${i}`),
     };
-    await pushSettings(huge);
+    await setItem(STORAGE_KEYS.settings, huge);
+    await pushSettings();
     expect(await synced()).toEqual({});
     expect((await syncState()).error).toMatch(/more than the 8 KB Chrome sync keeps/);
 
+    await setItem(STORAGE_KEYS.settings, defaultSettings());
     vi.spyOn(chrome.storage.sync, 'set').mockRejectedValueOnce(new Error('QUOTA_BYTES'));
-    await pushSettings(defaultSettings());
+    await pushSettings();
     expect((await syncState()).error).toBe(
       'Chrome sync did not take your settings. They stay on this device.',
     );
-    await pushSettings(defaultSettings());
+    await pushSettings();
     expect((await syncState()).error).toBeNull();
   });
 
@@ -97,7 +99,7 @@ describe('settings sync', () => {
   });
 });
 
-it('forces legacy hiding keys off when an old device syncs a partial payload', async () => {
+it('drops legacy hiding keys an old device syncs, and keeps them off in the synced copy', async () => {
   watchSettingsSync();
   await setItem(STORAGE_KEYS.sync, { enabled: true, error: null });
   await settle();
@@ -105,15 +107,19 @@ it('forces legacy hiding keys off when an old device syncs a partial payload', a
   await vi.waitFor(async () =>
     expect((await chrome.storage.local.get('settings')).settings).toMatchObject({
       version: SETTINGS_VERSION,
+    }),
+  );
+  expect((await chrome.storage.local.get('settings')).settings).not.toHaveProperty(
+    'hideStaleAfterDays',
+  );
+  // An older Prowl reads a missing stale key as "hide after 20 days": the copy says off.
+  await updateSettings({ sort: 'repo' });
+  await vi.waitFor(async () =>
+    expect((await chrome.storage.sync.get(SYNCED_KEY))[SYNCED_KEY]).toMatchObject({
+      sort: 'repo',
       hideStaleAfterDays: 0,
       hideDrafts: false,
       hideBots: false,
     }),
   );
-  await updateSettings({ hideStaleAfterDays: 20, hideDrafts: true, hideBots: true });
-  expect(await loadSettings()).toMatchObject({
-    hideStaleAfterDays: 0,
-    hideDrafts: false,
-    hideBots: false,
-  });
 });

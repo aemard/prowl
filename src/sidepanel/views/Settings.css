@@ -64,6 +64,18 @@
   list-style: none;
 }
 
+/* The events that ask nothing of the user, collapsed under the ones that do. */
+.settings-more > summary {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.settings-more > .settings-list {
+  margin-top: var(--space-2);
+}
+
 /* A custom query can be one long word. */
 .settings-list .ui-switch-field__description {
   overflow-wrap: anywhere;

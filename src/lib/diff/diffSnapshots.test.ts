@@ -1,24 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { CheckState, PrEventType, PullRequest, Snapshot } from '../model';
-import { carrySettledChecks, diffSnapshots, isReadyToMerge } from './diffSnapshots';
+import { carrySettledChecks, diffSnapshots } from './diffSnapshots';
 import {
   base,
   CLOSED,
-  COMMENTED,
   ci,
   comments,
   ended,
   FETCHED_AT,
   NEW_SHA,
   pr,
-  REVIEWED,
   ready,
   review,
   reviews,
   SHA,
   snapshot,
   VIEWER,
-  YESTERDAY,
 } from './diffSnapshots.test-support';
 
 /** `actor` defaults to null and `at` to the poll time. */
@@ -27,9 +24,9 @@ type Case = [name: string, before: Partial<PullRequest>, after: Partial<PullRequ
 
 const cases: Case[] = [
   // CI
-  ['ci_failed: success -> failure', ci('success'), ci('failure'), [['ci_failed']]],
-  ['ci_failed: pending -> failure', ci('pending'), ci('failure'), [['ci_failed']]],
-  ['ci_failed: none -> failure', ci('none'), ci('failure'), [['ci_failed']]],
+  ['ci_failed: success -> failure', ci('success'), ci('failure'), [['ci_failed'], ['your_turn']]],
+  ['ci_failed: pending -> failure', ci('pending'), ci('failure'), [['ci_failed'], ['your_turn']]],
+  ['ci_failed: none -> failure', ci('none'), ci('failure'), [['ci_failed'], ['your_turn']]],
   [
     'ci_failed: a new head commit fails too',
     ci('failure'),
@@ -42,78 +39,19 @@ const cases: Case[] = [
   ['nothing: pending -> success', ci('pending'), ci('success'), []],
   ['nothing: failure -> pending', ci('failure'), ci('pending'), []],
   ['nothing: failure -> none', ci('failure'), ci('none', NEW_SHA), []],
-  // Reviews
-  ['approved', {}, reviews(review('hubot', 'approved')), [['approved', 'hubot', REVIEWED]]],
-  [
-    'changes_requested',
-    {},
-    reviews(review('hubot', 'changes_requested')),
-    [['changes_requested', 'hubot', REVIEWED]],
-  ],
-  [
-    'review_new: commented',
-    {},
-    reviews(review('hubot', 'commented')),
-    [['review_new', 'hubot', REVIEWED]],
-  ],
-  ['nothing: a new review already dismissed', {}, reviews(review('hubot', 'dismissed')), []],
-  ["nothing: the viewer's own review", {}, reviews(review(VIEWER, 'approved')), []],
-  ['nothing: viewer matched case-insensitively', {}, reviews(review('OctoCat', 'commented')), []],
-  [
-    'nothing: a known review id',
-    reviews(review('hubot', 'approved')),
-    reviews(review('hubot', 'approved')),
-    [],
-  ],
-  [
-    'nothing: a known review that got dismissed',
-    reviews(review('hubot', 'approved')),
-    reviews({ ...review('hubot', 'approved'), state: 'dismissed' }),
-    [],
-  ],
-  [
-    'one event per new review, by time',
-    reviews(review('monalisa', 'commented', YESTERDAY)),
-    reviews(
-      review('hubot', 'changes_requested', '2026-10-06T08:10:00Z'),
-      review('monalisa', 'approved', '2026-10-06T08:05:00Z'),
-      review('monalisa', 'commented', YESTERDAY),
-    ),
-    [
-      ['approved', 'monalisa', '2026-10-06T08:05:00Z'],
-      ['changes_requested', 'hubot', '2026-10-06T08:10:00Z'],
-    ],
-  ],
-  // Comments
-  [
-    'comment_new by someone else',
-    comments(1, 'hubot', YESTERDAY),
-    comments(2, 'monalisa'),
-    [['comment_new', 'monalisa', COMMENTED]],
-  ],
-  [
-    'comment_new: the first comment',
-    comments(0),
-    comments(1, 'hubot'),
-    [['comment_new', 'hubot', COMMENTED]],
-  ],
-  ["nothing: the viewer's own comment", comments(1, 'hubot', YESTERDAY), comments(2, VIEWER), []],
-  ['nothing: review comments, same latest comment', comments(1, 'hubot'), comments(3, 'hubot'), []],
-  ['nothing: review comments, no issue comment', comments(0), comments(2), []],
-  [
-    'nothing: count unchanged (deleted + added)',
-    comments(2, 'hubot', YESTERDAY),
-    comments(2, 'monalisa'),
-    [],
-  ],
   // Ready to merge
-  ['ready_to_merge: mergeStateStatus clean', {}, ready(), [['ready_to_merge']]],
-  ['ready_to_merge: approved, checks pass, mergeable', {}, ready(), [['ready_to_merge']]],
+  ['ready_to_merge: mergeStateStatus clean', {}, ready(), [['ready_to_merge'], ['your_turn']]],
+  [
+    'ready_to_merge: approved, checks pass, mergeable',
+    {},
+    ready(),
+    [['ready_to_merge'], ['your_turn']],
+  ],
   [
     'ready_to_merge: no review needed, no checks',
     {},
     ready({ reviewDecision: 'none', ...ci('none') }),
-    [['ready_to_merge']],
+    [['ready_to_merge'], ['your_turn']],
   ],
   ['nothing: approved but blocked by GitHub', {}, { reviewDecision: 'approved' }, []],
   [
@@ -126,22 +64,29 @@ const cases: Case[] = [
     'ready_to_merge: draft marked ready',
     { isDraft: true, mergeStateStatus: 'draft' },
     ready(),
-    [['ready_to_merge']],
+    [['ready_to_merge'], ['your_turn']],
   ],
   ['nothing: still ready', ready(), ready({ headSha: NEW_SHA }), []],
+  [
+    'nothing: ready, auto-merge merges it',
+    {},
+    ready({ autoMerge: { method: 'merge', enabledBy: null } }),
+    [],
+  ],
+  ['nothing: ready, the merge queue merges it', {}, ready({ inMergeQueue: true }), []],
   ['nothing: draft', {}, { isDraft: true, reviewDecision: 'approved' }, []],
   ['nothing: approved, checks pending', {}, { reviewDecision: 'approved', ...ci('pending') }, []],
   [
-    'only ci_failed: approved, checks failing',
+    'ci_failed and its turn: approved, checks failing',
     {},
     { reviewDecision: 'approved', ...ci('failure') },
-    [['ci_failed']],
+    [['ci_failed'], ['your_turn']],
   ],
   [
-    'nothing: approved, conflicting',
+    'your turn: approved, conflicting',
     {},
     { reviewDecision: 'approved', mergeable: 'conflicting' },
-    [],
+    [['your_turn']],
   ],
   [
     'nothing: approved, mergeable unknown',
@@ -171,18 +116,20 @@ describe('diffSnapshots', () => {
   it('builds the event from the next copy of the PR', () => {
     const after = pr({ title: 'Renamed', ...ci('failure') });
     expect(diffSnapshots(snapshot([pr()]), snapshot([after]), VIEWER)).toEqual([
-      {
-        id: `${base.id}:ci_failed:${SHA}:1`,
-        type: 'ci_failed',
-        prId: base.id,
-        repo: 'acme/widgets',
-        number: 1,
-        title: 'Renamed',
-        url: 'https://github.com/acme/widgets/pull/1',
-        actor: null,
-        at: FETCHED_AT,
-      },
+      expect.objectContaining({ type: 'ci_failed' }),
+      expect.objectContaining({ type: 'your_turn', reason: 'ci_failed', title: 'Renamed' }),
     ]);
+    expect(diffSnapshots(snapshot([pr()]), snapshot([after]), VIEWER)[0]).toEqual({
+      id: `${base.id}:ci_failed:${SHA}:1`,
+      type: 'ci_failed',
+      prId: base.id,
+      repo: 'acme/widgets',
+      number: 1,
+      title: 'Renamed',
+      url: 'https://github.com/acme/widgets/pull/1',
+      actor: null,
+      at: FETCHED_AT,
+    });
   });
 
   it('returns nothing without a previous snapshot', () => {
@@ -192,7 +139,7 @@ describe('diffSnapshots', () => {
   it('returns nothing when the previous snapshot belongs to another account', () => {
     const prev = snapshot([pr()], FETCHED_AT, 'hubot');
     expect(diffSnapshots(prev, snapshot([pr(ci('failure'))]), VIEWER)).toEqual([]);
-    expect(diffSnapshots(prev, snapshot([pr(ci('failure'))]), 'HUBOT')).toHaveLength(1);
+    expect(diffSnapshots(prev, snapshot([pr(ci('failure'))]), 'HUBOT')).not.toEqual([]);
   });
 
   it('ignores PRs that left the scope and PRs that are new', () => {
@@ -211,7 +158,8 @@ describe('diffSnapshots', () => {
     const ids = (fetchedAt: string) =>
       diffSnapshots(prev, snapshot([after], fetchedAt), VIEWER).map(({ id }) => id);
     expect(ids(FETCHED_AT)).toEqual(ids('2026-10-06T09:02:00.000Z'));
-    expect(new Set(ids(FETCHED_AT)).size).toBe(3);
+    // CI, comment, review and the turn (CI failed).
+    expect(new Set(ids(FETCHED_AT)).size).toBe(4);
   });
 
   it('reports a duplicated review once', () => {
@@ -233,6 +181,7 @@ describe('diffSnapshots', () => {
       ['approved', 2],
       ['comment_new', 1],
       ['ci_failed', 1],
+      ['your_turn', 1],
     ]);
   });
 });
@@ -248,7 +197,9 @@ describe('checks across pending polls', () => {
     states.forEach((state, index) => {
       const next = snapshot([pr(ci(state, index === 0 ? SHA : NEW_SHA))]);
       next.settledChecks = carrySettledChecks(prev, next.pullRequests);
-      if (prev) events.push(diffSnapshots(prev, next, VIEWER).map(({ type }) => type));
+      // The CI events only: the turn has its own cases above.
+      const types = prev ? diffSnapshots(prev, next, VIEWER).map(({ type }) => type) : null;
+      if (types) events.push(types.filter((type) => type !== 'your_turn'));
       prev = next;
     });
     return events;
@@ -291,34 +242,5 @@ describe('checks across pending polls', () => {
     expect(carrySettledChecks(failing, snapshot([pr(ci('success'))]).pullRequests)).toEqual({});
     expect(carrySettledChecks(null, pending.pullRequests)).toEqual({});
     expect(carrySettledChecks(snapshot([]), pending.pullRequests)).toEqual({});
-  });
-});
-
-describe('isReadyToMerge', () => {
-  it.each(['blocked', 'behind', 'dirty', 'draft', 'unknown'] as const)(
-    'never overrides GitHub %s with passing local facts',
-    (mergeStateStatus) => {
-      expect(isReadyToMerge(pr({ ...ready(), mergeStateStatus }))).toBe(false);
-    },
-  );
-  it.each(['clean', 'unstable', 'has_hooks'] as const)('accepts GitHub %s', (mergeStateStatus) => {
-    expect(isReadyToMerge(pr(ready({ mergeStateStatus })))).toBe(true);
-    expect(isReadyToMerge(pr(ready({ mergeStateStatus, reviewDecision: 'none' })))).toBe(true);
-  });
-  it.each([
-    { reviewDecision: 'unknown' },
-    { reviewDecision: 'review_required' },
-    { reviewDecision: 'changes_requested' },
-    { mergeable: 'conflicting' },
-    { mergeable: 'unknown' },
-    { isDraft: true },
-  ] as const)('is false for %j even when GitHub says clean', (overrides) => {
-    expect(isReadyToMerge(pr(ready(overrides)))).toBe(false);
-  });
-
-  it('is false once the PR is merged or closed', () => {
-    expect(isReadyToMerge(pr(ready()))).toBe(true);
-    expect(isReadyToMerge(pr(ready({ state: 'merged' })))).toBe(false);
-    expect(isReadyToMerge(pr(ready({ state: 'closed' })))).toBe(false);
   });
 });

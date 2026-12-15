@@ -21,6 +21,8 @@ for (const count of [50, 51]) {
     await signIn();
     await poll();
     const panel = await openPanel();
+    // Your turn opens first; coverage belongs to a searched section.
+    await panel.getByRole('tab', { name: /^Mine/ }).click();
     const coverage = panel.getByLabel('List coverage');
     if (count === 50) {
       await expect(coverage).toHaveCount(0);
@@ -28,7 +30,9 @@ for (const count of [50, 51]) {
       await expect(coverage).toContainText('50 loaded ·');
       await expect(coverage.getByRole('link', { name: 'View on GitHub' })).toBeVisible();
       await panel.getByRole('searchbox').fill('unloaded-result');
-      await expect(panel.getByText(/This search only covers the loaded PRs/)).toBeVisible();
+      await expect(
+        panel.getByText(/This search only covers the loaded pull requests/),
+      ).toBeVisible();
     }
     await expectNoA11yViolations(panel);
   });

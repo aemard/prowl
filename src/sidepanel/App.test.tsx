@@ -52,7 +52,10 @@ describe('App', () => {
 
   it('lands signed-out users on onboarding', async () => {
     await open();
-    expect(screen.getByRole('heading', { name: 'See your pull requests here' })).toBeTruthy();
+    // Onboarding is its own chunk, loaded on first use.
+    expect(
+      await screen.findByRole('heading', { name: 'See your pull requests here' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
   });
 
@@ -110,6 +113,8 @@ describe('App', () => {
       }),
     });
     expect(screen.getByRole('alert').textContent).toContain('token was revoked or expired');
+    // Your turn opens first; the PR waits on reviewers, in Mine.
+    fireEvent.click(screen.getByRole('tab', { name: /^Mine/ }));
     expect(screen.getByRole('link', { name: /Still readable/ })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
@@ -134,7 +139,7 @@ describe('App', () => {
     await open({ auth: buildAuth(), snapshot: buildSnapshotOf({ authored: prs }) });
     act(() => navigate('list'));
     expect(screen.getByRole('main', { name: t('pullRequests') })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: new RegExp(t('mine')) })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: new RegExp(t('mine')) }));
     const labels = [...document.querySelectorAll<HTMLElement>('.pr-label:not(.pr-label--more)')];
     expect(labels).toHaveLength(12);
     expect(labels.map((label) => label.style.getPropertyValue('--label-color'))).toEqual(

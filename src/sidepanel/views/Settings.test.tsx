@@ -12,7 +12,7 @@ describe('SettingsView', () => {
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Sections',
       'Refresh',
-      'Notifications',
+      'Notifications and badge',
       'List',
       'Account',
       'Privacy and permissions',
@@ -43,6 +43,7 @@ describe('SettingsView', () => {
         ['team_review_requested', false],
         ['mentioned', false],
         ['assigned', false],
+        ['your_turn', true],
       ]);
     });
 
@@ -51,12 +52,9 @@ describe('SettingsView', () => {
       const send = vi.spyOn(fakeChrome().runtime, 'sendMessage');
       fireEvent.click(toggle('Mentioned'));
       fireEvent.click(toggle('Assigned to me'));
-      await waitFor(
-        () => expect(send).toHaveBeenCalledWith({ type: 'poll', force: true, afterCurrent: true }),
-        {
-          timeout: 2000,
-        },
-      );
+      await waitFor(() => expect(send).toHaveBeenCalledWith({ type: 'poll', reason: 'change' }), {
+        timeout: 2000,
+      });
       expect(send).toHaveBeenCalledTimes(1);
     });
 
@@ -273,6 +271,18 @@ describe('SettingsView', () => {
         });
       });
       expect(privacy.getByRole('status').textContent).toBe('Too big for Chrome sync.');
+      // The device id the worker stamps on its synced copies survives the switch.
+      await act(async () => {
+        await chrome.storage.local.set({ sync: { enabled: true, error: null, deviceId: 'a' } });
+      });
+      fireEvent.click(toggle);
+      await waitFor(async () =>
+        expect((await chrome.storage.local.get('sync')).sync).toEqual({
+          enabled: false,
+          error: null,
+          deviceId: 'a',
+        }),
+      );
     });
   });
 });

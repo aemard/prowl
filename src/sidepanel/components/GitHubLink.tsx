@@ -8,13 +8,22 @@ type GitHubLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 't
 
 /**
  * A link to GitHub that opens in a new tab through `openGitHubUrl`. Only URLs on the GitHub web
- * origin get an `href`; any other (a third-party CI, say) renders as inert text.
+ * origin (`env.webUrl`) are links; any other (a third-party CI, say) renders as plain text, which
+ * nothing could open, so it is neither styled nor announced as a link.
  */
 export function GitHubLink({ href, ...rest }: GitHubLinkProps) {
+  // A `generic` span may not carry an `aria-label`: keep only its look and tooltip.
+  if (!isGitHubUrl(href)) {
+    return (
+      <span class={rest.class} title={rest.title}>
+        {rest.children}
+      </span>
+    );
+  }
   return (
     <a
       {...rest}
-      href={isGitHubUrl(href) ? href : undefined}
+      href={href}
       onClick={(event) => {
         event.preventDefault();
         void openGitHubUrl(href);

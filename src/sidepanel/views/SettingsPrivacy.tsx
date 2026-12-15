@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { STORAGE_KEYS } from '../../lib/model';
-import { setItem } from '../../lib/storage/storage';
+import { updateItem } from '../../lib/storage/storage';
 import { GitHubLink } from '../components/GitHubLink';
 import { LinkExternalIcon } from '../components/icons';
 import { Switch } from '../components/ui/Switch';
@@ -44,7 +44,10 @@ export function PrivacySettings() {
         label={t('syncSettingsWithYourChromeProfile')}
         description={t('yourSettingsFollowYouToChromeOnYourOther')}
         checked={sync.value?.enabled === true}
-        onChange={(on) => void setItem(STORAGE_KEYS.sync, { enabled: on, error: null })}
+        onChange={(on) =>
+          // Keeps the device id, so this device still knows its own synced copy.
+          void updateItem(STORAGE_KEYS.sync, (state) => ({ ...state, enabled: on, error: null }))
+        }
       />
       {sync.value?.enabled && sync.value.error && (
         <p class="settings-note" role="status">

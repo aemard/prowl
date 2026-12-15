@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fakeChrome } from '../../test/chrome';
 import { buildPullRequest } from '../../test/panel';
 import { activityKey } from '../activity';
 import type { PrLocalState } from '../model';
@@ -9,17 +8,16 @@ import {
   isMuted,
   isSeen,
   isSnoozed,
-  loadPrLocal,
   markSeen,
   mute,
   normalizePrLocal,
   pruneExpired,
   snooze,
-  subscribePrLocal,
   unmute,
   unsnooze,
   updatePrLocal,
 } from './prLocal';
+import { getItem } from './storage';
 
 const NOW = Date.parse('2026-10-06T12:00:00.000Z');
 const HOUR = 3_600_000;
@@ -211,16 +209,6 @@ describe('pruneExpired', () => {
 });
 
 describe('prLocal storage', () => {
-  it('loads empty state on first run without writing', async () => {
-    expect(await loadPrLocal()).toEqual(emptyPrLocal());
-    expect(fakeChrome().storage.local.data.has('prLocal')).toBe(false);
-  });
-
-  it('loads stored state normalized', async () => {
-    await chrome.storage.local.set({ prLocal: { muted: { PR_a: true, PR_b: 1 } } });
-    expect(await loadPrLocal()).toEqual(state({ muted: { PR_a: true } }));
-  });
-
   it('applies combined operations in one write', async () => {
     const listener = vi.fn();
     chrome.storage.local.onChanged.addListener(listener);
@@ -232,7 +220,7 @@ describe('prLocal storage', () => {
       muted: { PR_b: true },
       seen: { PR_a: '2026-10-06T10:00:00Z' },
     });
-    expect(await loadPrLocal()).toEqual(stored);
+    expect(normalizePrLocal(await getItem('prLocal'))).toEqual(stored);
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -251,20 +239,10 @@ describe('prLocal storage', () => {
       updatePrLocal((current) => markSeen(current, 'PR_c', '2026-10-06T10:00:00Z')),
       updatePrLocal((current) => mute(current, 'PR_d')),
     ]);
-    expect(await loadPrLocal()).toEqual({
+    expect(normalizePrLocal(await getItem('prLocal'))).toEqual({
       snoozed: { PR_b: iso(NOW + HOUR) },
       muted: { PR_a: true, PR_d: true },
       seen: { PR_c: '2026-10-06T10:00:00Z' },
     });
-  });
-
-  it('notifies subscribers with normalized state', async () => {
-    const listener = vi.fn();
-    const unsubscribe = subscribePrLocal(listener);
-    await chrome.storage.local.set({ prLocal: { muted: { PR_a: true }, seen: 'bad' } });
-    await chrome.storage.local.remove('prLocal');
-    unsubscribe();
-    await updatePrLocal((current) => mute(current, 'PR_z'));
-    expect(listener.mock.calls).toEqual([[state({ muted: { PR_a: true } })], [emptyPrLocal()]]);
   });
 });

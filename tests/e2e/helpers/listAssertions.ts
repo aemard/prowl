@@ -8,7 +8,8 @@ import { expect } from '../fixtures';
 export const allSections = (): Section[] =>
   defaultSettings().sections.map((section) => ({
     ...section,
-    enabled: section.kind !== 'team_review_requested',
+    // "Your turn" has its own spec (your-turn.spec.ts); these lists follow the searched sections.
+    enabled: section.kind !== 'team_review_requested' && section.kind !== 'your_turn',
   }));
 
 /** Ids of the authored PRs, newest activity first (the default sort). */
@@ -131,4 +132,31 @@ export async function enableRepositoryGrouping(panel: Page) {
   await expect(grouping).toHaveAttribute('aria-checked', 'true');
   await expect(panel.getByLabel('Sort pull requests by')).toHaveValue('updated');
   await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+}
+
+/**
+ * No card cuts its words to stubs: each part of an age ("Opened 9 d ago", "by alice") is either
+ * whole on the row or wrapped out of sight, and each label shown keeps at least 4em of its name
+ * (the rest join "+N").
+ */
+export async function expectNoStubs(panel: Page) {
+  const stubs = await panel.evaluate(() => {
+    const found: string[] = [];
+    for (const age of document.querySelectorAll<HTMLElement>('.pr-card__age')) {
+      const row = age.getBoundingClientRect();
+      for (const part of age.children) {
+        const box = part.getBoundingClientRect();
+        if (box.top < row.bottom && box.right > row.right + 0.5) found.push(part.textContent ?? '');
+      }
+    }
+    for (const label of document.querySelectorAll<HTMLElement>(
+      '.pr-label:not(.pr-label--more, [data-overflow])',
+    )) {
+      const em = Number.parseFloat(getComputedStyle(label).fontSize);
+      if (label.scrollWidth > label.clientWidth && label.offsetWidth < 4 * em - 0.5)
+        found.push(label.textContent ?? '');
+    }
+    return found;
+  });
+  expect(stubs).toEqual([]);
 }

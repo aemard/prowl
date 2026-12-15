@@ -4,8 +4,9 @@
  * table-tested; `PullRequestDetails` only picks an icon per tone. Works from the list's data
  * alone and sharpens (which checks are required, how many approvals) once the detail is loaded.
  */
-import { isReadyToMerge } from '../../lib/diff/diffSnapshots';
+
 import { countMessage, t } from '../../lib/i18n';
+import { isReadyToMerge, mergeFactsKnown } from '../../lib/mergeEligibility';
 import type { PullRequest, PullRequestDetail } from '../../lib/model';
 import type { Tone } from './ui/cx';
 
@@ -122,11 +123,7 @@ export function mergeReadiness(
       text: countMessage(pr.unresolvedThreads, 'conversationToResolve', 'conversationsToResolve'),
     });
   }
-  const unknown =
-    pr.mergeable === 'unknown' ||
-    pr.mergeStateStatus === 'unknown' ||
-    pr.reviewDecision === 'unknown';
-  if (unknown) {
+  if (!mergeFactsKnown(pr)) {
     lines.push({
       tone: 'attention',
       text: refreshed ? t('mergeStatusUnknown') : t('checkingMergeStatus'),

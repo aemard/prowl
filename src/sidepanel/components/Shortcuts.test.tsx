@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildPollState } from '../../test/panel';
+import { emptyPrLocal } from '../../lib/storage/prLocal';
+import { buildPollState, buildPullRequest, buildSnapshotOf } from '../../test/panel';
 import { refreshRequested } from '../state/shortcuts';
-import { pollState, snapshot } from '../state/store';
+import { pollState, prLocal, snapshot } from '../state/store';
 import { RepoGroup } from './RepoGroup';
 import { RefreshAnnouncer, ShortcutsDialog, shortcutsOpen, useShortcuts } from './Shortcuts';
 
@@ -62,10 +63,12 @@ const press = (key: string, target: Element = document.body) => fireEvent.keyDow
 const focusedText = () => document.activeElement?.textContent;
 
 afterEach(() => {
+  cleanup();
   shortcutsOpen.value = false;
   refreshRequested.value = null;
   pollState.value = undefined;
   snapshot.value = undefined;
+  prLocal.value = emptyPrLocal();
 });
 
 describe('useShortcuts', () => {
@@ -225,5 +228,25 @@ describe('RefreshAnnouncer', () => {
       });
     });
     expect(region.textContent).toBe('Refresh failed: Could not reach GitHub.');
+  });
+
+  it('counts the cards the list shows: each listed PR once, not ended or snoozed ones', async () => {
+    const one = buildPullRequest({ number: 1 });
+    const two = buildPullRequest({ number: 2 });
+    const snoozed = buildPullRequest({ number: 3 });
+    const merged = buildPullRequest({ number: 4, state: 'merged' });
+    snapshot.value = {
+      ...buildSnapshotOf({ authored: [one, two, snoozed], review: [one] }),
+      pullRequests: Object.fromEntries([one, two, snoozed, merged].map((pr) => [pr.id, pr])),
+    };
+    const until = new Date(Date.now() + 3_600_000).toISOString();
+    prLocal.value = { ...emptyPrLocal(), snoozed: { [snoozed.id]: until } };
+    render(<RefreshAnnouncer />);
+    await act(() => {
+      refreshRequested.value = Date.now();
+      pollState.value = buildPollState({ inFlight: true });
+    });
+    await updatePoll({ inFlight: false });
+    expect(screen.getByRole('status').textContent).toBe('Updated. 2 pull requests.');
   });
 });

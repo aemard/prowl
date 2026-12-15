@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GitHubError } from '../../lib/github/errors';
+import { sameSignIn } from '../../lib/login';
 import { fakeChrome } from '../../test/chrome';
 import { buildAuth, buildPullRequest } from '../../test/panel';
 import { toasts } from '../components/ui/Toast';
@@ -36,6 +37,35 @@ describe('runPrAction', () => {
     expect(onError).toHaveBeenCalledWith('Permission denied');
     expect(toasts.value).toEqual([]);
   });
+
+  it.each([
+    ['succeeds', () => Promise.resolve()],
+    ['fails', () => Promise.reject(new GitHubError('forbidden', 'Permission denied'))],
+  ])(
+    'keeps what an action that %s says when auth is rewritten for the same sign-in',
+    async (_, settle) => {
+      const send = vi.spyOn(fakeChrome().runtime, 'sendMessage');
+      let finish = () => {};
+      const run = runPrAction(pr, 'Comment', 'Commented', () => {
+        return new Promise<void>((resolve, reject) => {
+          finish = () => settle().then(resolve, reject);
+        });
+      });
+      // A copy read back from storage, with what GitHub said of the token since.
+      auth.value = { ...buildAuth('OctoCat'), expiresAt: null };
+      finish();
+      await run;
+      expect(toasts.value).toHaveLength(1);
+      const outcome = await settle().then(
+        () => true,
+        () => false,
+      );
+      expect(send).toHaveBeenCalledTimes(outcome ? 1 : 0);
+      // Signing in again, even as the same account, is another sign-in.
+      auth.value = { ...buildAuth(), createdAt: '2026-10-07T08:00:00.000Z' };
+      expect(sameSignIn(auth.value, buildAuth())).toBe(false);
+    },
+  );
 
   it.each([
     ['succeeds', () => Promise.resolve()],
@@ -77,7 +107,7 @@ describe('runPrAction', () => {
     expect(toasts.value.map(({ message, tone }) => [tone, message])).toEqual([
       ['success', 'Merged acme/widgets#7'],
     ]);
-    expect(send).toHaveBeenCalledWith({ type: 'poll', force: true, afterCurrent: true });
+    expect(send).toHaveBeenCalledWith({ type: 'poll', reason: 'change' });
     expect(pendingActions.value).toEqual({});
   });
 
