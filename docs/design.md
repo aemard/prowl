@@ -340,6 +340,20 @@ phrases below with one/other plurals.
 | None of the above yet | (no chip) | 1 not ready to merge | |
 | Merging by itself | In merge queue · Auto-merge | | |
 
+Sections have two names on purpose: a short one where room is scarce (the section bar, `KINDS`
+in `views/sectionKinds.ts`) and the full one wherever the section is named in a sentence or a
+list (Settings, the bar's tooltip, the "More" menu, the tab panel's accessible name,
+`sectionLabel`). A custom section shows its own name in both.
+
+| Section | Bar (short) | Settings, tooltip, "More" (full) |
+|---|---|---|
+| `your_turn` | Your turn | Your turn |
+| `authored` | Mine | Created by me |
+| `review_requested` | Review | Review requested |
+| `team_review_requested` | Teams | Team reviews |
+| `mentioned` | Mentions | Mentioned |
+| `assigned` | Assigned | Assigned to me |
+
 A stack's legend is one item per fact its members have, in the bar's colors (ready, blocked,
 in progress, draft) with a swatch, never "Ready / Blocked / In progress".
 
