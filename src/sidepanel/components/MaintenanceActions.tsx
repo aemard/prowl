@@ -1,4 +1,3 @@
-import { rerunFailedChecks, setDraft, updateBranch } from '../../lib/github/maintenanceActions';
 import { t } from '../../lib/i18n';
 import { sameLogin } from '../../lib/login';
 import type { PullRequest } from '../../lib/model';
@@ -7,6 +6,12 @@ import { auth } from '../state/store';
 import { GitPullRequestIcon, SyncIcon } from './icons';
 import { Button } from './ui/Button';
 import { Menu } from './ui/Menu';
+
+/**
+ * The GitHub calls load on first use: the card menu (`PrMenu`) is in the panel's startup bundle,
+ * their mutations and the PR mapping they import need not be.
+ */
+const github = () => import('../../lib/github/maintenanceActions');
 
 /**
  * Whether there is a failed check run to re-run (commit statuses and runs waiting for an action
@@ -25,7 +30,7 @@ const canUpdateBranch = (pr: PullRequest) =>
 
 const updateBranchWith = (pr: PullRequest, method: 'merge' | 'rebase') =>
   runPrAction(pr, t('updateBranch'), t('updatedTheBranchOf'), (client) =>
-    updateBranch(client, pr.id, pr.headSha, method),
+    github().then((m) => m.updateBranch(client, pr.id, pr.headSha, method)),
   );
 
 export const draftActionName = (pr: PullRequest) =>
@@ -33,7 +38,7 @@ export const draftActionName = (pr: PullRequest) =>
 
 export const rerun = (pr: PullRequest) =>
   runPrAction(pr, t('reRunFailedChecks'), t('reRunningFailedChecksOf'), (client) =>
-    rerunFailedChecks(client, pr.id, pr.headSha),
+    github().then((m) => m.rerunFailedChecks(client, pr.id, pr.headSha)),
   );
 
 export const toggleDraft = (pr: PullRequest) =>
@@ -41,7 +46,7 @@ export const toggleDraft = (pr: PullRequest) =>
     pr,
     draftActionName(pr),
     pr.isDraft ? t('markedReadyForReview') : t('convertedToDraft'),
-    (client) => setDraft(client, pr.id, !pr.isDraft),
+    (client) => github().then((m) => m.setDraft(client, pr.id, !pr.isDraft)),
   );
 
 /** Re-run failed checks and the draft toggle, for the Actions row of an expanded card. */

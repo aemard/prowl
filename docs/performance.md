@@ -25,32 +25,32 @@ older than a minute the panel asks the service worker for a poll and renders whe
 - **Small runtime.** Preact and `@preact/signals` are the only runtime dependencies: no CSS
   framework, no icon font (inline SVG).
 - **Lazy chunks.** Settings, sign-in (onboarding, PAT and device flow), a card's expanded part
-  (with the detail query), stack rows and the turn summary load on first use
+  (with the detail query), stack rows, the turn summary and the maintenance mutations (re-run,
+  update branch, draft toggle: `import()` on first use) load on first use
   (`src/sidepanel/components/lazy.tsx`). The service worker never
   uses `import()`.
 - **Cheap polling.** One GraphQL search per searched section (pages of 25), merge facts only for
   PRs that changed, check counts instead of check lists, details only on expand. Figures:
   [architecture.md, "Query cost"](architecture.md#query-cost).
 
-## Headroom and next candidates (2026-11-30)
+## Headroom and next candidates (2026-12-05)
 
 Measured with `pnpm build && pnpm size`; per-module gzip sizes from a `vite build --sourcemap`
 with each chunk's bytes attributed to its sources.
 
 | Budget | Used | Headroom |
 |---|---|---|
-| Panel startup JS | 57.1 KB | 2.9 KB |
-| Panel CSS | 7.5 KB | 4.5 KB |
+| Panel startup JS | 56.8 KB | 3.2 KB |
+| Panel CSS | 7.7 KB | 4.3 KB |
 | Service worker JS | 23.8 KB | 3.2 KB |
 
 The startup chunk holds the list, the card, the header and the bundled English catalog (11.9 KB,
 the panel's fallback for every other language). If a feature needs room, move these out next:
 
-1. `lib/github/maintenanceActions.ts` and `components/MaintenanceActions.tsx` (1.4 KB): the
-   expanded card already lazy-loads them; only `PrMenu`'s draft toggle keeps them at startup.
-2. `ShortcutsDialog` (most of `components/Shortcuts.tsx`, 1.2 KB): opened only with `?`; the
-   key handling (`useShortcuts`, `state/shortcuts.ts`) stays.
-3. Rarely shown icons from `components/icons/index.ts` (5.8 KB for all of them), next to the
+1. `Dialog` (about 1.3 KB): `SignOutDialog` and `ShortcutsDialog` keep it at startup; splitting
+   `ShortcutsDialog` alone saves 0.1 KB (`SHORTCUTS` stays for the key handling), so both go
+   together or not at all.
+2. Rarely shown icons from `components/icons/index.ts` (5.8 KB for all of them), next to the
    lazy components that draw them.
 
 The worker cannot load lazily (no `import()` in MV3 workers): room there only comes from
