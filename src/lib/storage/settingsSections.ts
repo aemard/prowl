@@ -25,6 +25,16 @@ export const BUILT_IN_SECTION_KINDS = Object.keys(
   BUILT_IN_SECTIONS,
 ) as readonly BuiltInSectionKind[];
 
+/**
+ * Sections in the order the panel shows them: "Your turn" first, so it is the default tab and
+ * never overflows into "More". Pinned at render: the stored order (where it is last) stays as
+ * every device and synced copy already has it.
+ */
+export const shownInOrder = <T extends Pick<Section, 'kind'>>(sections: readonly T[]): T[] => [
+  ...sections.filter((section) => section.kind === 'your_turn'),
+  ...sections.filter((section) => section.kind !== 'your_turn'),
+];
+
 export function builtInSection(
   kind: BuiltInSectionKind,
   enabled = BUILT_IN_SECTIONS[kind].enabled,

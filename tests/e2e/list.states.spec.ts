@@ -83,12 +83,13 @@ test.describe('other states', () => {
     await poll();
 
     const panel = await openPanel();
-    // Review requested and Your turn are on by default and are appended when the list omits them.
+    // Review requested and Your turn are on by default and are appended when the list omits
+    // them; Your turn always shows first.
     expect(await tabNames(panel)).toEqual([
+      'Your turn7',
       'Mine8',
       'StaleCould not load',
       'Review3',
-      'Your turn7',
     ]);
     await panel.getByRole('tab', { name: /Stale/ }).click();
     await expect(panel.getByText(/Could not load “Stale”/)).toBeVisible();

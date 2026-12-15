@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { BUILT_IN_SECTION_KINDS } from '../../lib/storage/settingsSections';
 import { buildDetail, buildSnapshotOf } from '../../test/panel';
+import { activeSectionId } from '../state/listContext';
 import { detailKey, details } from '../state/prDetail';
 import { settings, snapshot } from '../state/store';
 import { ListView } from './List';
@@ -98,8 +100,29 @@ describe('Your turn section', () => {
     );
   });
 
+  it('opens on Your turn, its first tab, unless another tab was chosen', () => {
+    render(<ListView />);
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs[0]?.textContent).toMatch(/^Your turn/);
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
+    expect(cardTitles()).toEqual(['Mine, red', 'Asked of me']);
+  });
+
+  it('keeps the tab chosen last, and Your turn out of "More" with every section on', () => {
+    activeSectionId.value = 'review_requested';
+    render(<ListView />);
+    expect(cardTitles()).toEqual(['Asked of me']);
+    activeSectionId.value = undefined;
+    act(() => withSections(BUILT_IN_SECTION_KINDS.slice()));
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs[0]?.textContent).toMatch(/^Your turn/);
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('button', { name: 'More sections' })).toBeTruthy();
+  });
+
   it('shows the chip on cards of the other sections too', () => {
     render(<ListView />);
+    fireEvent.click(screen.getByRole('tab', { name: /^Mine/ }));
     // A status that reads as one: whose move it is, then what to do.
     expect(chip('Your turn: Fix CI · 1 failing')).toBeTruthy();
     expect(chip('Your turn: Review')).toBeUndefined();

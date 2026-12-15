@@ -119,6 +119,7 @@ test('a changed check becomes unseen without changing the PR activity date', asy
   await signIn();
   await poll();
   const panel = await openPanel();
+  await panel.getByRole('tab', { name: /^Mine/ }).click();
   const card = panel.locator('.pr-card__summary');
   await expect(card).toBeVisible();
   await expect(card).not.toHaveAttribute('data-unseen', 'true', { timeout: 6000 });

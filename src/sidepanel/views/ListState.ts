@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { sameLogin } from '../../lib/login';
 import type { Section, Snapshot } from '../../lib/model';
 import { isSeen } from '../../lib/storage/prLocal';
+import { shownInOrder } from '../../lib/storage/settingsSections';
 import { useNow } from '../components/useNow';
 import { sendToBackground } from '../state/background';
 import { useCardTransitions } from '../state/cardTransitions';
@@ -92,7 +93,7 @@ export function useListData() {
   );
   const local = prLocal.value;
   const query = filterQuery.value;
-  const enabled = current.sections.filter((section) => section.enabled);
+  const enabled = shownInOrder(current.sections.filter((section) => section.enabled));
   const selected = enabled.find((section) => section.id === activeSectionId.value) ?? enabled[0];
   const parts = sectionParts(enabled, snap, query);
   const { shown, inactive, snoozed } = (selected && parts.get(selected.id)) || NOTHING;

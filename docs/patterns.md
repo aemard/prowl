@@ -193,6 +193,8 @@ appending a newer one.
   `snap.sections[id]` (Your turn is never searched). Pure filter, sort and `groupByRepo` are in
   `views/ListModel.ts`; snoozed and inactive PRs fold through `splitSection`, whose inactive
   rule takes `yourTurnIds` so a PR that waits on the viewer never folds.
+- Show sections through `shownInOrder` (Your turn first, the default tab); never reorder stored
+  `settings.sections`. E2E that expects Mine's cards clicks `getByRole('tab', { name: /^Mine/ })`.
 - A new section kind is one entry in `KINDS` (`views/sectionKinds.ts`). Bar names are short;
   E2E finds a tab with `getByRole('tab', { name: /^Review/ })`.
 - Words for a PR state come from the Glossary in `docs/design.md` (facts in GitHub's words, a verb

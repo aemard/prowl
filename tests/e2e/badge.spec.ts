@@ -91,9 +91,11 @@ test('follows what the panel writes: snooze, unsnooze, seen, badge mode', async 
   await write({ settings: { badge: 'unseen' } });
   await expect.poll(text).toBe('3');
   expect((await icon(serviceWorker)).title).toBe('Prowl: 3 pull requests with unseen changes');
-  // The panel marks the cards on screen seen. PR 3, idle since October, waits in the "No
-  // activity" fold until the user opens it; PRs 1 and 2 wait on the viewer, so they never fold.
+  // The panel marks the cards on screen seen: Your turn opens first with PRs 1 and 2. In Mine,
+  // PR 3, idle since October, waits in the "No activity" fold until the user opens it; PRs 1 and
+  // 2 wait on the viewer, so they never fold.
   await expect.poll(text).toBe('1');
+  await panel.getByRole('tab', { name: /^Mine/ }).click();
   await panel.getByRole('button', { name: /^No activity for 30 days/ }).click();
   await expect.poll(text).toBe('');
 

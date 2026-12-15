@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { defaultSettings } from '../../src/lib/storage/settings';
 import { buildPullRequest, buildSnapshotOf } from '../../src/test/panel';
 import { searchResponse } from '../fixtures/github';
 import { expect, test } from './fixtures';
@@ -17,6 +18,7 @@ const auth = {
   viewer: { login: 'octocat', avatarUrl: avatar, name: 'The Octocat' },
   createdAt: '2026-10-06T08:00:00.000Z',
 };
+const onlyMine = defaultSettings().sections.map((s) => ({ ...s, enabled: s.id === 'authored' }));
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const snapshot = (fetchedAt: string) => ({
   fetchedAt,
@@ -83,7 +85,8 @@ test.describe('signed in', () => {
     await panel.clock.pauseAt(start + 1_000);
     for (const groupByRepo of [false, true]) {
       for (const theme of ['light', 'dark']) {
-        await seedStorage({ settings: { groupByRepo, theme } });
+        // Only Mine: the default sections would open on an empty Your turn.
+        await seedStorage({ settings: { groupByRepo, theme, sections: onlyMine } });
         for (const width of [320, 400, 600]) {
           await panel.setViewportSize({ width, height: 760 });
           const cards = panel.locator('.pr-card__summary');
