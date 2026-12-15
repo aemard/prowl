@@ -6,19 +6,22 @@ import {
   headCommit,
   prNode,
   requestedTeam,
+  reviewAsked,
   searchResponse,
   teamJson,
   userTeamsPage,
 } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
-import { ago } from './helpers/listData';
+import { ago, by } from './helpers/listData';
 import { MOCK_ORIGIN, type MockGitHub } from './mock-github/server';
 
 const node = (number: number, title: string, overrides: Parameters<typeof prNode>[0] = {}) =>
   prNode({ number, title, url: `${MOCK_ORIGIN}/acme/widgets/pull/${number}`, ...overrides });
 
-/** Asked of acme/core; failing CI, so it needs attention. */
+/** Asked of acme/core; failing CI, so it needs attention. Teammates' PRs, as team reviews are. */
 const failing = node(1, 'Fix the flaky login test', {
+  author: by('alice'),
+  createdAt: ago(2 * 24),
   reviewRequests: {
     nodes: [requestedTeam('acme/core')],
     totalCount: 1,
@@ -29,6 +32,8 @@ const failing = node(1, 'Fix the flaky login test', {
 });
 /** Asked of both teams. */
 const shared = node(2, 'Share the button styles', {
+  author: by('bob'),
+  createdAt: ago(5 * 24),
   updatedAt: ago(2),
   reviewRequests: {
     nodes: [requestedTeam('acme/core'), requestedTeam('acme/web')],
@@ -38,6 +43,8 @@ const shared = node(2, 'Share the button styles', {
 });
 /** Asked of acme/web; a visible draft with failing CI. */
 const draft = node(3, 'New page header', {
+  author: by('carol'),
+  createdAt: ago(26),
   reviewRequests: {
     nodes: [requestedTeam('acme/web')],
     totalCount: 1,
@@ -48,7 +55,12 @@ const draft = node(3, 'New page header', {
   commits: headCommit({ FAILURE: 1 }),
 });
 /** Asked of the viewer directly. */
-const direct = node(4, 'Bump the API client', { updatedAt: ago(4) });
+const direct = node(4, 'Bump the API client', {
+  author: by('erin'),
+  createdAt: ago(3 * 24),
+  updatedAt: ago(4),
+  ...reviewAsked('octocat', ago(5)),
+});
 
 const TEAMS = [teamJson('acme/web', 'Web'), teamJson('acme/core', 'Core')];
 
