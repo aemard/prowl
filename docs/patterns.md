@@ -273,7 +273,8 @@ appending a newer one.
 - The worker bundles no catalog: a worker path that words a message awaits
   `setLanguage(settings.language)` first. Only the panel entry calls `bundleEnglish`; never import
   `messages.json` from code the worker reaches. Tests run as the panel (`tests/unit/setup.ts`);
-  `bundleEnglish({})` makes one run as the worker.
+  `bundleEnglish({})` makes one run as the worker. Until a chosen catalog is read, `t` and
+  `uiLocale` keep the previous language (`speaking`), never a fallback.
 - Dates and times: one `Intl.DateTimeFormat(uiLocale(), …)` with every part, never parts joined
   by hand (Japanese puts the weekday after the time; `formatSnoozeEnd`).
 

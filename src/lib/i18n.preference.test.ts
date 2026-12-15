@@ -108,6 +108,29 @@ describe('manual language preference', () => {
     expect(t('settings')).toBe('Paramètres');
   });
 
+  it('keeps speaking the previous language until the new catalog is read', async () => {
+    fakeChrome().__state.locale = 'ja';
+    await setLanguage('fr');
+    let finish: (response: Response) => void = () => {};
+    vi.mocked(fetch).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const loading = setLanguage('de');
+    // Neither Chrome's Japanese nor the bundled English in between.
+    expect(t('settings')).toBe('Paramètres');
+    expect(uiLocale()).toBe('fr');
+    finish(new Response(catalog('de')));
+    await loading;
+    expect(t('settings')).toBe('Einstellungen');
+    expect(uiLocale()).toBe('de');
+    // Back to automatic: Chrome's catalog is there at once.
+    void setLanguage('system');
+    expect(t('settings')).toBe(JSON.parse(catalog('ja')).settings.message);
+  });
+
   it('restores a persisted choice after startup and repairs invalid values', async () => {
     await chrome.storage.local.set({ settings: { ...defaultSettings(), language: 'fr' } });
     expect(await loadLanguage()).toBe('fr');

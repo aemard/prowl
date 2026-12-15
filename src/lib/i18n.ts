@@ -13,7 +13,10 @@ type Substitution = string | number;
 type Catalog = Partial<Record<MessageKey, { message: string }>>;
 
 let language: Language = 'system';
+/** The language `t` and formats speak: the chosen one once its catalog is read. */
+let speaking: Language = 'system';
 let english: Catalog = {};
+/** The packaged catalog of `speaking`. */
 let catalog: Catalog = {};
 let pending: Promise<void> | undefined;
 let revision = 0;
@@ -23,25 +26,35 @@ export function bundleEnglish(messages: Catalog): void {
   english = messages;
 }
 
-/** Read only packaged catalogs: Chrome's message API cannot select an explicit language. */
+/**
+ * Read only packaged catalogs: Chrome's message API cannot select an explicit language. The
+ * previous language keeps speaking until the new catalog is read, so no message falls back to
+ * another language in between.
+ */
 export function setLanguage(next: Language): Promise<void> {
   if (next === language && pending) return pending;
   language = next;
-  catalog = {};
   const current = ++revision;
+  const speak = (messages: Catalog) => {
+    speaking = next;
+    catalog = messages;
+  };
   pending = (async () => {
-    if (next === 'system' || (next === 'en' && english.languageTag)) return;
+    if (next === 'system' || (next === 'en' && english.languageTag)) return speak({});
     try {
       const response = await fetch(
         chrome.runtime.getURL(`_locales/${next.replace('-', '_')}/messages.json`),
       );
       const messages: unknown = response.ok ? await response.json() : undefined;
-      if (current !== revision || !isRecord(messages)) throw new Error('unread');
-      catalog = messages as Catalog;
+      if (current !== revision) return;
+      if (!isRecord(messages)) throw new Error('unread');
+      speak(messages as Catalog);
     } catch {
       // The bundled English, or Chrome's catalog, stays usable if a packaged one cannot be read;
       // the next `setLanguage` reads it again rather than return this settled attempt.
-      if (current === revision) pending = undefined;
+      if (current !== revision) return;
+      speak({});
+      pending = undefined;
     }
   })();
   return pending;
@@ -49,7 +62,7 @@ export function setLanguage(next: Language): Promise<void> {
 
 /** Formats follow the explicit choice, or Chrome's interface language in automatic mode. */
 export function uiLocale(): string {
-  return language === 'system' ? globalThis.chrome?.i18n?.getUILanguage() || 'en' : language;
+  return speaking === 'system' ? globalThis.chrome?.i18n?.getUILanguage() || 'en' : speaking;
 }
 
 export function formatNumber(value: number): string {
@@ -69,7 +82,7 @@ export function t(key: MessageKey, ...values: Substitution[]): string {
   const substitutions = values.map((value) =>
     typeof value === 'number' ? formatNumber(value) : value,
   );
-  const chosen = language === 'system' ? undefined : (text(catalog[key]) ?? text(english[key]));
+  const chosen = speaking === 'system' ? undefined : (text(catalog[key]) ?? text(english[key]));
   return (
     (chosen === undefined
       ? globalThis.chrome?.i18n?.getMessage(key, substitutions)
