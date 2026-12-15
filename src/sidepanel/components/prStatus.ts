@@ -8,7 +8,7 @@ import { countMessage, t } from '../../lib/i18n';
 import { failingChecksBlock, isReadyToMerge } from '../../lib/mergeEligibility';
 import type { CheckSummary, MergeMethod, PullRequest, Turn } from '../../lib/model';
 import { formatDuration, formatRelativeTime } from '../../lib/time/relative';
-import { RED_TURNS, TURN_LABELS } from '../../lib/turn/whoseTurn';
+import { TURN_LABELS } from '../../lib/turn/whoseTurn';
 import type { Tone } from './ui/cx';
 
 export type StatusIcon =
@@ -126,7 +126,7 @@ function reviewStatus(pr: PullRequest): Status | null {
   }
 }
 
-/** The chip each reason of the viewer's turn takes over: one chip per fact. */
+/** The chip each reason of the viewer's turn takes over: one chip per problem. */
 const TURN_CHIP: Partial<Record<Turn['reason'], Status['id']>> = {
   ci_failed: 'ci',
   changes_requested: 'review',
@@ -137,9 +137,16 @@ const TURN_CHIP: Partial<Record<Turn['reason'], Status['id']>> = {
 };
 
 /**
+ * A review asked of the viewer takes over only "Review required", the fact it answers: another
+ * reviewer's "Changes requested" or "Approved" stays a fact beside the move.
+ */
+const REVIEW_REASONS: ReadonlySet<Turn['reason']> = new Set(['review_requested', 're_review']);
+
+/**
  * When it is the viewer's move, the chip stating that fact becomes the action: same color, a
  * bell, words saying what to do ("Fix CI · 1 failing", "Review", "Merge it"). A reason with no
- * chip of its own (feedback to answer, a review asked with no decision yet) adds one up front.
+ * chip of its own (feedback to answer, a review asked with no decision yet, or one beside another
+ * reviewer's decision) adds an accent one up front.
  */
 function withTurn(chips: Status[], turn: Turn | undefined, now: number): Status[] {
   const key = turn?.owner === 'you' ? TURN_LABELS[turn.reason] : undefined;
@@ -151,7 +158,9 @@ function withTurn(chips: Status[], turn: Turn | undefined, now: number): Status[
     formatRelativeTime(turn.since, now),
   );
   const target = TURN_CHIP[turn.reason];
-  const index = chips.findIndex((chip) => chip.id === target);
+  const index = chips.findIndex(
+    (chip) => chip.id === target && (!REVIEW_REASONS.has(turn.reason) || chip.tone === 'attention'),
+  );
   const fact = chips[index];
   if (!fact)
     return [
@@ -161,12 +170,9 @@ function withTurn(chips: Status[], turn: Turn | undefined, now: number): Status[
   const merged: Status = {
     ...fact,
     turn: true,
-    // A review state stating the move ("Review required", or changes asked before a review is
-    // asked again) is the viewer's action, accent; red stays for what is broken (`RED_TURNS`).
-    tone:
-      fact.tone === 'attention' || (fact.tone === 'danger' && !RED_TURNS.has(turn.reason))
-        ? 'accent'
-        : fact.tone,
+    // A state that only states the move ("Review required") is the viewer's action, accent; what
+    // is broken keeps its color (`RED_TURNS`).
+    tone: fact.tone === 'attention' ? 'accent' : fact.tone,
     icon: 'bell',
     label: turn.reason === 'ci_failed' ? `${action} · ${fact.label}` : action,
     detail: t('turnChipDetail', detail, fact.detail),

@@ -313,10 +313,13 @@ Built from the components above, in `components/` (behaviour is in each file's h
 `-fg` with no fill: Draft (neutral); CI "2 failing" / "3 pending" / "8 passed" (none without
 checks); Approved / Changes requested / Review required (hidden on drafts); Conflicts (warning),
 In merge queue, Auto-merge, or Ready to merge (success, replacing Approved and passing checks).
-When it is the viewer's turn, the chip stating that fact becomes the action (`withTurn`): the one
-filled chip on the card (`variant="subtle"`), with a bell, accent instead of attention, and words
-saying what to do ("Fix CI · 1 failing", "Review", "Merge it"); a reason without a chip of its own
-adds one up front. One chip per fact, and none for a fact another chip already says.
+When it is the viewer's turn, the chip stating the problem their move answers becomes the action
+(`withTurn`): the one filled chip on the card (`variant="subtle"`), with a bell, accent instead of
+attention, and words saying what to do ("Fix CI · 1 failing", "Review", "Merge it"). A review
+asked of the viewer answers only "Review required": beside another reviewer's "Changes requested"
+or "Approved" it is an accent chip up front and the decision stays, as does any reason without a
+chip of its own (feedback to answer). One chip per problem, and none for a fact another chip
+already says.
 
 ### Glossary
 
@@ -330,7 +333,7 @@ phrases below with one/other plurals.
 | Draft | Draft | 1 draft · 2 drafts | |
 | Checks failing (blocking) | 2 failing · Checks failing: … | 1 with failing CI | Fix CI |
 | Checks running | 3 pending · Checks running: … | 1 with CI running | |
-| Changes requested | Changes requested | 1 with changes requested | Address changes |
+| Changes requested | Changes requested | 1 with changes requested | Address changes (your PR); beside it on another's PR: Review, Review again |
 | Review required | Review required | 1 with review required | Review (asked of you), Review again |
 | Conflicts | Conflicts | 1 with conflicts | Resolve conflicts |
 | Ready to merge | Ready to merge | 1 ready to merge | Merge it |

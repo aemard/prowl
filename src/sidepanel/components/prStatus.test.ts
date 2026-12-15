@@ -113,7 +113,7 @@ describe('pullRequestStatuses', () => {
     expect(labels({ ...pr, isDraft: true })).toEqual(['Draft']);
   });
 
-  it("turns the chip of the fact into the action when it is the viewer's move: one chip per fact", () => {
+  it("turns the chip of the problem into the action when it is the viewer's move: one chip per problem", () => {
     const since = '2026-10-06T11:00:00.000Z';
     const now = Date.parse('2026-10-06T12:00:00.000Z');
     const failing = buildPullRequest({
@@ -138,13 +138,28 @@ describe('pullRequestStatuses', () => {
     expect(pullRequestStatuses(asked, estimated, now)[0]?.detail).toMatch(
       /^Your turn: Review; asked at an unknown time, last push 1 h ago\./,
     );
-    // Asked again after asking for changes: an action, not a red problem.
-    const again = pullRequestStatuses(
-      { ...asked, reviewDecision: 'changes_requested' },
+    // Asked while another reviewer asked for changes or approved: the move comes first, in accent,
+    // and the other reviewer's decision stays a fact of its own.
+    for (const reason of ['review_requested', 're_review'] as const) {
+      const again = pullRequestStatuses(
+        { ...asked, reviewDecision: 'changes_requested' },
+        { owner: 'you', reason, since },
+        now,
+      );
+      expect(again.map(({ id, tone, label }) => [id, tone, label])).toEqual([
+        ['turn', 'accent', reason === 're_review' ? 'Review again' : 'Review'],
+        ['review', 'danger', 'Changes requested'],
+      ]);
+    }
+    const approved = pullRequestStatuses(
+      { ...asked, reviewDecision: 'approved' },
       { owner: 'you', reason: 'review_requested', since },
       now,
     );
-    expect(again.map(({ tone, label }) => [tone, label])).toEqual([['accent', 'Review']]);
+    expect(approved.map(({ id, tone, label }) => [id, tone, label])).toEqual([
+      ['turn', 'accent', 'Review'],
+      ['review', 'success', 'Approved'],
+    ]);
 
     const feedback = pullRequestStatuses(failing, { owner: 'you', reason: 'feedback', since }, now);
     expect(feedback.map(({ id, label }) => [id, label])).toEqual([
