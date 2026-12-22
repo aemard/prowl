@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { searchResponse } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
 
 for (const locale of ['ja', 'zh-CN', 'zh-TW', 'fr', 'de', 'es', 'it']) {
@@ -10,7 +11,9 @@ for (const locale of ['ja', 'zh-CN', 'zh-TW', 'fr', 'de', 'es', 'it']) {
       openPanel,
       signIn,
       expectNoA11yViolations,
+      github,
     }) => {
+      github.onGraphQL('ProwlSearch', (variables) => searchResponse([], variables));
       const code = locale === 'it' ? 'en' : locale.replace('-', '_');
       const messages: Record<string, { message: string }> = JSON.parse(
         readFileSync(

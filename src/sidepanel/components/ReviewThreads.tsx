@@ -118,7 +118,12 @@ export function ReviewThreads({ pr, id }: { pr: PullRequest; id: string }) {
   if (pr.unresolvedThreads === 0 && !entry) return null;
   if (!entry?.threads && !entry?.error)
     return (
-      <Button size="sm" loading={entry?.loading} onClick={() => void loadThreads(pr)}>
+      <Button
+        size="sm"
+        class="review-threads__show"
+        loading={entry?.loading}
+        onClick={() => void loadThreads(pr)}
+      >
         {countMessage(pr.unresolvedThreads, 'showConversationsOne', 'showConversationsOther')}
       </Button>
     );
