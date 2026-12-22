@@ -6,10 +6,12 @@ packages:
 allowBuilds:
   esbuild: false
 
-# Lighthouse's Sentry build tooling still requests glob 13. Patch GHSA-3g3m-2fjr-6pw4
-# and GHSA-g3hv-75wg-m249 until upstream adopts the fixed majors. Nothing ships in the extension.
-# https://github.com/advisories/GHSA-3g3m-2fjr-6pw4
-# https://github.com/advisories/GHSA-g3hv-75wg-m249
+# Build and test tools still request vulnerable majors or ranges of these packages; force the
+# fixed versions until upstream adopts them. Nothing here ships in the extension.
+# glob: GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g
+# minimatch: GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4
+# css-what: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff
 overrides:
-  'glob@>=9.0.0 <=14.0.1': ^14.0.2
-  'minimatch@<11.0.1': ^11.0.1
+  'glob@>=9.0.0 <14.0.7': ^14.0.7
+  'minimatch@<11.0.13': 11.0.13
+  'css-what@<8.1.0': ^8.1.0
