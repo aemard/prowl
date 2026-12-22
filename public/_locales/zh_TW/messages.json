@@ -2359,13 +2359,16 @@
     "message": "沒有等你處理的事項。輪到你行動時（待審查、待修復 CI、待回覆意見或待合併），拉取請求會出現在這裡。"
   },
   "yourTurnPreset": {
-    "message": "你其他區段中輪到你行動的拉取請求"
+    "message": "等待你操作的拉取請求",
+    "description": "Extension text: Pull requests waiting for you to act"
   },
   "yourTurnEventDescription": {
-    "message": "當拉取請求開始等待你時"
+    "message": "當拉取請求開始等待你操作時",
+    "description": "Extension text: When a pull request starts waiting for you to act"
   },
   "yourTurnBadgeHint": {
-    "message": "統計輪到你行動的拉取請求：待審查、待修復 CI、待回覆意見、待合併。"
+    "message": "統計等待你操作的拉取請求。",
+    "description": "Extension text: Counts pull requests waiting for you to act."
   },
   "waitingOnYou": {
     "message": "$P1$：$P2$ 在等你（$P3$）",
@@ -2606,22 +2609,6 @@
   "deployFailed": {
     "message": "失敗"
   },
-  "turnSummaryStuckOne": {
-    "message": "你有 $P1$ 個拉取請求已等待審查超過 2 天。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "turnSummaryStuckOther": {
-    "message": "你有 $P1$ 個拉取請求已等待審查超過 2 天。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackHeading": {
     "message": "$P1$ · 堆疊 #$P2$ · $P3$，合併到 $P4$",
     "placeholders": {
@@ -2847,8 +2834,8 @@
     "message": "j、k、o、s、t、r、/ 和 ? 用於操作清單。若你使用語音輸入或常誤按按鍵，請關閉它們；方向鍵和 Enter 仍可使用。"
   },
   "singleKeyShortcutsOff": {
-    "message": "單鍵快速鍵已關閉。可在「設定 → 鍵盤快捷鍵」中開啟。",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
+    "message": "單鍵快速鍵已關閉。可在「設定 → 顯示」中開啟。",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
   },
   "reviewRequestedEventDescription": {
     "message": "要求你審查時，包括清單中新出現的拉取請求"
@@ -3247,28 +3234,6 @@
   "moreEvents": {
     "message": "更多事件"
   },
-  "turnSummaryWaitingOne": {
-    "message": "等你處理：$P1$ 個 · 最久 $P2$。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "turnSummaryWaitingOther": {
-    "message": "等你處理：$P1$ 個 · 最久 $P2$。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "stackCountChecksPendingOne": {
     "message": "CI 執行中 $P1$ 個",
     "placeholders": {
@@ -3434,5 +3399,17 @@
   "settingOn": {
     "message": "開啟",
     "description": "State of a setting, on the settings home: it is on"
+  },
+  "notificationsSummary": {
+    "message": "通知：$P1$ · 徽章：$P2$",
+    "description": "Settings home, under Notifications and badge: desktop notifications on or off, then what the toolbar badge counts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }

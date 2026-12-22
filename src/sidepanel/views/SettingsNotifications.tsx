@@ -13,7 +13,7 @@ import { settings } from '../state/store';
 import { SettingsGroup } from './SettingsGroup';
 import { BADGE_HINTS, EVENT_LABELS, quietHoursNote } from './SettingsModel';
 
-const BADGES: SelectOption<BadgeMode>[] = [
+export const BADGES: SelectOption<BadgeMode>[] = [
   { value: 'turn', label: t('yourTurnSection') },
   { value: 'attention', label: t('needsAttention') },
   { value: 'unseen', label: t('unseenChanges') },
@@ -171,7 +171,11 @@ export function NotificationsSettings() {
               />
             </details>
             <div class="settings-test">
-              <Button icon={<BellIcon />} onClick={() => void sendTestNotification()}>
+              <Button
+                class="settings-add"
+                icon={<BellIcon />}
+                onClick={() => void sendTestNotification()}
+              >
                 {t('sendTestNotification')}
               </Button>
               <p class="settings-note">{t('nothingAppearsCheckThatYourSystemLetsChromeShow')}</p>

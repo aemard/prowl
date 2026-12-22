@@ -1,9 +1,8 @@
 import type { Page } from '@playwright/test';
-import type { Settings } from '../../src/lib/model';
-import { defaultSettings } from '../../src/lib/storage/settings';
 import { prNode, searchResponse } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
 import { nodesFor } from './helpers/listData';
+import { busySettings } from './helpers/settingsData';
 import { MOCK_ORIGIN } from './mock-github/server';
 
 const BUG = prNode({ number: 7, title: 'Fix flaky login test', repository: 'acme/web' });
@@ -11,19 +10,6 @@ const BUG = prNode({ number: 7, title: 'Fix flaky login test', repository: 'acme
 /** The settings screen, on the page called `title`. */
 const group = (panel: Page, title: string) =>
   panel.locator('.settings', { has: panel.getByRole('heading', { level: 2, name: title }) });
-
-/** `SETTINGS_PAGES` of the router, which cannot load outside a page (it reads `location`). */
-const SETTINGS_PAGES = [
-  'sections',
-  'repositories',
-  'notifications',
-  'display',
-  'refresh',
-  'shortcuts',
-  'ai',
-  'account',
-  'privacy',
-];
 
 test.beforeEach(async ({ context, github, signIn, poll }) => {
   github.onGraphQL('ProwlSearch', (variables) =>
@@ -118,8 +104,8 @@ test.describe('account and about', () => {
       name: 'open-panel',
       description: 'Open Prowl',
     });
-    const shortcuts = await openPanel('#/settings/shortcuts');
-    await expect(group(shortcuts, 'Keyboard shortcuts')).toContainText(
+    const shortcuts = await openPanel('#/settings/display');
+    await expect(group(shortcuts, 'Display')).toContainText(
       'Change it at chrome://extensions/shortcuts',
     );
     await shortcuts.close();
@@ -224,31 +210,13 @@ test.describe('privacy and permissions', () => {
 
 test.describe('look', () => {
   /** A fully used screen: custom section, filters, quiet hours, a token with scopes. */
-  const busy: Partial<Settings> = {
-    ...defaultSettings(),
-    sections: [
-      ...defaultSettings().sections.map((section) => ({
-        ...section,
-        enabled: section.id !== 'assigned',
-      })),
-      { id: 'custom-1', kind: 'custom', label: 'Bugs', enabled: true, query: 'label:bug' },
-    ],
-    repoInclude: ['acme', 'octo/docs'],
-    repoExclude: ['northwind-engineering/internal-platform-services-monorepo'],
-    notifications: {
-      ...defaultSettings().notifications,
-      events: { ...defaultSettings().notifications.events, ci_passed: false },
-      quietHours: { enabled: true, start: '22:00', end: '08:00' },
-    },
-  };
-
   test('is accessible in light and dark, and fits the panel', async ({
     openPanel,
     seedStorage,
     signIn,
     expectNoA11yViolations,
   }) => {
-    await seedStorage({ settings: busy });
+    await seedStorage({ settings: busySettings });
     await signIn({ scopes: ['repo', 'read:org'] });
     const panel = await openPanel('#/settings/sections');
     await expect(panel.getByRole('switch', { name: 'Bugs' })).toBeVisible();
@@ -271,31 +239,8 @@ test.describe('look', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test('every page is accessible and fits the panel, down to 320 px', async ({
-    openPanel,
-    seedStorage,
-    signIn,
-    expectNoA11yViolations,
-  }) => {
-    await seedStorage({ settings: busy });
-    await signIn({ scopes: ['repo', 'read:org'] });
-    const panel = await openPanel('#/settings');
-    await panel.setViewportSize({ width: 320, height: 760 });
-    for (const page of SETTINGS_PAGES) {
-      await panel.evaluate((hash) => {
-        location.hash = hash;
-      }, `#/settings/${page}`);
-      await expect(panel.getByRole('button', { name: 'Back to settings' })).toBeVisible();
-      await expectNoA11yViolations(panel);
-      expect(
-        await panel.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-        page,
-      ).toBe(true);
-    }
-  });
-
   test('screenshots', async ({ openPanel, seedStorage, signIn }) => {
-    await seedStorage({ settings: busy });
+    await seedStorage({ settings: busySettings });
     await signIn({ scopes: ['repo', 'read:org'] });
     const panel = await openPanel('#/settings');
     await panel.emulateMedia({ colorScheme: 'light' });

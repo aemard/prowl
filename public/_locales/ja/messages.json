@@ -2359,13 +2359,16 @@
     "message": "あなたを待っているものはありません。レビュー、CI の修正、フィードバックへの対応、マージなど、あなたが動く番になったプルリクエストがここに表示されます。"
   },
   "yourTurnPreset": {
-    "message": "ほかのセクションのうち、あなたが動く番のプルリクエスト"
+    "message": "あなたの対応を待っているプルリクエスト",
+    "description": "Extension text: Pull requests waiting for you to act"
   },
   "yourTurnEventDescription": {
-    "message": "プルリクエストがあなたの対応待ちになったとき"
+    "message": "プルリクエストがあなたの対応待ちになったとき",
+    "description": "Extension text: When a pull request starts waiting for you to act"
   },
   "yourTurnBadgeHint": {
-    "message": "あなたが動く番のプルリクエストを数えます（レビュー、CI の修正、フィードバックへの対応、マージ）。"
+    "message": "あなたの対応を待っているプルリクエストを数えます。",
+    "description": "Extension text: Counts pull requests waiting for you to act."
   },
   "waitingOnYou": {
     "message": "$P1$: あなたを待っている $P2$（$P3$）",
@@ -2606,22 +2609,6 @@
   "deployFailed": {
     "message": "失敗"
   },
-  "turnSummaryStuckOne": {
-    "message": "あなたのプルリクエスト $P1$ 件が 2 日以上レビュー待ちです。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "turnSummaryStuckOther": {
-    "message": "あなたのプルリクエスト $P1$ 件が 2 日以上レビュー待ちです。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackHeading": {
     "message": "$P1$ · スタック #$P2$ · $P4$ への $P3$",
     "placeholders": {
@@ -2847,8 +2834,8 @@
     "message": "j、k、o、s、t、r、/、? でリストを操作します。音声入力を使う場合や誤ってキーを押してしまう場合はオフにしてください。矢印キーと Enter は引き続き使えます。"
   },
   "singleKeyShortcutsOff": {
-    "message": "1 キーのショートカットはオフです。設定 → キーボードショートカットでオンにできます。",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
+    "message": "1 キーのショートカットはオフです。設定 → 表示でオンにできます。",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
   },
   "reviewRequestedEventDescription": {
     "message": "あなたのレビューが依頼されたとき（リストに新しく加わったプルリクエストも含む）"
@@ -3247,28 +3234,6 @@
   "moreEvents": {
     "message": "その他のイベント"
   },
-  "turnSummaryWaitingOne": {
-    "message": "あなたの対応待ち: $P1$ 件 · 最長 $P2$。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "turnSummaryWaitingOther": {
-    "message": "あなたの対応待ち: $P1$ 件 · 最長 $P2$。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "stackCountChecksPendingOne": {
     "message": "CI 実行中 $P1$ 件",
     "placeholders": {
@@ -3434,5 +3399,17 @@
   "settingOn": {
     "message": "オン",
     "description": "State of a setting, on the settings home: it is on"
+  },
+  "notificationsSummary": {
+    "message": "通知: $P1$ · バッジ: $P2$",
+    "description": "Settings home, under Notifications and badge: desktop notifications on or off, then what the toolbar badge counts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }

@@ -2,7 +2,7 @@
  * Property-based model tests of the poll pipeline: random sequences of GitHub changes between
  * polls (`poller.world.test-support.ts`), with a network failure or a worker stop injected at a
  * random request (so at a random publication point), run against the real worker poll. The
- * invariants it checks are listed under "Poll invariants" in docs/architecture.md. Seeded:
+ * invariants it checks are listed under "Poll invariants" in docs/service-worker.md. Seeded:
  * `PROWL_PROPERTY_RUNS` runs more scenarios, `PROWL_PROPERTY_SEED` other ones.
  */
 import fc from 'fast-check';

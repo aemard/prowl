@@ -6,25 +6,52 @@ import { openGitHubUrl } from '../openUrl';
 import { navigate, route } from '../state/router';
 import { requestRefresh } from '../state/shortcuts';
 import { auth, listRefreshing, snapshot } from '../state/store';
-import { GearIcon, InfoIcon, LinkExternalIcon, SignOutIcon, SyncIcon, XIcon } from './icons';
+import {
+  AlertIcon,
+  GearIcon,
+  InfoIcon,
+  LinkExternalIcon,
+  SignOutIcon,
+  SyncIcon,
+  XIcon,
+} from './icons';
 import { ProwlMark } from './icons/ProwlMark';
 import { shortcutsOpen } from './Shortcuts';
 import { SignOutDialog } from './SignOutDialog';
+import { useStatusBanner } from './StatusBanner';
 import { IconButton } from './ui/IconButton';
 import { Menu } from './ui/Menu';
 import { useNow } from './useNow';
 import './Header.css';
+
+/**
+ * The status banner's title as a small mark beside the list's age: the banner scrolls away with
+ * the page, the header does not. The banner is what assistive tech announces.
+ */
+function ProblemMark() {
+  const banner = useStatusBanner();
+  if (!banner) return null;
+  return (
+    <span class="header__problem" data-tone={banner.tone} title={banner.title}>
+      <AlertIcon size={12} />
+    </span>
+  );
+}
 
 function UpdatedAt() {
   useNow(15_000);
   const fetchedAt = snapshot.value?.fetchedAt;
   if (!fetchedAt) {
     return (
-      <p class="header__updated">{listRefreshing.value ? t('updating') : t('notUpdatedYet')}</p>
+      <p class="header__updated">
+        <ProblemMark />
+        {listRefreshing.value ? t('updating') : t('notUpdatedYet')}
+      </p>
     );
   }
   return (
     <p class="header__updated">
+      <ProblemMark />
       <time dateTime={fetchedAt} title={new Date(fetchedAt).toLocaleString(uiLocale())}>
         {t('listUpdated2', formatRelativeTime(fetchedAt))}
       </time>

@@ -111,7 +111,7 @@
 /* Label and choice on one line; the choice is as wide as it needs, up to half the card. */
 .settings-group > .ui-field {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(6rem, max-content);
+  grid-template-columns: minmax(0, 1fr) fit-content(60%);
   align-items: center;
   column-gap: var(--space-3);
 }
@@ -120,7 +120,11 @@
   font-weight: var(--weight-medium);
 }
 
-.settings-group > .ui-field > input {
+.settings-group > .ui-field > .ui-field__label {
+  overflow-wrap: anywhere;
+}
+
+.settings-group > .ui-field > .ui-text-field__wrap {
   width: 6rem;
 }
 
@@ -180,9 +184,15 @@
   margin-left: calc(-1 * var(--space-2));
 }
 
-/* A button on its own line keeps its natural width. */
+/* A button on its own line keeps its natural width; a long translation wraps inside it. */
 .settings-add {
   align-self: flex-start;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--control-md);
+  padding-block: var(--space-1);
+  text-align: start;
+  white-space: normal;
 }
 
 .settings-form {

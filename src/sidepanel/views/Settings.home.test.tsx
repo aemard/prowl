@@ -22,10 +22,9 @@ describe('settings home', () => {
       ['octocat', 'Classic personal access token'],
       ['Sections', 'Your turn, Created by me, Review requested'],
       ['Repositories', 'Every repository'],
-      ['Notifications and badge', 'Off'],
+      ['Notifications and badge', 'Notifications: Off · Badge: Your turn'],
       ['Display', 'Match system · Recently updated'],
       ['Refresh', 'Every 2 min · 50 per section'],
-      ['Keyboard shortcuts', 'On'],
       ['On-device AI in Chrome', 'Off'],
       ['Privacy and permissions', 'Settings sync off'],
     ]);
@@ -53,6 +52,17 @@ describe('settings home', () => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Refresh' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back to settings' }));
     await waitFor(() => expect(document.activeElement).toBe(row('Refresh')));
+    expect(location.hash).toBe('#/settings');
+  });
+
+  it('goes back to the home on Escape, except from a field', async () => {
+    await open('display');
+    fireEvent.keyDown(screen.getByLabelText('Theme'), { key: 'Escape' });
+    expect(location.hash).toBe('#/settings/display');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(location.hash).toBe('#/settings');
+    // The home has nothing to close.
+    fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(location.hash).toBe('#/settings');
   });
 

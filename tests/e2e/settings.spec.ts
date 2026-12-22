@@ -51,7 +51,6 @@ test('the home names every page and what it is set to; a page opens and closes f
     /^Notifications and badge/,
     /^Display/,
     /^Refresh/,
-    /^Keyboard shortcuts/,
     /^On-device AI in Chrome/,
     /^Privacy and permissions/,
   ]);
@@ -71,10 +70,18 @@ test('the home names every page and what it is set to; a page opens and closes f
   await expect(refresh).toBeFocused();
   await expect(refresh).toContainText('Every 5 min');
 
-  // Chrome's own Back works too, page by page.
+  // Chrome's own Back works too, and neither way back leaves the page just closed behind it.
+  const home = panel.getByRole('heading', { level: 2, name: 'Settings' });
   await refresh.click();
   await panel.goBack();
-  await expect(panel.getByRole('heading', { level: 2, name: 'Settings' })).toBeVisible();
+  await expect(home).toBeVisible();
+  await refresh.click();
+  await expect(panel.getByRole('heading', { level: 2, name: 'Refresh' })).toBeFocused();
+  await panel.keyboard.press('Escape');
+  await expect(refresh).toBeFocused();
+  expect(await panel.evaluate(() => window.navigation.currentEntry?.index)).toBe(
+    await panel.evaluate(() => window.navigation.entries().length - 2),
+  );
 });
 
 test.describe('scope', () => {

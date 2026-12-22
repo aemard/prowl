@@ -17,7 +17,6 @@ export const SETTINGS_PAGES = [
   'notifications',
   'display',
   'refresh',
-  'shortcuts',
   'ai',
   'account',
   'privacy',
@@ -49,5 +48,20 @@ export const settingsPage = computed(() =>
 export function navigate(to: Route, page?: SettingsPage): void {
   location.hash = to === 'settings' ? settingsHref(page) : HASHES[to];
   // hashchange is delivered later; switch views immediately.
+  hash.value = location.hash;
+}
+
+/**
+ * Back to the settings home: a step back when the page was opened from there, else in its place,
+ * so Chrome's Back never reopens the page just left.
+ */
+export function closeSettingsPage(): void {
+  const { navigation } = window;
+  const before = navigation?.entries()[(navigation.currentEntry?.index ?? 0) - 1]?.url;
+  if (before && new URL(before).hash === HASHES.settings) {
+    history.back();
+    return;
+  }
+  location.replace(HASHES.settings);
   hash.value = location.hash;
 }

@@ -10,7 +10,7 @@ import { RATE_LIMIT_FIELDS } from './rateLimit';
  * (100 per page, `$after` pages through more), who reviewed or was asked to, and the base
  * branch's rules. `isRequired(pullRequestId:)` says which checks block the merge. Teams are left
  * out of the requested reviewers like in `ProwlSearch` (`read:org`). Not polled: one request per
- * page when a card is expanded (cost: docs/architecture.md, "Query cost").
+ * page when a card is expanded (cost: docs/github-api.md, "Query cost").
  */
 export const DETAIL_QUERY = /* GraphQL */ `
 query ProwlPullRequestDetail($id: ID!, $after: String) {

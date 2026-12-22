@@ -7,7 +7,7 @@ const MAX_LABELS = 3;
 /** The last label shown may shrink to this many em, never to a one-letter stub. */
 const MIN_LABEL_EM = 4;
 
-/** A label's width unshrunk, capped as the row caps it (8em, `.pr-label`). */
+/** A label's width unshrunk, capped as the row caps it (12em, `.pr-label`). */
 function naturalWidth(label: HTMLElement): number {
   const style = getComputedStyle(label);
   const cap = Number.parseFloat(style.maxWidth) || Number.POSITIVE_INFINITY;

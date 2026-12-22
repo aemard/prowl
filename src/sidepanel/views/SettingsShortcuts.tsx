@@ -18,10 +18,11 @@ function useOpenShortcut(): string | undefined {
   return shortcut;
 }
 
+/** The last card of the Display page. */
 export function ShortcutsSettings() {
   const shortcut = useOpenShortcut();
   return (
-    <SettingsGroup>
+    <SettingsGroup title={t('keyboardShortcuts')}>
       <Switch
         label={t('singleKeyShortcutsLabel')}
         description={t('singleKeyShortcutsDescription')}

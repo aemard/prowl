@@ -4,9 +4,9 @@
  * and a person's comment followed by a bot's.
  */
 import { describe, expect, it } from 'vitest';
-import { buildPullRequest, buildSnapshotOf } from '../../test/panel';
+import { buildPullRequest } from '../../test/panel';
 import type { CheckSummary, PullRequest } from '../model';
-import { turnSummary, whoseTurn } from './whoseTurn';
+import { whoseTurn } from './whoseTurn';
 
 const PUSHED = '2026-10-05T10:00:00.000Z';
 const ASKED = '2026-10-05T11:00:00.000Z';
@@ -73,14 +73,9 @@ describe('whoseTurn against GitHub’s merge verdict', () => {
     expect(whoseTurn(mine(overrides), 'me')).toMatchObject(expected);
   });
 
-  it('never counts a PR that waits only for someone to merge it as stuck', () => {
-    const old = '2026-09-01T10:00:00.000Z';
+  it('says a ready PR the viewer cannot merge waits for someone to merge it', () => {
     const waiting = mine({ ...approved, mergeStateStatus: 'clean', viewerCanMerge: false });
-    const snapshot = buildSnapshotOf(
-      { authored: [{ ...waiting, lastCommitAt: old }] },
-      { viewer: { login: 'me', avatarUrl: '', name: null } },
-    );
-    expect(turnSummary(snapshot, Date.parse(REPORTED))).toMatchObject({ waiting: 0, stuck: 0 });
+    expect(whoseTurn(waiting, 'me')).toMatchObject({ owner: 'them', reason: 'waiting_on_merge' });
   });
 });
 

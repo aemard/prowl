@@ -1,8 +1,28 @@
 # Decisions and assumptions
 
-One line each: date — decision — why. A later line that supersedes one says so; superseded
-lines are folded into it. Product decisions from the brief and what `architecture.md` states
-are not repeated here.
+Why Prowl is the way it is. Read the short list below first; the rest is for looking up a topic.
+
+## The ones that shape everything
+
+- **No server, no telemetry.** Prowl talks to GitHub and to nothing else, so there is nothing to
+  trust but the extension itself.
+- **It cannot see your pages.** The permissions are locked by tests; adding one is a decision.
+- **The worker reads, the panel acts.** Polling and notifications run in the background; what you
+  click goes straight to GitHub. Both meet in `chrome.storage.local`.
+- **GitHub's word wins.** Prowl never shows a pull request as better than GitHub says, and calls
+  what it could not read unknown.
+- **Only what you saw gets merged.** Every write names the commit you were looking at.
+- **"Your turn" is one rule**, used by the section, the chips, the badge and the notifications.
+- **Quiet by default.** Notifications start off, then with only what asks something of you.
+- **Nothing is hidden silently.** What is set aside is counted, named and one click away.
+- **Few dependencies, small bundle.** A new one needs a reason here and must fit the budget.
+
+## How to add one
+
+One entry each, under its topic, oldest first: date — decision — why. When a decision replaces
+another, fold the old one into it. What [architecture.md](architecture.md) and its reference pages
+state is not repeated here. Ids such as `US-037` name stories of the original build
+(`git log --grep US-037`).
 
 ## Foundations (2026-10-06)
 
@@ -42,6 +62,8 @@ are not repeated here.
 - 2026-10-07 — Settings sync keeps no timestamps: Chrome sync keeps the last write, and turning sync on adopts the shared copy (else shares this one); the on/off choice is a local key in Privacy and permissions.
 - 2026-10-30 — New settings default to desktop notifications off and repository grouping on; stored choices stay authoritative.
 - 2026-11-30 — Settings v3 (turn badge, your-turn section and events, local AI, single-key shortcuts). A synced copy from an older version keeps this device's values for fields added since: an installed older Prowl cannot change, so the newer device protects them.
+- 2026-11-30 — Settings sync stamps its copy with a random device id (`writer`) and serializes push/pull on stored values: a device ignores its own copies, so echoes of racing writes cannot loop. Enabling adopts the shared copy (remote wins) unless it is this device's own; then local wins.
+- 2026-11-30 — A version 2 settings copy with badge "attention" leaves "turn" in place on a newer device (`ADDED_IN[3]`, `syncedSettings.ts`): version 2 stores the unknown "turn" as "attention", so its copy cannot tell a deliberate choice from that fallback; losing "turn" to every old device's echo was the worse case.
 
 ## GitHub client and queries
 
@@ -74,12 +96,12 @@ are not repeated here.
 - 2026-11-22 — Stacks are feature-detected: when GitHub refuses `stackEntry`, that poll repeats the search without it (`withoutStacks`), so stacks come back on their own; a separate stack query would cost a request every poll.
 - 2026-11-22 — REST stays on 2022-11-28 except `merge-async` (2026-03-10, the only version documenting it): no breaking change there touches Prowl's reads. A `merge-async` 409 follows the pending uuid; a 200 is reported as already merged or queued.
 - 2026-11-22 — Merge facts survive search changes that cannot move the verdict (kept undated and due while head, base, checks, reviews, conversations and draft are unchanged), and a same-head `UNKNOWN` keeps them: resets flipped ready PRs out of Your turn on each publication. Refines 2026-11-01.
-- 2026-11-22 — The search reads the last 5 issue comments (same cost: GitHub prices connections, not nodes) and keeps `lastHumanComment`: a bot report hid a person's question. `lastComment` stays for `comment_new`; older snapshots fall back on a non-bot `lastComment`.
-- 2026-11-29 — The search reads the last 20 issue comments (`COMMENTS_READ`, same cost), not 5: a person's question followed by five bot reports read as no feedback. An all-bot window still reads as none rather than carrying an older comment across polls.
 - 2026-11-23 — A consulted card's merge read keeps carried facts on a same-head `UNKNOWN`, like polls (`settledMergeFacts`).
 - 2026-11-23 — The weekly schema run fails only when an operation stops validating, uses a deprecated field, or a selected field's type, arguments or enum values differ from the pin (`PROWL_PINNED_SCHEMA`); a stale pin writes a summary. Supersedes failing on any byte (2026-11-22): descriptions change weekly.
+- 2026-11-29 — The search reads the last 20 issue comments (`COMMENTS_READ`, same cost: GitHub prices connections, not nodes) and keeps the latest person's as `lastHumanComment`: bot reports after a question hid it. An all-bot window reads as no feedback.
 - 2026-11-29 — A partial merge-state batch doubts only the nodes its errors name (`path`): one error reset all ten PRs, and since unread PRs sort first the same batch repeated each poll and flipped its mates out of Your turn.
 - 2026-11-29 — A poll fails when every search failed, whatever the kind (a `server` failure first): it passed when every section was refused, with every section in error, and reset the backoff each time. A query edit is an explicit poll, so it skips that backoff.
+- 2026-12-05 — A review request waits since it was asked: `ProwlSearch` reads the last 20 `ReviewRequestedEvent`s per PR (one more connection, still about 2 points a page; `ReviewRequest` has no date). Unknown times fall back on the later of opening and last push, and the tooltip says so.
 
 ## Poller, cadence and fast lane
 
@@ -102,15 +124,17 @@ are not repeated here.
 - 2026-11-22 — Fast lane failures: a 403/404 turns it off for the sign-in's session, a rate limit backs off only the lane (REST and GraphQL are separate pools), a 401 stops everything like a poll's; its session state is tagged with `auth.createdAt` and cleared at sign-out.
 - 2026-11-22 — The CI watch polls at most every 2 min, only while CI runs (not waits) on the viewer's own listed PR that changed in the last hour: any listed PR kept active teams polling each minute, and only the author's turn depends on CI. Supersedes the every-minute watch of 2026-11-21.
 - 2026-11-23 — The poll alarm skips a list read under a minute ago (`SCHEDULE_STALE_MS`): fast-lane and panel polls run on their own phase and doubled the cost; a list may age a minute past the interval.
+- 2026-11-23 — Panel reads (detail, conversations, AI text) are refused during the poll's rate-limit wait (`readClient`); writes are not held: a person asked, and GitHub refuses what it cannot take.
 - 2026-11-29 — Each progressive publication is diffed against the poll's baseline and emits only what no earlier one emitted (`unemitted`, one turn per PR); it keeps the baseline's `fetchedAt`. Supersedes chaining publications (2026-11-23): a PR merged out of the first section's search went untold.
 - 2026-11-29 — Mid-search, a publication keeps the baseline's PRs no search found yet in their sections, and pending sections keep coverage and error; none before a search succeeded. Cards left the list to come back merged, and notices blinked out.
-- 2026-11-23 — Panel reads (detail, conversations, AI text) are refused during the poll's rate-limit wait (`readClient`); writes are not held: a person asked, and GitHub refuses what it cannot take.
 - 2026-11-29 — A progressive publication clears `lastError` and `nextAllowedAt` together: GitHub answered, and a backoff left without its error read as a rate-limit wait that refused panel reads and, after a worker stopped mid-poll, every poll.
 - 2026-11-29 — A snapshot is dated when its poll started, not ended: the arrival cut-off took a later section's newest update and hid a review request made after an earlier section was searched.
 - 2026-11-29 — A reason that shared a poll in flight asks again once when that poll skipped: a Refresh during the alarm's poll of a fresh list did nothing.
 - 2026-11-29 — A window focus takes the cadence verdict from one storage read before asking for a poll: every focus change took both locks, read six keys, set the language and read two alarms just to skip a fresh list. `poll` decides again under its lock.
 - 2026-11-29 — Publications and failed polls store the latest budget the poll read, with its low-budget wait (`lowBudgetUntil`; a failure waits for the later of backoff and reset): a poll that spent the budget below 100 and then failed otherwise set no wait.
 - 2026-11-30 — Window focus and the fast lane judge freshness from `snapshotStamp` (login and `fetchedAt`, written and removed with `snapshot` by `storage.ts`), reading the list only when the inbox is due: each focus change read the whole list (about 480 KB at 400 PRs).
+- 2026-11-30 — A stored budget below 100 with its reset ahead is a rate-limit wait whatever the last poll did (`rateLimitWaitEnd`): after a failure of another kind, explicit polls and the panel's reads went on spending it, and the banner offered a Retry that could only dig deeper.
+- 2026-11-30 — A progressive publication that changes nothing on screen skips its snapshot write; `finishPoll` stores everything, and a worker stopped mid-poll leaves an earlier publication, a baseline polls already handle. With 4 sections of 100 PRs a poll went from 7 writes to 5.
 
 ## Diff and notifications
 
@@ -137,6 +161,9 @@ are not repeated here.
 - 2026-11-29 — Merge facts never read for a PR (`Snapshot.mergeUnread`) are no news on their first read: PRs ready all along notified once their deferred read came (20 events after a sign-in with 30). An arrival gives its turn once per poll, before or after its read. Supersedes "unless it arrived".
 - 2026-11-29 — The 3-notification cap counts per poll across its publications (`PollNotices`), the rest going to one summary replaced as it grows: each publication had its own cap, up to about 12 separate notifications a poll.
 - 2026-11-30 — `comment_new` follows `lastHumanComment` and a bot's comment-only review is no news: coverage bots notified on every push and took the credit for a person's comment. `lastComment` stays, only for `activityKey` (changing it would mark every seen PR unread once).
+- 2026-11-30 — Merge facts a change reset keep their last read (`Snapshot.mergeLastRead`) for the diff: a ready PR stored unknown by a failed poll or the read budget, then read ready, was `ready_to_merge` news. Found by the poll property tests.
+- 2026-12-05 — Notifications start with only the events that ask something of the viewer (Your turn, Review requested, CI fails, Changes requested); the seven others wait under "More events". All eleven on taught users to ignore Prowl. Settings stored before version 4 keep every event they had.
+- 2026-12-05 — After the first list, one inline card offers notifications (Enable / Not now): Enable turns them on with the default events. "Not now" is kept per account in `panelState`, local, not synced: notifications show on each machine, and a new synced field would need a settings version. Not the dropped 2026-11-09 setup note.
 
 ## Badge
 
@@ -163,7 +190,6 @@ are not repeated here.
 - 2026-10-06 — The 128 px icon has 16 px padding (store guideline); 16–48 px icons use the full canvas.
 - 2026-10-06 — A card's title is its link ("Title, owner/name#n") and a sibling chevron expands it (`aria-expanded`, facts as `aria-describedby`): one link cannot hold a second control. Supersedes the single-link card.
 - 2026-10-06 — Click-to-expand and Esc-to-collapse are native listeners on the card's `li`: Biome rejects handlers on non-interactive elements, and an overlay would eat tooltips and selection.
-- 2026-10-06 — Status chips follow shared rules: no CI chip without checks, no "Review required" on drafts, "Ready to merge" replaces "Approved", conflicts win over ready.
 - 2026-10-06 — "Unseen" is `updatedAt` newer than `prLocal.seen`; a card is marked seen after 1.5 s at rest on screen, restarted by any scroll.
 - 2026-10-06 — Tab counts follow the quick filter; filter and tab survive Settings, not a reload; a failed section shows a warning and a notice.
 - 2026-10-06 — The list is not virtualized: at most 100 small cards per section render in a few ms.
@@ -188,27 +214,31 @@ are not repeated here.
 - 2026-10-07 — Brand mark: a white cat peeking from a mint circle, traced into one 12 KB SVG shown as `<img>`; it replaced the cat's-eye mark of 2026-10-06.
 - 2026-10-07 — Calmer design: 12/11/10 px type, 24/28 px controls (WCAG 2.2 target minimum), 16 px avatars; neutrals in the logo ink's hue, accent the logo's mint (teal 182°), built in OKLCH.
 - 2026-10-07 — Text on accent fills uses `--color-fg-on-accent` (the dark accent is a light mint); the contrast test checks it.
-- 2026-10-07 — Chips in rows of text are icon + word with no fill; labels are outlined pills with a color dot and muted text, so label text no longer depends on user colors. Supersedes white/black text on the label color (2026-10-06).
 - 2026-10-07 — Section bar (US-033): up to five tabs, else four plus "More" (a menu button after the tablist, sections as `menuitemradio`); in the DOM right after the filter; short names that are the accessible names with counts; `position: fixed` with `--app-inset-bottom`.
 - 2026-10-07 — Repository grouping (US-036) is its own setting: groups sit where their first PR sorts, each an `h2` fold button and a named `ul`; folds are per section and repository for the panel session; folded groups render no cards; snoozed lists stay flat.
 - 2026-10-07 — `j` / `k` from a repository header go to the nearest card after or before it, by document position.
 - 2026-10-07 — The panel shortcut is a named `open-panel` command (Ctrl+Shift+P, ⌘⇧P) calling `sidePanel.open`, not `_execute_action`, whose effect on the side panel is undocumented; installs keep their key until changed in chrome://extensions/shortcuts.
-- 2026-10-31 — The Liquid Glass direction was adopted, then rejected by the maintainer on 2026-11-08: style stays as on main, and only #52's progressive sign-in, notification and refresh behavior was ported (no glass tokens, blur or gradients).
 - 2026-11-01 — Written reviews and comments are kept per PR and kind for the panel session; a failed send stays open with an inline error and focus on the field (the toast is behind the modal). Supersedes "failures close the dialog and toast" (2026-10-06). Cards link to GitHub's changed files.
 - 2026-11-01 — Local, account-scoped section and folds are restored, never the search; stable observed facts beside seen timestamps make CI-only changes new without flicker.
 - 2026-11-03 — The panel's mint/blue gradients and fixed background (PR #38) are removed: the solid `--color-bg` stays consistent across languages and full-page captures.
-- 2026-11-08 — Snooze is the only set-aside, in one collapsed "Snoozed (N)"; every loaded PR in scope shows. Supersedes US-034/035 (2026-10-07: PRs with no head commit for 20 days, drafts and bots hidden behind "Show N hidden", still notified) and 2026-11-01's "Always show": hiding blurred coverage.
-- 2026-11-08 — Settings groups: Sections, Refresh, Notifications, List, Account (with About), Privacy and permissions; Refresh shows interval and estimate directly; notification controls show only while on.
+- 2026-11-08 — Nothing is hidden silently: every loaded PR in scope shows, and snoozed ones sit in one collapsed "Snoozed (N)". Drafts, bots and quiet PRs used to hide behind "Show N hidden", which blurred coverage. Since 2026-12-05 inactive ones fold too, counted.
 - 2026-11-08 — New users get Created by me and Review requested on, the rest off; stored switches win. Supersedes "Review requested off" (2026-10-07).
 - 2026-11-09 — No setup at all: sign-in opens the list (a wizard, then a first-run note, were both found off and dropped; three reviewers agreed defaults are clearer). Supersedes the 2026-11-08 wizards and the 2026-11-09 note.
 - 2026-11-09 — Simpler UI: Team reviews is chosen only under its Settings → Sections switch; routine merge-fact narration goes, independent blockers show without headings, maintenance joins the action row, a single merge method is named without a select. Supersedes the 2026-11-08/09 team pickers.
 - 2026-11-09 — Sign-in reads "See your pull requests here": primary "Continue with GitHub", token form and help on request, no hero or About.
 - 2026-11-21 — One chip per fact: when it is the viewer's move the fact's chip becomes the action ("Fix CI · 1 failing", "Review", "Merge it"); the branch-chain "On #12" chip is removed.
-- 2026-11-22 — Product terms used everywhere: "Your turn", "GitHub stacks"/"stack", "merge queue", "on-device AI", "fast updates". Language lives in Settings → List; Appearance is gone.
-- 2026-11-22 — Single-key shortcuts can be turned off (Settings → List, default on), per WCAG 2.1.4; `s` gets Undo since one stray key snoozes.
+- 2026-11-21 — Status chips follow shared rules: no CI chip without checks, no "Review required" on drafts, "Ready to merge" replaces "Approved", conflicts win over ready. Labels are outlined pills with a color dot, so their text never depends on a user's color.
+- 2026-11-22 — Product terms used everywhere: "Your turn", "GitHub stacks"/"stack", "merge queue", "on-device AI", "fast updates".
+- 2026-11-22 — Single-key shortcuts can be turned off (Settings → Display, default on), per WCAG 2.1.4; `s` gets Undo since one stray key snoozes.
 - 2026-11-23 — The glass overrides are folded into each component stylesheet as base rules; their radii, insets and durations are tokens, which `tokens.test.ts` enforces. Rendering unchanged.
 - 2026-11-23 — `GitHubLink` renders an off-`env.webUrl` URL as plain text: an `<a>` without `href` looked like a link but was skipped by Tab.
 - 2026-11-30 — The refresh announcement counts the cards the list shows (`listedPullRequests`, unsnoozed), not `snapshot.pullRequests`, which also holds PRs merged or closed since the last poll and counts a PR once whatever its sections. Badge, cadence and whose turn share the helper.
+- 2026-12-05 — Pull requests with no activity for 30 days fold (Settings → Display: off, 14, 30, 60 or 90; `foldInactiveAfterDays`). The older silent hiding blurred what Prowl covers, so this fold is counted, named and in place; any push, comment or review unfolds; one where it is the viewer's turn never folds, so Your turn, the badge and notifications ignore it; snooze wins over it; a stack folds only as a whole.
+- 2026-12-05 — Banner bodies say what to do and which list is shown ("Showing the list updated 5 min ago."), never the title again; a poll error is worded by kind and HTTP status (`pollState.lastError.status`), GitHub's raw message ("Server Error") only in the line's tooltip.
+- 2026-12-05 — Card rows degrade by dropping whole parts, never to stubs: "by alice" goes first, then "Opened …" (they wrap onto a hidden line), and a label that would keep under 4em joins "+N" (measured with a `ResizeObserver`). The avatar, tooltips and description still name them.
+- 2026-12-22 — Settings is a one-screen home (each row says what is set now) and one short page per topic, not one long scroll: Sections, Repositories, Notifications and badge, Display (with the keyboard shortcuts), Refresh, On-device AI, Account, Privacy and permissions. Pages are hash routes, so Chrome's Back works; Escape and the back arrow never leave the closed page behind it.
+- 2026-12-22 — Cards keep the released look: the author's avatar on every card, filled chips on their own row, then labels and counts. "Opened …" sits beside the repository, so a card with no label or comment is a row shorter; in a stack, whose header names the repository, the cards leave it out.
+- 2026-12-22 — A problem also shows as a small mark in the header: the banner that explains it scrolls away with the list.
 
 ## Actions and merging
 
@@ -248,6 +278,11 @@ are not repeated here.
 - 2026-11-22 — A stacked PR merges only through its stack ("Merge up to here"); the stack dialog decides queue or direct merge and methods from the top's detail, and refuses once when a lower head changed.
 - 2026-11-23 — "Your turn" follows the list's sort like every section, at the maintainer's request (a same-day newest-first order was dropped).
 - 2026-11-29 — One `mergeFactsKnown` (all three facts) decides offers, readiness, turn and re-reads; `mergeabilityPending` leaves out the review decision on purpose: GitHub computes only mergeability later, so an unreadable decision stands as unknown instead of keeping an older one.
+- 2026-12-05 — One glossary for PR states (`docs/design.md`): facts in GitHub's words ("Review required"), a verb only for the viewer's move. A stack's legend counts facts and drops "Merge it" beside its Merge button.
+- 2026-12-05 — A card's chips and turn take the merge-queue state of its detail when read since the poll (`withDetailFacts`): a PR queued after the poll said "Merge it" collapsed and "In the merge queue" expanded. Your turn and the badge follow at the next poll.
+- 2026-12-05 — Your turn is pinned first in the section bar and Settings, and is the default tab (a remembered tab still wins). Pinned at render (`shownInOrder`): the stored order keeps it last, so synced copies and older devices need no migration, and it never falls into "More".
+- 2026-12-05 — A review asked of the viewer replaces only the "Review required" chip; beside "Changes requested" or "Approved" it comes first and the decision stays, since merging the two hid another reviewer's verdict.
+- 2026-12-22 — Your turn opens on its cards, with no summary sentence: it repeated the tab's count, counted snoozed pull requests, and spoke of ones that wait on somebody else. The viewer's move has its own icon, a bolt, on the tab and the chips; the bell means notifications only. Every setting describes it the same way: pull requests waiting for you to act.
 
 ## Teams
 
@@ -322,29 +357,9 @@ are not repeated here.
 - 2026-11-01 — Biome enforces 300-line files and 50-line functions as errors (tests: file limit only); code is split by responsibility, never suppressed.
 - 2026-11-09 — CI shards E2E across three runners with one final `Verify` check: CI time was the merge bottleneck.
 - 2026-11-22 — Perf budget: panel startup JS 60 KB gzip, CSS 12 KB, worker 36 KB, zip 400 KB, first render ≤ 150 ms. History: 60/30 KB (2026-10-06), 72/36 (2026-11-21), panel back to 60 after lazy chunks (2026-11-22).
-- 2026-11-30 — The worker bundles no message catalog (35.1 → 23.5 KB gzip): only the panel entry hands English to `i18n`; the worker reads Chrome's catalog, or fetches the chosen one in `setLanguage`. Worker budget lowered from 36 to 27 KB. One build pass, no second config.
 - 2026-11-22 — Dependabot auto-merge: only `test-tooling` npm patch/minor updates with an unchanged build chain (`scripts/build-chain.mjs`), and Actions in workflows without release permissions or secrets. Supersedes US-044's dev/Action rule.
 - 2026-11-22 — Auto-merged Dependabot commits start no workflow on `main` (`GITHUB_TOKEN`); accepted and documented in `releasing.md`.
 - 2026-11-22 — No workflow that deploys, releases or holds a secret restores a cache (any branch can write it), guarded by `workflows.test.ts`.
 - 2026-11-22 — Store jobs are gated on repository variables (`CWS_ITEM_ID`, `EDGE_PRODUCT_ID`; `EDGE_CLIENT_ID` too): a job calling a reusable workflow has no environment and reads environment variables as empty. `EDGE_API_KEY` stays an `edge-add-ons` environment secret, passed by name as GitHub requires; guarded by `workflows.test.ts`.
-- 2026-11-30 — Settings sync stamps its copy with a random device id (`writer`) and serializes push/pull on stored values: a device ignores its own copies, so echoes of racing writes cannot loop. Enabling adopts the shared copy (remote wins) unless it is this device's own; then local wins.
-- 2026-11-30 — Merge facts a change reset keep their last read (`Snapshot.mergeLastRead`) for the diff: a ready PR stored unknown by a failed poll or the read budget, then read ready, was `ready_to_merge` news. Found by the poll property tests.
-- 2026-11-30 — A stored budget below 100 with its reset ahead is a rate-limit wait whatever the last poll did (`rateLimitWaitEnd`): after a failure of another kind, explicit polls and the panel's reads went on spending it, and the banner offered a Retry that could only dig deeper.
-- 2026-11-30 — A version 2 settings copy with badge "attention" leaves "turn" in place on a newer device (`ADDED_IN[3]`, `syncedSettings.ts`): version 2 stores the unknown "turn" as "attention", so its copy cannot tell a deliberate choice from that fallback; losing "turn" to every old device's echo was the worse case.
-- 2026-11-30 — A progressive publication that changes nothing on screen (the snapshot minus `mergeStateAt`, `mergeStateDue`, `mergeUnread`, `mergeLastRead`, `ciOutcomes`, `settledChecks`, `sectionScopes`) skips its snapshot write; `finishPoll` stores everything, and a worker stopped mid-poll leaves an earlier publication, a baseline polls already handle. Measured with 4 sections × 100 PRs: 7 writes (2.7 MB) on a first poll and 7 (3.4 MB) on the next become 5 (1.7 MB, 2.4 MB); one section: 4 writes (0.5 MB) become 2, then 1.
-- 2026-12-05 — Inactive pull requests fold, on by default at 30 days (Settings → List, Off / 14 / 30 / 60 / 90, key `foldInactiveAfterDays`, settings version 4; never `hideStaleAfterDays`). Supersedes 2026-11-08's "snooze is the only set-aside" for inactivity only: drafts and bots are still never set aside by kind, and "Show N hidden" / "Always show" stay gone. Why it is not the old hiding: the fold is counted and named in place above "Snoozed (N)", never silent; the signal is GitHub's `updatedAt` (any push, comment or review, the `updated:<` convention), not the head commit that folded discussed PRs; and a PR where it is the viewer's turn never folds, so Your turn, the badge and notifications are unchanged by construction (activity that would notify also unfolds). A snoozed and inactive PR is in Snoozed only (snooze wins); a stack folds only when every listed open member does; folded cards are marked seen only while the fold is open.
-- 2026-12-05 — Notifications, once turned on, start with only the events that ask something of the viewer: Your turn, Review requested, CI fails, Changes requested; the seven others (CI passes, new review, approved, new comment, ready to merge, merged, closed) are off, under a collapsed "More events". Existing stored settings do not change: settings stored before version 4 keep every event they lack on, as the old defaults had them. All 11 on was a firehose that taught users to ignore Prowl (UX review, 2026-12-05).
-- 2026-12-05 — Settings groups: Sections, Refresh, Notifications and badge (toolbar badge, desktop notifications, events, quiet hours, test), List, Account, Privacy and permissions. Supersedes 2026-11-08's group list: the badge sat under List, two screens from the notifications it answers to.
-- 2026-12-05 — The Your turn summary states a duration, not a relative time: "4 waiting on you · oldest 3 days" (`formatDuration`, `Intl.NumberFormat` units in the text language, with one/other messages for the count). "The oldest since 3 d ago" read badly in every language ("depuis il y a 3 j").
-- 2026-12-05 — One glossary for PR states (`docs/design.md`): facts in GitHub's words ("Review required"), a verb only on the turn chip, the card's one filled chip. A stack's legend counts facts ("3 ready to merge · 1 draft") and drops "Merge it N" beside its Merge button.
-- 2026-12-05 — Denser cards (UX review): no avatar on the viewer's own PRs, "Opened …" moves into the top row, chips, labels (one line, "+N") and counts share one wrapping row, padding 12 px. 400 x 800: 158 → 113 px per card, 3 → 4 cards fully on screen.
-- 2026-12-05 — A card's chips and turn take the merge-queue state of its detail when read since the poll (`withDetailFacts`): a PR queued after the poll said "Merge it" collapsed and "In the merge queue" expanded. Your turn and the badge follow at the next poll.
-- 2026-12-05 — Banner bodies say what to do and which list is shown ("Showing the list updated 5 min ago."), never the title again; a poll error is worded by kind and HTTP status (`pollState.lastError.status`), GitHub's raw message ("Server Error") only in the line's tooltip.
-- 2026-12-05 — A review request waits since it was asked: `ProwlSearch` reads the last 20 `ReviewRequestedEvent`s per PR (one more connection, still about 2 points a page; `ReviewRequest` has no date). Unknown times fall back on the later of opening and last push, and the tooltip says so.
-- 2026-12-05 — Your turn is pinned first in the section bar and Settings, and is the default tab (a remembered tab still wins). Pinned at render (`shownInOrder`): the stored order keeps it last, so synced copies and older devices need no migration, and it never falls into "More".
-- 2026-12-05 — After the first list, one inline card offers notifications (Enable / Not now): Enable turns them on with the default events. "Not now" is kept per account in `panelState`, local, not synced: notifications show on each machine, and a new synced field would need a settings version. Not the dropped 2026-11-09 setup note.
+- 2026-11-30 — The worker bundles no message catalog (35.1 → 23.5 KB gzip): only the panel entry hands English to `i18n`; the worker reads Chrome's catalog, or fetches the chosen one in `setLanguage`. Worker budget lowered from 36 to 27 KB. One build pass, no second config.
 - 2026-12-05 — The maintenance mutations load on first use (`import()` in `MaintenanceActions.tsx`): `PrMenu`'s draft toggle kept them, and the PR mapping they import, in the startup chunk. Panel startup JS 59.9 → 56.8 KB gzip (58.6 before this round's notifications offer).
-- 2026-12-05 — A review asked of the viewer merges only into "Review required"; beside "Changes requested" or "Approved" the accent "Review" chip comes first and the decision stays. Merged, it hid another reviewer's requested changes and turned green under an approval. Supersedes "asked again reads as your move, not red" for the chip, not the move.
-- 2026-12-05 — Card rows degrade by dropping whole parts, never to stubs: "by alice" goes first, then "Opened …" (they wrap onto a hidden line), and a label that would keep under 4em joins "+N" (measured with a `ResizeObserver`). The avatar, tooltips and description still name them.
-- 2026-12-22 — Settings is a one-screen home (each row says what is set now) and one short page per topic, not one long scroll: Sections, Repositories, Notifications and badge, Display, Refresh, Keyboard shortcuts, On-device AI, Account, Privacy and permissions. About closes the home. Pages are hash routes, so Chrome's Back works. Supersedes the 2026-11-08 groups.
-- 2026-12-22 — Cards go back to the released layout: the author's avatar on every card, filled chips on their own row, then labels, counts and "Opened …". The viewer's move is always the first chip, told apart by its bell and its words. Supersedes the 2026-12-05 single row with plain facts.

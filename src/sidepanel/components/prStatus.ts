@@ -20,11 +20,11 @@ export type StatusIcon =
   | 'eye'
   | 'alert'
   | 'merge'
-  | 'bell';
+  | 'zap';
 
 interface Status {
   id: 'turn' | 'draft' | 'ci' | 'review' | 'merge';
-  /** The viewer's move ("Fix CI", "Review"), the one chip drawn as a pill; the rest are facts. */
+  /** The viewer's move ("Fix CI", "Review"), always the first chip; the rest are facts. */
   turn?: true;
   tone: Tone;
   icon: StatusIcon;
@@ -144,7 +144,7 @@ const REVIEW_REASONS: ReadonlySet<Turn['reason']> = new Set(['review_requested',
 
 /**
  * When it is the viewer's move, the chip stating that fact becomes the action: same color, a
- * bell, words saying what to do ("Fix CI · 1 failing", "Review", "Merge it"). A reason with no
+ * bolt, words saying what to do ("Fix CI · 1 failing", "Review", "Merge it"). A reason with no
  * chip of its own (feedback to answer, a review asked with no decision yet, or one beside another
  * reviewer's decision) adds an accent one up front.
  */
@@ -164,7 +164,7 @@ function withTurn(chips: Status[], turn: Turn | undefined, now: number): Status[
   const fact = chips[index];
   if (!fact)
     return [
-      { id: 'turn', turn: true, tone: 'accent', icon: 'bell', label: action, detail },
+      { id: 'turn', turn: true, tone: 'accent', icon: 'zap', label: action, detail },
       ...chips,
     ];
   const merged: Status = {
@@ -173,7 +173,7 @@ function withTurn(chips: Status[], turn: Turn | undefined, now: number): Status[
     // A state that only states the move ("Review required") is the viewer's action, accent; what
     // is broken keeps its color (`RED_TURNS`).
     tone: fact.tone === 'attention' ? 'accent' : fact.tone,
-    icon: 'bell',
+    icon: 'zap',
     label: turn.reason === 'ci_failed' ? `${action} · ${fact.label}` : action,
     detail: t('turnChipDetail', detail, fact.detail),
   };

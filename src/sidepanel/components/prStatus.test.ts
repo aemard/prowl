@@ -121,7 +121,7 @@ describe('pullRequestStatuses', () => {
     });
     const fix = pullRequestStatuses(failing, { owner: 'you', reason: 'ci_failed', since }, now);
     expect(fix.map(({ id, tone, icon, label }) => ({ id, tone, icon, label }))).toEqual([
-      { id: 'ci', tone: 'danger', icon: 'bell', label: 'Fix CI · 1 failing' },
+      { id: 'ci', tone: 'danger', icon: 'zap', label: 'Fix CI · 1 failing' },
     ]);
     expect(fix[0]?.detail).toMatch(/^Your turn: Fix CI, since 1 h ago\. Checks failing/);
 

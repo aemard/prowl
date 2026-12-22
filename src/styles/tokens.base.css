@@ -1,7 +1,7 @@
 /*
  * Prowl design tokens. The only place raw colors are allowed.
  * The panel follows the system theme by default: light, or dark when the system prefers dark.
- * `data-theme` on <html> forces one (Settings > Theme). The two dark blocks in tokens.css must stay
+ * `data-theme` on <html> forces one (Settings > Display). The two dark blocks in tokens.css must stay
  * identical (tokens.test.ts checks it, and checks every text/background pair against WCAG AA).
  * Neutrals carry a trace of the logo's ink; the accent is the logo's mint. See docs/design.md.
  */

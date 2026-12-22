@@ -47,6 +47,20 @@ describe('Header', () => {
     expect(screen.getByText('List updated 3 min ago')).toBeTruthy();
   });
 
+  it('marks a problem beside the age, as the banner scrolls away', () => {
+    signIn();
+    snapshot.value = buildSnapshot(new Date(NOW).toISOString());
+    pollState.value = buildPollState();
+    const { container } = render(<Header />);
+    expect(container.querySelector('.header__problem')).toBeNull();
+    act(() => {
+      pollState.value = buildPollState({
+        lastError: { kind: 'unauthorized', message: 'Bad credentials' },
+      });
+    });
+    expect(container.querySelector('.header__problem')?.getAttribute('data-tone')).toBe('danger');
+  });
+
   it('says so before the first fetch and while one is running', () => {
     signIn();
     render(<Header />);

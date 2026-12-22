@@ -14,6 +14,7 @@ import { Switch } from '../components/ui/Switch';
 import { saveSettings } from '../state/settings';
 import { settings } from '../state/store';
 import { SettingsGroup } from './SettingsGroup';
+import { ShortcutsSettings } from './SettingsShortcuts';
 
 export const THEMES: SelectOption<Theme>[] = [
   { value: 'system', label: t('matchSystem') },
@@ -44,7 +45,7 @@ const LANGUAGES: SelectOption<Language>[] = [
   { value: 'es', label: 'Español' },
 ];
 
-/** How Prowl looks: the panel itself, then the order and grouping of the list. */
+/** How Prowl looks: the panel itself, then the list, then the keyboard. */
 export function DisplaySettings() {
   const { theme, language, sort, foldInactiveAfterDays, groupByRepo } = settings.value;
   return (
@@ -91,6 +92,7 @@ export function DisplaySettings() {
           onChange={(checked) => void saveSettings({ groupByRepo: checked })}
         />
       </SettingsGroup>
+      <ShortcutsSettings />
     </>
   );
 }

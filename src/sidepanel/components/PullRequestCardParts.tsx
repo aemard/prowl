@@ -6,7 +6,6 @@ import { toggleExpanded } from '../state/prDetail';
 import { auth } from '../state/store';
 import {
   AlertIcon,
-  BellIcon,
   BellSlashIcon,
   CheckIcon,
   ChevronDownIcon,
@@ -24,6 +23,7 @@ import {
   PeopleIcon,
   SyncIcon,
   XIcon,
+  ZapIcon,
 } from './icons';
 import type { IconComponent } from './icons/Icon';
 import { PrMenu } from './PrMenu';
@@ -42,12 +42,12 @@ const STATUS_ICONS: Record<StatusIcon, IconComponent> = {
   eye: EyeIcon,
   alert: AlertIcon,
   merge: GitMergeIcon,
-  bell: BellIcon,
+  zap: ZapIcon,
 };
 
 type CardHeadProps = Pick<
   PullRequestCardProps,
-  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen'
+  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen' | 'inactive'
 > & { expanded: boolean; detailId: string };
 type Statuses = ReturnType<typeof pullRequestStatuses>;
 
@@ -57,13 +57,14 @@ function othersLogin(pr: PullRequestCardProps['pr']): string | null {
   return author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
 }
 
-/** One row: unseen dot, the author's avatar, repo#number, last activity, flags, menu, chevron. */
+/** One row: unseen dot, avatar, repo#number and age, last activity, flags, menu, chevron. */
 export function CardHead({
   pr,
   activity,
   now,
   muted,
   snoozedUntil,
+  inactive,
   grouped,
   unseen,
   expanded,
@@ -73,9 +74,12 @@ export function CardHead({
     <span class="pr-card__head">
       {unseen && <span class="pr-card__dot" title={t('unseenChanges')} />}
       <Avatar src={pr.author?.avatarUrl} title={pr.author?.login} />
-      <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>
-        {!grouped && <span class="pr-card__repo-name">{pr.repo.nameWithOwner}</span>}
-        <span class="pr-card__number">#{pr.number}</span>
+      <span class="pr-card__where">
+        <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>
+          {!grouped && <span class="pr-card__repo-name">{pr.repo.nameWithOwner}</span>}
+          <span class="pr-card__number">#{pr.number}</span>
+        </span>
+        <CardAge pr={pr} now={now} inactive={inactive} />
       </span>
       <CardUpdate pr={pr} now={now} activity={activity} />
       <CardFlags muted={muted} snoozedUntil={snoozedUntil} now={now} />
@@ -232,12 +236,9 @@ function CardAge({ pr, now, inactive }: Pick<PullRequestCardProps, 'pr' | 'now' 
   );
 }
 
-/** Comment and unresolved conversation counts, then how old it is at the end of the row. */
-export function CardFooter({
-  pr,
-  now,
-  inactive,
-}: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
+/** Comment and unresolved conversation counts, at the end of the labels' row. */
+export function CardStats({ pr }: Pick<PullRequestCardProps, 'pr'>) {
+  if (pr.commentCount === 0 && pr.unresolvedThreads === 0) return null;
   return (
     <span class="pr-card__foot">
       {pr.commentCount > 0 && (
@@ -264,7 +265,6 @@ export function CardFooter({
           )}
         </span>
       )}
-      <CardAge pr={pr} now={now} inactive={inactive} />
     </span>
   );
 }

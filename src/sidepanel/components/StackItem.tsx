@@ -12,7 +12,7 @@ import {
 import { RED_TURNS, TURN_LABELS, turnIn } from '../../lib/turn/whoseTurn';
 import { openStacks, toggleStack } from '../state/stacks';
 import { GitHubLink } from './GitHubLink';
-import { BellIcon, ChevronDownIcon, ChevronUpIcon } from './icons';
+import { ChevronDownIcon, ChevronUpIcon, ZapIcon } from './icons';
 import { StackIcon } from './icons/StackIcon';
 import { MergeButton } from './MergeAction';
 import { Badge } from './ui/Badge';
@@ -179,7 +179,7 @@ function TurnChips({
           key={reason}
           tone={RED_TURNS.has(reason) ? 'danger' : 'accent'}
           variant="subtle"
-          icon={<BellIcon size={12} />}
+          icon={<ZapIcon size={12} />}
           title={t('yourTurnSection')}
         >
           {/* The chip is a status, not a button: it says whose move it is. */}

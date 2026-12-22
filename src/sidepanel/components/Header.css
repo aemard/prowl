@@ -20,7 +20,7 @@
   margin: var(--space-2) var(--space-3) 0;
   padding: var(--space-3);
   border: var(--border-width) solid var(--glass-edge);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-island);
   background: transparent;
   box-shadow:
     var(--glass-shadow),
@@ -56,6 +56,19 @@
   color: var(--color-fg-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.header__problem {
+  margin-right: var(--space-1);
+  vertical-align: text-bottom;
+}
+
+.header__problem[data-tone="danger"] {
+  color: var(--color-danger-fg);
+}
+
+.header__problem[data-tone="warning"] {
+  color: var(--color-warning-fg);
 }
 
 .header__actions {

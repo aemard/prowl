@@ -36,7 +36,6 @@ import { KINDS } from './sectionKinds';
 
 // Not every list has a stack or shows Your turn: both load on first use, out of the startup chunk.
 const StackItem = lazy(() => import('../components/StackItem').then((m) => m.StackItem));
-const TurnSummary = lazy(() => import('../components/TurnSummary').then((m) => m.TurnSummary));
 
 function ListCard({
   pr,
@@ -72,6 +71,8 @@ function ListCard({
 function ShownRequests({ data }: { data: LoadedListData }) {
   const { shown, selected, grouped, groups, isFolded } = data;
   const card = (pr: PullRequest) => <ListCard key={pr.id} pr={pr} data={data} grouped={grouped} />;
+  // The stack's own header names the repository.
+  const member = (pr: PullRequest) => <ListCard key={pr.id} pr={pr} data={data} grouped />;
   // A GitHub stack is one item holding its members; any other PR is a card of its own.
   const items = (prs: PullRequest[]) =>
     listItems(prs).map((item) =>
@@ -83,7 +84,7 @@ function ShownRequests({ data }: { data: LoadedListData }) {
           members={stackMembers(Object.values(data.snap.pullRequests), item.id)}
           shown={item.members}
           snapshot={data.snap}
-          card={card}
+          card={member}
         />
       ),
     );
@@ -314,7 +315,6 @@ export function SectionContent({
           }
         />
       )}
-      {data.selected.kind === 'your_turn' && <TurnSummary snapshot={data.snap} now={data.now} />}
       {data.shown.length === 0 && data.inactive.length > 0 && !data.query.trim() && (
         <p class="list__notice list__notice--neutral">
           <ArchiveIcon size={16} />

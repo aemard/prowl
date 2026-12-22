@@ -7,7 +7,6 @@ import { GitHubLink } from '../components/GitHubLink';
 import {
   BellIcon,
   ChevronRightIcon,
-  CommandPaletteIcon,
   InboxIcon,
   LinkExternalIcon,
   PaintbrushIcon,
@@ -21,6 +20,7 @@ import { type SettingsPage, settingsHref } from '../state/router';
 import { auth, settings, sync } from '../state/store';
 import { SORTS, THEMES } from './SettingsDisplay';
 import { PAGE_TITLES, PRIVACY_URL, REPO_URL, TOKEN_TYPES } from './SettingsModel';
+import { BADGES } from './SettingsNotifications';
 
 const onOff = (on: boolean) => (on ? t('settingOn') : t('off'));
 const labelOf = <T extends string>(options: readonly { value: T; label: string }[], value: T) =>
@@ -41,11 +41,11 @@ const SUMMARIES: Record<Exclude<SettingsPage, 'account'>, (current: Settings) =>
       .map(sectionLabel)
       .join(t('listSeparator')) || t('none'),
   repositories: repositoriesSummary,
-  notifications: ({ notifications }) => onOff(notifications.enabled),
+  notifications: ({ notifications, badge }) =>
+    t('notificationsSummary', onOff(notifications.enabled), labelOf(BADGES, badge) ?? ''),
   display: ({ theme, sort }) => `${labelOf(THEMES, theme)} · ${labelOf(SORTS, sort)}`,
   refresh: ({ pollIntervalMinutes, maxPerSection }) =>
     t('refreshSummary', formatNumber(pollIntervalMinutes), formatNumber(maxPerSection)),
-  shortcuts: ({ singleKeyShortcuts }) => onOff(singleKeyShortcuts),
   ai: ({ localAi }) => onOff(localAi),
   privacy: () => (sync.value?.enabled ? t('settingsSyncOn') : t('settingsSyncOff')),
 };
@@ -56,7 +56,6 @@ const ICONS = {
   notifications: BellIcon,
   display: PaintbrushIcon,
   refresh: SyncIcon,
-  shortcuts: CommandPaletteIcon,
   ai: SparkleIcon,
   privacy: ShieldLockIcon,
 };
@@ -64,7 +63,7 @@ const ICONS = {
 /** Rows by topic: what Prowl follows and tells, how it behaves, what it may do. */
 const GROUPS = [
   ['sections', 'repositories', 'notifications'],
-  ['display', 'refresh', 'shortcuts', 'ai'],
+  ['display', 'refresh', 'ai'],
   ['privacy'],
 ] as const;
 

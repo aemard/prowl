@@ -2359,13 +2359,16 @@
     "message": "Rien ne vous attend. Une pull request arrive ici quand c’est à vous d’agir : une review à faire, une CI à réparer, un retour à traiter ou un merge à faire."
   },
   "yourTurnPreset": {
-    "message": "Les pull requests de vos autres sections où c’est à vous d’agir"
+    "message": "Les pull requests qui attendent une action de votre part",
+    "description": "Extension text: Pull requests waiting for you to act"
   },
   "yourTurnEventDescription": {
-    "message": "Quand une pull request se met à vous attendre"
+    "message": "Quand une pull request commence à attendre une action de votre part",
+    "description": "Extension text: When a pull request starts waiting for you to act"
   },
   "yourTurnBadgeHint": {
-    "message": "Compte les pull requests où c’est à vous d’agir : reviews à faire, CI à réparer, retours à traiter, merges à faire."
+    "message": "Compte les pull requests qui attendent une action de votre part.",
+    "description": "Extension text: Counts pull requests waiting for you to act."
   },
   "waitingOnYou": {
     "message": "$P1$ : en attente de votre part : $P2$ ($P3$)",
@@ -2606,22 +2609,6 @@
   "deployFailed": {
     "message": "Échec"
   },
-  "turnSummaryStuckOne": {
-    "message": "$P1$ de vos pull requests attend des reviewers depuis plus de 2 jours.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "turnSummaryStuckOther": {
-    "message": "$P1$ de vos pull requests attendent des reviewers depuis plus de 2 jours.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackHeading": {
     "message": "$P1$ · pile #$P2$ · $P3$ vers $P4$",
     "placeholders": {
@@ -2847,8 +2834,8 @@
     "message": "j, k, o, s, t, r, / et ? agissent sur la liste. Désactivez-les si vous utilisez la saisie vocale ou appuyez sur des touches par erreur ; les flèches et Entrée fonctionnent toujours."
   },
   "singleKeyShortcutsOff": {
-    "message": "Les raccourcis à une touche sont désactivés. Activez-les dans Paramètres → Raccourcis clavier.",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
+    "message": "Les raccourcis à une touche sont désactivés. Activez-les dans Paramètres → Affichage.",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
   },
   "reviewRequestedEventDescription": {
     "message": "Quand on vous demande une revue, y compris sur une pull request nouvelle dans la liste"
@@ -3247,28 +3234,6 @@
   "moreEvents": {
     "message": "Autres événements"
   },
-  "turnSummaryWaitingOne": {
-    "message": "$P1$ en attente de votre part · la plus ancienne depuis $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "turnSummaryWaitingOther": {
-    "message": "$P1$ en attente de votre part · la plus ancienne depuis $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "stackCountChecksPendingOne": {
     "message": "$P1$ avec la CI en cours",
     "placeholders": {
@@ -3434,5 +3399,17 @@
   "settingOn": {
     "message": "Activé",
     "description": "State of a setting, on the settings home: it is on"
+  },
+  "notificationsSummary": {
+    "message": "Notifications : $P1$ · Badge : $P2$",
+    "description": "Settings home, under Notifications and badge: desktop notifications on or off, then what the toolbar badge counts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }

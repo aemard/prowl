@@ -2359,13 +2359,16 @@
     "message": "Nada te espera. Una pull request aparece aquí cuando te toca: una revisión pendiente, una CI que arreglar, comentarios que atender o un merge que hacer."
   },
   "yourTurnPreset": {
-    "message": "Pull requests de tus otras secciones en las que te toca actuar"
+    "message": "Pull requests que esperan una acción tuya",
+    "description": "Extension text: Pull requests waiting for you to act"
   },
   "yourTurnEventDescription": {
-    "message": "Cuando una pull request empieza a esperarte"
+    "message": "Cuando una pull request empieza a esperar una acción tuya",
+    "description": "Extension text: When a pull request starts waiting for you to act"
   },
   "yourTurnBadgeHint": {
-    "message": "Cuenta las pull requests en las que te toca: revisiones, CI que arreglar, comentarios que atender, merges que hacer."
+    "message": "Cuenta las pull requests que esperan una acción tuya.",
+    "description": "Extension text: Counts pull requests waiting for you to act."
   },
   "waitingOnYou": {
     "message": "$P1$: esperando tu acción: $P2$ ($P3$)",
@@ -2606,22 +2609,6 @@
   "deployFailed": {
     "message": "Fallido"
   },
-  "turnSummaryStuckOne": {
-    "message": "$P1$ de tus pull requests lleva más de 2 días esperando revisión.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "turnSummaryStuckOther": {
-    "message": "$P1$ de tus pull requests llevan más de 2 días esperando revisión.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackHeading": {
     "message": "$P1$ · pila #$P2$ · $P3$ hacia $P4$",
     "placeholders": {
@@ -2847,8 +2834,8 @@
     "message": "j, k, o, s, t, r, / y ? actúan sobre la lista. Desactívalos si usas entrada por voz o pulsas teclas sin querer; las flechas e Intro siguen funcionando."
   },
   "singleKeyShortcutsOff": {
-    "message": "Los atajos de una sola tecla están desactivados. Actívalos en Ajustes → Atajos de teclado.",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
+    "message": "Los atajos de una sola tecla están desactivados. Actívalos en Ajustes → Visualización.",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
   },
   "reviewRequestedEventDescription": {
     "message": "Cuando se solicita tu revisión, también en una pull request nueva en la lista"
@@ -3247,28 +3234,6 @@
   "moreEvents": {
     "message": "Más eventos"
   },
-  "turnSummaryWaitingOne": {
-    "message": "$P1$ espera tu acción · la más antigua: $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "turnSummaryWaitingOther": {
-    "message": "$P1$ esperan tu acción · la más antigua: $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "stackCountChecksPendingOne": {
     "message": "$P1$ con CI en curso",
     "placeholders": {
@@ -3434,5 +3399,17 @@
   "settingOn": {
     "message": "Activado",
     "description": "State of a setting, on the settings home: it is on"
+  },
+  "notificationsSummary": {
+    "message": "Notificaciones: $P1$ · Insignia: $P2$",
+    "description": "Settings home, under Notifications and badge: desktop notifications on or off, then what the toolbar badge counts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }

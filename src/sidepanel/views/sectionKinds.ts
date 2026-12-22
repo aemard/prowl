@@ -1,13 +1,13 @@
 import { t } from '../../lib/i18n';
 import type { SectionKind } from '../../lib/model';
 import {
-  BellIcon,
   EyeIcon,
   FilterIcon,
   GitPullRequestIcon,
   MentionIcon,
   PeopleIcon,
   PersonIcon,
+  ZapIcon,
 } from '../components/icons';
 import type { IconComponent } from '../components/icons/Icon';
 
@@ -17,7 +17,7 @@ import type { IconComponent } from '../components/icons/Icon';
  */
 export const KINDS: Record<SectionKind, { icon: IconComponent; short?: string; empty: string }> = {
   your_turn: {
-    icon: BellIcon,
+    icon: ZapIcon,
     get short() {
       return t('yourTurnSection');
     },

@@ -100,7 +100,6 @@ test('a review asked an hour ago on a PR pushed ten days ago has waited an hour'
   await poll();
   const panel = await openPanel();
   await panel.getByRole('tab', { name: /^Your turn/ }).click();
-  await expect(panel.locator('.turn-summary')).toHaveText(/^1 waiting on you · oldest 1 hour\./);
   await expect(panel.locator('.pr-card__chips [title^="Your turn"]')).toHaveAttribute(
     'title',
     /^Your turn: Review, since 1 h(our)? ago/,

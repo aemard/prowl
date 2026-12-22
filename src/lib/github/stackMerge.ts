@@ -20,7 +20,7 @@ const STACK_ENTRIES = 100;
 
 /**
  * The current heads of the stack's listed members and the top's stack entries (1 point,
- * `Query cost` in docs/architecture.md).
+ * `Query cost` in docs/github-api.md).
  */
 export const STACK_HEADS_QUERY = /* GraphQL */ `
 query ProwlStackHeads($ids: [ID!]!, $top: ID!) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildPullRequest, buildSnapshotOf } from '../../test/panel';
+import { buildPullRequest } from '../../test/panel';
 import type { PullRequest, Review } from '../model';
-import { turnSummary, whoseTurn } from './whoseTurn';
+import { whoseTurn } from './whoseTurn';
 
 const PUSHED = '2026-10-05T10:00:00.000Z';
 const FEEDBACK = '2026-10-05T11:00:00.000Z';
@@ -59,14 +59,9 @@ describe('whoseTurn once your pull request has nothing to fix', () => {
     expect(turn(mine({ ...ready, reviews: [] })).since).toBe(PUSHED);
   });
 
-  it('is nobody’s move while GitHub’s merge facts are unknown, and never stuck', () => {
+  it('is nobody’s move while GitHub’s merge facts are unknown', () => {
     const unknown = mine({ mergeStateStatus: 'unknown', lastCommitAt: '2026-09-01T10:00:00Z' });
     expect(turn(unknown)).toMatchObject({ owner: 'none', reason: 'merge_unknown' });
-    const snapshot = buildSnapshotOf(
-      { authored: [unknown] },
-      { viewer: { login: 'me', avatarUrl: '', name: null } },
-    );
-    expect(turnSummary(snapshot, Date.parse(LATER)).stuck).toBe(0);
   });
 });
 

@@ -2774,16 +2774,16 @@
     "description": "Extension text: Nothing waits for you. A pull request comes here when it is your move: a review to give, CI to fix, feedback to answer or a merge to make."
   },
   "yourTurnPreset": {
-    "message": "Pull requests of your other sections where it is your move",
-    "description": "Extension text: Pull requests of your other sections where it is your move"
+    "message": "Pull requests waiting for you to act",
+    "description": "Extension text: Pull requests waiting for you to act"
   },
   "yourTurnEventDescription": {
-    "message": "When a pull request starts waiting on you",
-    "description": "Extension text: When a pull request starts waiting on you"
+    "message": "When a pull request starts waiting for you to act",
+    "description": "Extension text: When a pull request starts waiting for you to act"
   },
   "yourTurnBadgeHint": {
-    "message": "Counts pull requests where it is your move: reviews to give, CI to fix, feedback to answer, merges to make.",
-    "description": "Extension text: Counts pull requests where it is your move: reviews to give, CI to fix, feedback to answer, merges to make."
+    "message": "Counts pull requests waiting for you to act.",
+    "description": "Extension text: Counts pull requests waiting for you to act."
   },
   "waitingOnYou": {
     "message": "$P1$: $P2$ waiting on you ($P3$)",
@@ -3077,24 +3077,6 @@
     "message": "Failed",
     "description": "Extension text: Failed"
   },
-  "turnSummaryStuckOne": {
-    "message": "$P1$ of your pull requests has waited on reviewers for more than 2 days.",
-    "description": "Extension text: $P1$ of your pull requests has waited on reviewers for more than 2 days.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "turnSummaryStuckOther": {
-    "message": "$P1$ of your pull requests have waited on reviewers for more than 2 days.",
-    "description": "Extension text: $P1$ of your pull requests have waited on reviewers for more than 2 days.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackHeading": {
     "message": "$P1$ · stack #$P2$ · $P3$ into $P4$",
     "description": "Extension text: $P1$ · stack #$P2$ · $P3$ into $P4$",
@@ -3351,8 +3333,8 @@
     "description": "Extension text: j, k, o, s, t, r, / and ? act on the list. Turn them off if you use speech input or press keys by accident; the arrows and Enter still work."
   },
   "singleKeyShortcutsOff": {
-    "message": "Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts.",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
+    "message": "Single-key shortcuts are off. Turn them on in Settings → Display.",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
   },
   "reviewRequestedEventDescription": {
     "message": "When your review is asked for, also on a pull request new to the list",
@@ -3812,30 +3794,6 @@
     "message": "More events",
     "description": "Extension text: More events"
   },
-  "turnSummaryWaitingOne": {
-    "message": "$P1$ waiting on you · oldest $P2$.",
-    "description": "Extension text: $P1$ waiting on you · oldest $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "turnSummaryWaitingOther": {
-    "message": "$P1$ waiting on you · oldest $P2$.",
-    "description": "Extension text: $P1$ waiting on you · oldest $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "stackCountChecksPendingOne": {
     "message": "$P1$ with CI running",
     "description": "Extension text: $P1$ with CI running",
@@ -4022,5 +3980,17 @@
   "settingOn": {
     "message": "On",
     "description": "State of a setting, on the settings home: it is on"
+  },
+  "notificationsSummary": {
+    "message": "Notifications: $P1$ · Badge: $P2$",
+    "description": "Settings home, under Notifications and badge: desktop notifications on or off, then what the toolbar badge counts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }

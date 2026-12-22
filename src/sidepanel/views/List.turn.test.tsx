@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { act, fireEvent, render, screen } from '@testing-library/preact';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BUILT_IN_SECTION_KINDS } from '../../lib/storage/settingsSections';
 import { buildDetail, buildSnapshotOf } from '../../test/panel';
@@ -88,16 +88,6 @@ describe('Your turn section', () => {
     render(<ListView />);
     fireEvent.click(screen.getByRole('tab', { name: /^Your turn/ }));
     expect(cardTitles()).toEqual(['Asked of me', 'Mine, red']);
-  });
-
-  it('sums up the queue above the list', async () => {
-    render(<ListView />);
-    fireEvent.click(screen.getByRole('tab', { name: /^Your turn/ }));
-    await waitFor(() => expect(document.querySelector('.turn-summary')).not.toBeNull());
-    // The review was asked a day after the push: it has waited since the request.
-    expect(document.querySelector('.turn-summary')?.textContent).toMatch(
-      /^2 waiting on you · oldest 3 days\./,
-    );
   });
 
   it('opens on Your turn, its first tab, unless another tab was chosen', () => {

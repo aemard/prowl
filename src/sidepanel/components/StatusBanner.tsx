@@ -16,6 +16,20 @@ const ICONS: Record<BannerKind, typeof AlertIcon> = {
   expiring: KeyIcon,
 };
 
+/** What is wrong now, if anything; the time passing alone can change it. */
+export function useStatusBanner() {
+  useNow(30_000);
+  const now = Date.now();
+  return (
+    describeStatus(
+      pollState.value,
+      snapshot.value?.fetchedAt,
+      settings.value.pollIntervalMinutes,
+      now,
+    ) ?? describeTokenExpiry(auth.value?.expiresAt, now)
+  );
+}
+
 /**
  * Says why Prowl cannot update (rejected token, rate limit, offline, a GitHub error), that the
  * list is stale or that the token expires soon, and what to do about it. It sits above the view and never replaces it: the last
@@ -23,15 +37,7 @@ const ICONS: Record<BannerKind, typeof AlertIcon> = {
  * age line stays out of that live region, so a ticking time is not announced again and again.
  */
 export function StatusBanner() {
-  useNow(30_000); // re-renders as the minutes pass; the time itself is read fresh below
-  const now = Date.now();
-  const banner =
-    describeStatus(
-      pollState.value,
-      snapshot.value?.fetchedAt,
-      settings.value.pollIntervalMinutes,
-      now,
-    ) ?? describeTokenExpiry(auth.value?.expiresAt, now);
+  const banner = useStatusBanner();
   if (!banner) return null;
   const Icon = ICONS[banner.kind];
   const { action } = banner;

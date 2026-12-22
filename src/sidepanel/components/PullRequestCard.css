@@ -56,11 +56,19 @@
   color: var(--color-fg-muted);
 }
 
-/* The repository name gives way first; the number always stays. */
-.pr-card__repo {
+/* Where the PR lives and how old it is, in the room left by the controls: the age gives way
+   first (its author, then all of it), then the repository name; the number always stays. */
+.pr-card__where {
   display: flex;
   flex: 1;
+  align-items: center;
   min-width: 0;
+}
+
+.pr-card__repo {
+  display: flex;
+  flex: none;
+  max-width: 100%;
 }
 
 /* The age's parts wrap onto a second line that is never shown: short of room, "by alice" drops
@@ -70,9 +78,7 @@
   display: flex;
   flex: 0 1 auto;
   flex-wrap: wrap;
-  justify-content: flex-end;
   min-width: 0;
-  margin-left: auto;
   height: var(--leading-sm);
   overflow: hidden;
   white-space: nowrap;
@@ -82,6 +88,11 @@
   content: "";
   /* A full line tall even when alone on it, so what wraps lands below the row. */
   height: var(--leading-sm);
+}
+
+.pr-card__age > time::before {
+  content: "·" / "";
+  margin-inline: var(--space-1);
 }
 
 /* Its leading space (" by alice") separates it from the age. */
@@ -154,20 +165,24 @@
   background: var(--badge-bg);
 }
 
-/* Labels, counts and age share a line when they fit; otherwise the counts and age wrap below. */
+/* Labels and counts share a line when they fit, else the counts wrap below. A card with neither
+   has no such row. */
 .pr-card__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1-5) var(--space-3);
   min-width: 0;
+}
+
+.pr-card__meta:empty {
+  display: none;
 }
 
 /* Labels keep to one line: past the first three, or the ones the row has no room for, they
    collapse into "+N"; the last one shown may shrink with an ellipsis (its tooltip and the card's
-   description name it whole). */
-/* The labels take the rest of the row when they fit beside the counts and age, else a row of
-   their own. */
+   description name it whole). They take the rest of the row when they fit
+   beside the counts, else a row of their own. */
 .pr-card__labels {
   display: flex;
   flex: 1000 1 auto;
@@ -181,7 +196,7 @@
    meaning, so the user-chosen color needs no contrast; a faint ring keeps pale dots visible. */
 .pr-label {
   flex: 0 0 auto;
-  max-width: 8em;
+  max-width: 12em;
   padding: 0 var(--space-1-5);
   overflow: hidden;
   border: var(--border-width) solid var(--glass-edge);
@@ -193,7 +208,7 @@
   white-space: nowrap;
 }
 
-/* Labels keep their name up to 8em; only the last one shown gives way to the row, down to 4em
+/* Labels keep their name up to 12em; only the last one shown gives way to the row, down to 4em
    (`MIN_LABEL_EM`). One that would get less joins the "+N" instead (`CardLabels`): it stays laid
    out, unseen, so its width is known. */
 .pr-label:nth-last-child(1 of :not(.pr-label--more, [data-overflow])) {
@@ -221,10 +236,9 @@
 
 .pr-card__foot {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   align-items: center;
-  min-width: 0;
-  max-width: 100%;
+  margin-left: auto;
   gap: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);

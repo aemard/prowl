@@ -2359,13 +2359,16 @@
     "message": "Nichts wartet auf dich. Ein Pull Request erscheint hier, sobald du am Zug bist: ein Review, eine rote CI, Feedback zum Beantworten oder ein Merge."
   },
   "yourTurnPreset": {
-    "message": "Pull Requests deiner anderen Bereiche, bei denen du am Zug bist"
+    "message": "Pull Requests, die auf eine Aktion von dir warten",
+    "description": "Extension text: Pull requests waiting for you to act"
   },
   "yourTurnEventDescription": {
-    "message": "Wenn ein Pull Request auf dich zu warten beginnt"
+    "message": "Wenn ein Pull Request beginnt, auf eine Aktion von dir zu warten",
+    "description": "Extension text: When a pull request starts waiting for you to act"
   },
   "yourTurnBadgeHint": {
-    "message": "Zählt Pull Requests, bei denen du am Zug bist: Reviews, rote CI, offenes Feedback, fällige Merges."
+    "message": "Zählt Pull Requests, die auf eine Aktion von dir warten.",
+    "description": "Extension text: Counts pull requests waiting for you to act."
   },
   "waitingOnYou": {
     "message": "$P1$: $P2$, bei denen du dran bist ($P3$)",
@@ -2606,22 +2609,6 @@
   "deployFailed": {
     "message": "Fehlgeschlagen"
   },
-  "turnSummaryStuckOne": {
-    "message": "$P1$ deiner Pull Requests wartet seit über 2 Tagen auf Reviews.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "turnSummaryStuckOther": {
-    "message": "$P1$ deiner Pull Requests warten seit über 2 Tagen auf Reviews.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackHeading": {
     "message": "$P1$ · Stack #$P2$ · $P3$ nach $P4$",
     "placeholders": {
@@ -2847,8 +2834,8 @@
     "message": "j, k, o, s, t, r, / und ? steuern die Liste. Schalte sie aus, wenn du Spracheingabe nutzt oder versehentlich Tasten drückst; Pfeiltasten und Eingabe funktionieren weiter."
   },
   "singleKeyShortcutsOff": {
-    "message": "Tastenkürzel mit einer Taste sind aus. Schalte sie unter Einstellungen → Tastenkürzel ein.",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
+    "message": "Darstellung mit einer Taste sind aus. Schalte sie unter Einstellungen → Darstellung ein.",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
   },
   "reviewRequestedEventDescription": {
     "message": "Wenn dein Review angefragt wird, auch bei einem Pull Request, der neu in der Liste ist"
@@ -3247,28 +3234,6 @@
   "moreEvents": {
     "message": "Weitere Ereignisse"
   },
-  "turnSummaryWaitingOne": {
-    "message": "$P1$ wartet auf dich · älteste: $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "turnSummaryWaitingOther": {
-    "message": "$P1$ warten auf dich · älteste: $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "stackCountChecksPendingOne": {
     "message": "$P1$ mit laufender CI",
     "placeholders": {
@@ -3434,5 +3399,17 @@
   "settingOn": {
     "message": "An",
     "description": "State of a setting, on the settings home: it is on"
+  },
+  "notificationsSummary": {
+    "message": "Benachrichtigungen: $P1$ · Badge: $P2$",
+    "description": "Settings home, under Notifications and badge: desktop notifications on or off, then what the toolbar badge counts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   }
 }

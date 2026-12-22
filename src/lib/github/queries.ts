@@ -3,7 +3,7 @@
  * the E2E mock dispatches on the name. Enum values are typed as `string` because GitHub adds
  * values over time; `mapPullRequest.ts` maps unknown ones to safe defaults.
  *
- * What each read costs is worked out once, in docs/architecture.md ("Query cost"): update it
+ * What each read costs is worked out once, in docs/github-api.md ("Query cost"): update it
  * there when a connection is added or removed. Lists use counts (`checkRunCountsByState`)
  * instead of check nodes, so the page stays light whatever the number of checks.
  *
@@ -15,7 +15,7 @@ import { RATE_LIMIT_FIELDS } from './rateLimit';
 
 /**
  * Issue comments read per PR, for `lastHumanComment`: CI and coverage bots comment after every
- * push, so a person's question needs room behind them. Free (`Query cost`, architecture.md).
+ * push, so a person's question needs room behind them. Free (`Query cost`, github-api.md).
  * ponytail: a person's comment followed by this many bot comments reads as none.
  */
 export const COMMENTS_READ = 20;

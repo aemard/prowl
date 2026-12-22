@@ -66,7 +66,7 @@ Details: [sign-in guide](docs/auth.md).
 - **Your turn**: a section, the toolbar badge (by default) and a notification say which pull
   requests wait on you and why (your review, a re-review after a push, CI to fix, feedback to
   answer, a merge to make), in your chosen sort order. On a card, the chip that states the fact becomes
-  the action, with a bell ("Review", "Fix CI · 1 failing", "Merge it").
+  the action, with a bolt ("Review", "Fix CI · 1 failing", "Merge it").
 - **Deployments**: an expanded card lists where its head commit is deployed (preview, staging)
   and how that went.
 - **GitHub stacks**: a stack is one item of the list, with its progress (ready, in progress,
@@ -109,7 +109,7 @@ Details: [sign-in guide](docs/auth.md).
 ### A closer look
 
 <p align="center">
-  <img src="docs/screenshots/your-turn.png" alt="The Your turn section: four pull requests waiting on you, each with a chip saying what to do, under a summary of the queue" width="400" height="760">
+  <img src="docs/screenshots/your-turn.png" alt="The Your turn section: four pull requests waiting on you, each with a chip saying what to do" width="400" height="760">
   <img src="docs/screenshots/local-ai.png" alt="An expanded card with a summary of the pull request written by Chrome's on-device AI" width="400" height="760">
 </p>
 <p align="center">

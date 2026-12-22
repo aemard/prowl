@@ -64,7 +64,7 @@ appending a newer one.
   validates them against `tests/fixtures/github-schema.graphql` (refresh with
   `pnpm schema:update`). A field GitHub may drop goes through a strippable constant
   (`withoutStacks`, retried in `fetchSearch.ts`). End each read with `${RATE_LIMIT_FIELDS}`
-  (`rateLimit.ts`); a connection added or removed changes the table in architecture.md, "Query
+  (`rateLimit.ts`); a connection added or removed changes the table in github-api.md, "Query
   cost", the only place with figures.
 - Searches: `buildSearchQuery`, `filterByRepo` and `validateCustomQuery` (`search.ts`).
   `fetchPullRequests` is the only reader of raw PR JSON (via `mapPullRequest`); every PR it finds
@@ -75,7 +75,7 @@ appending a newer one.
   facts a change reset compare with their last read (`mergeLastRead`); a write that settles a PR's
   facts outside a poll must drop it from both.
 - Writes: `reviewActions.ts`, `mergeActions.ts`, `maintenanceActions.ts`, `threads.ts`,
-  `stackMerge.ts` (the table is in architecture.md, Actions). A stack merges through
+  `stackMerge.ts` (the table is in github-api.md, Actions). A stack merges through
   `mergeStackUpTo` (REST `merge-async`), never `mergePullRequest`; pass it the listed run, whose
   heads and order it confirms on GitHub first (`StackChangedError` carries GitHub's heads);
   `stackHeadsResponse` (`tests/fixtures/stacks.ts`) answers `ProwlStackHeads` in tests.

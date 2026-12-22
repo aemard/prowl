@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { ArrowLeftIcon } from '../components/icons';
 import { IconButton } from '../components/ui/IconButton';
-import { navigate, type SettingsPage, settingsHref, settingsPage } from '../state/router';
+import { closeSettingsPage, type SettingsPage, settingsHref, settingsPage } from '../state/router';
 import { AccountSettings } from './SettingsAccount';
 import { DisplaySettings, RefreshSettings } from './SettingsDisplay';
 import { SettingsGroup } from './SettingsGroup';
@@ -13,7 +13,6 @@ import { PAGE_TITLES } from './SettingsModel';
 import { NotificationsSettings } from './SettingsNotifications';
 import { PrivacySettings } from './SettingsPrivacy';
 import { RepositoriesSettings, SectionsSettings } from './SettingsScope';
-import { ShortcutsSettings } from './SettingsShortcuts';
 
 const PAGES: Record<SettingsPage, ComponentType> = {
   sections: SectionsSettings,
@@ -21,7 +20,6 @@ const PAGES: Record<SettingsPage, ComponentType> = {
   notifications: NotificationsSettings,
   display: DisplaySettings,
   refresh: RefreshSettings,
-  shortcuts: ShortcutsSettings,
   ai: () => (
     <SettingsGroup>
       <LocalAiSettings />
@@ -30,6 +28,22 @@ const PAGES: Record<SettingsPage, ComponentType> = {
   account: AccountSettings,
   privacy: PrivacySettings,
 };
+
+/** Escape leaves a page for the home, unless a field, menu or dialog has its own use for it. */
+function useEscapeToHome(active: boolean) {
+  // Listening before the title takes focus: an Escape right after opening counts.
+  useLayoutEffect(() => {
+    if (!active) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if ((event.target as Element).closest('input, textarea, select, dialog, [role="menu"]'))
+        return;
+      closeSettingsPage();
+    };
+    addEventListener('keydown', onKeyDown);
+    return () => removeEventListener('keydown', onKeyDown);
+  }, [active]);
+}
 
 /**
  * Settings: a one-screen home whose rows say what is set now, and one short page per topic. Every
@@ -49,6 +63,7 @@ export function SettingsView() {
       ?.querySelector<HTMLElement>(page || !from ? 'h2' : `a[href="${settingsHref(from)}"]`)
       ?.focus({ preventScroll: true });
   }, [page]);
+  useEscapeToHome(page !== undefined);
   if (!page) {
     return (
       <div class="settings" ref={root}>
@@ -61,7 +76,7 @@ export function SettingsView() {
   return (
     <div class="settings" ref={root}>
       <div class="settings__bar">
-        <IconButton label={t('backToSettings')} onClick={() => navigate('settings')}>
+        <IconButton label={t('backToSettings')} onClick={closeSettingsPage}>
           <ArrowLeftIcon />
         </IconButton>
         <h2 class="settings__title" tabIndex={-1}>

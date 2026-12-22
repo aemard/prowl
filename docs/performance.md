@@ -31,7 +31,7 @@ older than a minute the panel asks the service worker for a poll and renders whe
   uses `import()`.
 - **Cheap polling.** One GraphQL search per searched section (pages of 25), merge facts only for
   PRs that changed, check counts instead of check lists, details only on expand. Figures:
-  [architecture.md, "Query cost"](architecture.md#query-cost).
+  [github-api.md, "Query cost"](github-api.md#query-cost).
 
 ## Headroom and next candidates (2026-12-05)
 

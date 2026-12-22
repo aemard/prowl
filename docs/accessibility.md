@@ -21,7 +21,7 @@ Everything is reachable with Tab and operable with Enter/Space. In the list:
 
 Shortcuts never fire while typing in a field, inside a menu or a dialog, or with Ctrl, Cmd or
 Alt held. Arrows, `o` and `s` only act inside the list, so they keep their normal meaning
-elsewhere. Settings → Keyboard shortcuts → "Single-key shortcuts" (on by default, synced) turns every
+elsewhere. Settings → Display → "Single-key shortcuts" (on by default, synced) turns every
 character key above off (WCAG 2.1.4): speech input or a stray key then cannot move, snooze or
 refresh; the arrows, Enter, Space and Esc keep working, and the `?` dialog (still in the account
 menu) says the shortcuts are off.
