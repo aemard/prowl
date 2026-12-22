@@ -22,6 +22,9 @@ const fetch = vi.fn(async (_url: string, init: RequestInit) => {
   return jsonResponse({ data: threadsResponse(open) });
 });
 
+const openReply = () =>
+  fireEvent.click(screen.getAllByRole('button', { name: /^Reply on/ })[0] as HTMLElement);
+
 describe('ReviewThreads', () => {
   beforeEach(() => {
     auth.value = buildAuth();
@@ -48,12 +51,17 @@ describe('ReviewThreads', () => {
     expect(screen.getByText('Outdated')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /^Resolve conversation on / })).toHaveLength(1);
 
-    const [box] = screen.getAllByRole('textbox', { name: 'Reply on src/widget.ts:12' });
-    fireEvent.input(box as HTMLElement, { target: { value: 'Yes, done.' } });
+    // No box until Reply asks for one; it takes focus, and goes once the reply is sent.
+    expect(screen.queryByRole('textbox')).toBeNull();
+    openReply();
+    const box = screen.getByRole('textbox', { name: 'Reply on src/widget.ts:12' });
+    expect(document.activeElement).toBe(box);
+    fireEvent.input(box, { target: { value: 'Yes, done.' } });
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Send reply on src/widget.ts:12' })[0] as HTMLElement,
     );
     await waitFor(() => expect(toasts.value.at(-1)?.message).toMatch(/^Replied/));
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Resolve conversation on src/widget.ts:12' }),
@@ -119,6 +127,8 @@ describe('ReviewThreads', () => {
     expect(screen.getByText('2 earlier comments on GitHub')).toBeTruthy();
     expect(screen.getByText('Why a literal here?')).toBeTruthy();
     // One reply box, for the thread that takes replies; a path without a line names the file.
+    expect(screen.getAllByRole('button', { name: /^Reply on/ })).toHaveLength(1);
+    openReply();
     const box = screen.getByRole('textbox', { name: 'Reply on src/widget.ts' });
     const reply = screen.getByRole('button', {
       name: 'Send reply on src/widget.ts',
@@ -141,7 +151,9 @@ describe('ReviewThreads', () => {
     const pr = buildPullRequest({ unresolvedThreads: 1 });
     render(<ReviewThreads pr={pr} id="d" />);
     fireEvent.click(screen.getByRole('button', { name: 'Show 1 conversation' }));
-    const box = await screen.findByRole('textbox', { name: 'Reply on src/widget.ts:12' });
+    await screen.findByRole('list', { name: 'Conversations' });
+    openReply();
+    const box = screen.getByRole('textbox', { name: 'Reply on src/widget.ts:12' });
     fireEvent.input(box, { target: { value: 'Done' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send reply on src/widget.ts:12' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Locked'));

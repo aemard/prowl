@@ -1,5 +1,5 @@
 /* The quick filter is the lower half of the header's glass island (Header.css): it sticks right
-   under the header, with no top border, and its blurred backdrop is drawn in App.css. */
+   under the header, with no top border, and its ground is drawn in App.css. */
 .list__filter {
   position: sticky;
   top: var(--chrome-header-inset);
@@ -39,7 +39,7 @@
   margin: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--color-warning-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-card);
   background: var(--color-warning-bg);
   color: var(--color-warning-fg);
   overflow-wrap: anywhere;
@@ -63,7 +63,7 @@
   margin: var(--space-2) var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-bottom: var(--border-width) solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-card);
   background: var(--glass-card);
 }
 
@@ -97,7 +97,7 @@
   margin: var(--space-2) var(--space-3);
   padding: var(--space-3);
   border: var(--border-width) solid var(--glass-edge);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-card);
   background: var(--glass-card);
   font-size: var(--text-sm);
 }

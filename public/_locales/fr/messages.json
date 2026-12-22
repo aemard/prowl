@@ -3411,5 +3411,18 @@
         "content": "$2"
       }
     }
+  },
+  "newCommits": {
+    "message": "Nouveaux commits",
+    "description": "Pull request card: commits were pushed since the user last saw it"
+  },
+  "newSinceLastLook": {
+    "message": "Nouveau depuis votre dernier passage : $P1$",
+    "description": "Tooltip and screen-reader text; $P1$ lists what changed, such as \"alice approved, CI failed\"",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

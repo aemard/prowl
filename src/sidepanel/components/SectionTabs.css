@@ -1,7 +1,7 @@
 /* The bar floats above the bottom of the panel, a glass pill inset by --space-3. While it is
    shown, the page keeps clear of it through --app-inset-bottom: content ends and focused or
    scrolled-to elements stop above it (App.css), toasts sit above it (Toast.css). Menus read its
-   box (Menu.tsx). Its blurred backdrop is drawn in App.css. */
+   box (Menu.tsx). Its ground is drawn in App.css. */
 :root:has(.section-tabs) {
   --app-inset-bottom: var(--chrome-bar-inset);
 }

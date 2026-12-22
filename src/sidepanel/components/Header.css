@@ -1,7 +1,7 @@
 /* The header is a glass island that sticks just below the top of the panel; in the list the quick
    filter hangs under it as the island's lower half (List.css), so the header drops its bottom
    corners and border. Through --app-inset-top, focused or scrolled-to elements stop below the
-   island (App.css) instead of under it. Its blurred backdrop is drawn in App.css. */
+   island (App.css) instead of under it. Its ground is drawn in App.css. */
 :root:has(.header) {
   --app-inset-top: var(--chrome-header-inset);
 }

@@ -1,5 +1,5 @@
 import { Fragment } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { replyToThread, resolveThread } from '../../lib/github/threads';
 import { countMessage, formatNumber, t } from '../../lib/i18n';
 import type { PullRequest, ReviewThread } from '../../lib/model';
@@ -12,51 +12,74 @@ import { Button } from './ui/Button';
 import { TextField } from './ui/TextField';
 import './ReviewThreads.css';
 
+const placeOf = ({ path, line }: ReviewThread) => (line ? `${path}:${line}` : path);
+
+/** The line it is on, whether the code moved on since, and its last comment on GitHub. */
+function Where({ thread }: { thread: ReviewThread }) {
+  const last = thread.comments.at(-1);
+  return (
+    <p class="review-thread__where">
+      <code>{placeOf(thread)}</code>
+      {thread.outdated && <Badge size="sm">{t('outdated')}</Badge>}
+      {last && (
+        <GitHubLink class="review-thread__link" href={last.url}>
+          {t('viewInTheDiff')}
+        </GitHubLink>
+      )}
+    </p>
+  );
+}
+
+/** The opening comment and the latest ones, with how many are left out between them. */
+function Comments({ thread }: { thread: ReviewThread }) {
+  const earlier = thread.commentCount - thread.comments.length;
+  return (
+    <ul class="review-thread__comments">
+      {thread.comments.map((comment, index) => (
+        <Fragment key={comment.url}>
+          <li>
+            <strong>{comment.author}</strong>{' '}
+            <span class="review-thread__text">{comment.text}</span>
+          </li>
+          {/* Between the opening comment and the latest ones. */}
+          {index === 0 && earlier > 0 && (
+            <li class="review-thread__earlier">{t('earlierComments', formatNumber(earlier))}</li>
+          )}
+        </Fragment>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * One conversation: where it is, its opening and last comments as text, a reply box and Resolve, both named
- * by the place they act on. A failed reply or resolve says why under the thread's buttons.
+ * One conversation: where it is, its opening and last comments as text, Reply (which opens a box)
+ * and Resolve, both named by the place they act on. A failed reply or resolve says why under the thread's buttons.
  */
 function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
   const [reply, setReply] = useState('');
+  const [writing, setWriting] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (writing) box.current?.focus();
+  }, [writing]);
   const [error, setError] = useState<string>();
   const busy = pendingActions.value[pr.id] !== undefined;
-  const where = thread.line ? `${thread.path}:${thread.line}` : thread.path;
-  const last = thread.comments.at(-1);
-  const earlier = thread.commentCount - thread.comments.length;
+  const where = placeOf(thread);
   const act = async (name: string, done: string, run: Parameters<typeof runPrAction>[3]) => {
     setError(undefined);
     if (await runPrAction(pr, name, done, run, setError)) {
       setReply('');
+      setWriting(false);
       void loadThreads(pr);
     }
   };
   return (
     <li class="review-thread">
-      <p class="review-thread__where">
-        <code>{where}</code>
-        {thread.outdated && <Badge size="sm">{t('outdated')}</Badge>}
-        {last && (
-          <GitHubLink class="review-thread__link" href={last.url}>
-            {t('viewInTheDiff')}
-          </GitHubLink>
-        )}
-      </p>
-      <ul class="review-thread__comments">
-        {thread.comments.map((comment, index) => (
-          <Fragment key={comment.url}>
-            <li>
-              <strong>{comment.author}</strong>{' '}
-              <span class="review-thread__text">{comment.text}</span>
-            </li>
-            {/* Between the opening comment and the latest ones. */}
-            {index === 0 && earlier > 0 && (
-              <li class="review-thread__earlier">{t('earlierComments', formatNumber(earlier))}</li>
-            )}
-          </Fragment>
-        ))}
-      </ul>
-      {thread.canReply && (
+      <Where thread={thread} />
+      <Comments thread={thread} />
+      {writing && (
         <TextField
+          inputRef={box}
           label={t('replyOn', where)}
           multiline
           rows={2}
@@ -68,9 +91,15 @@ function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
         />
       )}
       <div class="review-thread__actions">
-        {thread.canReply && (
+        {thread.canReply && !writing && (
+          <Button size="sm" aria-label={t('replyOn', where)} onClick={() => setWriting(true)}>
+            {t('replyAction')}
+          </Button>
+        )}
+        {writing && (
           <Button
             size="sm"
+            variant="primary"
             aria-label={t('sendReplyOn', where)}
             disabled={busy || reply.trim() === ''}
             onClick={() =>

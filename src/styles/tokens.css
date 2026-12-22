@@ -84,7 +84,6 @@
 
     --glass-canvas: #121816;
     --glass-card: rgba(29, 39, 33, 0.86);
-    --glass-chrome: rgba(30, 41, 34, 0.86);
     --glass-solid: #1b2520;
     --glass-edge: rgba(210, 240, 221, 0.14);
     --glass-rim: rgba(227, 255, 240, 0.23);
@@ -174,7 +173,6 @@
 
   --glass-canvas: #121816;
   --glass-card: rgba(29, 39, 33, 0.86);
-  --glass-chrome: rgba(30, 41, 34, 0.86);
   --glass-solid: #1b2520;
   --glass-edge: rgba(210, 240, 221, 0.14);
   --glass-rim: rgba(227, 255, 240, 0.23);
@@ -192,14 +190,11 @@
   :root[data-theme],
   :root:not([data-theme]) {
     --glass-card: var(--glass-solid);
-    --glass-chrome: var(--glass-solid);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
   :root[data-theme],
   :root:not([data-theme]) {
-    --glass-blur: none;
     --glass-card: var(--glass-solid);
-    --glass-chrome: var(--glass-solid);
   }
 }

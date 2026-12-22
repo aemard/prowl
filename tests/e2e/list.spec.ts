@@ -16,6 +16,11 @@ import {
 import { authored, nodesFor } from './helpers/listData';
 import { MOCK_ORIGIN } from './mock-github/server';
 
+/** What the user last saw of the failing pull request: before its reviews, with CI running. */
+const seenFacts = {
+  [AUTHORED.checkout]: JSON.stringify(['', '', '', 'open', false, ['pending'], [], [], 0]),
+};
+
 test.describe('with a rich set of pull requests', () => {
   test.beforeEach(async ({ context, github, seedStorage, signIn, poll }) => {
     github.onGraphQL('ProwlSearch', (variables) =>
@@ -291,7 +296,7 @@ test.describe('with a rich set of pull requests', () => {
         .filter((node) => !unseen.has(node.id))
         .map((node) => [node.id, new Date().toISOString()]),
     );
-    await seedStorage({ prLocal: { snoozed: {}, muted: {}, seen } });
+    await seedStorage({ prLocal: { snoozed: {}, muted: {}, seen, seenFacts } });
     const panel = await openPanel();
     // Keep the dots: the screenshot is taken before the 1.5 s timer would clear them anyway.
     await panel.evaluate(() => {
@@ -323,7 +328,7 @@ test.describe('with a rich set of pull requests', () => {
     );
     await seedStorage({
       settings: { sections: allSections(), groupByRepo: true },
-      prLocal: { snoozed: {}, muted: {}, seen },
+      prLocal: { snoozed: {}, muted: {}, seen, seenFacts },
     });
     const panel = await openPanel();
     await panel.evaluate(() => {

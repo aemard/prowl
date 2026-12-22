@@ -8,7 +8,7 @@ import { pollState } from '../state/store';
 import { CardLabels } from './CardLabels';
 import { GitHubLink } from './GitHubLink';
 import { lazy } from './lazy';
-import { CardChips, CardHead, CardStats } from './PullRequestCardParts';
+import { CardChips, CardHead, CardNews, CardStats } from './PullRequestCardParts';
 import { describePullRequest, pullRequestStatuses } from './prStatus';
 import './PullRequestCard.css';
 import './PullRequestCardMotion.css';
@@ -25,6 +25,8 @@ export interface PullRequestCardProps {
   pr: PullRequest;
   /** Changed since the user last saw it. */
   unseen: boolean;
+  /** What changed since then, in words (`useNews`). */
+  news?: string[];
   /** `Date.now()` from the list's ticker, so relative times stay current. */
   now: number;
   /** Notifications are off for this PR (local only). */
@@ -84,6 +86,7 @@ export function PullRequestCard({
   pr,
   activity,
   unseen,
+  news = [],
   now,
   muted,
   inactive = false,
@@ -131,6 +134,7 @@ export function PullRequestCard({
           >
             {pr.title}
           </GitHubLink>
+          <CardNews news={news} />
           <CardChips
             statuses={statuses}
             refreshingMerge={refreshingMerge}
@@ -143,6 +147,7 @@ export function PullRequestCard({
           </span>
           <span id={`${detailId}-facts`} hidden>
             {describePullRequest(pr, statuses, unseen, now, inactive)}
+            {news.length > 0 && `. ${t('newSinceLastLook', news.join(t('listSeparator')))}`}
             {refreshingMerge && t('updatingMergeStatus2')}
             {teamRequest && `. ${teamRequest}`}
             {pr.stack &&

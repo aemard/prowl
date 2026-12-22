@@ -49,7 +49,6 @@
   /* Sizes */
   --control-sm: 24px;
   --control-md: 28px;
-  --glass-blur: blur(22px) saturate(1.15);
   --icon-sm: 12px;
   --icon-md: 16px;
   --icon-lg: 20px;
@@ -188,7 +187,6 @@
 
   --glass-canvas: #f3f6f4;
   --glass-card: rgba(255, 255, 255, 0.8);
-  --glass-chrome: rgba(255, 255, 255, 0.8);
   --glass-solid: #f8fcfa;
   --glass-edge: rgba(88, 119, 103, 0.15);
   --glass-rim: rgba(255, 255, 255, 0.64);

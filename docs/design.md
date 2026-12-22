@@ -163,12 +163,12 @@ near-black dots visible in both themes. An E2E test checks every rendered dot ag
 ## Surfaces
 
 The panel background is solid. PR cards, stack rows, the sticky header with the quick filter
-under it (one island), and the floating section bar are translucent rounded "glass" surfaces:
-`--glass-card` / `--glass-chrome` fills, a `--glass-edge` border, a `--glass-rim` top highlight
-and `--glass-shadow`, defined per theme in `tokens.css`. Only the header, the filter and the
-section bar blur what is behind them (`--glass-blur`, `App.css`); cards need no per-card filter.
-Without `backdrop-filter` support, or under `prefers-reduced-transparency`, every glass fill is
-the opaque `--glass-solid`. Menus, dialogs and expanded details keep opaque reading surfaces.
+under it (one island), and the floating section bar are rounded "glass" surfaces: `--glass-card` /
+`--glass-solid` fills, a `--glass-edge` border, a `--glass-rim` top highlight and
+`--glass-shadow`, defined per theme in `tokens.css`. Cards are slightly translucent; the header,
+the filter and the section bar are opaque (`App.css`), since cards scroll under them. Under
+`prefers-reduced-transparency` cards use the opaque `--glass-solid`. Menus, dialogs and expanded
+details keep opaque reading surfaces.
 There are no pointer-tracking reflections or hover lifts.
 
 ## Typography
@@ -261,6 +261,7 @@ Prowl's own artwork.
 | `CheckCircleFillIcon`, `XCircleFillIcon`, `AlertIcon`, `AlertFillIcon`, `InfoIcon` | Toast and banner tones, conflicts, field errors |
 | `CommentIcon`, `CommentDiscussionIcon`, `EyeIcon`, `EyeClosedIcon`, `PersonIcon`, `PeopleIcon`, `MentionIcon`, `FileDiffIcon` | Comments, unresolved conversations, review required (and the Review section), an all-snoozed section, author (and Assigned), team reviews, mentioned, changes requested |
 | `SyncIcon`, `GearIcon`, `KebabHorizontalIcon`, `ChevronDownIcon`, `ChevronUpIcon`, `ChevronRightIcon`, `ArrowLeftIcon` | Refresh, settings, more actions, expand, navigate, back |
+| `PulseIcon` | Last activity on GitHub, beside its age, so it is not taken for the opening date |
 | `ZapIcon` | The viewer's move: the Your turn tab and its chips; the bell means notifications only |
 | `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `CopyIcon` | Filter, custom section, notifications, muted, snooze (and the rate-limit and stale banners), open in GitHub, copy |
 | `ArchiveIcon` | The "No activity for 30 days (N)" fold, so it never looks like the snooze fold's clock |
@@ -299,7 +300,7 @@ Built from the components above, in `components/` (behaviour is in each file's h
 
 | Component | Look |
 |---|---|
-| `PullRequestCard` | A glass card, one thing per row: the author's avatar, repo#number and "Opened 9 d ago by alice" ("No activity for 40 days" in the inactive fold), last activity, menu and chevron; the title (link to GitHub, 2 lines); the status chips, the viewer's move first; then labels and counts, a row left out when there are none. Short of room "by alice" drops out whole, then the age, and the counts wrap below the labels; labels keep to one line: at most three, the last ellipsized down to 4em, the rest counted in "+N" (`CardLabels`, measured) and named in tooltips and the description. 14 px padding, 8 px between rows. An accent dot in the gutter marks unseen changes. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
+| `PullRequestCard` | A glass card, one thing per row: the author's avatar, repo#number and "Opened 9 d ago by alice" ("No activity for 40 days" in the inactive fold), last activity, menu and chevron; the title (link to GitHub, 2 lines); for an unseen change, what others and CI did since (`prNews.ts`: "alice approved · CI failed"); the status chips, the viewer's move first; then labels and counts, a row left out when there are none. Short of room "by alice" drops out whole, then the age, and the counts wrap below the labels; labels keep to one line: at most three, the last ellipsized down to 4em, the rest counted in "+N" (`CardLabels`, measured) and named in tooltips and the description. 14 px padding, 8 px between rows. An accent dot in the gutter marks unseen changes. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
 | `PullRequestDetails` | The expanded part: "Merge status" (one icon and line per blocker), one "Actions for #N" fieldset, then Checks (failures first, passed folded) and Reviewers. |
 | `StatusBanner` | A strip under the header: tone icon, semibold title, then `--text-sm` lines: what the user can do or why in plain words (never the title again, never GitHub's raw message, which is the line's tooltip), and "Showing the list updated 5 min ago." (outside the live region); at most one `sm` button. `danger` for a rejected token and GitHub errors, `warning` for rate limits, offline and stale data; text stays `--color-fg` on the tint, so icon and words carry the meaning. |
 | `NotifyOffer` | Laid out like `StatusBanner`, on the accent tint, under it: "Notify me when it's my turn?", one line on the default events, Enable (primary `sm`) and Not now (ghost). Shown once a list has loaded while notifications are off; both buttons hand focus to `main`, Enable confirms with a toast. |

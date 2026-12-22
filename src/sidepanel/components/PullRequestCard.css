@@ -116,6 +116,9 @@
 }
 
 .pr-card__updated {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -173,6 +176,17 @@
   align-items: center;
   gap: var(--space-1-5) var(--space-3);
   min-width: 0;
+}
+
+/* What changed since the user last looked, in the unseen dot's color. */
+.pr-card__news {
+  overflow: hidden;
+  color: var(--color-accent-fg);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pr-card__meta:empty {

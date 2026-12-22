@@ -12,6 +12,20 @@ const HEADINGS: Record<AiTask, 'aiSummaryHeading' | 'aiExplanationHeading'> = {
   failure: 'aiExplanationHeading',
 };
 
+/** The answer as text, its "- " and "* " lines (what the models write for key points) as a list. */
+function AnswerText({ text }: { text: string }) {
+  const lines = text.split('\n').filter((line) => line.trim());
+  const points = lines.flatMap((line) => /^\s*[-*•]\s+(.*)$/.exec(line)?.[1] ?? []);
+  if (points.length !== lines.length) return <p class="local-ai__text">{text}</p>;
+  return (
+    <ul class="local-ai__text local-ai__points">
+      {points.map((point) => (
+        <li key={point}>{point}</li>
+      ))}
+    </ul>
+  );
+}
+
 function Answer({ pr, task }: { pr: PullRequest; task: AiTask }) {
   const answer = answerOf(pr, task, detailOf(pr).detail);
   if (!answer || answer.loading) return null;
@@ -25,7 +39,7 @@ function Answer({ pr, task }: { pr: PullRequest; task: AiTask }) {
     <section class="local-ai__answer" aria-label={t(HEADINGS[task])}>
       <p class="local-ai__heading">{t(HEADINGS[task])}</p>
       {/* Untrusted model output about untrusted GitHub text: plain text, never markup. */}
-      <p class="local-ai__text">{answer.text}</p>
+      <AnswerText text={answer.text ?? ''} />
       <p class="local-ai__note">{t('aiGeneratedNote')}</p>
     </section>
   );

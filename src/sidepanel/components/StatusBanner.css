@@ -5,7 +5,7 @@
   margin: var(--space-3);
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-card);
   background: var(--color-bg-subtle);
   color: var(--color-fg);
 }

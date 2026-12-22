@@ -59,6 +59,17 @@ describe('LocalAi', () => {
     expect(screen.queryByRole('button', { name: 'Explain the failure' })).toBeNull();
   });
 
+  it('shows key points as a list, still as plain text', async () => {
+    chromeAi(() => '- Adds <i>a widget</i>.\n* Fixes the flake.\n');
+    render(<LocalAi pr={buildPullRequest()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Summarize' }));
+    await screen.findByRole('region', { name: 'Summary' });
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Adds <i>a widget</i>.',
+      'Fixes the flake.',
+    ]);
+  });
+
   it('explains failing checks from their reports, and says when the model fails', async () => {
     const prompt = chromeAi(() => 'The widget test expects 2.');
     render(<LocalAi pr={buildPullRequest({ checks: failing })} />);

@@ -14,7 +14,7 @@ html {
   outline: none;
 }
 
-/* A separate backdrop avoids making fixed menus relative to the glass container. */
+/* The floating bars' ground. Opaque: cards scroll under them and their text must not show through. */
 .header::after,
 .list__filter::after,
 .section-tabs::after {
@@ -24,6 +24,5 @@ html {
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-  background: var(--glass-chrome);
-  backdrop-filter: var(--glass-blur);
+  background: var(--glass-solid);
 }

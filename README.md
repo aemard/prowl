@@ -67,6 +67,7 @@ Details: [sign-in guide](docs/auth.md).
   requests wait on you and why (your review, a re-review after a push, CI to fix, feedback to
   answer, a merge to make), in your chosen sort order. On a card, the chip that states the fact becomes
   the action, with a bolt ("Review", "Fix CI · 1 failing", "Merge it").
+- **What changed**: a card you have not seen since it moved says why: "alice approved · CI failed".
 - **Deployments**: an expanded card lists where its head commit is deployed (preview, staging)
   and how that went.
 - **GitHub stacks**: a stack is one item of the list, with its progress (ready, in progress,

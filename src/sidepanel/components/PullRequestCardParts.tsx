@@ -21,6 +21,7 @@ import {
   GitPullRequestDraftIcon,
   GitPullRequestIcon,
   PeopleIcon,
+  PulseIcon,
   SyncIcon,
   XIcon,
   ZapIcon,
@@ -81,7 +82,7 @@ export function CardHead({
         </span>
         <CardAge pr={pr} now={now} inactive={inactive} />
       </span>
-      <CardUpdate pr={pr} now={now} activity={activity} />
+      <CardUpdate pr={pr} now={now} activity={activity} inactive={inactive} />
       <CardFlags muted={muted} snoozedUntil={snoozedUntil} now={now} />
       <PrMenu pr={pr} now={now} />
       <IconButton
@@ -120,7 +121,13 @@ const ACTIVITY = {
   },
 };
 
-function CardUpdate({ pr, now, activity }: Pick<CardHeadProps, 'pr' | 'now' | 'activity'>) {
+/** What is happening to the card, else its last activity (which an inactive card already says). */
+function CardUpdate({
+  pr,
+  now,
+  activity,
+  inactive,
+}: Pick<CardHeadProps, 'pr' | 'now' | 'activity' | 'inactive'>) {
   if (activity && activity !== 'fade') {
     const { Icon, label } = ACTIVITY[activity];
     return (
@@ -130,12 +137,14 @@ function CardUpdate({ pr, now, activity }: Pick<CardHeadProps, 'pr' | 'now' | 'a
       </span>
     );
   }
+  if (inactive) return null;
   return (
     <time
       class="pr-card__updated"
       dateTime={pr.updatedAt}
       title={t('lastActivity', new Date(pr.updatedAt).toLocaleString(uiLocale()))}
     >
+      <PulseIcon size={12} />
       {formatRelativeTime(pr.updatedAt, now)}
     </time>
   );
@@ -265,6 +274,16 @@ export function CardStats({ pr }: Pick<PullRequestCardProps, 'pr'>) {
           )}
         </span>
       )}
+    </span>
+  );
+}
+
+/** "alice approved · CI failed": why the card has its unseen dot (its description says it too). */
+export function CardNews({ news }: { news: string[] }) {
+  if (news.length === 0) return null;
+  return (
+    <span class="pr-card__news" title={t('newSinceLastLook', news.join(t('listSeparator')))}>
+      {news.join(' · ')}
     </span>
   );
 }

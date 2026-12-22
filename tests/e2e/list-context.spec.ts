@@ -128,6 +128,7 @@ test('a changed check becomes unseen without changing the PR activity date', asy
   );
   await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'poll', reason: 'user' }));
   await expect(card).toHaveAttribute('data-unseen', 'true');
+  await expect(card.locator('.pr-card__news')).toHaveText('CI failed');
   await expect(card.locator('.pr-card__updated')).toHaveAttribute('datetime', pr.updatedAt);
   await expectNoA11yViolations(panel);
 });

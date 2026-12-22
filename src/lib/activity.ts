@@ -27,3 +27,22 @@ export function activityKey(pr: PullRequest): string {
     pr.autoMerge?.method ?? null,
   ]);
 }
+
+/** What `activityKey` recorded when the user last saw a PR; null when it cannot be read. */
+export function seenBefore(facts: string | undefined) {
+  if (!facts) return null;
+  try {
+    const [, headSha, , , isDraft, checks, reviews, , commentCount, lastCommentAt] =
+      JSON.parse(facts);
+    return {
+      headSha: String(headSha),
+      isDraft: isDraft === true,
+      checks: String(checks[0]),
+      reviewIds: (reviews as unknown[][]).map(([id]) => String(id)),
+      commentCount: Number(commentCount),
+      lastCommentAt: typeof lastCommentAt === 'string' ? lastCommentAt : '',
+    };
+  } catch {
+    return null; // Written by another version of Prowl.
+  }
+}
