@@ -1,10 +1,6 @@
-import { useEffect, useState } from 'preact/hooks';
-import { env } from '../../lib/env';
+import { useState } from 'preact/hooks';
 import { t } from '../../lib/i18n';
-import { OPEN_PANEL_COMMAND } from '../../lib/model';
-import { GitHubLink } from '../components/GitHubLink';
-import { LinkExternalIcon, SignOutIcon } from '../components/icons';
-import { Message } from '../components/Message';
+import { SignOutIcon } from '../components/icons';
 import { SignOutDialog } from '../components/SignOutDialog';
 import { Avatar } from '../components/ui/Avatar';
 import { Badge } from '../components/ui/Badge';
@@ -12,17 +8,6 @@ import { Button } from '../components/ui/Button';
 import { auth } from '../state/store';
 import { SettingsGroup } from './SettingsGroup';
 import { TOKEN_TYPES, tokenExpiry } from './SettingsModel';
-
-/** Where Prowl's code and docs live. Opened through `openGitHubUrl`, so on the GitHub origin. */
-const REPO_URL = `${env.webUrl}/aemard/prowl`;
-/** The permission table of the privacy policy. */
-export const PRIVACY_URL = `${REPO_URL}/blob/main/docs/privacy.md`;
-const ABOUT_LINKS = [
-  // The README is the user's guide; docs/ is written for contributors.
-  { label: t('documentation'), href: `${REPO_URL}#readme` },
-  { label: t('privacy'), href: PRIVACY_URL },
-  { label: t('sourceCode'), href: REPO_URL },
-];
 
 /** Who is signed in, with what kind of token, and the way out. */
 export function AccountSettings() {
@@ -33,7 +18,7 @@ export function AccountSettings() {
   const expiry = tokenExpiry(account.expiresAt, Date.now());
 
   return (
-    <SettingsGroup title={t('account2')}>
+    <SettingsGroup>
       <div class="settings-account">
         <Avatar src={viewer.avatarUrl} />
         <p class="settings-account__names">
@@ -74,48 +59,7 @@ export function AccountSettings() {
       <Button class="settings-add" icon={<SignOutIcon />} onClick={() => setConfirming(true)}>
         {t('signOut')}
       </Button>
-      <AboutContent />
       <SignOutDialog open={confirming} onClose={() => setConfirming(false)} />
     </SettingsGroup>
-  );
-}
-
-/** The shortcut Chrome gives the open-panel command: the suggested one unless the user changed it. */
-function useOpenShortcut(): string | undefined {
-  const [shortcut, setShortcut] = useState<string>();
-  useEffect(() => {
-    void chrome.commands
-      .getAll()
-      .then((all) => setShortcut(all.find((c) => c.name === OPEN_PANEL_COMMAND)?.shortcut ?? ''));
-  }, []);
-  return shortcut;
-}
-
-function AboutContent() {
-  const shortcut = useOpenShortcut();
-  return (
-    <>
-      <p>{t('versionNumber', chrome.runtime.getManifest().version)}</p>
-      {shortcut !== undefined && (
-        <p class="settings-note">
-          {shortcut ? (
-            <Message id="openWithShortcut" values={[<kbd>{shortcut}</kbd>]} />
-          ) : (
-            t('noKeyboardShortcutOpensProwlYet')
-          )}{' '}
-          {t('changeItAtChromeExtensionsShortcuts')}
-        </p>
-      )}
-      <ul class="settings-links">
-        {ABOUT_LINKS.map(({ label, href }) => (
-          <li key={label}>
-            <GitHubLink class="settings-link" href={href}>
-              {label}
-              <LinkExternalIcon size={12} />
-            </GitHubLink>
-          </li>
-        ))}
-      </ul>
-    </>
   );
 }

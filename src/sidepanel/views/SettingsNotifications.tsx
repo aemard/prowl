@@ -98,22 +98,22 @@ function QuietHoursSettings({
           update((n) => ({ ...n, quietHours: { ...n.quietHours, enabled: next } }))
         }
       />
-      <div class="settings-pair">
-        <TextField
-          label={t('from')}
-          type="time"
-          value={quietHours.start}
-          disabled={!quietHours.enabled}
-          onValueChange={(value) => setTime('start', value)}
-        />
-        <TextField
-          label={t('until')}
-          type="time"
-          value={quietHours.end}
-          disabled={!quietHours.enabled}
-          onValueChange={(value) => setTime('end', value)}
-        />
-      </div>
+      {quietHours.enabled && (
+        <div class="settings-pair">
+          <TextField
+            label={t('from')}
+            type="time"
+            value={quietHours.start}
+            onValueChange={(value) => setTime('start', value)}
+          />
+          <TextField
+            label={t('until')}
+            type="time"
+            value={quietHours.end}
+            onValueChange={(value) => setTime('end', value)}
+          />
+        </div>
+      )}
       {note && <p class="settings-note">{note}</p>}
     </>
   );
@@ -132,50 +132,58 @@ export function NotificationsSettings() {
     void saveSettings((current) => ({ ...current, notifications: change(current.notifications) }));
 
   return (
-    <SettingsGroup title={t('notificationsAndBadge')}>
-      <Select
-        label={t('toolbarBadge')}
-        value={badge}
-        options={BADGES}
-        hint={BADGE_HINTS[badge]}
-        onValueChange={(value) => void saveSettings({ badge: value })}
-      />
-      <Switch
-        label={t('desktopNotifications')}
-        description={t('desktopNotificationsHint')}
-        checked={enabled}
-        onChange={(next) => update((n) => ({ ...n, enabled: next }))}
-      />
+    <>
+      <SettingsGroup>
+        <Select
+          label={t('toolbarBadge')}
+          value={badge}
+          options={BADGES}
+          hint={BADGE_HINTS[badge]}
+          onValueChange={(value) => void saveSettings({ badge: value })}
+        />
+      </SettingsGroup>
+      <SettingsGroup>
+        <Switch
+          label={t('desktopNotifications')}
+          description={t('desktopNotificationsHint')}
+          checked={enabled}
+          onChange={(next) => update((n) => ({ ...n, enabled: next }))}
+        />
 
-      {enabled ? (
-        <>
-          <h4 id={eventsId} class="settings-subtitle">
-            {t('notifyMeWhen')}
-          </h4>
-          <EventSwitches
-            types={ASKING}
-            events={events}
-            update={update}
-            aria-labelledby={eventsId}
-          />
-          <details class="settings-more">
-            <summary>{t('moreEvents')}</summary>
+        {enabled ? (
+          <>
+            <h3 id={eventsId} class="settings-subtitle">
+              {t('notifyMeWhen')}
+            </h3>
             <EventSwitches
-              types={MORE}
+              types={ASKING}
               events={events}
               update={update}
-              aria-label={t('moreEvents')}
+              aria-labelledby={eventsId}
             />
-          </details>
+            <details class="settings-more">
+              <summary>{t('moreEvents')}</summary>
+              <EventSwitches
+                types={MORE}
+                events={events}
+                update={update}
+                aria-label={t('moreEvents')}
+              />
+            </details>
+            <div class="settings-test">
+              <Button icon={<BellIcon />} onClick={() => void sendTestNotification()}>
+                {t('sendTestNotification')}
+              </Button>
+              <p class="settings-note">{t('nothingAppearsCheckThatYourSystemLetsChromeShow')}</p>
+            </div>
+          </>
+        ) : null}
+      </SettingsGroup>
+      {enabled && (
+        <SettingsGroup>
           <QuietHoursSettings quietHours={quietHours} update={update} />
-          <div class="settings-test">
-            <Button icon={<BellIcon />} onClick={() => void sendTestNotification()}>
-              {t('sendTestNotification')}
-            </Button>
-            <p class="settings-note">{t('nothingAppearsCheckThatYourSystemLetsChromeShow')}</p>
-          </div>
-        </>
-      ) : null}
-    </SettingsGroup>
+        </SettingsGroup>
+      )}
+    </>
   );
 }

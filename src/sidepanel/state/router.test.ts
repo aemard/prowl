@@ -1,7 +1,7 @@
 import { act } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildAuth } from '../../test/panel';
-import { navigate, resolveRoute, route } from './router';
+import { navigate, resolveRoute, route, settingsPage } from './router';
 import { auth } from './store';
 
 afterEach(() => {
@@ -20,7 +20,9 @@ describe('resolveRoute', () => {
     ['#/settings', true, 'settings'],
     ['#/', true, 'list'],
     ['#/', true, 'list'],
-    ['#/settings', true, 'settings'],
+    ['#/settings/display', true, 'settings'],
+    ['#/settings/nope', true, 'settings'],
+    ['#/settingsx', true, 'list'],
     ['#/onboarding', true, 'onboarding'],
     ['#/nope', true, 'list'],
   ] as const)('hash %j, signed in %s -> %s', (hash, signedIn, expected) => {
@@ -49,8 +51,13 @@ describe('route', () => {
     expect(location.hash).toBe('#/settings');
     expect(route.value).toBe('settings');
 
+    await act(() => navigate('settings', 'display'));
+    expect(location.hash).toBe('#/settings/display');
+    expect(settingsPage.value).toBe('display');
+
     await act(() => navigate('list'));
     expect(route.value).toBe('list');
+    expect(settingsPage.value).toBeUndefined();
 
     // A hash changed from outside navigate() arrives as a hashchange event.
     const changed = new Promise((done) =>

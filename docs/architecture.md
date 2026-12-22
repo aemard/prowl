@@ -647,8 +647,9 @@ device's settings are shared. Concurrent writes from two devices end on Chrome's
 - `state/store.ts` holds one signal per storage key; `hydrateStore()` subscribes, reads every key
   once and flips `hydrated` before the first render. The panel never writes a signal: storage
   changes arrive through `onChanged`.
-- Hash routes (`state/router.ts`): `#/` list, `#/settings`, `#/onboarding`; signed out is always
-  onboarding. After a route change `<main>` takes focus.
+- Hash routes (`state/router.ts`): `#/` list, `#/settings` (its home), `#/settings/<page>`
+  (`SETTINGS_PAGES`), `#/onboarding`; signed out is always onboarding. After a route change
+  `<main>` takes focus; between settings pages, the page's title or the row it came from.
 - Panel state read for one sign-in resets at the next (`onAccountChange`, `state/store.ts`,
   keyed on `sameSignIn`'s login and `createdAt`, the rule loaders check): expanded cards and details (`state/prDetail.ts`), review threads, on-device
   AI. Written review drafts (`state/reviewDrafts.ts`) live in memory only, clear when the login

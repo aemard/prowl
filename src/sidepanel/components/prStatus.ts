@@ -177,7 +177,7 @@ function withTurn(chips: Status[], turn: Turn | undefined, now: number): Status[
     label: turn.reason === 'ci_failed' ? `${action} · ${fact.label}` : action,
     detail: t('turnChipDetail', detail, fact.detail),
   };
-  return chips.map((chip, i) => (i === index ? merged : chip));
+  return [merged, ...chips.toSpliced(index, 1)];
 }
 
 const mergeChip = (label: string, detail: string, tone: Tone = 'accent'): Status => ({
@@ -209,7 +209,7 @@ function mergeStatus(pr: PullRequest, ready: boolean): Status | null {
 }
 
 /**
- * Chips in reading order: Draft, CI, review, then the merge chip; see `withTurn`. One chip per
+ * Chips in reading order: the viewer's move (`withTurn`), Draft, CI, review, then the merge chip. One chip per
  * fact, and none for a fact another says: "Ready to merge" already says approved and passing.
  */
 export function pullRequestStatuses(pr: PullRequest, turn?: Turn, now = Date.now()): Status[] {

@@ -52,7 +52,7 @@ Flake check for v1.0.0: the full suite (93 tests) ran three times in a row, 93/9
 only for visible finite animations before axe (closed disclosures cannot block scans).
 `settings.spec.ts` covers the always-visible refresh interval, cost estimate, loaded limit and notification
 choices surviving the master switch. `coverage.spec.ts` explains coverage only when more results exist (loaded count, View on GitHub, the quick filter's note).
-`settings.preferences.spec.ts` finds version/shortcut/documentation under Account.
+`settings.spec.ts` also covers the settings home (one screen, current values, keyboard, focus, Chrome's Back); `settings.preferences.spec.ts` finds the version and documentation under it and runs axe on every page at 320 px.
 `teams.spec.ts` follows and unfollows teams in Settings (organization groups, switches, Refresh;
 the list has no team picker) and recovers from a missing `read:org`.
 The cap is information, with no section error (unit coverage in `fetchPullRequests.teams.test.ts`

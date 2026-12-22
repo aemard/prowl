@@ -7,6 +7,7 @@ import {
   enableRepositoryGrouping,
   expectNoStubs,
   expectRepositoryKeyboardFolding,
+  openSettingsPage,
   recordMessages,
   stored,
   tabNames,
@@ -50,7 +51,7 @@ test.describe('with a rich set of pull requests', () => {
     await expect(cardFor(panel, /^Experiment: lazy-load/)).toBeAttached();
     await expect(panel.getByRole('button', { name: /hidden/i })).toHaveCount(0);
     await expect(panel.getByRole('note')).toHaveCount(0);
-    await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+    await openSettingsPage(panel, 'Display');
     await expect(panel.getByLabel('Hide PRs with no commit for (days)')).toHaveCount(0);
     await expect(
       panel.getByRole('switch', { name: /Hide draft PRs|Hide PRs opened by bots/ }),
@@ -94,7 +95,7 @@ test.describe('with a rich set of pull requests', () => {
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
     await panel.getByRole('searchbox').fill('');
 
-    await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+    await openSettingsPage(panel, 'Display');
     await panel.getByLabel('Fold pull requests with no activity for').selectOption('0');
     await panel.getByRole('button', { name: 'Back to pull requests' }).click();
     await expect(panel.getByRole('tab', { name: /^Assigned/ })).toHaveText('Assigned3');

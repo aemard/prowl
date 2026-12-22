@@ -122,9 +122,15 @@ export async function expectRepositoryKeyboardFolding(
   ).toBeFocused();
 }
 
+/** Goes from the list to the settings page called `name`. */
+export async function openSettingsPage(panel: Page, name: string) {
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  await panel.getByRole('link', { name: new RegExp(`^${name}`) }).click();
+}
+
 export async function enableRepositoryGrouping(panel: Page) {
   // Its own switch in Settings, apart from the sort order.
-  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettingsPage(panel, 'Display');
   const grouping = panel.getByRole('switch', { name: 'Group pull requests by repository' });
   await expect(grouping).toHaveAttribute('aria-checked', 'false');
   await expect(panel.getByLabel('Sort pull requests by')).toHaveValue('updated');

@@ -12,6 +12,7 @@ import {
   userTeamsPage,
 } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
+import { openSettingsPage } from './helpers/listAssertions';
 import { ago, by } from './helpers/listData';
 import { MOCK_ORIGIN, type MockGitHub } from './mock-github/server';
 
@@ -183,10 +184,8 @@ test('follows and unfollows teams from Settings, which filters the results', asy
   await signIn();
   await poll();
 
-  const panel = await openPanel('#/settings');
-  const sections = panel.locator('section').filter({
-    has: panel.getByRole('heading', { name: 'Sections', level: 3 }),
-  });
+  const panel = await openPanel('#/settings/sections');
+  const sections = panel.locator('.settings');
   const teams = sections.locator('.team-picker');
   const teamReviews = sections.getByRole('switch', { name: 'Team reviews', exact: true });
   await expect(teamReviews).toBeChecked();
@@ -223,7 +222,7 @@ test('follows and unfollows teams from Settings, which filters the results', asy
   await expect.poll(() => cards(panel)).toEqual([failing.id, shared.id]);
   await expect(panel.locator('.team-picker')).toHaveCount(0);
   await expectNoA11yViolations(panel);
-  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettingsPage(panel, 'Sections');
   const listed = discoveries();
   await teams.getByRole('button', { name: 'Refresh' }).click();
   await expect.poll(discoveries).toBeGreaterThan(listed);
@@ -261,7 +260,7 @@ test('explains a missing read:org scope only in Settings, then finds the teams o
   const before = await stored(serviceWorker);
   expect(before.teams?.error?.kind).toBe('missing_scope');
   expect(before.pollState?.lastError).toBeNull();
-  const settings = await openPanel('#/settings');
+  const settings = await openPanel('#/settings/sections');
   const group = settings.locator('.team-picker');
   await expect(group.getByText(/Prowl can't see your teams/)).toBeVisible();
   await expect(group.getByRole('button', { name: 'Sign in again' })).toBeVisible();

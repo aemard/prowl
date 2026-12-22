@@ -1448,10 +1448,6 @@
     "message": "Privacy",
     "description": "Extension text: Privacy"
   },
-  "settingsSections": {
-    "message": "Settings sections",
-    "description": "Extension text: Settings sections"
-  },
   "documentation": {
     "message": "Documentation",
     "description": "Extension text: Documentation"
@@ -3355,8 +3351,8 @@
     "description": "Extension text: j, k, o, s, t, r, / and ? act on the list. Turn them off if you use speech input or press keys by accident; the arrows and Enter still work."
   },
   "singleKeyShortcutsOff": {
-    "message": "Single-key shortcuts are off. Turn them on in Settings → List.",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → List."
+    "message": "Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts.",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
   },
   "reviewRequestedEventDescription": {
     "message": "When your review is asked for, also on a pull request new to the list",
@@ -3981,5 +3977,50 @@
   "enableNotifications": {
     "message": "Enable",
     "description": "Extension text: Enable"
+  },
+  "display": {
+    "message": "Display",
+    "description": "Settings page: theme, language, order of the list"
+  },
+  "everyRepo": {
+    "message": "Every repository",
+    "description": "Settings home, under Repositories: no filter is set"
+  },
+  "excludedCount": {
+    "message": "$P1$ excluded",
+    "description": "Settings home, under Repositories: how many are excluded",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "refreshSummary": {
+    "message": "Every $P1$ min · $P2$ per section",
+    "description": "Settings home, under Refresh: minutes between refreshes, pull requests per section",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "backToSettings": {
+    "message": "Back to settings",
+    "description": "Button beside the title of a settings page"
+  },
+  "settingsSyncOn": {
+    "message": "Settings sync on",
+    "description": "Settings home, under Privacy: Chrome sync is on"
+  },
+  "settingsSyncOff": {
+    "message": "Settings sync off",
+    "description": "Settings home, under Privacy: Chrome sync is off"
+  },
+  "settingOn": {
+    "message": "On",
+    "description": "State of a setting, on the settings home: it is on"
   }
 }

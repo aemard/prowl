@@ -6,14 +6,7 @@ import { openGitHubUrl } from '../openUrl';
 import { navigate, route } from '../state/router';
 import { requestRefresh } from '../state/shortcuts';
 import { auth, listRefreshing, snapshot } from '../state/store';
-import {
-  ArrowLeftIcon,
-  GearIcon,
-  InfoIcon,
-  LinkExternalIcon,
-  SignOutIcon,
-  SyncIcon,
-} from './icons';
+import { GearIcon, InfoIcon, LinkExternalIcon, SignOutIcon, SyncIcon, XIcon } from './icons';
 import { ProwlMark } from './icons/ProwlMark';
 import { shortcutsOpen } from './Shortcuts';
 import { SignOutDialog } from './SignOutDialog';
@@ -61,7 +54,7 @@ export function Header() {
             label={inSettings ? t('backToPullRequests') : t('settings')}
             onClick={() => navigate(inSettings ? 'list' : 'settings')}
           >
-            {inSettings ? <ArrowLeftIcon /> : <GearIcon />}
+            {inSettings ? <XIcon /> : <GearIcon />}
           </IconButton>
           <Menu
             align="end"

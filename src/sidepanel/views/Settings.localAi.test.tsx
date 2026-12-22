@@ -12,7 +12,7 @@ describe('SettingsView on-device AI', () => {
   });
 
   it('is off by default, and says when this browser cannot run it', async () => {
-    await open();
+    await open('ai');
     const ai = toggle('On-device AI in Chrome');
     expect(ai.getAttribute('aria-checked')).toBe('false');
     fireEvent.click(ai);
@@ -39,7 +39,7 @@ describe('SettingsView on-device AI', () => {
           }),
       ),
     };
-    await open({ localAi: true });
+    await open('ai', { localAi: true });
     fireEvent.click(await screen.findByRole('button', { name: 'Download the model' }));
     expect((await screen.findByText(/Downloading the model/)).textContent).toContain('42');
     finish();

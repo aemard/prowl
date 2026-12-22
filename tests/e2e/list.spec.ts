@@ -223,8 +223,8 @@ test.describe('with a rich set of pull requests', () => {
     await expect(cardFor(panel, /^Dark mode: fix contrast/)).toContainText('1 pending');
     await expect(cardFor(panel, /^Dark mode: fix contrast/)).toContainText('Approved');
     await expect(cardFor(panel, /^Update README badges/)).not.toContainText('passed');
-    // Dense: no avatar of the viewer on their own cards, and labels on one line, the rest "+N".
-    await expect(checkout.locator('.ui-avatar')).toHaveCount(0);
+    // The viewer's move is the first chip; labels keep to one line, the rest "+N".
+    await expect(checkout.locator('.pr-card__chips > *').first()).toContainText('Fix CI');
     for (const labels of await panel.locator('.pr-card__labels').all())
       expect((await labels.boundingBox())?.height).toBeLessThan(24);
 

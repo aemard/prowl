@@ -2,6 +2,7 @@ import type { Page, Worker } from '@playwright/test';
 import { defaultSettings } from '../../src/lib/storage/settings';
 import { searchResponse } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
+import { openSettingsPage } from './helpers/listAssertions';
 import { nodesFor } from './helpers/listData';
 
 const offer = (page: Page) => page.getByRole('region', { name: 'Notify me when it’s my turn?' });
@@ -56,7 +57,7 @@ test('"Enable" turns on notifications for the events that ask something of you',
   expect((await stored(serviceWorker)).settings).toMatchObject({
     notifications: { ...defaultSettings().notifications, enabled: true },
   });
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettingsPage(page, 'Notifications and badge');
   await expect(page.getByRole('switch', { name: /^Desktop notifications/ })).toBeChecked();
   await expect(page.getByRole('switch', { name: /^Your turn/ }).first()).toBeChecked();
 });

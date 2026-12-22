@@ -21,7 +21,7 @@ Everything is reachable with Tab and operable with Enter/Space. In the list:
 
 Shortcuts never fire while typing in a field, inside a menu or a dialog, or with Ctrl, Cmd or
 Alt held. Arrows, `o` and `s` only act inside the list, so they keep their normal meaning
-elsewhere. Settings → List → "Single-key shortcuts" (on by default, synced) turns every
+elsewhere. Settings → Keyboard shortcuts → "Single-key shortcuts" (on by default, synced) turns every
 character key above off (WCAG 2.1.4): speech input or a stray key then cannot move, snooze or
 refresh; the arrows, Enter, Space and Esc keep working, and the `?` dialog (still in the account
 menu) says the shortcuts are off.
@@ -54,7 +54,8 @@ trap focus and return it to the control that opened them.
 - Visible focus ring on every control; `prefers-reduced-motion` turns off non-essential motion.
 - A focused element is never hidden under the sticky header or the section bar: both keep
   scrolling clear of them (`scroll-padding`).
-- Settings starts with links to each of its groups; following one moves focus to the group's title.
+- Settings is a home of links, each named with what it is set to, and one short page per topic:
+  opening a page moves focus to its title, going back returns it to the link.
 - Layout works from 320 px to full width without horizontal scrolling.
 
 ## How it is tested

@@ -1179,9 +1179,6 @@
   "privacy": {
     "message": "隐私"
   },
-  "settingsSections": {
-    "message": "设置分区"
-  },
   "documentation": {
     "message": "文档"
   },
@@ -2850,7 +2847,8 @@
     "message": "j、k、o、s、t、r、/ 和 ? 用于操作列表。如果你使用语音输入或常误按按键，请关闭它们；方向键和回车键仍可使用。"
   },
   "singleKeyShortcutsOff": {
-    "message": "单键快捷键已关闭。可在“设置 → 列表”中开启。"
+    "message": "单键快捷键已关闭。可在“设置 → 键盘快捷键”中开启。",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
   },
   "reviewRequestedEventDescription": {
     "message": "请求你审查时，包括列表中新出现的拉取请求"
@@ -3391,5 +3389,50 @@
   },
   "enableNotifications": {
     "message": "启用"
+  },
+  "display": {
+    "message": "显示",
+    "description": "Settings page: theme, language, order of the list"
+  },
+  "everyRepo": {
+    "message": "所有仓库",
+    "description": "Settings home, under Repositories: no filter is set"
+  },
+  "excludedCount": {
+    "message": "已排除 $P1$ 个",
+    "description": "Settings home, under Repositories: how many are excluded",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "refreshSummary": {
+    "message": "每 $P1$ 分钟 · 每个分区 $P2$ 个",
+    "description": "Settings home, under Refresh: minutes between refreshes, pull requests per section",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "backToSettings": {
+    "message": "返回设置",
+    "description": "Button beside the title of a settings page"
+  },
+  "settingsSyncOn": {
+    "message": "设置同步已开启",
+    "description": "Settings home, under Privacy: Chrome sync is on"
+  },
+  "settingsSyncOff": {
+    "message": "设置同步已关闭",
+    "description": "Settings home, under Privacy: Chrome sync is off"
+  },
+  "settingOn": {
+    "message": "开启",
+    "description": "State of a setting, on the settings home: it is on"
   }
 }

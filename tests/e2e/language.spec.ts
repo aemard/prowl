@@ -37,7 +37,7 @@ test('an opening panel keeps a newer choice made while its first catalog is load
       return originalFetch(...args);
     };
   });
-  const panel = await openPanel('#/settings');
+  const panel = await openPanel('#/settings/display');
   await expect
     .poll(() =>
       panel.evaluate(
@@ -49,7 +49,9 @@ test('an opening panel keeps a newer choice made while its first catalog is load
   await panel.evaluate(() => {
     (globalThis as { releaseLanguageCatalog?: () => void }).releaseLanguageCatalog?.();
   });
-  await expect(panel.getByRole('heading', { level: 2, name: '設定', exact: true })).toBeVisible();
+  await expect(
+    panel.getByRole('heading', { level: 2, name: messages('ja').display?.message, exact: true }),
+  ).toBeVisible();
   await expect(panel.locator('select[name="language"]')).toHaveValue('ja');
 });
 
@@ -60,8 +62,8 @@ test('language picker overrides Chrome in every language, follows open panels an
   expectNoA11yViolations,
 }) => {
   await signIn();
-  const panel = await openPanel('#/settings');
-  const other = await openPanel('#/settings');
+  const panel = await openPanel('#/settings/display');
+  const other = await openPanel('#/settings/display');
   const field = panel.locator('select[name="language"]');
   await expect(field).toHaveValue('system');
   for (const language of ['fr', 'ja', 'zh-CN', 'zh-TW', 'de', 'es', 'en', 'system']) {
@@ -69,7 +71,7 @@ test('language picker overrides Chrome in every language, follows open panels an
     await field.selectOption(language);
     for (const page of [panel, other]) {
       await expect(
-        page.getByRole('heading', { level: 2, name: catalog.settings?.message, exact: true }),
+        page.getByRole('heading', { level: 2, name: catalog.display?.message, exact: true }),
       ).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute(
         'lang',
@@ -85,10 +87,7 @@ test('language picker overrides Chrome in every language, follows open panels an
       await expect(
         page.getByRole('combobox', { name: catalog.theme?.message, exact: true }),
       ).toContainText(catalog.matchSystem?.message ?? '');
-      await expect(page.locator('.settings__nav a').first()).toHaveText(
-        catalog.sections?.message ?? '',
-      );
-      expect(new URL(page.url()).hash).toBe('#/settings');
+      expect(new URL(page.url()).hash).toBe('#/settings/display');
     }
     expect(
       await serviceWorker.evaluate(
@@ -99,12 +98,14 @@ test('language picker overrides Chrome in every language, follows open panels an
     ).toBe(language);
   }
   await field.selectOption('ja');
-  await expect(panel.getByRole('heading', { level: 2, name: '設定', exact: true })).toBeVisible();
+  await expect(
+    panel.getByRole('heading', { level: 2, name: messages('ja').display?.message, exact: true }),
+  ).toBeVisible();
   await panel.close();
-  const reopened = await openPanel('#/settings');
+  const reopened = await openPanel('#/settings/display');
   await expect(reopened.locator('select[name="language"]')).toHaveValue('ja');
   await expect(
-    reopened.getByRole('heading', { level: 2, name: '設定', exact: true }),
+    reopened.getByRole('heading', { level: 2, name: messages('ja').display?.message, exact: true }),
   ).toBeVisible();
   for (const colorScheme of ['light', 'dark'] as const) {
     await reopened.emulateMedia({ colorScheme });

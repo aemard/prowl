@@ -8,7 +8,7 @@ import { pollState } from '../state/store';
 import { CardLabels } from './CardLabels';
 import { GitHubLink } from './GitHubLink';
 import { lazy } from './lazy';
-import { CardChips, CardHead, CardStats } from './PullRequestCardParts';
+import { CardChips, CardFooter, CardHead } from './PullRequestCardParts';
 import { describePullRequest, pullRequestStatuses } from './prStatus';
 import './PullRequestCard.css';
 import './PullRequestCardMotion.css';
@@ -118,7 +118,6 @@ export function PullRequestCard({
             now={now}
             muted={muted}
             snoozedUntil={snoozedUntil}
-            inactive={inactive}
             grouped={grouped}
             expanded={expanded}
             detailId={detailId}
@@ -131,16 +130,15 @@ export function PullRequestCard({
           >
             {pr.title}
           </GitHubLink>
-          {/* Chips, labels and counts share one wrapping row: most cards need a single line. */}
-          <span class="pr-card__facts">
-            <CardChips
-              statuses={statuses}
-              refreshingMerge={refreshingMerge}
-              teams={teams}
-              teamRequest={teamRequest}
-            />
+          <CardChips
+            statuses={statuses}
+            refreshingMerge={refreshingMerge}
+            teams={teams}
+            teamRequest={teamRequest}
+          />
+          <span class="pr-card__meta">
             <CardLabels labels={pr.labels} />
-            <CardStats pr={pr} />
+            <CardFooter pr={pr} now={now} inactive={inactive} />
           </span>
           <span id={`${detailId}-facts`} hidden>
             {describePullRequest(pr, statuses, unseen, now, inactive)}

@@ -1179,9 +1179,6 @@
   "privacy": {
     "message": "隱私"
   },
-  "settingsSections": {
-    "message": "設定區段"
-  },
   "documentation": {
     "message": "文件"
   },
@@ -2850,7 +2847,8 @@
     "message": "j、k、o、s、t、r、/ 和 ? 用於操作清單。若你使用語音輸入或常誤按按鍵，請關閉它們；方向鍵和 Enter 仍可使用。"
   },
   "singleKeyShortcutsOff": {
-    "message": "單鍵快速鍵已關閉。可在「設定 → 清單」中開啟。"
+    "message": "單鍵快速鍵已關閉。可在「設定 → 鍵盤快捷鍵」中開啟。",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
   },
   "reviewRequestedEventDescription": {
     "message": "要求你審查時，包括清單中新出現的拉取請求"
@@ -3391,5 +3389,50 @@
   },
   "enableNotifications": {
     "message": "啟用"
+  },
+  "display": {
+    "message": "顯示",
+    "description": "Settings page: theme, language, order of the list"
+  },
+  "everyRepo": {
+    "message": "所有儲存庫",
+    "description": "Settings home, under Repositories: no filter is set"
+  },
+  "excludedCount": {
+    "message": "已排除 $P1$ 個",
+    "description": "Settings home, under Repositories: how many are excluded",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "refreshSummary": {
+    "message": "每 $P1$ 分鐘 · 每個區段 $P2$ 個",
+    "description": "Settings home, under Refresh: minutes between refreshes, pull requests per section",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "backToSettings": {
+    "message": "返回設定",
+    "description": "Button beside the title of a settings page"
+  },
+  "settingsSyncOn": {
+    "message": "設定同步已開啟",
+    "description": "Settings home, under Privacy: Chrome sync is on"
+  },
+  "settingsSyncOff": {
+    "message": "設定同步已關閉",
+    "description": "Settings home, under Privacy: Chrome sync is off"
+  },
+  "settingOn": {
+    "message": "開啟",
+    "description": "State of a setting, on the settings home: it is on"
   }
 }

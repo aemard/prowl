@@ -15,7 +15,9 @@ const chosen = {
 describe('SettingsView', () => {
   describe('notifications', () => {
     it('turns on the events that ask something of you, and keeps the others under More events', async () => {
-      await open({ notifications: { ...defaultSettings().notifications, enabled: true } });
+      await open('notifications', {
+        notifications: { ...defaultSettings().notifications, enabled: true },
+      });
       const notifications = group('Notifications and badge');
       const asking = within(notifications.getByRole('list', { name: 'Notify me when' }));
       expect(asking.getAllByRole('switch')).toHaveLength(4);
@@ -42,7 +44,7 @@ describe('SettingsView', () => {
     });
 
     it('keeps the toolbar badge beside desktop notifications', async () => {
-      await open();
+      await open('notifications');
       const notifications = group('Notifications and badge');
       fireEvent.change(notifications.getByLabelText('Toolbar badge'), {
         target: { value: 'unseen' },
@@ -51,11 +53,10 @@ describe('SettingsView', () => {
       await waitFor(() =>
         expect(notifications.getByText(/changes you have not looked at/)).toBeTruthy(),
       );
-      expect(group('List').queryByLabelText('Toolbar badge')).toBeNull();
     });
 
     it('reveals notification options only when enabled, retaining the saved choices', async () => {
-      await open({ notifications: chosen });
+      await open('notifications', { notifications: chosen });
       const notifications = group('Notifications and badge');
       fireEvent.click(toggle('Desktop notifications', notifications));
       await waitFor(() =>
@@ -73,14 +74,14 @@ describe('SettingsView', () => {
     });
 
     it('sets quiet hours that cross midnight', async () => {
-      await open({ notifications: { ...defaultSettings().notifications, enabled: true } });
+      await open('notifications', {
+        notifications: { ...defaultSettings().notifications, enabled: true },
+      });
       const notifications = group('Notifications and badge');
-      expect((notifications.getByLabelText('From') as HTMLInputElement).disabled).toBe(true);
+      expect(notifications.queryByLabelText('From')).toBeNull();
 
       fireEvent.click(toggle('Quiet hours', notifications));
-      await waitFor(() =>
-        expect((notifications.getByLabelText('From') as HTMLInputElement).disabled).toBe(false),
-      );
+      expect(await notifications.findByLabelText('From')).toBeTruthy();
       expect(notifications.getByText(/crosses midnight/)).toBeTruthy();
 
       fireEvent.input(notifications.getByLabelText('From'), { target: { value: '23:30' } });
@@ -97,7 +98,7 @@ describe('SettingsView', () => {
     });
 
     it('ignores a time that is not complete', async () => {
-      await open({
+      await open('notifications', {
         notifications: {
           ...defaultSettings().notifications,
           enabled: true,
@@ -111,7 +112,9 @@ describe('SettingsView', () => {
     });
 
     it('shows a test notification with the Prowl icon and says so', async () => {
-      await open({ notifications: { ...defaultSettings().notifications, enabled: true } });
+      await open('notifications', {
+        notifications: { ...defaultSettings().notifications, enabled: true },
+      });
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Send test notification' }));
       });
@@ -126,7 +129,9 @@ describe('SettingsView', () => {
     });
 
     it('says when Chrome could not show it', async () => {
-      await open({ notifications: { ...defaultSettings().notifications, enabled: true } });
+      await open('notifications', {
+        notifications: { ...defaultSettings().notifications, enabled: true },
+      });
       vi.spyOn(chrome.notifications, 'create').mockRejectedValue(new Error('denied'));
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Send test notification' }));

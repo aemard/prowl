@@ -158,7 +158,7 @@ describe('PullRequestCard', () => {
     expect(screen.getByText('100+ unresolved')).toBeTruthy();
   });
 
-  it('names no author and shows no avatar on your own pull requests', () => {
+  it('names no author on your own pull requests', () => {
     renderCard({
       author: {
         login: 'OctoCat',
@@ -167,7 +167,6 @@ describe('PullRequestCard', () => {
       },
     });
     expect(screen.getByText(/^Opened /).parentElement?.textContent).not.toMatch(/ by /);
-    expect(screen.queryByTitle('OctoCat')).toBeNull();
   });
 
   it("shows someone else's avatar and name", () => {

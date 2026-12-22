@@ -298,7 +298,7 @@ Built from the components above, in `components/` (behaviour is in each file's h
 
 | Component | Look |
 |---|---|
-| `PullRequestCard` | A glass card, three rows when it can: the author's avatar (none on the viewer's own), repo#number · "Opened 9 d ago by alice" ("No activity for 40 days" in the inactive fold; short of room "by alice" drops out whole, then the age, then the repository is ellipsized: never a word cut mid-way), last activity, menu and chevron; the title (link to GitHub, 2 lines); one wrapping row of status chips, labels (one line: at most three, the last one ellipsized down to 4em, a label that would get less and the rest counted in "+N" (`CardLabels`, measured), all named in tooltips and the description) and counts. 12 px padding, 6 px between rows. Measured at 400 x 800 with the E2E list: 158 px per card on average, 3 cards fully on screen, became 113 px and 4 (4.7 visible). An accent dot in the gutter marks unseen changes. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
+| `PullRequestCard` | A glass card, one thing per row: the author's avatar, repo#number, last activity, menu and chevron; the title (link to GitHub, 2 lines); the status chips, the viewer's move first; then labels, counts and "Opened 9 d ago by alice" ("No activity for 40 days" in the inactive fold). Short of room the counts and age wrap below the labels, "by alice" drops out whole, then the age; labels keep to one line: at most three, the last ellipsized down to 4em, the rest counted in "+N" (`CardLabels`, measured) and named in tooltips and the description. 14 px padding, 8 px between rows. An accent dot in the gutter marks unseen changes. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
 | `PullRequestDetails` | The expanded part: "Merge status" (one icon and line per blocker), one "Actions for #N" fieldset, then Checks (failures first, passed folded) and Reviewers. |
 | `StatusBanner` | A strip under the header: tone icon, semibold title, then `--text-sm` lines: what the user can do or why in plain words (never the title again, never GitHub's raw message, which is the line's tooltip), and "Showing the list updated 5 min ago." (outside the live region); at most one `sm` button. `danger` for a rejected token and GitHub errors, `warning` for rate limits, offline and stale data; text stays `--color-fg` on the tint, so icon and words carry the meaning. |
 | `NotifyOffer` | Laid out like `StatusBanner`, on the accent tint, under it: "Notify me when it's my turn?", one line on the default events, Enable (primary `sm`) and Not now (ghost). Shown once a list has loaded while notifications are off; both buttons hand focus to `main`, Enable confirms with a toast. |
@@ -306,16 +306,17 @@ Built from the components above, in `components/` (behaviour is in each file's h
 | `RepoGroup` | A repository's header in a grouped list: chevron, `owner/name` in `--text-sm` semibold, count badge; folded, its cards are not rendered. |
 | `StackItem` | A GitHub stack as one item: stack icon, name and base, progress bar with its legend (fact counts, see [Glossary](#glossary)), turn chips (no "Merge it" beside its Merge button) and Merge; opened, its cards on a numbered rail. |
 | `MergeAction`, `MergeDialog` | Every merge (now, auto-merge, merge queue, a stack's run): emphasized only when ready; the dialog repeats the blockers, the method and the commit title. |
-| `RepoFilter`, `NumberField`, `SettingsGroup` | Settings building blocks: mono chips with a remove button; a number field that saves as you type; a titled `h2` block with hairlines between groups. |
+| `SettingsHome` | One screen of rows on glass cards: icon, page name, what it is set to now, chevron; the account first, About last. Each opens a short page (`SETTINGS_PAGES`) with a back button beside its title. On a page, a label and its select or number share a line. |
+| `RepoFilter`, `NumberField`, `SettingsGroup` | Settings building blocks: mono chips with a remove button; a number field that saves as you type; one glass card of a settings page, titled (`h3`) only when the page's title does not name it. |
 | `ReviewThreads`, `LocalAi`, `Deployments`, `TurnSummary`, `SignOutDialog` | Expanded-card and list extras; a URL off GitHub is shown as text, never a link. |
 
-**Status chips** (`prStatus.ts`): facts are `Badge variant="plain"`, icon and word in the tone's
-`-fg` with no fill: Draft (neutral); CI "2 failing" / "3 pending" / "8 passed" (none without
+**Status chips** (`prStatus.ts`): filled chips in the tone's `-bg` and `-fg`, icon and word:
+Draft (neutral); CI "2 failing" / "3 pending" / "8 passed" (none without
 checks); Approved / Changes requested / Review required (hidden on drafts); Conflicts (warning),
 In merge queue, Auto-merge, or Ready to merge (success, replacing Approved and passing checks).
 When it is the viewer's turn, the chip stating the problem their move answers becomes the action
-(`withTurn`): the one filled chip on the card (`variant="subtle"`), with a bell, accent instead of
-attention, and words saying what to do ("Fix CI · 1 failing", "Review", "Merge it"). A review
+(`withTurn`): always the first chip, with a bell, accent instead of attention, and words saying
+what to do ("Fix CI · 1 failing", "Review", "Merge it"). A review
 asked of the viewer answers only "Review required": beside another reviewer's "Changes requested"
 or "Approved" it is an accent chip up front and the decision stays, as does any reason without a
 chip of its own (feedback to answer). One chip per problem, and none for a fact another chip

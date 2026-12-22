@@ -1179,9 +1179,6 @@
   "privacy": {
     "message": "Datenschutz"
   },
-  "settingsSections": {
-    "message": "Einstellungsbereiche"
-  },
   "documentation": {
     "message": "Dokumentation"
   },
@@ -2850,7 +2847,8 @@
     "message": "j, k, o, s, t, r, / und ? steuern die Liste. Schalte sie aus, wenn du Spracheingabe nutzt oder versehentlich Tasten drückst; Pfeiltasten und Eingabe funktionieren weiter."
   },
   "singleKeyShortcutsOff": {
-    "message": "Tastenkürzel mit einer Taste sind aus. Schalte sie unter Einstellungen → Liste ein."
+    "message": "Tastenkürzel mit einer Taste sind aus. Schalte sie unter Einstellungen → Tastenkürzel ein.",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
   },
   "reviewRequestedEventDescription": {
     "message": "Wenn dein Review angefragt wird, auch bei einem Pull Request, der neu in der Liste ist"
@@ -3391,5 +3389,50 @@
   },
   "enableNotifications": {
     "message": "Aktivieren"
+  },
+  "display": {
+    "message": "Darstellung",
+    "description": "Settings page: theme, language, order of the list"
+  },
+  "everyRepo": {
+    "message": "Alle Repositorys",
+    "description": "Settings home, under Repositories: no filter is set"
+  },
+  "excludedCount": {
+    "message": "$P1$ ausgeschlossen",
+    "description": "Settings home, under Repositories: how many are excluded",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "refreshSummary": {
+    "message": "Alle $P1$ Min. · $P2$ pro Bereich",
+    "description": "Settings home, under Refresh: minutes between refreshes, pull requests per section",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "backToSettings": {
+    "message": "Zurück zu den Einstellungen",
+    "description": "Button beside the title of a settings page"
+  },
+  "settingsSyncOn": {
+    "message": "Synchronisierung an",
+    "description": "Settings home, under Privacy: Chrome sync is on"
+  },
+  "settingsSyncOff": {
+    "message": "Synchronisierung aus",
+    "description": "Settings home, under Privacy: Chrome sync is off"
+  },
+  "settingOn": {
+    "message": "An",
+    "description": "State of a setting, on the settings home: it is on"
   }
 }

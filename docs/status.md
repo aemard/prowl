@@ -39,7 +39,7 @@ catch-up on open, CI watch); the quiet-hours digest; and publishing releases to 
 2. GitHub Enterprise Server support (custom API/web origins as optional host permissions).
 
 The extension supports English, Japanese, Simplified and Traditional Chinese, French, German
-and Spanish. Choose a language in Settings → List → Language, or follow Chrome.
+and Spanish. Choose a language in Settings → Display → Language, or follow Chrome.
 
 What Prowl will not do: run a backend or any server of its own, collect telemetry, talk to a host
 other than GitHub, or read the pages you browse.

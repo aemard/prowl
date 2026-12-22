@@ -2,6 +2,24 @@
 import { env } from '../../lib/env';
 import { countMessage, t, uiLocale } from '../../lib/i18n';
 import type { AuthState, BadgeMode, PrEventType, QuietHours, SectionKind } from '../../lib/model';
+import type { SettingsPage } from '../state/router';
+
+/** Where Prowl's code and docs live. Opened through `openGitHubUrl`, so on the GitHub origin. */
+export const REPO_URL = `${env.webUrl}/aemard/prowl`;
+/** The permission table of the privacy policy. */
+export const PRIVACY_URL = `${REPO_URL}/blob/main/docs/privacy.md`;
+
+export const PAGE_TITLES: Record<SettingsPage, string> = {
+  sections: t('sections'),
+  repositories: t('repositories'),
+  notifications: t('notificationsAndBadge'),
+  display: t('display'),
+  refresh: t('refresh'),
+  shortcuts: t('keyboardShortcuts'),
+  ai: t('localAiLabel'),
+  account: t('account2'),
+  privacy: t('privacyAndPermissions'),
+};
 
 export const PRESET_DESCRIPTIONS: Record<Exclude<SectionKind, 'custom'>, string> = {
   your_turn: t('yourTurnPreset'),

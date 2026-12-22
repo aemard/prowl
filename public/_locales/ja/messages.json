@@ -1179,9 +1179,6 @@
   "privacy": {
     "message": "プライバシー"
   },
-  "settingsSections": {
-    "message": "設定のセクション"
-  },
   "documentation": {
     "message": "ドキュメント"
   },
@@ -2850,7 +2847,8 @@
     "message": "j、k、o、s、t、r、/、? でリストを操作します。音声入力を使う場合や誤ってキーを押してしまう場合はオフにしてください。矢印キーと Enter は引き続き使えます。"
   },
   "singleKeyShortcutsOff": {
-    "message": "1 キーのショートカットはオフです。設定 → リストでオンにできます。"
+    "message": "1 キーのショートカットはオフです。設定 → キーボードショートカットでオンにできます。",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
   },
   "reviewRequestedEventDescription": {
     "message": "あなたのレビューが依頼されたとき（リストに新しく加わったプルリクエストも含む）"
@@ -3391,5 +3389,50 @@
   },
   "enableNotifications": {
     "message": "有効にする"
+  },
+  "display": {
+    "message": "表示",
+    "description": "Settings page: theme, language, order of the list"
+  },
+  "everyRepo": {
+    "message": "すべてのリポジトリ",
+    "description": "Settings home, under Repositories: no filter is set"
+  },
+  "excludedCount": {
+    "message": "除外 $P1$ 件",
+    "description": "Settings home, under Repositories: how many are excluded",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "refreshSummary": {
+    "message": "$P1$ 分ごと · セクションごとに $P2$ 件",
+    "description": "Settings home, under Refresh: minutes between refreshes, pull requests per section",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "backToSettings": {
+    "message": "設定に戻る",
+    "description": "Button beside the title of a settings page"
+  },
+  "settingsSyncOn": {
+    "message": "設定の同期: オン",
+    "description": "Settings home, under Privacy: Chrome sync is on"
+  },
+  "settingsSyncOff": {
+    "message": "設定の同期: オフ",
+    "description": "Settings home, under Privacy: Chrome sync is off"
+  },
+  "settingOn": {
+    "message": "オン",
+    "description": "State of a setting, on the settings home: it is on"
   }
 }

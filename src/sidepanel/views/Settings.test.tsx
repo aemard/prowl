@@ -6,22 +6,9 @@ import { buildAuth } from '../../test/panel';
 import { custom, group, open, saved, stop, teamsState, toggle } from './Settings.test-support';
 
 describe('SettingsView', () => {
-  it("has a title and one heading per group, in the order of the user's questions", async () => {
-    await open();
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Settings');
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
-      'Sections',
-      'Refresh',
-      'Notifications and badge',
-      'List',
-      'Account',
-      'Privacy and permissions',
-    ]);
-  });
-
   describe('sections', () => {
     it('shows each preset with what it follows, and turns it on or off', async () => {
-      await open();
+      await open('sections');
       const scope = group('Sections');
       expect(toggle('Created by me', scope).getAttribute('aria-checked')).toBe('true');
       expect(toggle('Review requested', scope).getAttribute('aria-checked')).toBe('true');
@@ -48,7 +35,7 @@ describe('SettingsView', () => {
     });
 
     it('asks the worker to refresh the list once the changes stop', async () => {
-      await open();
+      await open('sections');
       const send = vi.spyOn(fakeChrome().runtime, 'sendMessage');
       fireEvent.click(toggle('Mentioned'));
       fireEvent.click(toggle('Assigned to me'));
@@ -59,7 +46,7 @@ describe('SettingsView', () => {
     });
 
     it('lists custom sections with their query, edit and remove', async () => {
-      await open({ sections: [...defaultSettings().sections, custom()] });
+      await open('sections', { sections: [...defaultSettings().sections, custom()] });
       expect(screen.getByRole('switch', { name: 'Bugs' })).toBeTruthy();
       expect(screen.getByText('label:bug')).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Edit Bugs' })).toBeTruthy();
@@ -69,7 +56,7 @@ describe('SettingsView', () => {
 
   describe('repositories', () => {
     it('adds and removes include and exclude patterns', async () => {
-      await open({ repoExclude: ['acme/legacy'] });
+      await open('repositories', { repoExclude: ['acme/legacy'] });
       const include = within(screen.getByRole('group', { name: 'Include' }));
       fireEvent.input(include.getByLabelText('Include repository'), {
         target: { value: 'acme' },
@@ -84,7 +71,7 @@ describe('SettingsView', () => {
     });
 
     it('keeps every pattern added before the previous save came back', async () => {
-      await open();
+      await open('repositories');
       const include = within(screen.getByRole('group', { name: 'Include' }));
       // Two quick additions, like typing fast: the list on screen has not caught up in between.
       for (const text of ['acme', 'octo/docs']) {
@@ -103,7 +90,7 @@ describe('SettingsView', () => {
 
   describe('refresh', () => {
     it('saves a new interval and explains what polling costs', async () => {
-      await open({ pollIntervalMinutes: 5 });
+      await open('refresh', { pollIntervalMinutes: 5 });
       const refresh = group('Refresh');
       expect(
         refresh.getByText(
@@ -130,7 +117,7 @@ describe('SettingsView', () => {
     });
 
     it('does not accept less than two minutes', async () => {
-      await open();
+      await open('refresh');
       const field = group('Refresh').getByLabelText('Refresh every (minutes)');
       fireEvent.input(field, { target: { value: '1' } });
       expect(screen.getByText('Enter a whole number from 2 to 60.')).toBeTruthy();
@@ -138,7 +125,7 @@ describe('SettingsView', () => {
     });
 
     it('saves how many pull requests to fetch per section', async () => {
-      await open();
+      await open('refresh');
       fireEvent.input(group('Refresh').getByLabelText('Pull requests per section'), {
         target: { value: '100' },
       });
@@ -146,7 +133,7 @@ describe('SettingsView', () => {
     });
 
     it('counts only the sections that are on', async () => {
-      await open({
+      await open('refresh', {
         sections: defaultSettings().sections.map((s) => ({ ...s, enabled: true })),
         maxPerSection: 100,
         pollIntervalMinutes: 2,
@@ -161,6 +148,7 @@ describe('SettingsView', () => {
 
     it('counts a search per followed team', async () => {
       await open(
+        'refresh',
         {
           sections: defaultSettings().sections.map((s) => ({ ...s, enabled: true })),
           maxPerSection: 100,
@@ -180,15 +168,12 @@ describe('SettingsView', () => {
 
   describe('teams', () => {
     it('lists the teams by organization and follows or unfollows each one', async () => {
-      await open({}, buildAuth(), { teams: teamsState() });
+      await open('sections', {}, buildAuth(), { teams: teamsState() });
       fireEvent.click(toggle('Team reviews'));
       await screen.findByRole('button', { name: 'Refresh' });
       const teams = group('Sections');
       expect(
-        teams
-          .getAllByRole('group')
-          .map((g) => g.querySelector('legend')?.textContent)
-          .filter((name) => name !== 'Include' && name !== 'Exclude'),
+        teams.getAllByRole('group').map((g) => g.querySelector('legend')?.textContent),
       ).toEqual(['acme', 'octo']);
       expect(toggle('@acme/web', teams).getAttribute('aria-checked')).toBe('true');
       fireEvent.click(toggle('@acme/ops', teams));
@@ -199,7 +184,7 @@ describe('SettingsView', () => {
 
     it('opens when Team reviews is enabled and refreshes the teams on demand', async () => {
       const send = vi.spyOn(chrome.runtime, 'sendMessage');
-      await open({}, buildAuth(), { teams: teamsState() });
+      await open('sections', {}, buildAuth(), { teams: teamsState() });
       fireEvent.click(toggle('Team reviews'));
       await screen.findByRole('button', { name: 'Refresh' });
       const teams = group('Sections');
@@ -209,7 +194,7 @@ describe('SettingsView', () => {
     });
 
     it('explains a token that cannot list teams and offers to sign in again', async () => {
-      await open({}, buildAuth(), {
+      await open('sections', {}, buildAuth(), {
         teams: teamsState({
           teams: [],
           error: { kind: 'missing_scope', message: 'GitHub would not list your teams.' },
@@ -224,14 +209,14 @@ describe('SettingsView', () => {
     });
 
     it('says when GitHub lists no team, and when it has not looked yet', async () => {
-      await open({}, buildAuth(), { teams: teamsState({ teams: [] }) });
+      await open('sections', {}, buildAuth(), { teams: teamsState({ teams: [] }) });
       fireEvent.click(toggle('Team reviews'));
       await screen.findByRole('button', { name: 'Refresh' });
       expect(screen.getByText('GitHub lists no team for your account.')).toBeTruthy();
       cleanup();
       stop?.();
       await chrome.storage.local.remove('teams');
-      await open();
+      await open('sections');
       fireEvent.click(toggle('Team reviews'));
       await screen.findByRole('button', { name: 'Refresh' });
       expect(screen.getByText('Loading your teams…').getAttribute('role')).toBe('status');
@@ -243,7 +228,7 @@ describe('SettingsView', () => {
         slug: `t${i}`,
         name: `T${i}`,
       }));
-      await open({}, buildAuth(), { teams: teamsState({ teams: many }) });
+      await open('sections', {}, buildAuth(), { teams: teamsState({ teams: many }) });
       fireEvent.click(toggle('Team reviews'));
       await screen.findByRole('button', { name: 'Refresh' });
       expect(screen.getAllByRole('switch', { name: /^@acme\/t/ })).toHaveLength(12);
@@ -252,7 +237,7 @@ describe('SettingsView', () => {
 
   describe('settings sync', () => {
     it('turns syncing on for this device only, and shows why Chrome sync refused', async () => {
-      await open();
+      await open('privacy');
       const privacy = group('Privacy and permissions');
       const toggle = privacy.getByRole('switch', {
         name: 'Sync settings with your Chrome profile',

@@ -64,7 +64,9 @@ function NoSections() {
         icon={<InboxIcon size={24} />}
         title={t('noSectionsTurnedOn')}
         description={t('chooseWhichPullRequestsProwlFollowsInSettings')}
-        action={<Button onClick={() => navigate('settings')}>{t('openSettings')}</Button>}
+        action={
+          <Button onClick={() => navigate('settings', 'sections')}>{t('openSettings')}</Button>
+        }
       />
     </>
   );

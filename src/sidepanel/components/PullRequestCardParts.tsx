@@ -47,43 +47,35 @@ const STATUS_ICONS: Record<StatusIcon, IconComponent> = {
 
 type CardHeadProps = Pick<
   PullRequestCardProps,
-  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen' | 'inactive'
+  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen'
 > & { expanded: boolean; detailId: string };
 type Statuses = ReturnType<typeof pullRequestStatuses>;
 
-/** Who opened `pr` when it is not the viewer: their own PRs fill their sections, no need to say. */
+/** Who opened `pr`, in words, when it is not the viewer. */
 function othersLogin(pr: PullRequestCardProps['pr']): string | null {
   const author = pr.author?.login;
   return author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
 }
 
-/**
- * One row: unseen dot, the author's avatar (not the viewer's own), repo#number and when it was
- * opened (or how long it has been idle in the inactive fold), last activity, flags, menu, chevron.
- */
+/** One row: unseen dot, the author's avatar, repo#number, last activity, flags, menu, chevron. */
 export function CardHead({
   pr,
   activity,
   now,
   muted,
   snoozedUntil,
-  inactive,
   grouped,
   unseen,
   expanded,
   detailId,
 }: CardHeadProps) {
-  const by = othersLogin(pr);
   return (
     <span class="pr-card__head">
       {unseen && <span class="pr-card__dot" title={t('unseenChanges')} />}
-      {by && <Avatar src={pr.author?.avatarUrl} title={by} />}
-      <span class="pr-card__where">
-        <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>
-          {!grouped && <span class="pr-card__repo-name">{pr.repo.nameWithOwner}</span>}
-          <span class="pr-card__number">#{pr.number}</span>
-        </span>
-        <CardAge pr={pr} now={now} inactive={inactive} by={by} />
+      <Avatar src={pr.author?.avatarUrl} title={pr.author?.login} />
+      <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>
+        {!grouped && <span class="pr-card__repo-name">{pr.repo.nameWithOwner}</span>}
+        <span class="pr-card__number">#{pr.number}</span>
       </span>
       <CardUpdate pr={pr} now={now} activity={activity} />
       <CardFlags muted={muted} snoozedUntil={snoozedUntil} now={now} />
@@ -210,13 +202,7 @@ function StatusBadges({ statuses }: { statuses: Statuses }) {
       {statuses.map(({ id, turn, tone, icon, label, detail }) => {
         const Icon = STATUS_ICONS[icon];
         return (
-          <Badge
-            key={id}
-            tone={tone}
-            variant={turn ? 'subtle' : 'plain'}
-            icon={<Icon size={12} />}
-            title={detail}
-          >
+          <Badge key={id} tone={tone} icon={<Icon size={12} />} title={detail}>
             {/* A turn chip reads like an action ("Fix CI") but is a status: say whose move it is. */}
             {turn && <span class="sr-only">{t('yourTurnPrefix')} </span>}
             {label}
@@ -232,12 +218,8 @@ function StatusBadges({ statuses }: { statuses: Statuses }) {
  * your own), or in the inactive fold "No activity for 40 days" (`inactiveFor`). Short of room,
  * "by alice" goes first, then the whole age: never cut mid-word (`.pr-card__age`).
  */
-function CardAge({
-  pr,
-  now,
-  inactive,
-  by,
-}: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'> & { by: string | null }) {
+function CardAge({ pr, now, inactive }: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
+  const by = othersLogin(pr);
   const date = inactive ? pr.updatedAt : pr.createdAt;
   const full = new Date(date).toLocaleString(uiLocale());
   return (
@@ -250,9 +232,12 @@ function CardAge({
   );
 }
 
-/** Comment and unresolved conversation counts, at the end of the row. */
-export function CardStats({ pr }: Pick<PullRequestCardProps, 'pr'>) {
-  if (pr.commentCount === 0 && pr.unresolvedThreads === 0) return null;
+/** Comment and unresolved conversation counts, then how old it is at the end of the row. */
+export function CardFooter({
+  pr,
+  now,
+  inactive,
+}: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
   return (
     <span class="pr-card__foot">
       {pr.commentCount > 0 && (
@@ -279,6 +264,7 @@ export function CardStats({ pr }: Pick<PullRequestCardProps, 'pr'>) {
           )}
         </span>
       )}
+      <CardAge pr={pr} now={now} inactive={inactive} />
     </span>
   );
 }

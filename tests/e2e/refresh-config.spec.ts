@@ -42,7 +42,7 @@ test('applies a scope change made while the current search is blocked', async ({
   const refreshing = poll();
   try {
     await expect.poll(() => github.requestsFor('ProwlSearch').length).toBe(1);
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/sections');
     await panel.getByRole('switch', { name: 'Review requested', exact: true }).click();
     await expect(
       panel.getByRole('switch', { name: 'Review requested', exact: true }),

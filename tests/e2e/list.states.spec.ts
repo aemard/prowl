@@ -55,7 +55,7 @@ test.describe('other states', () => {
     await expect(panel.getByRole('heading', { name: 'No sections turned on' })).toBeVisible();
     await expectNoA11yViolations(panel);
     await panel.getByRole('button', { name: 'Open settings' }).click();
-    await expect(panel.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await expect(panel.getByRole('heading', { name: 'Sections' })).toBeVisible();
   });
 
   test('shows why a section failed to load next to the ones that did', async ({

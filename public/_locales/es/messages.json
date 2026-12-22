@@ -1179,9 +1179,6 @@
   "privacy": {
     "message": "Privacidad"
   },
-  "settingsSections": {
-    "message": "Secciones de ajustes"
-  },
   "documentation": {
     "message": "Documentación"
   },
@@ -2850,7 +2847,8 @@
     "message": "j, k, o, s, t, r, / y ? actúan sobre la lista. Desactívalos si usas entrada por voz o pulsas teclas sin querer; las flechas e Intro siguen funcionando."
   },
   "singleKeyShortcutsOff": {
-    "message": "Los atajos de una sola tecla están desactivados. Actívalos en Ajustes → Lista."
+    "message": "Los atajos de una sola tecla están desactivados. Actívalos en Ajustes → Atajos de teclado.",
+    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts."
   },
   "reviewRequestedEventDescription": {
     "message": "Cuando se solicita tu revisión, también en una pull request nueva en la lista"
@@ -3391,5 +3389,50 @@
   },
   "enableNotifications": {
     "message": "Activar"
+  },
+  "display": {
+    "message": "Visualización",
+    "description": "Settings page: theme, language, order of the list"
+  },
+  "everyRepo": {
+    "message": "Todos los repositorios",
+    "description": "Settings home, under Repositories: no filter is set"
+  },
+  "excludedCount": {
+    "message": "Excluidos: $P1$",
+    "description": "Settings home, under Repositories: how many are excluded",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "refreshSummary": {
+    "message": "Cada $P1$ min · $P2$ por sección",
+    "description": "Settings home, under Refresh: minutes between refreshes, pull requests per section",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "backToSettings": {
+    "message": "Volver a los ajustes",
+    "description": "Button beside the title of a settings page"
+  },
+  "settingsSyncOn": {
+    "message": "Sincronización activada",
+    "description": "Settings home, under Privacy: Chrome sync is on"
+  },
+  "settingsSyncOff": {
+    "message": "Sincronización desactivada",
+    "description": "Settings home, under Privacy: Chrome sync is off"
+  },
+  "settingOn": {
+    "message": "Activado",
+    "description": "State of a setting, on the settings home: it is on"
   }
 }

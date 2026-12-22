@@ -15,7 +15,7 @@ const fill = (dialog: ReturnType<typeof openDialog>, name: string, query: string
 
 describe('SettingsView', () => {
   it('lists Your turn first, as the section bar shows it, and stores the order unchanged', async () => {
-    await open();
+    await open('sections');
     const [first] = group('Sections').getAllByRole('switch');
     expect(first).toBe(screen.getByRole('switch', { name: /^Your turn/ }));
     expect((await saved()).sections.map((s) => s.kind)).toEqual(
@@ -25,7 +25,7 @@ describe('SettingsView', () => {
 
   describe('custom section dialog', () => {
     it('adds an enabled section with a trimmed name and query', async () => {
-      await open();
+      await open('sections');
       const dialog = openDialog();
       fill(dialog, '  Bugs  ', ' label:bug review-requested:@me ');
       await act(async () => {
@@ -45,7 +45,7 @@ describe('SettingsView', () => {
     });
 
     it('explains what is wrong and focuses the first field to fix', async () => {
-      await open();
+      await open('sections');
       const dialog = openDialog();
       fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
       expect(dialog.getByText('Give the section a name.')).toBeTruthy();
@@ -60,14 +60,16 @@ describe('SettingsView', () => {
     });
 
     it('rejects queries GitHub would answer with an error', async () => {
-      await open();
+      await open('sections');
       const dialog = openDialog();
       fill(dialog, 'Either', 'author:a OR author:b');
       expect(dialog.getByText(/only work between search words/)).toBeTruthy();
     });
 
     it('edits an existing section in place and keeps it where it is', async () => {
-      await open({ sections: [...defaultSettings().sections, custom({ enabled: false })] });
+      await open('sections', {
+        sections: [...defaultSettings().sections, custom({ enabled: false })],
+      });
       fireEvent.click(screen.getByRole('button', { name: 'Edit Bugs' }));
       const dialog = within(screen.getByRole('dialog', { name: 'Edit custom section' }));
       expect((dialog.getByLabelText('Name') as HTMLInputElement).value).toBe('Bugs');
@@ -87,7 +89,7 @@ describe('SettingsView', () => {
     });
 
     it('leaves everything alone on cancel', async () => {
-      await open();
+      await open('sections');
       const dialog = openDialog();
       fill(dialog, 'Bugs', 'label:bug');
       fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
@@ -97,7 +99,7 @@ describe('SettingsView', () => {
 
     it('removes a section and puts it back where it was on undo', async () => {
       const bugs = custom();
-      await open({
+      await open('sections', {
         sections: [
           ...defaultSettings().sections.slice(0, 2),
           bugs,
