@@ -3243,5 +3243,22 @@
   "densityHint": {
     "message": "緊湊模式可顯示更多拉取請求：標籤、留言數和建立時間在展開卡片後顯示。",
     "description": "Hint under the card size select"
+  },
+  "needsYouFilter": {
+    "message": "待處理",
+    "description": "Toggle next to the list filter: shows only the pull requests the toolbar badge counts. Followed by their number. Keep it very short."
+  },
+  "nothingNeedsYou": {
+    "message": "「$P1$」中沒有待處理的 PR。",
+    "description": "Empty list while the \"Needs you\" filter is on. $1 is the section name.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "onYourPullRequests": {
+    "message": "僅限你自己的拉取請求",
+    "description": "Under a notification event that is only told for the viewer's own pull requests"
   }
 }

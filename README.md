@@ -66,7 +66,7 @@ Details: [sign-in guide](docs/auth.md).
   Compact cards (Settings → Display → Card size) fit about twice as many on screen.
 - **What needs you**: the number on the toolbar icon counts reviews asked of you, and your own
   pull requests with failing CI, requested changes, conflicts or ready to merge. It states only
-  what GitHub states; its tooltip gives the detail. Or count unseen changes, or nothing.
+  what GitHub states; its tooltip gives the detail, and "Needs you" above the list shows only those. Or count unseen changes, or nothing.
 - **What changed**: a card you have not seen since it moved says why: "alice approved · CI failed".
 - **Deployments**: an expanded card lists where its head commit is deployed (preview, staging)
   and how that went.
@@ -92,7 +92,7 @@ Details: [sign-in guide](docs/auth.md).
   merged or closed by someone else, with Open and Snooze 1 h buttons. Per-event toggles and
   quiet hours (what happens during them arrives as one digest afterwards, even after Chrome was
   closed). Notifications are off until you turn them on (the list offers it once); then only the events that ask something
-  of you are (review requested, CI failed, changes requested, ready to merge), the others are one
+  of you are (review requested, and on your own pull requests CI failed, changes requested, ready to merge), the others are one
   switch away under "More events".
 - **Actions**: approve, request changes, comment, merge (with confirmation, the methods the
   repository allows and GitHub's own commit title), turn auto-merge on or off, update a branch

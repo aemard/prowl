@@ -114,8 +114,10 @@ test.describe('with a rich set of pull requests', () => {
     await expect(panel.getByRole('tabpanel', { name: 'Docs' })).toBeVisible();
     await expect(panel.getByText('No open pull requests match this search.')).toBeVisible();
 
-    // Keyboard: the filter, then the one tab stop of the tab list, then "More".
+    // Keyboard: the filters, then the one tab stop of the tab list, then "More".
     await panel.getByRole('searchbox').focus();
+    await panel.keyboard.press('Tab');
+    await expect(panel.getByRole('button', { name: /^Needs you/ })).toBeFocused();
     await panel.keyboard.press('Tab');
     await expect(panel.getByRole('tab', { name: /^Mine/ })).toBeFocused();
     await panel.keyboard.press('Tab');

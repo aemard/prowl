@@ -63,7 +63,6 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-30 — New settings default to desktop notifications off and repository grouping on; stored choices stay authoritative.
 - 2026-11-30 — Settings v3 (review request event, local AI, single-key shortcuts). A synced copy from an older version keeps this device's values for fields added since: an installed older Prowl cannot change, so the newer device protects them.
 - 2026-11-30 — Settings sync stamps its copy with a random device id (`writer`) and serializes push/pull on stored values: a device ignores its own copies, so echoes of racing writes cannot loop. Enabling adopts the shared copy (remote wins) unless it is this device's own; then local wins.
-- 2026-11-30 — A version 2 settings copy with badge "attention" leaves "turn" in place on a newer device (`ADDED_IN[3]`, `syncedSettings.ts`): version 2 stores the unknown "turn" as "attention", so its copy cannot tell a deliberate choice from that fallback; losing "turn" to every old device's echo was the worse case.
 
 ## GitHub client and queries
 
@@ -83,7 +82,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-06 — Only a custom section fails alone (bad query, or validation / not_found / forbidden / graphql); a preset's failure, or unauthorized / rate_limited / network / server, fails the poll, since presets share Prowl's filters. Refined 2026-10-08 (timeouts) and 2026-11-01 (page errors).
 - 2026-10-06 — PRs that left every section stay in the snapshot only once merged or closed (the diff sees the final state); still-open ones are dropped, and closed ones are never looked up again.
 - 2026-10-06 — `fetchPullRequests` does not query the viewer (the poller takes it from `auth`); invalid label colors fall back to `ededed`.
-- 2026-10-08 — Search pages hold 25 PRs and merge facts move to `ProwlMergeState` (10 per request), facts re-read only when changed, unknown or over 15 min old; a timed-out search fails its section. Measured: 50-PR pages hit GitHub's 10 s limit. Supersedes 50-PR pages (2026-10-06).
+- 2026-10-08 — Search pages hold 25 PRs and merge facts move to `ProwlMergeState` (10 per request), facts re-read only when changed, unknown or over 15 min old; a timed-out search fails its section. Measured: 50-PR pages hit GitHub's 10 s limit.
 - 2026-10-30 — A search's SAML holes become a `sectionErrors` entry (detected by `/SAML/` in partial errors, token masked): the section keeps what loaded, the poller keeps local choices of PRs it could not see.
 - 2026-10-30 — Merge-state reads are capped at 20 PRs (two batches) a poll, visible before snoozed, oldest reads first; deferred PRs keep their facts and read date, unchanged snoozed facts last an hour.
 - 2026-10-30 — Progressive refresh publishes the search snapshot before merge reads, then after each batch; expanding a card reads only its merge facts (deduped a minute, under the poll lock, account and head checked); on-screen hints prioritize batches and expire after a minute.
@@ -97,7 +96,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-11-22 — REST stays on 2022-11-28 except `merge-async` (2026-03-10, the only version documenting it): no breaking change there touches Prowl's reads. A `merge-async` 409 follows the pending uuid; a 200 is reported as already merged or queued.
 - 2026-11-22 — Merge facts survive search changes that cannot move the verdict (kept undated and due while head, base, checks, reviews, conversations and draft are unchanged), and a same-head `UNKNOWN` keeps them: resets dropped ready PRs from the badge on each publication. Refines 2026-11-01.
 - 2026-11-23 — A consulted card's merge read keeps carried facts on a same-head `UNKNOWN`, like polls (`settledMergeFacts`).
-- 2026-11-23 — The weekly schema run fails only when an operation stops validating, uses a deprecated field, or a selected field's type, arguments or enum values differ from the pin (`PROWL_PINNED_SCHEMA`); a stale pin writes a summary. Supersedes failing on any byte (2026-11-22): descriptions change weekly.
+- 2026-11-23 — The weekly schema run fails only when an operation stops validating, uses a deprecated field, or a selected field's type, arguments or enum values differ from the pin (`PROWL_PINNED_SCHEMA`); a stale pin writes a summary: descriptions change weekly.
 - 2026-11-29 — The search reads the last 20 issue comments (`COMMENTS_READ`, same cost: GitHub prices connections, not nodes) and keeps the latest person's as `lastHumanComment`: bot reports after a question hid it. An all-bot window reads as no feedback.
 - 2026-11-29 — A partial merge-state batch doubts only the nodes its errors name (`path`): one error reset all ten PRs, and since unread PRs sort first the same batch repeated each poll and dropped its mates from the badge.
 - 2026-11-29 — A poll fails when every search failed, whatever the kind (a `server` failure first): it passed when every section was refused, with every section in error, and reset the backoff each time. A query edit is an explicit poll, so it skips that backoff.
@@ -117,15 +116,15 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-06 — Changing what is fetched makes the panel ask for one poll 800 ms after the last change; a poll in flight keeps the old scope.
 - 2026-10-07 — `alarms.create` passes no `persistAcrossSessions` (Chrome 150+): persisting is the default, and every poll re-creates a missing alarm.
 - 2026-11-01 — Settings, action and sign-in refreshes share one trailing poll rather than join one that read the old configuration; sign-in/out and each poll write share a short lock with no HTTP inside. Single-card merge reads are strict.
-- 2026-11-08 — New installs poll every 2 min (minimum 2; stored intervals kept; 1 min raised to 2): fresher data within budget (default sections: about 120 points/hour). Supersedes the 5-minute default of 2026-10-08.
+- 2026-11-08 — New installs poll every 2 min (minimum 2; stored intervals kept; 1 min raised to 2): fresher data within budget (default sections: about 120 points/hour).
 - 2026-11-21 — A stale list refreshes itself: the panel on a list over a minute old, a focused window past the interval (`windows.onFocusChanged`, no permission): after a night asleep it showed "not updated for days". Rate-limit waits apply; through `pollVerdict` since 2026-11-22.
-- 2026-11-22 — One cadence policy, `pollVerdict(reason)`, decides every poll: a rejected token and a backoff hold automatic reasons, only explicit ones skip them, a rate-limit wait holds all; a page may only send `panel`, `user` or `change`. Supersedes per-trigger rules (2026-11-21): the panel's forced poll on open bypassed backoff.
+- 2026-11-22 — One cadence policy, `pollVerdict(reason)`, decides every poll: a rejected token and a backoff hold automatic reasons, only explicit ones skip them, a rate-limit wait holds all; a page may only send `panel`, `user` or `change`. With rules per trigger, the panel's forced poll on open bypassed the backoff.
 - 2026-11-22 — Inbox fast lane (2026-11-21): a conditional `/notifications` read each minute (a 304 is free) triggers polls, never replaces them; only PR threads updated since `Last-Modified` and listable count (listed repo or preset reason), on a list a minute old, honouring `X-Poll-Interval`. Prowl never marks notifications read.
 - 2026-11-22 — Fast lane failures: a 403/404 turns it off for the sign-in's session, a rate limit backs off only the lane (REST and GraphQL are separate pools), a 401 stops everything like a poll's; its session state is tagged with `auth.createdAt` and cleared at sign-out.
-- 2026-11-22 — The CI watch polls at most every 2 min, only while CI runs (not waits) on the viewer's own listed PR that changed in the last hour: any listed PR kept active teams polling each minute, and only the author's turn depends on CI. Supersedes the every-minute watch of 2026-11-21.
+- 2026-11-22 — The CI watch polls at most every 2 min, only while CI runs (not waits) on the viewer's own listed PR that changed in the last hour: any listed PR kept active teams polling each minute, and only the author waits on CI.
 - 2026-11-23 — The poll alarm skips a list read under a minute ago (`SCHEDULE_STALE_MS`): fast-lane and panel polls run on their own phase and doubled the cost; a list may age a minute past the interval.
 - 2026-11-23 — Panel reads (detail, conversations, AI text) are refused during the poll's rate-limit wait (`readClient`); writes are not held: a person asked, and GitHub refuses what it cannot take.
-- 2026-11-29 — Each progressive publication is diffed against the poll's baseline and emits only what no earlier one emitted (`unemitted`, one turn per PR); it keeps the baseline's `fetchedAt`. Supersedes chaining publications (2026-11-23): a PR merged out of the first section's search went untold.
+- 2026-11-29 — Each progressive publication is diffed against the poll's baseline and emits only what no earlier one emitted (`unemitted`); it keeps the baseline's `fetchedAt`. Diffed one after the other, a PR merged out of the first section's search went untold.
 - 2026-11-29 — Mid-search, a publication keeps the baseline's PRs no search found yet in their sections, and pending sections keep coverage and error; none before a search succeeded. Cards left the list to come back merged, and notices blinked out.
 - 2026-11-29 — A progressive publication clears `lastError` and `nextAllowedAt` together: GitHub answered, and a backoff left without its error read as a rate-limit wait that refused panel reads and, after a worker stopped mid-poll, every poll.
 - 2026-11-29 — A snapshot is dated when its poll started, not ended: the arrival cut-off took a later section's newest update and hid a review request made after an earlier section was searched.
@@ -143,7 +142,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-06 — `merged` / `closed` with an unknown actor are reported: missing someone else's merge is worse than a note about one's own close.
 - 2026-10-06 — CI and ready events are dated `next.fetchedAt` (no completion time); events sort oldest first by `Date.parse`.
 - 2026-10-06 — The diff returns nothing when `prev` belongs to another account, so a switch never notifies one account of another's PRs.
-- 2026-10-06 — `ci_passed` compares with CI's last settled state (`Snapshot.settledChecks`, carried next to the diff): failure → pending → success was otherwise never reported. Supersedes comparing with the previous poll only.
+- 2026-10-06 — `ci_passed` compares with CI's last settled state (`Snapshot.settledChecks`, carried next to the diff): failure → pending → success was otherwise never reported.
 - 2026-10-06 — `sectionErrors` and `settledChecks` are optional snapshot fields (absent = none); section errors live in the snapshot because they describe what it lacks.
 - 2026-10-06 — A quiet window with `start === end` is empty, not all day: a misconfigured window should notify, not go silent.
 - 2026-10-06 — Reported event ids live in `chrome.storage.session` (newest 300, id → URL): dedupe need only outlive a worker restart, and a click finds its PR there.
@@ -152,20 +151,20 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-07 — Notification buttons "Open" and "Snooze 1 h" only on single-event notifications (a summary has no one PR); macOS shows none, a click still opens.
 - 2026-11-08 — CI event ids are `<pr id>:ci_failed|ci_passed:<head SHA>:<n>` with `n` from `Snapshot.ciOutcomes` (200 departed PRs kept): a re-run failing again on the same commit notifies again, replays still dedupe.
 - 2026-11-22 — Quiet hours hold events for one digest at the first poll after the window, refiltered on release (2026-11-21, supersedes discarding: overnight news was lost); held in `local` `quietHeld`, newest 50, under a day old (Chrome closed overnight emptied `session`).
-- 2026-11-22 — A PR new to the previous snapshot notifies only if it arrived (updated since and found by a section searched with the same `sectionScopes` fingerprint), and only as `review_requested`: a review asked on a new PR must notify, a changed scope must not burst. Supersedes "new PRs give nothing" (2026-10-06).
+- 2026-11-22 — A PR new to the previous snapshot notifies only if it arrived (updated since and found by a section searched with the same `sectionScopes` fingerprint), and only as `review_requested`: a review asked on a new PR must notify, a changed scope must not burst.
 - 2026-11-22 — The legacy hiding settings leave the model (refines the 2026-11-08 migration that forced them off): only `pushSettings` adds them, off, to the synced copy, so an older Prowl on another device cannot revive 20-day hiding; `normalizePrLocal` drops `alwaysShown`.
 - 2026-11-23 — Signing in as another login drops `quietHeld` (the digest held one account's events for the next); a token change for the same login keeps it.
-- 2026-11-29 — Merge facts a poll reset (`carriedMergeFacts`) need no restoring for the diff: every publication compares with the baseline's copy, so a ready PR read ready again is no news. Supersedes `lastKnownMergeFacts` (2026-11-29). The badge still counts it out until its read.
-- 2026-11-29 — Merge facts never read for a PR (`Snapshot.mergeUnread`) are no news on their first read: PRs ready all along notified once their deferred read came (20 events after a sign-in with 30). An arrival gives its turn once per poll, before or after its read. Supersedes "unless it arrived".
+- 2026-11-29 — Merge facts a poll reset (`carriedMergeFacts`) need no restoring for the diff: every publication compares with the baseline's copy, so a ready PR read ready again is no news. The badge still counts it out until its read.
+- 2026-11-29 — Merge facts never read for a PR (`Snapshot.mergeUnread`) are no news on their first read: PRs ready all along notified once their deferred read came (20 events after a sign-in with 30). An arrival is told once per poll, before or after its read.
 - 2026-11-29 — The 3-notification cap counts per poll across its publications (`PollNotices`), the rest going to one summary replaced as it grows: each publication had its own cap, up to about 12 separate notifications a poll.
 - 2026-11-30 — `comment_new` follows `lastHumanComment` and a bot's comment-only review is no news: coverage bots notified on every push and took the credit for a person's comment. `lastComment` stays, only for `activityKey` (changing it would mark every seen PR unread once).
 - 2026-11-30 — Merge facts a change reset keep their last read (`Snapshot.mergeLastRead`) for the diff: a ready PR stored unknown by a failed poll or the read budget, then read ready, was `ready_to_merge` news. Found by the poll property tests.
-- 2026-12-05 — Notifications start with only the events that ask something of the viewer (Review requested, CI fails, Changes requested, Ready to merge); the six others wait under "More events". All of them on taught users to ignore Prowl. Settings stored before version 4 keep every event they had.
+- 2026-12-05 — Notifications start with only the events that ask something of the viewer (Review requested, CI fails, Changes requested, Ready to merge); the six others wait under "More events". All of them on taught users to ignore Prowl. Settings stored before version 3 keep every event they had. Since 2026-12-23 the last three are told on the viewer's own pull requests only: a teammate's red CI asks nothing of the viewer.
 - 2026-12-05 — After the first list, one inline card offers notifications (Enable / Not now): Enable turns them on with the default events. "Not now" is kept per account in `panelState`, local, not synced: notifications show on each machine, and a new synced field would need a settings version. Not the dropped 2026-11-09 setup note.
 
 ## Badge
 
-- 2026-10-06 — Badge `attention` = PRs with failing CI, changes requested, conflicts or ready to merge, red when a counted PR fails CI or has changes requested. Since 2026-12-23 it counts reviews asked of the viewer and only their own PRs' problems (`needsYou`).
+- 2026-10-06 — Badge `attention` = PRs with failing CI, changes requested, conflicts or ready to merge, red when a counted PR fails CI or has changes requested. Since 2026-12-23 it counts reviews asked of the viewer and only their own PRs' problems (`needsYou`). "Needs you" next to the quick filter shows those same PRs: the number on the icon had no counterpart in the panel.
 - 2026-10-06 — The badge is derived from storage (`snapshot`, `prLocal`, `settings`) and repainted on each change under a lock that reads inside, so an older read never wins; also painted on install and startup, as Chrome drops it on restart.
 - 2026-10-06 — Muted PRs still count, snoozed ones do not; no `seen` entry is unseen. Text is `99+` above 99 (Chrome clips at about four characters).
 - 2026-10-06 — Badge colors are the light danger/accent token hex values as worker constants (no CSS, no theme there); a unit test catches drift.
@@ -186,7 +185,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-06 — Under reduced motion the spinner turns at half speed (the only progress signal); transitions and shimmer stop.
 - 2026-10-06 — Design-system components are imported from their own modules (no barrel) so a view bundles only the CSS it uses; `Avatar` joined when reviewer rows needed it.
 - 2026-10-06 — The 128 px icon has 16 px padding (store guideline); 16–48 px icons use the full canvas.
-- 2026-10-06 — A card's title is its link ("Title, owner/name#n") and a sibling chevron expands it (`aria-expanded`, facts as `aria-describedby`): one link cannot hold a second control. Supersedes the single-link card.
+- 2026-10-06 — A card's title is its link ("Title, owner/name#n") and a sibling chevron expands it (`aria-expanded`, facts as `aria-describedby`): one link cannot hold a second control.
 - 2026-10-06 — Click-to-expand and Esc-to-collapse are native listeners on the card's `li`: Biome rejects handlers on non-interactive elements, and an overlay would eat tooltips and selection.
 - 2026-10-06 — "Unseen" is `updatedAt` newer than `prLocal.seen`; a card is marked seen after 1.5 s at rest on screen, restarted by any scroll.
 - 2026-10-06 — Tab counts follow the quick filter; filter and tab survive Settings, not a reload; a failed section shows a warning and a notice.
@@ -216,13 +215,13 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-07 — Repository grouping (US-036) is its own setting: groups sit where their first PR sorts, each an `h2` fold button and a named `ul`; folds are per section and repository for the panel session; folded groups render no cards; snoozed lists stay flat.
 - 2026-10-07 — `j` / `k` from a repository header go to the nearest card after or before it, by document position.
 - 2026-10-07 — The panel shortcut is a named `open-panel` command (Ctrl+Shift+P, ⌘⇧P) calling `sidePanel.open`, not `_execute_action`, whose effect on the side panel is undocumented; installs keep their key until changed in chrome://extensions/shortcuts.
-- 2026-11-01 — Written reviews and comments are kept per PR and kind for the panel session; a failed send stays open with an inline error and focus on the field (the toast is behind the modal). Supersedes "failures close the dialog and toast" (2026-10-06). Cards link to GitHub's changed files.
+- 2026-11-01 — Written reviews and comments are kept per PR and kind for the panel session; a failed send stays open with an inline error and focus on the field (the toast is behind the modal). Cards link to GitHub's changed files.
 - 2026-11-01 — Local, account-scoped section and folds are restored, never the search; stable observed facts beside seen timestamps make CI-only changes new without flicker.
 - 2026-11-03 — The panel's mint/blue gradients and fixed background (PR #38) are removed: the solid `--color-bg` stays consistent across languages and full-page captures.
 - 2026-11-08 — Nothing is hidden silently: every loaded PR in scope shows, and snoozed ones sit in one collapsed "Snoozed (N)". Drafts, bots and quiet PRs used to hide behind "Show N hidden", which blurred coverage. Since 2026-12-05 inactive ones fold too, counted.
-- 2026-11-08 — New users get Created by me and Review requested on, the rest off; stored switches win. Supersedes "Review requested off" (2026-10-07).
-- 2026-11-09 — No setup at all: sign-in opens the list (a wizard, then a first-run note, were both found off and dropped; three reviewers agreed defaults are clearer). Supersedes the 2026-11-08 wizards and the 2026-11-09 note.
-- 2026-11-09 — Simpler UI: Team reviews is chosen only under its Settings → Sections switch; routine merge-fact narration goes, independent blockers show without headings, maintenance joins the action row, a single merge method is named without a select. Supersedes the 2026-11-08/09 team pickers.
+- 2026-11-08 — New users get Created by me and Review requested on, the rest off; stored switches win.
+- 2026-11-09 — No setup at all: sign-in opens the list (a wizard, then a first-run note, were both found off and dropped; three reviewers agreed defaults are clearer).
+- 2026-11-09 — Simpler UI: Team reviews is chosen only under its Settings → Sections switch; routine merge-fact narration goes, independent blockers show without headings, maintenance joins the action row, a single merge method is named without a select.
 - 2026-11-09 — Sign-in reads "See your pull requests here": primary "Continue with GitHub", token form and help on request, no hero or About.
 - 2026-11-21 — One chip per fact; the branch-chain "On #12" chip is removed.
 - 2026-11-21 — Status chips follow shared rules: no CI chip without checks, no "Review required" on drafts, "Ready to merge" replaces "Approved", conflicts win over ready. Labels are outlined pills with a color dot, so their text never depends on a user's color.
@@ -252,15 +251,15 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-06 — Merge follows `viewerCanMerge` (repository WRITE+), not `viewerCanUpdate`, which an author without write access also has; hidden on drafts.
 - 2026-10-06 — The merge dialog starts on `viewerDefaultMergeMethod`; a refused merge asks for a poll (a moved head or new conflicts are the usual causes).
 - 2026-10-06 — Re-run targets suites concluded FAILURE, TIMED_OUT or STARTUP_FAILURE and needs write access; cancelled and skipped runs were stopped on purpose.
-- 2026-10-07 — Auto-merge is offered next to Merge while not ready and allowed; "Update branch" only when `behind` with `viewerCanUpdate`; every mutation pins `expectedHeadOid`. Supersedes "auto-merge not supported" (2026-10-06).
-- 2026-11-08 — Merge is offered only when it can succeed: ready, or an admin bypass (`viewerCanMergeAsAdmin`); otherwise auto-merge or nothing; unknown readiness waits for fresh facts. Supersedes "the panel does not second-guess readiness" (2026-10-06).
-- 2026-11-21 — The commit title starts on GitHub's own default for the method (repository title settings, single-commit headline, "(#N)"); an untouched title is not sent. Supersedes the empty field (2026-10-06).
-- 2026-11-22 — Merge queues (2026-11-21): a queue branch offers "Add to merge queue" when ready (`ProwlEnqueue`, head-pinned, confirmed), "Merge when ready" (auto-merge) when not, then position, estimate and "Remove". No direct merge, no admin bypass; controls wait for the detail. Supersedes "queues unsupported".
+- 2026-10-07 — Auto-merge is offered next to Merge while not ready and allowed; "Update branch" only when `behind` with `viewerCanUpdate`; every mutation pins `expectedHeadOid`.
+- 2026-11-08 — Merge is offered only when it can succeed: ready, or an admin bypass (`viewerCanMergeAsAdmin`); otherwise auto-merge or nothing; unknown readiness waits for fresh facts.
+- 2026-11-21 — The commit title starts on GitHub's own default for the method (repository title settings, single-commit headline, "(#N)"); an untouched title is not sent.
+- 2026-11-22 — Merge queues (2026-11-21): a queue branch offers "Add to merge queue" when ready (`ProwlEnqueue`, head-pinned, confirmed), "Merge when ready" (auto-merge) when not, then position, estimate and "Remove". No direct merge, no admin bypass; controls wait for the detail.
 - 2026-11-22 — A failed merge, queue or stack merge stays in its dialog with GitHub's reason (`role="alert"`), and a dialog cannot close while sending.
 - 2026-11-23 — One merge model and dialog (`MergeTarget`, `mergeVerbs`, `mergePlan`, `sendMerge`, `MergeDialog`, `MergeButton`); controls keep the previous detail while a same-head reload is pending, Cancel forgets choices, every refusal asks for a refresh.
 - 2026-11-23 — "Merge without waiting" is not offered on conflicts: an admin bypass skips branch rules, not conflicts.
 - 2026-11-29 — A stack merge reads every listed head (`ProwlStackHeads`, 1 point) just before the PUT and refuses on a mismatch: `merge-async` pins only the top, so a push to a lower member after the last poll merged unseen. Residual: a push between that read and the PUT.
-- 2026-11-29 — A stack merge dialog closes once GitHub accepted the request (`merge-async` pending): Prowl follows it in the background and toasts the outcome; before acceptance it still cannot close and refusals stay in it. Supersedes "cannot close while sending" (2026-11-22) for that case.
+- 2026-11-29 — A stack merge dialog closes once GitHub accepted the request (`merge-async` pending): Prowl follows it in the background and toasts the outcome; before acceptance it still cannot close and refusals stay in it.
 - 2026-11-29 — `ProwlStackHeads` also reads the top's stack entries (still 1 point): the merge is refused unless the open pull requests at or below the top are exactly the confirmed run, in order, since `merge-async` merges them all. A stack GitHub cannot list in full (over 100) is refused.
 - 2026-11-29 — Panel actions and loaders tell sign-ins apart by login and `auth.createdAt` (`sameSignIn`), not by object identity: any rewrite of `auth` for the same account dropped an action's toast and its follow-up poll.
 - 2026-11-29 — Worker writes (`withSignedIn`) and consulted-card reads use `sameSignIn` too, not the token: a sign-in again with the same token (new scopes) let a poll in flight store its old teams over the cleared ones. One rule for one session.
@@ -284,10 +283,10 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 
 - 2026-10-07 — Discovery uses REST `GET /user/teams` (every organization; GraphQL needs `read:org`), plus each team's parent (2026-10-08); the device flow and token link ask `repo read:org` (supersedes `repo` only, 2026-10-06), and a token without `read:org` is warned, not refused.
 - 2026-10-07 — Discovery runs in the poll when due (none, over 24 h, failed over 1 h ago, or asked); a 403/404 is `missing_scope` or its kind and fails only the team section; the list is written with the snapshot.
-- 2026-12-23 — "Review requested" also finds PRs to review again: GitHub drops a reviewer from the requested ones once they answer, so after "Request changes" a push would bring nothing back. One more search per poll; the PR stays away until the push.
+- 2026-12-23 — "Review requested" also finds PRs to review again: GitHub drops a reviewer from the requested ones once they answer, so after "Request changes" a push would bring nothing back. One more search per poll; the PR stays away until its head is no longer the commit reviewed. Commit dates missed work committed before the review and pushed after it.
 - 2026-12-23 — What was seen of a PR that left every search is forgotten 30 days after its last update; mutes and snoozes stay.
 - 2026-10-07 — "Review requested" searches direct requests only (`user-review-requested:@me`); team requests are their own preset, inheriting the old section's state.
-- 2026-11-09 — Team reviews is one `team-review-requested-user:@me` search, filtered by discovered membership (parents included) and `unfollowedTeams`, discovery bounded with an `incomplete` mark. Supersedes one search per team and its 10-team cap (2026-10-07).
+- 2026-11-09 — Team reviews is one `team-review-requested-user:@me` search, filtered by discovered membership (parents included) and `unfollowedTeams`, discovery bounded with an `incomplete` mark.
 - 2026-11-29 — A section's cached members kept after a failed or cut search (`preserve`) keep their `teamRequests`: after a team search timed out they lost the team chip and read as waiting on the author.
 
 ## Auth and privacy
@@ -310,7 +309,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 
 ## Internationalization and on-device AI
 
-- 2026-11-02 — Localized with Chrome's `_locales` (en, ja, zh_CN, zh_TW, fr, de, es), language in Settings (default Chrome's, English fallback), worker text too; built-in names translate at display time; no remote service. Supersedes "English only in v1".
+- 2026-11-02 — Localized with Chrome's `_locales` (en, ja, zh_CN, zh_TW, fr, de, es), language in Settings (default Chrome's, English fallback), worker text too; built-in names translate at display time; no remote service.
 - 2026-11-21 — On-device AI is Chrome's Gemini Nano only (keeps "no server but GitHub"): off by default, feature-detected, loaded with the details chunk, reads PR text on demand (`ProwlPullRequestText`), answers only on a click; no review drafts. Models write en/es/ja/de/fr; other languages go through the Translator.
 - 2026-11-22 — AI inputs are fitted with `measureInputUsage` / `inputQuota`, dropping the oldest comments first; the Summarizer gets an untrusted-data `sharedContext`; summaries are keyed by `updatedAt`.
 - 2026-11-22 — `modelFor` picks the model per task; the session (and Translator, 2026-11-23) is created inside the click; answers publish only for the asking account and request; `localAi` stays synced.
@@ -344,9 +343,9 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-07 — pnpm 12.10.1 with its `minimumReleaseAge` kept (the lockfile was regenerated instead); Dependabot npm `cooldown: 2` days.
 - 2026-10-07 — `allowBuilds: { esbuild: false }`: its install script only verifies the optional binary; a new install script fails `pnpm install` until decided.
 - 2026-10-07 — Vitest `pool: 'vmThreads'`: about 3× faster with identical coverage; files stay isolated.
-- 2026-10-07 — Playwright 1.63.0, exact pin; `PROWL_CHROMIUM` points it at the sandbox's Chromium. Supersedes the 1.56.1 pin.
+- 2026-10-07 — Playwright 1.63.0, exact pin; `PROWL_CHROMIUM` points it at the sandbox's Chromium.
 - 2026-10-07 — Every job runs on a free standard Ubuntu runner, guarded by `workflows.test.ts`; GitHub's Copilot code-scanning agent spends Copilot quota, not minutes.
-- 2026-10-07 — Local gate is `pnpm verify:changed` (lint, types, unit, build, size); every E2E spec runs in CI. Local E2E ran most of each story's time. Supersedes `--only-changed` E2E.
+- 2026-10-07 — Local gate is `pnpm verify:changed` (lint, types, unit, build, size); every E2E spec runs in CI. Local E2E ran most of each story's time.
 - 2026-10-07 — Chrome Web Store publishing uses API v2 from `scripts/cws-publish.mjs`, signed in via Workload Identity Federation, gated by an approved environment, uploading the attested release zip.
 - 2026-10-07 — Store images are rendered from the E2E screenshots with the logo and tokens.
 - 2026-10-07 — Maintainer's answers for US-030–043: team PRs are review requests to the viewer's teams (`read:org`), sections move to a bottom bar, grouping is a toggle, screenshots at 2x, the no-site-access guarantee is tested, the audit takes minor/patch only.
@@ -355,7 +354,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-11-01 — Biome enforces 300-line files and 50-line functions as errors (tests: file limit only); code is split by responsibility, never suppressed.
 - 2026-11-09 — CI shards E2E across three runners with one final `Verify` check: CI time was the merge bottleneck.
 - 2026-11-22 — Perf budget: panel startup JS 60 KB gzip, CSS 12 KB, worker 36 KB, zip 400 KB, first render ≤ 150 ms. History: 60/30 KB (2026-10-06), 72/36 (2026-11-21), panel back to 60 after lazy chunks (2026-11-22).
-- 2026-11-22 — Dependabot auto-merge: only `test-tooling` npm patch/minor updates with an unchanged build chain (`scripts/build-chain.mjs`), and Actions in workflows without release permissions or secrets. Supersedes US-044's dev/Action rule.
+- 2026-11-22 — Dependabot auto-merge: only `test-tooling` npm patch/minor updates with an unchanged build chain (`scripts/build-chain.mjs`), and Actions in workflows without release permissions or secrets.
 - 2026-11-22 — Auto-merged Dependabot commits start no workflow on `main` (`GITHUB_TOKEN`); accepted and documented in `releasing.md`.
 - 2026-11-22 — No workflow that deploys, releases or holds a secret restores a cache (any branch can write it), guarded by `workflows.test.ts`.
 - 2026-11-22 — Store jobs are gated on repository variables (`CWS_ITEM_ID`, `EDGE_PRODUCT_ID`; `EDGE_CLIENT_ID` too): a job calling a reusable workflow has no environment and reads environment variables as empty. `EDGE_API_KEY` stays an `edge-add-ons` environment secret, passed by name as GitHub requires; guarded by `workflows.test.ts`.

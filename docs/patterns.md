@@ -62,7 +62,7 @@ appending a newer one.
 - Every operation is an exported, named string (`query ProwlX`); `tests/unit/githubSchema.test.ts`
   validates them against `tests/fixtures/github-schema.graphql` (refresh with
   `pnpm schema:update`). A field GitHub may drop goes through a strippable constant
-  (`withoutStacks`, retried in `fetchSearch.ts`). End each read with `${RATE_LIMIT_FIELDS}`
+  (`withoutStacks`, retried in `searchReader.ts`). End each read with `${RATE_LIMIT_FIELDS}`
   (`rateLimit.ts`); a connection added or removed changes the table in github-api.md, "Query
   cost", the only place with figures.
 - Searches: `buildSearchQuery`, `filterByRepo` and `validateCustomQuery` (`search.ts`).
@@ -137,7 +137,7 @@ appending a newer one.
 - Adding a setting (or a value, a section kind, an event type): bump `SETTINGS_VERSION`, add a
   migration and an `ADDED_IN` entry (`syncedSettings.ts`) so an older device's copy cannot reset it.
   Changing a default: the migration writes the old default into what older stored copies lack
-  (as `SETTINGS_MIGRATIONS[3]` does for events); unversioned test input counts as version 1.
+  (as `SETTINGS_MIGRATIONS[2]` does for events); unversioned test input counts as version 1.
 - Tests of events beyond the four on by default take `everyNotification()`
   (`settings.test-support.ts`), not `{ ...defaultSettings().notifications, enabled: true }`.
 - Compare stored values with `jsonEqual` (Chrome reorders object keys). Optional snapshot fields
@@ -209,8 +209,10 @@ appending a newer one.
 - Card code that walks the DOM (`j` / `k`, the seen observer) skips folded groups, stacks and
   section folds for free; code that works from data must check `isFolded` and `inactiveOpen`
   (`useListData().seeable` does). A list fixture updated 30 days before `NOW` folds by default.
+- "Needs you" (`needsYouOnly`, `state/listContext.ts`) filters every section to what the badge
+  counts; `useListData().needsYou` is that count, snoozed ones left out.
 - A list card renders `withDetailFacts(pr)` (`state/prDetail.ts`): a detail read since the poll
-  overrides the list's merge-queue fact for its chips and turn.
+  overrides the list's merge-queue fact for its chips.
 - Expanded cards: module signals in `state/prDetail.ts` (`expandedIds`, `details`, `detailOf`);
   `loadDetail` sits in `state/loadDetail.ts` so the query ships with the details chunk. A detail
   answer must match both its loading entry and the auth it started with.

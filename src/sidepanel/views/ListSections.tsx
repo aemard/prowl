@@ -29,6 +29,7 @@ import {
   filterQuery,
   foldKey,
   type LoadedListData,
+  needsYouOnly,
   pullRequestsOf,
   setInactiveFoldOpen,
   toggleFolded,
@@ -233,13 +234,15 @@ function EmptySection({
       title={filteredOut ? t('noMatches') : t('noPullRequests')}
       description={
         filteredOut
-          ? t(
-              snap.sectionCoverage?.[selected.id]?.hasMore
-                ? 'nothingInLoadedMatches'
-                : 'nothingInMatches',
-              sectionLabel(selected),
-              query.trim(),
-            )
+          ? needsYouOnly.value && !query.trim()
+            ? t('nothingNeedsYou', sectionLabel(selected))
+            : t(
+                snap.sectionCoverage?.[selected.id]?.hasMore
+                  ? 'nothingInLoadedMatches'
+                  : 'nothingInMatches',
+                sectionLabel(selected),
+                query.trim(),
+              )
           : teamsOff
             ? t('reviewEmptyTeamsOff')
             : KINDS[selected.kind].empty
@@ -249,6 +252,7 @@ function EmptySection({
           <Button
             onClick={() => {
               filterQuery.value = '';
+              needsYouOnly.value = false;
               filterInput.current?.focus();
             }}
           >

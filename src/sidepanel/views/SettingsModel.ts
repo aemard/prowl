@@ -29,13 +29,13 @@ export const PRESET_DESCRIPTIONS: Record<Exclude<SectionKind, 'custom'>, string>
 };
 
 export const EVENT_LABELS: Record<PrEventType, { label: string; description?: string }> = {
-  ci_failed: { label: t('ciFails') },
+  ci_failed: { label: t('ciFails'), description: t('onYourPullRequests') },
   ci_passed: { label: t('ciPasses'), description: t('afterItFailedBefore') },
   review_new: { label: t('newReview'), description: t('aReviewThatOnlyLeavesComments') },
   approved: { label: t('approved2') },
-  changes_requested: { label: t('changesRequested2') },
+  changes_requested: { label: t('changesRequested2'), description: t('onYourPullRequests') },
   comment_new: { label: t('newComment') },
-  ready_to_merge: { label: t('readyToMerge2') },
+  ready_to_merge: { label: t('readyToMerge2'), description: t('onYourPullRequests') },
   merged: { label: t('merged') },
   closed: { label: t('closed') },
   review_requested: {
