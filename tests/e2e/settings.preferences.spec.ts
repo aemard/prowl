@@ -40,12 +40,17 @@ test.describe('appearance', () => {
     openPanel,
     expectNoA11yViolations,
   }) => {
-    const panel = await openPanel('#/settings/display');
-    await panel.getByLabel('Card size').selectOption('compact');
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    const panel = await openPanel();
     const card = panel.locator('.pr-card', { hasText: 'Refactor checkout flow' });
     const height = async () => (await card.boundingBox())?.height ?? 0;
-    expect(await height()).toBeLessThan(80);
+    await expect(card).toBeVisible();
+    const comfortable = await height();
+    await panel.goto(panel.url().replace(/#.*|$/, '#/settings/display'));
+    await panel.getByLabel('Card size').selectOption('compact');
+    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await expect(card).toBeVisible();
+    const compact = await height();
+    expect(compact).toBeLessThan(comfortable * 0.6);
     await expect(card.getByText('needs-design', { exact: true })).toBeHidden();
     await expect(card.locator('.ui-badge', { hasText: 'Fix CI' })).toBeVisible();
     await expectNoA11yViolations(panel);
@@ -53,7 +58,7 @@ test.describe('appearance', () => {
 
     // Opening its menu changes nothing; opening the card brings every row back.
     await card.getByRole('button', { name: /^More actions/ }).click();
-    expect(await height()).toBeLessThan(80);
+    expect(await height()).toBe(compact);
     await panel.keyboard.press('Escape');
     await card.getByRole('button', { name: /^Details for/ }).click();
     await expect(card.getByText('needs-design', { exact: true })).toBeVisible();
