@@ -177,10 +177,8 @@ function LoneSummary({ pr, state }: { pr: PullRequest; state: MergeDialogState }
   const { detail, plan } = state;
   const ready = isReadyToMerge(pr);
   const heading = useId();
-  // The readiness lines as the card shows them: translated whole, never re-cased or re-joined.
-  const blockers = ready
-    ? []
-    : mergeReadiness(pr, detail).filter(({ tone }) => tone !== 'neutral' && tone !== 'success');
+  // Every blocker, also those the card says elsewhere (it is behind the modal): translated whole, never re-cased or re-joined.
+  const blockers = ready ? [] : mergeReadiness(pr, detail).filter(({ tone }) => tone !== 'neutral');
   return (
     <>
       {plan.verbs.includes('merge') && !ready && (

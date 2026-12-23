@@ -242,6 +242,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-12-22 — A card says what changed since you last looked ("alice approved · CI failed"), not only that something did. It compares the card with the facts already kept for the unseen dot (`prLocal.seenFacts`), so it costs no request and no new storage; bots' comments and your own acts are left out, as in notifications.
 - 2026-12-22 — The header and section bar are opaque. Translucent, the titles scrolling under them showed through their text.
 - 2026-12-22 — A review conversation shows Reply, not an open text box: with four of them the boxes hid the comments.
+- 2026-12-23 — An open card says each fact once, actions first. The blocker list keeps only what the chips, checks, reviewers and conversations do not say (`MergeLine.onCard`); the merge dialog, which covers the card, still lists them all.
 
 ## Actions and merging
 

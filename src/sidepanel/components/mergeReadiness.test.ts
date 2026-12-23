@@ -28,13 +28,8 @@ const review = (author: string, state: PullRequest['reviews'][number]['state']) 
 type Case = [string, Partial<PullRequest>, PullRequestDetail | undefined, string[]];
 
 const CASES: Case[] = [
-  ['clean and mergeable', { mergeStateStatus: 'clean' }, undefined, ['Ready to merge']],
-  [
-    'has_hooks and unstable are still mergeable',
-    { mergeStateStatus: 'has_hooks' },
-    undefined,
-    ['Ready to merge'],
-  ],
+  ['clean and mergeable', { mergeStateStatus: 'clean' }, undefined, []],
+  ['has_hooks and unstable are still mergeable', { mergeStateStatus: 'has_hooks' }, undefined, []],
   ['merged', { state: 'merged', closedBy: 'alice' }, undefined, ['Merged by alice']],
   ['merged by nobody known', { state: 'merged' }, undefined, ['Merged']],
   ['closed', { state: 'closed' }, undefined, ['Closed without merging']],
@@ -112,7 +107,7 @@ const CASES: Case[] = [
     'failing checks that are not required do not block',
     { checks: counts(1), mergeStateStatus: 'unstable' },
     buildDetail({ checks: [check('a', 'failed')] }),
-    ['Ready to merge', '1 optional check failed'],
+    ['1 optional check failed'],
   ],
   [
     'failing checks before the detail loads block unless GitHub says unstable',
@@ -124,7 +119,7 @@ const CASES: Case[] = [
     'unstable without a detail: not required',
     { checks: counts(2), mergeStateStatus: 'unstable' },
     undefined,
-    ['Ready to merge', '2 optional checks failed'],
+    ['2 optional checks failed'],
   ],
   [
     'a detail with no checks (unreadable) falls back to the counts',
@@ -150,7 +145,7 @@ const CASES: Case[] = [
     'pending checks that block nothing',
     { checks: counts(0, 1), mergeStateStatus: 'clean' },
     undefined,
-    ['Ready to merge'],
+    [],
   ],
   [
     'unresolved conversations when the branch requires them resolved',
@@ -162,7 +157,7 @@ const CASES: Case[] = [
     'unresolved conversations that nothing requires resolved',
     { unresolvedThreads: 2, mergeStateStatus: 'clean' },
     buildDetail({ requiresConversationResolution: false }),
-    ['Ready to merge'],
+    [],
   ],
   [
     'several blockers, one line each',
@@ -207,12 +202,12 @@ describe('mergeReadiness', () => {
     expect(mergeReadiness(pr, detail).map((line) => line.text)).toEqual(expected);
   });
 
-  it('colors each line by what it is: blockers by kind, the verdict green', () => {
+  it('colors each line by what it is: blockers by kind, none when ready', () => {
     const tones = (overrides: Partial<PullRequest>, detail?: PullRequestDetail) =>
       mergeReadiness(buildPullRequest({ mergeStateStatus: 'blocked', ...overrides }), detail).map(
         (line) => line.tone,
       );
-    expect(tones({ mergeStateStatus: 'clean' })).toEqual(['success']);
+    expect(tones({ mergeStateStatus: 'clean' })).toEqual([]);
     expect(tones({ state: 'merged' })).toEqual(['done']);
     expect(tones({ mergeable: 'conflicting' })).toEqual(['warning']);
     expect(tones({ reviewDecision: 'changes_requested' })).toEqual(['danger']);
@@ -255,8 +250,29 @@ it('keeps blockers when auto-merge is on', () => {
     reviewDecision: 'review_required',
     autoMerge: { method: 'squash', enabledBy: 'octocat' },
   });
-  expect(mergeReadiness(pr).map(({ text }) => text)).toEqual([
-    'Auto-merge on, merges when ready',
-    'Review required',
-  ]);
+  expect(mergeReadiness(pr).map(({ text }) => text)).toEqual(['Review required']);
+});
+
+describe('what the open card does not repeat', () => {
+  const untold = (...args: Parameters<typeof mergeReadiness>) =>
+    mergeReadiness(...args).flatMap(({ text, onCard }) => (onCard ? [] : [text]));
+
+  it('keeps conflicts and a branch behind, not the draft, the review or the checks', () => {
+    const blocked = buildPullRequest({
+      isDraft: true,
+      reviewDecision: 'changes_requested',
+      mergeable: 'conflicting',
+      mergeStateStatus: 'behind',
+      checks: { state: 'failure', total: 1, passed: 0, failed: 1, pending: 0, neutral: 0 },
+    });
+    expect(untold(blocked)).toEqual([
+      expect.stringContaining('Conflicts with'),
+      expect.stringMatching(/behind/i),
+    ]);
+  });
+
+  it('keeps nothing for a pull request that is ready', () => {
+    const ready = { mergeable: 'mergeable', mergeStateStatus: 'clean', reviewDecision: 'approved' };
+    expect(untold(buildPullRequest(ready as Partial<PullRequest>))).toEqual([]);
+  });
 });

@@ -2380,10 +2380,6 @@
     "message": "Details on GitHub",
     "description": "Extension text: Details on GitHub"
   },
-  "autoMergeOnMergesWhenReady": {
-    "message": "Auto-merge on, merges when ready",
-    "description": "Extension text: Auto-merge on, merges when ready"
-  },
   "listUpdated2": {
     "message": "List updated $P1$",
     "description": "Extension text: List updated $P1$",
@@ -4009,5 +4005,9 @@
   "reviewEmptyTeamsOff": {
     "message": "When someone asks you for a review, it will show up here. Reviews asked of your teams have their own section, off for now.",
     "description": "Empty Review section while the Team reviews section is off"
+  },
+  "conversationsMustBeResolved": {
+    "message": "The base branch requires every conversation to be resolved",
+    "description": "Tooltip of the Required badge beside an open card's conversations"
   }
 }

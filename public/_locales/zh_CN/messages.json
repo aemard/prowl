@@ -1970,10 +1970,6 @@
     "message": "在 GitHub 上查看详情",
     "description": "Extension text: Details on GitHub"
   },
-  "autoMergeOnMergesWhenReady": {
-    "message": "已启用自动合并，就绪后合并",
-    "description": "Extension text: Auto-merge on, merges when ready"
-  },
   "listUpdated2": {
     "message": "列表已更新 $P1$",
     "description": "Extension text: List updated $P1$",
@@ -3428,5 +3424,9 @@
   "reviewEmptyTeamsOff": {
     "message": "请求你审查的 PR 将显示在这里。请求你团队的审查有单独的分区，目前已关闭。",
     "description": "Empty Review section while the Team reviews section is off"
+  },
+  "conversationsMustBeResolved": {
+    "message": "基础分支要求解决所有对话",
+    "description": "Tooltip of the Required badge beside an open card's conversations"
   }
 }

@@ -1970,10 +1970,6 @@
     "message": "在 GitHub 上檢視詳細資訊",
     "description": "Extension text: Details on GitHub"
   },
-  "autoMergeOnMergesWhenReady": {
-    "message": "已啟用自動合併，就緒後合併",
-    "description": "Extension text: Auto-merge on, merges when ready"
-  },
   "listUpdated2": {
     "message": "清單已更新 $P1$",
     "description": "Extension text: List updated $P1$",
@@ -3428,5 +3424,9 @@
   "reviewEmptyTeamsOff": {
     "message": "請求你審查的 PR 將顯示在這裡。請求你團隊的審查有獨立的區段，目前已關閉。",
     "description": "Empty Review section while the Team reviews section is off"
+  },
+  "conversationsMustBeResolved": {
+    "message": "基礎分支要求解決所有對話",
+    "description": "Tooltip of the Required badge beside an open card's conversations"
   }
 }

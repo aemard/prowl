@@ -8,15 +8,7 @@ import { detailKey, detailOf, details } from '../state/prDetail';
 import { settings } from '../state/store';
 import { Deployments } from './Deployments';
 import { GitHubLink } from './GitHubLink';
-import {
-  AlertIcon,
-  CheckIcon,
-  DotFillIcon,
-  GitMergeIcon,
-  InfoIcon,
-  SyncIcon,
-  XIcon,
-} from './icons';
+import { AlertIcon, DotFillIcon, GitMergeIcon, InfoIcon, XIcon } from './icons';
 import type { IconComponent } from './icons/Icon';
 import { LocalAi } from './LocalAi';
 import { MaintenanceActions } from './MaintenanceActions';
@@ -31,7 +23,6 @@ import { Skeleton } from './ui/Skeleton';
 import './PullRequestDetails.css';
 
 const LINE_ICONS: Partial<Record<Tone, IconComponent>> = {
-  success: CheckIcon,
   danger: XIcon,
   warning: AlertIcon,
   attention: DotFillIcon,
@@ -58,12 +49,14 @@ function Group({
   );
 }
 
+/** What keeps it from merging and nothing else on the open card says. */
 function MergeLines({ lines, pr }: { lines: MergeLine[]; pr: PullRequest }) {
+  const untold = lines.filter(({ onCard }) => !onCard);
+  if (untold.length === 0) return null;
   return (
     <ul class="pr-detail__list" aria-label={t('mergeStatus')}>
-      {lines.map(({ tone, text, link }) => {
-        const Icon =
-          text === t('autoMergeOnMergesWhenReady') ? SyncIcon : (LINE_ICONS[tone] ?? InfoIcon);
+      {untold.map(({ tone, text, link }) => {
+        const Icon = LINE_ICONS[tone] ?? InfoIcon;
         return (
           <li class="pr-detail__row" key={text}>
             <span class="pr-detail__icon" data-tone={tone}>
@@ -101,10 +94,10 @@ export interface PullRequestDetailsProps {
 }
 
 /**
- * What an expanded card shows: why the PR can or cannot be merged (at once, from the list's own
- * data), the actions on it (review, comment, merge), then, once `ProwlPullRequestDetail` has
- * loaded, its checks (failed first, with links) and reviewers. Loads on mount and again when the
- * PR changes; a changed head or changed evidence shows a loading state until its detail is read.
+ * What an expanded card shows: the actions on the PR (review, comment, merge) and what keeps it
+ * from merging that the card does not say elsewhere, both at once from the list's own data; then,
+ * once `ProwlPullRequestDetail` has loaded, its checks (failed first, with links), conversations
+ * and reviewers. Loads on mount and again when the PR changes; a changed head or changed evidence shows a loading state until its detail is read.
  */
 export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
   const [refreshed, setRefreshed] = useState(false);
@@ -128,13 +121,6 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
   const waiting = !detail && !entry?.error;
   return (
     <div id={id} class="pr-detail">
-      <MergeLines lines={mergeReadiness(pr, detail, refreshed)} pr={pr} />
-      {pr.incomplete?.length || detail?.warnings?.length ? (
-        <p class="pr-detail__freshness" role="note">
-          {t('someDetailsAreOnlyOnGitHub')}{' '}
-          <GitHubLink href={pr.url}>{t('viewOnGitHub')}</GitHubLink>
-        </p>
-      ) : null}
       <fieldset class="pr-actions" aria-label={t('actionsFor2', String(pr.number))}>
         <MergeAction pr={pr} placement="merge" />
         <MaintenanceActions pr={pr} />
@@ -144,6 +130,13 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
           {t('viewChangesOnGitHub')}
         </GitHubLink>
       </fieldset>
+      <MergeLines lines={mergeReadiness(pr, detail, refreshed)} pr={pr} />
+      {pr.incomplete?.length || detail?.warnings?.length ? (
+        <p class="pr-detail__freshness" role="note">
+          {t('someDetailsAreOnlyOnGitHub')}{' '}
+          <GitHubLink href={pr.url}>{t('viewOnGitHub')}</GitHubLink>
+        </p>
+      ) : null}
       {entry?.error && (
         <p class="pr-detail__error" role="alert">
           <AlertIcon size={16} />
@@ -176,7 +169,7 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
           {detail?.deployments && (
             <Deployments deployments={detail.deployments} id={`${id}-deployments`} />
           )}
-          <ReviewThreads pr={pr} id={id} />
+          <ReviewThreads pr={pr} id={id} required={detail?.requiresConversationResolution} />
           <Group id={`${id}-reviewers`} label={t('reviewers')}>
             {detail ? (
               <Reviewers reviewers={detail.reviewers} labelledBy={`${id}-reviewers`} />

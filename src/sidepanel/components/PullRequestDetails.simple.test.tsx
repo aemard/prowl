@@ -13,7 +13,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('announces checking once, retains other blockers, then offers GitHub when still unknown', async () => {
+it('announces checking once, without repeating the chips, then offers GitHub when still unknown', async () => {
   auth.value = buildAuth();
   stubDetailFetch(() => new Promise(() => {}));
   // Other messages may follow the refresh request; finishing answers every pending one.
@@ -36,8 +36,9 @@ it('announces checking once, retains other blockers, then offers GitHub when sti
   render(<PullRequestDetails pr={pr} id="detail" />);
   const status = within(screen.getByRole('list', { name: 'Merge status' }));
   expect(status.getByRole('status').textContent).toBe('Checking merge status…');
-  expect(status.getByText('Draft')).toBeTruthy();
-  expect(status.getByText('Changes requested')).toBeTruthy();
+  // The card's chips say these.
+  expect(status.queryByText('Draft')).toBeNull();
+  expect(status.queryByText('Changes requested')).toBeNull();
   expect(screen.queryByRole('button', { name: /^Merge / })).toBeNull();
   await waitFor(() =>
     expect(send).toHaveBeenCalledWith({

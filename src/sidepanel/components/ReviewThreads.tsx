@@ -190,30 +190,38 @@ function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
  * read again when the pull request changes. When GitHub has more than Prowl reads, says so
  * rather than "none".
  */
-export function ReviewThreads({ pr, id }: { pr: PullRequest; id: string }) {
+export function ReviewThreads({
+  pr,
+  id,
+  required = false,
+}: {
+  pr: PullRequest;
+  id: string;
+  /** The base branch merges only once they are all resolved. */
+  required?: boolean;
+}) {
   const entry = reviewThreads.value[pr.id];
   const stale = threadsStale(entry, pr);
   useEffect(() => {
     if (stale) void loadThreads(pr);
   }, [stale, pr.updatedAt]);
   if (pr.unresolvedThreads === 0 && !entry) return null;
-  if (!entry?.threads && !entry?.error)
-    return (
-      <Button
-        size="sm"
-        class="review-threads__show"
-        loading={entry?.loading}
-        onClick={() => void loadThreads(pr)}
-      >
-        {countMessage(pr.unresolvedThreads, 'showConversationsOne', 'showConversationsOther')}
-      </Button>
-    );
   return (
     <div class="review-threads">
       <p class="pr-detail__label" id={`${id}-threads`}>
-        {t('conversations')}
+        {t('conversations')}{' '}
+        {required && pr.unresolvedThreads > 0 && (
+          <Badge size="sm" tone="neutral" title={t('conversationsMustBeResolved')}>
+            {t('required')}
+          </Badge>
+        )}
       </p>
-      {entry.error && (
+      {!entry?.threads && !entry?.error && (
+        <Button size="sm" loading={entry?.loading} onClick={() => void loadThreads(pr)}>
+          {countMessage(pr.unresolvedThreads, 'showConversationsOne', 'showConversationsOther')}
+        </Button>
+      )}
+      {entry?.error && (
         <p role="alert">
           {entry.error}{' '}
           <Button size="sm" loading={entry.loading} onClick={() => void loadThreads(pr)}>
@@ -221,19 +229,17 @@ export function ReviewThreads({ pr, id }: { pr: PullRequest; id: string }) {
           </Button>
         </p>
       )}
-      {entry.threads?.length === 0 && entry.complete !== false && <p>{t('noOpenConversations')}</p>}
-      {entry.threads && entry.threads.length > 0 && (
-        <ul
-          class="review-threads__list"
-          aria-labelledby={`${id}-threads`}
-          aria-busy={entry.loading}
-        >
+      {entry?.threads?.length === 0 && entry.complete !== false && (
+        <p>{t('noOpenConversations')}</p>
+      )}
+      {entry?.threads && entry.threads.length > 0 && (
+        <ul class="review-threads__list" aria-label={t('conversations')} aria-busy={entry.loading}>
           {entry.threads.map((thread) => (
             <Thread key={thread.id} pr={pr} thread={thread} />
           ))}
         </ul>
       )}
-      {entry.complete === false && (
+      {entry?.complete === false && (
         <p>
           {t('moreConversationsOnGitHub')}{' '}
           <GitHubLink href={pr.url}>{t('viewOnGitHub')}</GitHubLink>

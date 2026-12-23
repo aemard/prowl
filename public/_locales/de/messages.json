@@ -1970,10 +1970,6 @@
     "message": "Details auf GitHub",
     "description": "Extension text: Details on GitHub"
   },
-  "autoMergeOnMergesWhenReady": {
-    "message": "Automatisches Mergen aktiv, wird gemergt, sobald bereit",
-    "description": "Extension text: Auto-merge on, merges when ready"
-  },
   "listUpdated2": {
     "message": "Liste aktualisiert $P1$",
     "description": "Extension text: List updated $P1$",
@@ -3428,5 +3424,9 @@
   "reviewEmptyTeamsOff": {
     "message": "Reviews, um die man dich bittet, erscheinen hier. Anfragen an deine Teams haben einen eigenen Bereich, der noch aus ist.",
     "description": "Empty Review section while the Team reviews section is off"
+  },
+  "conversationsMustBeResolved": {
+    "message": "Der Basis-Branch verlangt, dass alle Unterhaltungen aufgelöst sind",
+    "description": "Tooltip of the Required badge beside an open card's conversations"
   }
 }

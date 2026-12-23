@@ -1970,10 +1970,6 @@
     "message": "Detalles en GitHub",
     "description": "Extension text: Details on GitHub"
   },
-  "autoMergeOnMergesWhenReady": {
-    "message": "Fusión automática activada, se fusionará cuando esté lista",
-    "description": "Extension text: Auto-merge on, merges when ready"
-  },
   "listUpdated2": {
     "message": "Lista actualizada $P1$",
     "description": "Extension text: List updated $P1$",
@@ -3428,5 +3424,9 @@
   "reviewEmptyTeamsOff": {
     "message": "Aquí aparecerán las revisiones que te pidan. Las que se piden a tus equipos tienen su propia sección, por ahora desactivada.",
     "description": "Empty Review section while the Team reviews section is off"
+  },
+  "conversationsMustBeResolved": {
+    "message": "La rama base exige resolver todas las conversaciones",
+    "description": "Tooltip of the Required badge beside an open card's conversations"
   }
 }

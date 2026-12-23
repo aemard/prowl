@@ -1,8 +1,9 @@
 /**
  * Why a pull request can or cannot be merged, in plain words: one line per blocker
- * ("Blocked: 1 approval required", "Conflicts with main"), or "Ready to merge". Pure and
- * table-tested; `PullRequestDetails` only picks an icon per tone. Works from the list's data
- * alone and sharpens (which checks are required, how many approvals) once the detail is loaded.
+ * ("1 approval needed", "Conflicts with main"). Pure and table-tested; `MergeDialog` lists them all,
+ * `PullRequestDetails` those the rest of the open card does not say (`onCard`). Works from the
+ * list's data alone and sharpens (which checks are required, how many approvals) once the detail
+ * is loaded.
  */
 
 import { countMessage, t } from '../../lib/i18n';
@@ -14,6 +15,8 @@ export interface MergeLine {
   tone: Tone;
   text: string;
   link?: string;
+  /** The open card already says it: its chips, checks, reviewers or conversations. */
+  onCard?: true;
 }
 
 function reviewLine(pr: PullRequest, detail: PullRequestDetail | undefined): MergeLine | null {
@@ -21,6 +24,7 @@ function reviewLine(pr: PullRequest, detail: PullRequestDetail | undefined): Mer
     const by = pr.reviews.filter(({ state }) => state === 'changes_requested');
     return {
       tone: 'danger',
+      onCard: true,
       text:
         by.length > 0
           ? t('changesRequestedBy', by.map((r) => r.author).join(', '))
@@ -37,13 +41,9 @@ function reviewLine(pr: PullRequest, detail: PullRequestDetail | undefined): Mer
     )
       ? Math.max(detail.requiredApprovals - approvals, 1)
       : 0;
-  return {
-    tone: 'attention',
-    text:
-      missing > 0
-        ? countMessage(missing, 'approvalNeeded', 'approvalsNeeded')
-        : t('reviewRequired'),
-  };
+  return missing > 0
+    ? { tone: 'attention', text: countMessage(missing, 'approvalNeeded', 'approvalsNeeded') }
+    : { tone: 'attention', text: t('reviewRequired'), onCard: true };
 }
 
 function checkLines(pr: PullRequest, detail: PullRequestDetail | undefined): MergeLine[] {
@@ -64,12 +64,14 @@ function checkLines(pr: PullRequest, detail: PullRequestDetail | undefined): Mer
       required > 0 && (listed || pr.mergeStateStatus !== 'unstable')
         ? {
             tone: 'danger',
+            onCard: true,
             text: listed
               ? countMessage(required, 'requiredCheckFailed', 'requiredChecksFailed')
               : countMessage(required, 'checkFailed', 'checksFailed'),
           }
         : {
             tone: 'neutral',
+            onCard: true,
             text: countMessage(failed, 'optionalCheckFailed', 'optionalChecksFailed'),
           },
     );
@@ -82,6 +84,7 @@ function checkLines(pr: PullRequest, detail: PullRequestDetail | undefined): Mer
   if (waiting > 0) {
     lines.push({
       tone: 'attention',
+      onCard: true,
       text: listed
         ? countMessage(waiting, 'requiredCheckRunning', 'requiredChecksRunning')
         : countMessage(waiting, 'checkRunning', 'checksRunning2'),
@@ -90,7 +93,7 @@ function checkLines(pr: PullRequest, detail: PullRequestDetail | undefined): Mer
   return lines;
 }
 
-/** At least one line. A `neutral` line informs; any other tone is a blocker or the verdict. */
+/** None when it is ready (its chip says so). A `neutral` line informs; any other is a blocker. */
 export function mergeReadiness(
   pr: PullRequest,
   detail?: PullRequestDetail,
@@ -103,7 +106,7 @@ export function mergeReadiness(
     return [{ tone: 'neutral', text: t('closedWithoutMerging') }];
   }
   const lines: MergeLine[] = [];
-  if (pr.isDraft) lines.push({ tone: 'attention', text: t('draft') });
+  if (pr.isDraft) lines.push({ tone: 'attention', text: t('draft'), onCard: true });
   const review = reviewLine(pr, detail);
   if (review) lines.push(review);
   if (pr.mergeable === 'conflicting') {
@@ -120,6 +123,7 @@ export function mergeReadiness(
   if (detail?.requiresConversationResolution && pr.unresolvedThreads > 0) {
     lines.push({
       tone: 'attention',
+      onCard: true,
       text: countMessage(pr.unresolvedThreads, 'conversationToResolve', 'conversationsToResolve'),
     });
   }
@@ -129,11 +133,8 @@ export function mergeReadiness(
       text: refreshed ? t('mergeStatusUnknown') : t('checkingMergeStatus'),
       ...(refreshed ? { link: t('openOnGitHub') } : {}),
     });
-  } else if (isReadyToMerge(pr) && lines.every(({ tone }) => tone === 'neutral')) {
-    lines.unshift({ tone: 'success', text: t('readyToMerge2') });
-  } else if (lines.every(({ tone }) => tone === 'neutral')) {
+  } else if (!isReadyToMerge(pr) && lines.every(({ tone }) => tone === 'neutral')) {
     lines.push({ tone: 'attention', text: t('blockedByBranchRules'), link: t('detailsOnGitHub') });
   }
-  if (pr.autoMerge) lines.unshift({ tone: 'neutral', text: t('autoMergeOnMergesWhenReady') });
   return lines;
 }
