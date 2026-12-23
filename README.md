@@ -67,7 +67,8 @@ Details: [sign-in guide](docs/auth.md).
 - **What needs you**: the number on the toolbar icon counts reviews asked of you, and your own
   pull requests with failing CI, requested changes, conflicts or ready to merge. It states only
   what GitHub states; its tooltip gives the detail, and "Needs you" above the list shows only those. Or count unseen changes, or nothing.
-- **What changed**: a card you have not seen since it moved says why: "alice approved · CI failed".
+- **What changed**: a dot marks a card that moved since you last looked; hover it for why
+  ("alice approved, CI failed").
 - **Deployments**: an expanded card lists where its head commit is deployed (preview, staging)
   and how that went.
 - **GitHub stacks**: a stack is one item of the list, with its progress (ready, in progress,

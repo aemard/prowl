@@ -46,7 +46,7 @@ const STATUS_ICONS: Record<StatusIcon, IconComponent> = {
 
 type CardHeadProps = Pick<
   PullRequestCardProps,
-  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen' | 'inactive'
+  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen' | 'news' | 'inactive'
 > & { expanded: boolean; detailId: string };
 type Statuses = ReturnType<typeof pullRequestStatuses>;
 
@@ -56,7 +56,7 @@ function othersLogin(pr: PullRequestCardProps['pr']): string | null {
   return author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
 }
 
-/** One row: unseen dot, avatar, repo#number and age, last activity, flags, menu, chevron. */
+/** One row: unseen dot (its tooltip says what changed; the chips already show it), avatar, repo#number and age, last activity, flags, menu, chevron. */
 export function CardHead({
   pr,
   activity,
@@ -66,12 +66,22 @@ export function CardHead({
   inactive,
   grouped,
   unseen,
+  news = [],
   expanded,
   detailId,
 }: CardHeadProps) {
   return (
     <span class="pr-card__head">
-      {unseen && <span class="pr-card__dot" title={t('unseenChanges')} />}
+      {unseen && (
+        <span
+          class="pr-card__dot"
+          title={
+            news.length > 0
+              ? t('newSinceLastLook', news.join(t('listSeparator')))
+              : t('unseenChanges')
+          }
+        />
+      )}
       <Avatar src={pr.author?.avatarUrl} title={pr.author?.login} />
       <span class="pr-card__where">
         <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>
@@ -270,16 +280,6 @@ export function CardStats({ pr }: Pick<PullRequestCardProps, 'pr'>) {
           )}
         </span>
       )}
-    </span>
-  );
-}
-
-/** "alice approved · CI failed": why the card has its unseen dot (its description says it too). */
-export function CardNews({ news }: { news: string[] }) {
-  if (news.length === 0) return null;
-  return (
-    <span class="pr-card__news" title={t('newSinceLastLook', news.join(t('listSeparator')))}>
-      {news.join(' · ')}
     </span>
   );
 }

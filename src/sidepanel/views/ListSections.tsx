@@ -17,7 +17,7 @@ import {
 } from '../components/icons';
 import { lazy } from '../components/lazy';
 import { PullRequestCard } from '../components/PullRequestCard';
-import { useNews } from '../components/prNews';
+import { newsSince } from '../components/prNews';
 import { RepoGroup } from '../components/RepoGroup';
 import { SectionCoverageNotice } from '../components/SectionCoverageNotice';
 import { Button } from '../components/ui/Button';
@@ -53,7 +53,7 @@ function ListCard({
   snoozed?: boolean;
 }) {
   const unseen = !snoozed && !isSeen(data.local, pr.id, pr.updatedAt, activityKey(pr));
-  const news = useNews(pr, unseen, data.local.seenFacts?.[pr.id], data.snap.viewer.login);
+  const news = unseen ? newsSince(pr, data.local.seenFacts?.[pr.id], data.snap.viewer.login) : [];
   // What the card's expanded detail read since the poll wins over the list (the merge queue).
   const known = withDetailFacts(pr);
   return (

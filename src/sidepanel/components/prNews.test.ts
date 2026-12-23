@@ -1,9 +1,8 @@
-import { render, screen } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { activityKey } from '../../lib/activity';
 import type { PullRequest } from '../../lib/model';
 import { buildPullRequest } from '../../test/panel';
-import { newsSince, useNews } from './prNews';
+import { newsSince } from './prNews';
 
 const AT = '2026-10-06T12:00:00.000Z';
 const review = (author: string, state: 'approved' | 'commented', isBot = false) => ({
@@ -61,21 +60,4 @@ describe('newsSince', () => {
       expect(newsSince(before, facts, 'me')).toEqual([]);
     },
   );
-});
-
-describe('useNews', () => {
-  const Probe = ({ pr, unseen, facts }: { pr: PullRequest; unseen: boolean; facts: string }) => (
-    <p role="note">{useNews(pr, unseen, facts, 'me').join(', ')}</p>
-  );
-
-  it('keeps the words after the card is marked seen, until it changes again', () => {
-    const old = buildPullRequest({ checks: checks('pending') });
-    const pr = { ...old, checks: checks('failure') };
-    const { rerender } = render(<Probe pr={pr} unseen facts={activityKey(old)} />);
-    expect(screen.getByRole('note').textContent).toBe('CI failed');
-    rerender(<Probe pr={pr} unseen={false} facts={activityKey(pr)} />);
-    expect(screen.getByRole('note').textContent).toBe('CI failed');
-    rerender(<Probe pr={{ ...pr, title: 'x' }} unseen={false} facts={activityKey(pr)} />);
-    expect(screen.getByRole('note').textContent).toBe('');
-  });
 });

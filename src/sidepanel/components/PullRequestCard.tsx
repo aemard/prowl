@@ -8,7 +8,7 @@ import { pollState } from '../state/store';
 import { CardLabels } from './CardLabels';
 import { GitHubLink } from './GitHubLink';
 import { lazy } from './lazy';
-import { CardChips, CardHead, CardNews, CardStats } from './PullRequestCardParts';
+import { CardChips, CardHead, CardStats } from './PullRequestCardParts';
 import { describePullRequest, pullRequestStatuses } from './prStatus';
 import './PullRequestCard.css';
 import './PullRequestCardCompact.css';
@@ -26,7 +26,7 @@ export interface PullRequestCardProps {
   pr: PullRequest;
   /** Changed since the user last saw it. */
   unseen: boolean;
-  /** What changed since then, in words (`useNews`). */
+  /** What changed since then, in words (`newsSince`). */
   news?: string[];
   /** `Date.now()` from the list's ticker, so relative times stay current. */
   now: number;
@@ -114,6 +114,7 @@ export function PullRequestCard({
         <div class="pr-card__summary" data-pr-id={pr.id} data-unseen={unseen ? 'true' : undefined}>
           <CardHead
             unseen={unseen}
+            news={news}
             pr={pr}
             activity={activity}
             now={now}
@@ -132,7 +133,6 @@ export function PullRequestCard({
           >
             {pr.title}
           </GitHubLink>
-          <CardNews news={news} />
           <CardChips
             statuses={statuses}
             refreshingMerge={refreshingMerge}

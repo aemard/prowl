@@ -1,5 +1,4 @@
-import { useRef } from 'preact/hooks';
-import { activityKey, seenBefore } from '../../lib/activity';
+import { seenBefore } from '../../lib/activity';
 import { t } from '../../lib/i18n';
 import { sameLogin } from '../../lib/login';
 import type { PullRequest, ReviewState } from '../../lib/model';
@@ -41,20 +40,4 @@ export function newsSince(pr: PullRequest, facts: string | undefined, viewer: st
     if (before.isDraft && !pr.isDraft) news.push(t('readyForReview'));
   }
   return [...new Set(news)];
-}
-
-/**
- * The news of a card while it is on screen. Resting on a card marks it seen after a moment, so
- * the words stay until it changes again or leaves the screen; they would vanish mid-read.
- */
-export function useNews(
-  pr: PullRequest,
-  unseen: boolean,
-  facts: string | undefined,
-  viewer: string,
-) {
-  const kept = useRef<{ key: string; news: string[] }>();
-  const key = activityKey(pr);
-  if (unseen) kept.current = { key, news: newsSince(pr, facts, viewer) };
-  return kept.current?.key === key ? kept.current.news : [];
 }
