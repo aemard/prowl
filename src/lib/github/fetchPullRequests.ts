@@ -54,6 +54,8 @@ const IDS_PER_QUERY = 100;
  * Open PRs of `previous` that no section found are read by id. Merged or closed ones stay, in no
  * section, so the diff can tell who merged or closed them; still-open ones are dropped.
  *
+ * `viewerLogin` tells which PRs the viewer reviewed they have to review again (`addReReviews`).
+ *
  * Merge facts: see `readMergeState`.
  *
  * `onProgress` publishes the list as it goes: after each section while others are still to
@@ -68,6 +70,7 @@ export async function fetchPullRequests(
   local: PrLocalState = { snoozed: {}, muted: {}, seen: {} },
   onProgress?: (result: FetchResult, mergePending: string[]) => Promise<void>,
   priorityIds: () => readonly string[] = () => [],
+  viewerLogin?: string,
 ): Promise<FetchResult> {
   const result: FetchResult = {
     pullRequests: {},
@@ -78,7 +81,7 @@ export async function fetchPullRequests(
     sectionScopes: sectionScopes(settings),
     rateLimit: null,
   };
-  const context = new SearchContext(client, settings, previous, teams, result);
+  const context = new SearchContext(client, settings, previous, teams, result, viewerLogin);
   await searchSections(context, onProgress);
   await readGone(context);
   await readMergeState({

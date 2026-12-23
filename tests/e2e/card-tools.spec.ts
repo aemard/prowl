@@ -137,6 +137,16 @@ test.describe('card tools', () => {
     await expectNoA11yViolations(panel);
     await list.scrollIntoViewIfNeeded();
     await saveScreenshot(panel, 'review-threads');
+
+    // Escape closes the reply, not the card, and keeps its text.
+    const reply = list.getByRole('button', { name: 'Reply on src/checkout/reducers.ts:8' });
+    await reply.click();
+    await panel.keyboard.type('Half a thought');
+    await expectNoA11yViolations(panel);
+    await panel.keyboard.press('Escape');
+    await expect(reply).toBeFocused();
+    await reply.click();
+    await expect(list.getByRole('textbox')).toHaveValue('Half a thought');
   });
 
   test('shows the merge queue position on a branch that merges through a queue', async ({

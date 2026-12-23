@@ -183,7 +183,7 @@ export function authoredSearch(
   variables: { query?: unknown; first?: unknown; after?: unknown },
   nodes: SearchData['search']['nodes'],
 ): SearchData {
-  const authored = typeof variables.query === 'string' && variables.query.includes('author:@me');
+  const authored = typeof variables.query === 'string' && variables.query.includes(' author:@me');
   return searchResponse(authored ? nodes : [], variables);
 }
 

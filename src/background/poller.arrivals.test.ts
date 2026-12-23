@@ -196,7 +196,7 @@ function ownReady(own: FullPullRequestNode[]) {
     ({ reviewDecision: _r, mergeable: _m, mergeStateStatus: _s, ...node }) => node,
   );
   github(
-    (query) => searchResponse(query?.includes('author:@me') ? search : []),
+    (query) => searchResponse(query?.includes(' author:@me') ? search : []),
     undefined,
     (ids) => jsonResponse({ data: mergeStateResponse(ids, own) }),
   );
@@ -289,7 +289,7 @@ describe('poll on merge facts read for the first time', () => {
         (query) => {
           if (query?.includes('user-review-requested:@me') && down)
             throw new TypeError('Failed to fetch');
-          return searchResponse(query?.includes('author:@me') ? own.map(searchNode) : []);
+          return searchResponse(query?.includes(' author:@me') ? own.map(searchNode) : []);
         },
         undefined,
         (ids) => jsonResponse({ data: mergeStateResponse(ids, own) }),

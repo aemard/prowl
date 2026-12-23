@@ -74,7 +74,7 @@ export function Checks({
   const passed = done.filter(({ state }) => state === 'passed').length;
   const summary = [
     passed > 0 && t('passed2', passed),
-    done.length > passed && t('skipped2', done.length - passed),
+    done.length > passed && countMessage(done.length - passed, 'skipped2One', 'skipped2'),
   ];
   return (
     <>

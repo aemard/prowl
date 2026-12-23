@@ -2119,7 +2119,7 @@
     }
   },
   "unresolved2": {
-    "message": "$P1$ non résolu(s)",
+    "message": "$P1$ à résoudre",
     "description": "Extension text: $P1$ unresolved",
     "placeholders": {
       "p1": {
@@ -2478,10 +2478,10 @@
     "message": "IA locale"
   },
   "conversations": {
-    "message": "Discussions"
+    "message": "Conversations"
   },
   "showConversationsOne": {
-    "message": "Afficher $P1$ discussion",
+    "message": "Afficher $P1$ conversation",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2489,7 +2489,7 @@
     }
   },
   "showConversationsOther": {
-    "message": "Afficher $P1$ discussions",
+    "message": "Afficher $P1$ conversations",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2497,7 +2497,7 @@
     }
   },
   "noOpenConversations": {
-    "message": "Aucune discussion ouverte."
+    "message": "Aucune conversation ouverte."
   },
   "outdated": {
     "message": "Obsolète"
@@ -2534,7 +2534,7 @@
     "message": "Voir dans le diff"
   },
   "couldNotLoadConversations": {
-    "message": "Impossible de charger les discussions : $P1$",
+    "message": "Impossible de charger les conversations : $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3424,5 +3424,9 @@
         "content": "$1"
       }
     }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "Les demandes de revue qui vous sont adressées apparaîtront ici. Celles adressées à vos équipes ont leur propre section, désactivée pour l'instant.",
+    "description": "Empty Review section while the Team reviews section is off"
   }
 }

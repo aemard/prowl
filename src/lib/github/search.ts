@@ -67,6 +67,19 @@ export function buildSearchQuery(section: Section, filters: RepoFilters): string
   return parts.filter(Boolean).join(' ');
 }
 
+/**
+ * Others' open PRs the viewer reviewed, for the "Review requested" section. GitHub ends a request
+ * once it is answered, so a PR pushed to after the viewer asked for changes is found only here
+ * (`SearchContext.addReReviews` keeps those). An approved one no longer waits on the viewer.
+ */
+export const reReviewQuery = (filters: RepoFilters): string =>
+  [
+    'is:pr is:open reviewed-by:@me -author:@me -review:approved archived:false',
+    ...filters.repoInclude.map(scope),
+    ...filters.repoExclude.map((pattern) => `-${scope(pattern)}`),
+    'sort:updated-desc',
+  ].join(' ');
+
 type RepoRef = Pick<PullRequest['repo'], 'owner' | 'nameWithOwner'>;
 
 /** Case-insensitive: a pattern is a repo's `owner` or its `owner/name`. */

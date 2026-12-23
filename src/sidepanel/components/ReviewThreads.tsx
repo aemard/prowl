@@ -1,9 +1,10 @@
 import { Fragment } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { replyToThread, resolveThread } from '../../lib/github/threads';
 import { countMessage, formatNumber, t } from '../../lib/i18n';
 import type { PullRequest, ReviewThread } from '../../lib/model';
 import { pendingActions, runPrAction } from '../state/prActions';
+import { reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
 import { loadThreads, reviewThreads, threadsStale } from '../state/reviewThreads';
 import { GitHubLink } from './GitHubLink';
 import { AlertIcon } from './icons';
@@ -52,23 +53,85 @@ function Comments({ thread }: { thread: ReviewThread }) {
 }
 
 /**
+ * The reply being written, focused when it opens. Escape and Cancel close it, not the card, and
+ * keep the text for the next Reply.
+ */
+function ReplyBox({
+  where,
+  text,
+  busy,
+  onText,
+  onClose,
+  onSend,
+}: {
+  where: string;
+  text: string;
+  busy: boolean;
+  onText: (text: string) => void;
+  onClose: () => void;
+  onSend: () => void;
+}) {
+  const box = useRef<HTMLElement>(null);
+  const group = useRef<HTMLDivElement>(null);
+  // Before the next key: a layout effect, or the first letters typed would go to shortcuts.
+  useLayoutEffect(() => box.current?.focus(), []);
+  const close = () => {
+    const thread = group.current?.closest<HTMLElement>('.review-thread');
+    onClose();
+    // The Reply button takes the box's place, and the focus it had.
+    requestAnimationFrame(() =>
+      thread?.querySelector<HTMLElement>('.review-thread__actions button')?.focus(),
+    );
+  };
+  return (
+    <div class="review-thread__reply" ref={group}>
+      <TextField
+        inputRef={box}
+        label={t('replyOn', where)}
+        multiline
+        rows={2}
+        value={text}
+        onValueChange={onText}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || event.isComposing) return;
+          event.preventDefault();
+          close();
+        }}
+      />
+      <div class="review-thread__send">
+        <Button
+          size="sm"
+          variant="primary"
+          aria-label={t('sendReplyOn', where)}
+          disabled={busy || text.trim() === ''}
+          onClick={onSend}
+        >
+          {t('replyAction')}
+        </Button>
+        <Button size="sm" onClick={close}>
+          {t('cancel')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * One conversation: where it is, its opening and last comments as text, Reply (which opens a box)
  * and Resolve, both named by the place they act on. A failed reply or resolve says why under the thread's buttons.
  */
 function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
-  const [reply, setReply] = useState('');
-  const [writing, setWriting] = useState(false);
-  const box = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (writing) box.current?.focus();
-  }, [writing]);
+  const kind = `reply:${thread.id}` as const;
+  // Kept with the panel's other drafts: folding the card or closing the box never loses it.
+  const reply = reviewDrafts.value[pr.id]?.[kind] ?? '';
+  const [writing, setWriting] = useState(reply !== '');
   const [error, setError] = useState<string>();
   const busy = pendingActions.value[pr.id] !== undefined;
   const where = placeOf(thread);
   const act = async (name: string, done: string, run: Parameters<typeof runPrAction>[3]) => {
     setError(undefined);
     if (await runPrAction(pr, name, done, run, setError)) {
-      setReply('');
+      setReviewDraft(pr.id, kind, '');
       setWriting(false);
       void loadThreads(pr);
     }
@@ -78,34 +141,23 @@ function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
       <Where thread={thread} />
       <Comments thread={thread} />
       {writing && (
-        <TextField
-          inputRef={box}
-          label={t('replyOn', where)}
-          multiline
-          rows={2}
-          value={reply}
-          onValueChange={(value) => {
-            setReply(value);
+        <ReplyBox
+          where={where}
+          text={reply}
+          busy={busy}
+          onText={(text) => {
+            setReviewDraft(pr.id, kind, text);
             setError(undefined);
           }}
+          onClose={() => setWriting(false)}
+          onSend={() =>
+            void act(t('replyAction'), t('replied'), (c) => replyToThread(c, thread.id, reply))
+          }
         />
       )}
       <div class="review-thread__actions">
         {thread.canReply && !writing && (
           <Button size="sm" aria-label={t('replyOn', where)} onClick={() => setWriting(true)}>
-            {t('replyAction')}
-          </Button>
-        )}
-        {writing && (
-          <Button
-            size="sm"
-            variant="primary"
-            aria-label={t('sendReplyOn', where)}
-            disabled={busy || reply.trim() === ''}
-            onClick={() =>
-              void act(t('replyAction'), t('replied'), (c) => replyToThread(c, thread.id, reply))
-            }
-          >
             {t('replyAction')}
           </Button>
         )}

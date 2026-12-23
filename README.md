@@ -114,7 +114,7 @@ Details: [sign-in guide](docs/auth.md).
   <img src="docs/screenshots/local-ai.png" alt="An expanded card with a summary of the pull request written by Chrome's on-device AI" width="400" height="760">
 </p>
 <p align="center">
-  <img src="docs/screenshots/review-threads.png" alt="An expanded card listing two review conversations, each with its last comments, a reply box and a Resolve button" width="400" height="760">
+  <img src="docs/screenshots/review-threads.png" alt="An expanded card listing two review conversations, each with its last comments and Reply and Resolve buttons" width="400" height="760">
   <img src="docs/screenshots/merge-queue.png" alt="An expanded card in a merge queue at position 2, about 9 minutes, with a Remove from merge queue button" width="400" height="760">
 </p>
 <p align="center">

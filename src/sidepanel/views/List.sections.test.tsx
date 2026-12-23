@@ -49,6 +49,16 @@ describe('several sections', () => {
     expect(screen.getByRole('tabpanel', { name: 'Review requested' })).toBeTruthy();
   });
 
+  it('says where team requests are when the Review section is empty and they are off', () => {
+    snapshot.value = buildSnapshotOf({ authored: [pr(1)], review_requested: [] });
+    render(<ListView />);
+    fireEvent.click(screen.getByRole('tab', { name: /^Review/ }));
+    expect(screen.getByText(/Reviews asked of your teams have their own section/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
+    expect(location.hash).toBe('#/settings/sections');
+    location.hash = '';
+  });
+
   it('counts only what matches the filter', () => {
     render(<ListView />);
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'review me' } });

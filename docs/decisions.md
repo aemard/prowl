@@ -291,6 +291,8 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 
 - 2026-10-07 — Discovery uses REST `GET /user/teams` (every organization; GraphQL needs `read:org`), plus each team's parent (2026-10-08); the device flow and token link ask `repo read:org` (supersedes `repo` only, 2026-10-06), and a token without `read:org` is warned, not refused.
 - 2026-10-07 — Discovery runs in the poll when due (none, over 24 h, failed over 1 h ago, or asked); a 403/404 is `missing_scope` or its kind and fails only the team section; the list is written with the snapshot.
+- 2026-12-23 — "Review requested" also finds PRs to review again: GitHub drops a reviewer from the requested ones once they answer, so after "Request changes" a push would bring nothing back. One more search per poll; the PR stays away until the push.
+- 2026-12-23 — What was seen of a PR that left every search is forgotten 30 days after its last update; mutes and snoozes stay.
 - 2026-10-07 — "Review requested" searches direct requests only (`user-review-requested:@me`); team requests are their own preset, inheriting the old section's state.
 - 2026-11-09 — Team reviews is one `team-review-requested-user:@me` search, filtered by discovered membership (parents included) and `unfollowedTeams`, discovery bounded with an `incomplete` mark. Supersedes one search per team and its 10-team cap (2026-10-07).
 - 2026-11-29 — A section's cached members kept after a failed or cut search (`preserve`) keep their `teamRequests`: after a team search timed out they lost the team chip and read as waiting on the author.

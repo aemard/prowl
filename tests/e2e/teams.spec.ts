@@ -122,6 +122,7 @@ test('finds the teams and lists what they are asked to review in Team reviews', 
     .map((request) => (request.body as { variables: { query: string } }).variables.query);
   expect(searches).toEqual([
     'is:pr is:open user-review-requested:@me archived:false sort:updated-desc',
+    'is:pr is:open reviewed-by:@me -author:@me -review:approved archived:false sort:updated-desc',
     'is:pr is:open team-review-requested-user:@me archived:false sort:updated-desc',
   ]);
   const teamSearch = github

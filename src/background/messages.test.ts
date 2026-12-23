@@ -78,6 +78,7 @@ describe('handleMessage', () => {
       '/user/teams',
       '/graphql',
       '/graphql',
+      '/graphql',
     ]);
     expect((await getItem('teams'))?.teams).toEqual([{ org: 'acme', slug: 'core', name: 'Core' }]);
   });

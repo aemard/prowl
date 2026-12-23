@@ -2101,7 +2101,7 @@
     }
   },
   "conversationToResolve": {
-    "message": "$P1$ Diskussion zu lösen",
+    "message": "$P1$ Unterhaltung aufzulösen",
     "description": "Extension text: $P1$ conversation to resolve",
     "placeholders": {
       "p1": {
@@ -2110,7 +2110,7 @@
     }
   },
   "conversationsToResolve": {
-    "message": "$P1$ Diskussionen zu lösen",
+    "message": "$P1$ Unterhaltungen aufzulösen",
     "description": "Extension text: $P1$ conversations to resolve",
     "placeholders": {
       "p1": {
@@ -3067,7 +3067,7 @@
     }
   },
   "stackChangedSinceOpened": {
-    "message": "Der Stack hat sich seit dem Öffnen geändert. Prüfen Sie die Pull Requests oben und bestätigen Sie erneut."
+    "message": "Der Stack hat sich seit dem Öffnen geändert. Prüfe die Pull Requests oben und bestätige erneut."
   },
   "stackMergeChecking": {
     "message": "Prüfe, wie $P1$ zusammenführt …",
@@ -3424,5 +3424,9 @@
         "content": "$1"
       }
     }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "Reviews, um die man dich bittet, erscheinen hier. Anfragen an deine Teams haben einen eigenen Bereich, der noch aus ist.",
+    "description": "Empty Review section while the Team reviews section is off"
   }
 }

@@ -8,6 +8,7 @@ import type {
   Snapshot,
   TeamsState,
 } from '../model';
+import { whoseTurn } from '../turn/whoseTurn';
 import type { GitHubClient, PartialError } from './client';
 import { GitHubError } from './errors';
 import { carriedMergeFacts, isNode } from './fetchMergeState';
@@ -15,7 +16,7 @@ import type { FetchResult, FetchSettings } from './fetchPullRequests';
 import { mapPullRequest } from './mapPullRequest';
 import { SEARCH_QUERY, type SearchData, TEAM_SEARCH_QUERY, withoutStacks } from './queries';
 import { parseRateLimit } from './rateLimit';
-import { buildSearchQuery, filterByRepo, validateCustomQuery } from './search';
+import { buildSearchQuery, filterByRepo, reReviewQuery, validateCustomQuery } from './search';
 import { teamEvidence } from './teamEvidence';
 
 /** A query that already says how GitHub sorts its results. */
@@ -49,6 +50,7 @@ export class SearchContext {
     readonly previous: PreviousSnapshot | null,
     readonly teams: Pick<TeamsState, 'teams' | 'error' | 'incomplete'> | null,
     readonly result: FetchResult,
+    readonly viewerLogin?: string,
   ) {}
   /** Whether GitHub answered a search of this poll. */
   searched = false;
@@ -76,11 +78,15 @@ export class SearchContext {
   }
 
   /**
-   * Pages through `query` until `maxPerSection` PRs are kept or the scan budget is spent. A
+   * Pages through `query` until `limit` PRs are kept or the scan budget is spent. A
    * section-level failure on the first page throws; on a later page, the pages read are kept and
    * the coverage is marked partial and stale.
    */
-  async search(query: string, teamSearch = false): Promise<SearchResult> {
+  async search(
+    query: string,
+    teamSearch = false,
+    limit = this.settings.maxPerSection,
+  ): Promise<SearchResult> {
     const found = new Map<string, PullRequest>();
     const problems: string[] = [];
     let after: string | null = null;
@@ -90,14 +96,10 @@ export class SearchContext {
     let examined = 0;
     let pages = 0;
     // Repository filters can reject whole pages: bound the nodes examined and the requests.
-    const scanBudget = Math.min(500, Math.max(100, this.settings.maxPerSection * 5));
+    const scanBudget = Math.min(500, Math.max(100, limit * 5));
     do {
       pages++;
-      const first = Math.min(
-        PAGE_SIZE,
-        this.settings.maxPerSection - found.size,
-        scanBudget - examined,
-      );
+      const first = Math.min(PAGE_SIZE, limit - found.size, scanBudget - examined);
       try {
         const { search: page } = await this.searchPage({ query, first, after }, teamSearch);
         this.searched = true;
@@ -121,12 +123,7 @@ export class SearchContext {
         cut = true;
         break;
       }
-    } while (
-      hasMore &&
-      found.size < this.settings.maxPerSection &&
-      examined < scanBudget &&
-      pages < 20
-    );
+    } while (hasMore && found.size < limit && examined < scanBudget && pages < 20);
     return {
       prs: [...found.values()],
       coverage: {
@@ -252,6 +249,30 @@ export class SearchContext {
   }
 
   /**
+   * Adds to `page` the PRs the viewer has to review again: they asked for changes and a push
+   * followed (`whoseTurn`). ponytail: reads one page, the most recently updated PRs they reviewed,
+   * which is where a push puts them. A failure leaves the section partial, never empty.
+   */
+  private async addReReviews(page: SearchResult): Promise<void> {
+    const { viewerLogin } = this;
+    if (!viewerLogin) return;
+    try {
+      const reviewed = await this.search(reReviewQuery(this.settings), false, PAGE_SIZE);
+      const again = reviewed.prs.filter(
+        (pr) =>
+          whoseTurn(pr, viewerLogin).reason === 're_review' &&
+          !page.prs.some(({ id }) => id === pr.id),
+      );
+      page.prs.push(...again.slice(0, this.settings.maxPerSection - page.prs.length));
+      page.problems.push(...reviewed.problems);
+    } catch (error) {
+      if (!this.sectionLevel(error)) throw error;
+      page.problems.push(error.message);
+      page.coverage = { ...page.coverage, partial: true, stale: true };
+    }
+  }
+
+  /**
    * Searches one section into `result`, most recently updated first unless its query sorts. An
    * invalid custom query, or a search GitHub refuses or gives up on (`sectionLevel`), sets
    * `sectionErrors` and keeps the cached members. The team section searches even without
@@ -268,6 +289,7 @@ export class SearchContext {
     const query = HAS_SORT.test(built) ? built : `${built} sort:updated-desc`;
     try {
       const page = await this.search(query, section.kind === 'team_review_requested');
+      if (section.kind === 'review_requested') await this.addReReviews(page);
       for (const pr of page.prs) this.put(pr);
       this.result.sections[id] = page.prs.map((pr) => pr.id);
       if (page.problems.length) this.result.sectionErrors[id] = this.problemText(page.problems);

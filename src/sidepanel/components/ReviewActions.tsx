@@ -6,14 +6,14 @@ import { t } from '../../lib/i18n';
 import { sameLogin } from '../../lib/login';
 import type { PullRequest } from '../../lib/model';
 import { forPr, pendingActions, prRef, runPrAction } from '../state/prActions';
-import { type ReviewDraftKind, reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
+import { reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
 import { auth } from '../state/store';
 import { CheckIcon, CommentIcon, FileDiffIcon } from './icons';
 import { Button } from './ui/Button';
 import { Dialog } from './ui/Dialog';
 import { TextField } from './ui/TextField';
 
-type Written = ReviewDraftKind;
+type Written = 'request_changes' | 'comment';
 
 /** The two actions that need words: what the dialog says and what is sent with them. */
 const WRITTEN = {

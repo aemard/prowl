@@ -85,7 +85,7 @@ export function github(
 
 /** How many polls searched GitHub: each starts with the "Created by me" search. */
 export const polls = (requests: { query?: string }[]) =>
-  requests.filter(({ query }) => query?.includes('author:@me')).length;
+  requests.filter(({ query }) => query?.includes(' author:@me')).length;
 
 export const fail =
   (status: number, message: string, headers: Record<string, string> = {}): Reply =>

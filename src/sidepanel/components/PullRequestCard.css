@@ -143,6 +143,12 @@
   line-clamp: 2;
 }
 
+/* Expanded, the whole title: its tooltip is out of the keyboard's reach. */
+.pr-card__summary:has([aria-expanded="true"]) .pr-card__title {
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
 .pr-card__title[href]:hover {
   text-decoration: underline;
 }

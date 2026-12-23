@@ -49,7 +49,7 @@ describe('poll across sections', () => {
       if (query === undefined)
         return nodesResponse([PR], [closedNode(PR, { state, by: 'hubot', updatedAt: ENDED })]);
       if (query.includes(REVIEW) && ended) midPoll = await getItem('snapshot');
-      return searchResponse(query.includes('author:@me') && !ended ? [prNode()] : []);
+      return searchResponse(query.includes(' author:@me') && !ended ? [prNode()] : []);
     });
     await signIn();
     await poll();

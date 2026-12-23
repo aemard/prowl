@@ -3424,5 +3424,9 @@
         "content": "$1"
       }
     }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "Aquí aparecerán las revisiones que te pidan. Las que se piden a tus equipos tienen su propia sección, por ahora desactivada.",
+    "description": "Empty Review section while the Team reviews section is off"
   }
 }

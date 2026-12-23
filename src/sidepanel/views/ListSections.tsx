@@ -24,6 +24,7 @@ import { SectionCoverageNotice } from '../components/SectionCoverageNotice';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { withDetailFacts } from '../state/prDetail';
+import { navigate } from '../state/router';
 import { pollState } from '../state/store';
 import {
   filterQuery,
@@ -225,6 +226,10 @@ function EmptySection({
     return null;
   // Empty only because of the filter: the section itself has pull requests.
   const filteredOut = pullRequestsOf(snap, selected).length > 0;
+  // Someone asked only through a team would take the empty list for all there is.
+  const teamsOff =
+    selected.kind === 'review_requested' &&
+    !data.enabled.some(({ kind }) => kind === 'team_review_requested');
   return (
     <EmptyState
       icon={filteredOut ? <SearchIcon size={24} /> : <InboxIcon size={24} />}
@@ -238,7 +243,9 @@ function EmptySection({
               sectionLabel(selected),
               query.trim(),
             )
-          : KINDS[selected.kind].empty
+          : teamsOff
+            ? t('reviewEmptyTeamsOff')
+            : KINDS[selected.kind].empty
       }
       action={
         filteredOut ? (
@@ -250,6 +257,8 @@ function EmptySection({
           >
             {t('clearFilter')}
           </Button>
+        ) : teamsOff ? (
+          <Button onClick={() => navigate('settings', 'sections')}>{t('openSettings')}</Button>
         ) : undefined
       }
     />

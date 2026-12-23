@@ -4005,5 +4005,9 @@
         "content": "$1"
       }
     }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "When someone asks you for a review, it will show up here. Reviews asked of your teams have their own section, off for now.",
+    "description": "Empty Review section while the Team reviews section is off"
   }
 }

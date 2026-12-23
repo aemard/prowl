@@ -5,6 +5,7 @@ import { discoverTeams, teamsDue } from '../lib/github/teams';
 import { setLanguage } from '../lib/i18n';
 import type { PollReason, PollState, PrEvent, RateLimit, Snapshot, TeamsState } from '../lib/model';
 import {
+  forgetOldSeen,
   forgetSeenFacts,
   normalizePrLocal,
   pruneExpired,
@@ -195,6 +196,7 @@ async function runPoll(reason: PollReason, refreshTeams = false): Promise<Run> {
       normalizePrLocal(stored.prLocal),
       publish,
       mergePriority,
+      auth.viewer.login,
     );
     rateLimit = fetched.rateLimit ?? rateLimit;
     snapshot = snapshotOf(auth, previous, fetched, new Date(now).toISOString());
@@ -243,7 +245,7 @@ async function finishPoll(
   );
   await updatePrLocal((state) =>
     pruneExpired(
-      state,
+      forgetOldSeen(state, Date.now(), snapshot.pullRequests),
       Date.now(),
       [
         ...new Set([

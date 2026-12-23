@@ -231,7 +231,7 @@ describe('fetchPullRequests', () => {
     const pr = prNode({ number: 1 });
     const { client } = setup({
       ProwlSearch: ({ query }) =>
-        String(query).includes('author:@me')
+        String(query).includes(' author:@me')
           ? jsonResponse({ message: 'Validation Failed' }, { status: 422 })
           : String(query).includes('mentions:@me')
             ? jsonResponse({ message: 'Bad gateway' }, { status: 502 })

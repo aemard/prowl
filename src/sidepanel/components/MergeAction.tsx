@@ -32,7 +32,11 @@ export function MergeAction({
 }) {
   const { detail, failed } = mergeDetailOf(pr);
   if (!auth.value || !pr.viewerCanMerge || pr.state !== 'open' || pr.isDraft) return null;
-  const link = placement !== 'auto' && <GitHubLink href={pr.url}>{t('mergeOnGitHub')}</GitHubLink>;
+  const link = placement !== 'auto' && (
+    <GitHubLink class="pr-actions__link" href={pr.url}>
+      {t('mergeOnGitHub')}
+    </GitHubLink>
+  );
   const off = placement !== 'merge' && <TurnOffAutoMerge pr={pr} />;
   if (pr.stack)
     return (

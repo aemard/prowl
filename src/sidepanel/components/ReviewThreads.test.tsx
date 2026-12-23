@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import { threadNode, threadsResponse } from '../../../tests/fixtures/threads';
 import { buildAuth, buildPullRequest } from '../../test/panel';
+import { reviewDrafts } from '../state/reviewDrafts';
 import { reviewThreads } from '../state/reviewThreads';
 import { auth } from '../state/store';
 import { ReviewThreads } from './ReviewThreads';
@@ -32,6 +33,7 @@ describe('ReviewThreads', () => {
   });
   afterEach(() => {
     reviewThreads.value = {};
+    reviewDrafts.value = {};
     toasts.value = [];
     auth.value = undefined;
     vi.unstubAllGlobals();
@@ -68,6 +70,31 @@ describe('ReviewThreads', () => {
     );
     await waitFor(() => expect(screen.getAllByRole('listitem').length).toBeLessThan(5));
     await waitFor(() => expect(reviewThreads.value[pr.id]?.threads).toHaveLength(1));
+  });
+
+  it('closes the reply on Escape, not the card, and keeps its text', async () => {
+    open = [threadNode('1')];
+    const pr = buildPullRequest({ unresolvedThreads: 1 });
+    const view = render(<ReviewThreads pr={pr} id="d" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show 1 conversation' }));
+    await screen.findByRole('list', { name: 'Conversations' });
+    openReply();
+    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Half a thought' } });
+    // Not prevented, the card would take it and fold.
+    expect(fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })).toBe(false);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Reply on/ })),
+    );
+    openReply();
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Half a thought');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('textbox')).toBeNull();
+
+    // Folding the card unmounts it: the reply is still there.
+    view.unmount();
+    render(<ReviewThreads pr={pr} id="d" />);
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Half a thought');
   });
 
   it('offers Try again after a failed first load, and loads on it', async () => {

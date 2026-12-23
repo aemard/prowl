@@ -178,7 +178,7 @@ the `turn` badge and the turn events. The first match wins:
 | | any merge fact `unknown` (`mergeFactsKnown`): `merge_unknown` | none |
 | | otherwise `waiting_on_reviewers` | them |
 | someone else's | review asked of the viewer: `review_requested`, since the request | you |
-| | the viewer requested changes and a push followed: `re_review` | you |
+| | the viewer requested changes and a push followed: `re_review` (found by "Review requested", even when nobody asks again) | you |
 | | one of the viewer's teams asked (`snapshot.teamRequests`): `team_review`, since the earliest team request | team |
 | | otherwise `waiting_on_author` | them |
 

@@ -173,6 +173,26 @@ export function pruneExpired(
   };
 }
 
+/** How long a PR that left every search stays "seen": then coming back is news. */
+const SEEN_KEPT_MS = 30 * 24 * 3_600_000;
+
+/**
+ * Drops what was seen of PRs neither `listed` nor updated for 30 days, so the record does not grow
+ * with every PR ever reviewed. Mutes and snoozes are the user's choices: they stay.
+ */
+export function forgetOldSeen(
+  state: PrLocalState,
+  now: number,
+  listed: Record<string, unknown>,
+): PrLocalState {
+  const kept = (id: string) =>
+    Object.hasOwn(listed, id) || Date.parse(state.seen[id] ?? '') > now - SEEN_KEPT_MS;
+  const seen = filterRecord(state.seen, kept);
+  const seenFacts = state.seenFacts && filterRecord(state.seenFacts, kept);
+  if (seen === state.seen && seenFacts === state.seenFacts) return state;
+  return { ...state, seen, ...(seenFacts ? { seenFacts } : {}) };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Storage
 

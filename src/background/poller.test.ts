@@ -65,6 +65,12 @@ describe('poll', () => {
         query: 'is:pr is:open user-review-requested:@me archived:false sort:updated-desc',
         token: 'Bearer ghp_test',
       },
+      {
+        operation: 'ProwlSearch',
+        query:
+          'is:pr is:open reviewed-by:@me -author:@me -review:approved archived:false sort:updated-desc',
+        token: 'Bearer ghp_test',
+      },
     ]);
     const { snapshot } = await getItems(['snapshot']);
     expect(snapshot).toMatchObject({
@@ -204,7 +210,7 @@ describe('poll', () => {
     await signIn();
     // Would be ci_passed for the same account, and PR 2 would be looked up.
     expect(await poll()).toMatchObject({ events: [] });
-    expect(requests.map(({ operation }) => operation)).toEqual(['ProwlSearch', 'ProwlSearch']);
+    expect(requests.map(({ operation }) => operation)).toEqual(Array(3).fill('ProwlSearch'));
     expect(Object.keys((await getItem('snapshot'))?.pullRequests ?? {})).toEqual([PR]);
   });
 

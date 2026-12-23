@@ -36,7 +36,8 @@ test('every scope preset, a custom search and the repo filters reach GitHub’s 
   await poll();
 
   const has = (qualifier: string) => queries.filter((q) => q.includes(qualifier));
-  expect(has('author:@me')).toHaveLength(1);
+  expect(has(' author:@me')).toHaveLength(1);
+  expect(has('reviewed-by:@me')).toHaveLength(1);
   expect(has('user-review-requested:@me')).toHaveLength(1);
   expect(has('team-review-requested-user:@me')).toHaveLength(1);
   expect(has('team-review-requested:')).toHaveLength(0);
@@ -48,7 +49,7 @@ test('every scope preset, a custom search and the repo filters reach GitHub’s 
     expect(query).toContain('-repo:acme/legacy');
   }
   // Presets get the include list; the custom search keeps its own scope.
-  expect(queries.filter((q) => q.includes('user:acme'))).toHaveLength(5);
+  expect(queries.filter((q) => q.includes('user:acme'))).toHaveLength(6);
 
   // The excluded repository is filtered out client-side too. Six sections: four tabs and More.
   const panel = await openPanel();

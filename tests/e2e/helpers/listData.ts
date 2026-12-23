@@ -263,7 +263,7 @@ export const assigned = [
 /** The nodes a `ProwlSearch` query for `query` returns, by the section qualifier. */
 export function nodesFor(query: unknown) {
   const text = String(query);
-  if (text.includes('author:@me')) return authored;
+  if (text.includes(' author:@me')) return authored;
   if (text.includes('review-requested:@me')) return reviewRequested;
   if (text.includes('mentions:@me')) return mentioned;
   if (text.includes('assignee:@me')) return assigned;

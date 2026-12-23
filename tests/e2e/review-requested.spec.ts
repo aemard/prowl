@@ -1,5 +1,5 @@
 import type { Worker } from '@playwright/test';
-import { prNode, searchResponse } from '../fixtures/github';
+import { closedNode, headCommit, nodesResponse, prNode, searchResponse } from '../fixtures/github';
 import { expect, test } from './fixtures';
 
 const shown = (worker: Worker) =>
@@ -58,7 +58,7 @@ test('a review asked before an update to an earlier section still notifies', asy
   github.onGraphQL('ProwlSearch', (variables) => {
     const query = String(variables.query);
     if (query.includes('user-review-requested:@me')) return searchResponse(requested, variables);
-    return searchResponse(query.includes('author:@me') ? [own] : [], variables);
+    return searchResponse(query.includes(' author:@me') ? [own] : [], variables);
   });
   await signIn();
   await poll();
@@ -69,4 +69,58 @@ test('a review asked before an update to an earlier section still notifies', asy
   own = prNode({ number: 9, updatedAt: new Date(Date.now() + 1000).toISOString() });
   await poll();
   expect(await shown(serviceWorker)).toEqual([`${fresh.id}:review_requested:${fresh.updatedAt}`]);
+});
+
+test('a review answered with changes comes back when the author pushes, asked again or not', async ({
+  github,
+  signIn,
+  poll,
+  openPanel,
+  serviceWorker,
+}) => {
+  // As GitHub does: answering the request ends it, so its search no longer finds the PR.
+  let pr = asking(1);
+  let answered = false;
+  github.onGraphQL('ProwlSearch', (variables) => {
+    const query = String(variables.query);
+    const found = query.includes('reviewed-by:@me')
+      ? answered
+      : query.includes('user-review-requested:@me') && !answered;
+    return searchResponse(found ? [pr] : [], variables);
+  });
+  github.onGraphQL('ProwlNodes', ({ ids }) =>
+    nodesResponse(ids, [closedNode(pr.id, { state: 'OPEN' })]),
+  );
+  await signIn();
+  await poll();
+  const panel = await openPanel();
+  await panel.getByRole('tab', { name: /^Your turn/ }).click();
+  await expect(panel.locator('.pr-card')).toHaveCount(1);
+
+  answered = true;
+  const reviewedAt = new Date().toISOString();
+  pr = {
+    ...pr,
+    reviewRequests: { nodes: [] },
+    updatedAt: reviewedAt,
+    latestReviews: {
+      nodes: [
+        {
+          id: 'R1',
+          state: 'CHANGES_REQUESTED',
+          submittedAt: reviewedAt,
+          author: { __typename: 'User', login: 'octocat' },
+        },
+      ],
+    },
+  };
+  await poll();
+  await expect(panel.locator('.pr-card')).toHaveCount(0);
+
+  const pushedAt = new Date(Date.now() + 1000).toISOString();
+  pr = { ...pr, commits: headCommit({ SUCCESS: 1 }, {}, pushedAt), updatedAt: pushedAt };
+  await poll();
+  await expect(panel.locator('.pr-card')).toHaveCount(1);
+  await expect(panel.locator('.pr-card')).toContainText('Review again');
+  expect(await shown(serviceWorker)).toEqual([`${pr.id}:your_turn:re_review:${pushedAt}`]);
 });

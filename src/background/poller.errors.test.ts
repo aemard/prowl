@@ -270,10 +270,8 @@ describe('poll', () => {
     const result = await poll();
     // The poll's account is gone when it stores its result: it starts over with the new token.
     expect(requests.map(({ token }) => token)).toEqual([
-      'Bearer ghp_test',
-      'Bearer ghp_test',
-      'Bearer ghp_other',
-      'Bearer ghp_other',
+      ...Array(3).fill('Bearer ghp_test'),
+      ...Array(3).fill('Bearer ghp_other'),
     ]);
     expect(result?.snapshot.viewer.login).toBe('hubot');
   });

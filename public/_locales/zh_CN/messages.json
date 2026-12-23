@@ -3424,5 +3424,9 @@
         "content": "$1"
       }
     }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "请求你审查的 PR 将显示在这里。请求你团队的审查有单独的分区，目前已关闭。",
+    "description": "Empty Review section while the Team reviews section is off"
   }
 }

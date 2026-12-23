@@ -49,7 +49,8 @@ it('coalesces scope changes and team refreshes made during a poll into one run',
   release();
   await initial;
   const result = await following;
-  expect(requests.filter(({ operation }) => operation === 'ProwlSearch')).toHaveLength(3);
+  // One search for the first run; the trailing one adds "Review requested" and its re-reviews.
+  expect(requests.filter(({ operation }) => operation === 'ProwlSearch')).toHaveLength(4);
   expect(teamCalls).toBe(2);
   expect(result?.snapshot.sections.review_requested).toEqual([prId(2)]);
 });

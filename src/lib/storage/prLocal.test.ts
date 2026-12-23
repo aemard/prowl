@@ -5,6 +5,7 @@ import type { PrLocalState } from '../model';
 import {
   baselineSeenFacts,
   emptyPrLocal,
+  forgetOldSeen,
   isMuted,
   isSeen,
   isSnoozed,
@@ -205,6 +206,27 @@ describe('pruneExpired', () => {
     expect(pruneExpired(clean, NOW, ['PR_active'])).toBe(clean);
     const empty = state();
     expect(pruneExpired(empty, NOW, ['PR_a'])).toBe(empty);
+  });
+});
+
+describe('forgetOldSeen', () => {
+  const DAY = 24 * HOUR;
+  const old = iso(NOW - 31 * DAY);
+
+  it('forgets what was seen of old PRs no search lists, never a mute or a snooze', () => {
+    const full = {
+      snoozed: { PR_old: iso(NOW + HOUR) },
+      muted: { PR_old: true as const },
+      seen: { PR_old: old, PR_listed: old, PR_recent: iso(NOW - DAY) },
+      seenFacts: { PR_old: 'a', PR_listed: 'b' },
+    };
+    const kept = forgetOldSeen(full, NOW, { PR_listed: {} });
+    expect(kept).toEqual({
+      ...full,
+      seen: { PR_listed: old, PR_recent: iso(NOW - DAY) },
+      seenFacts: { PR_listed: 'b' },
+    });
+    expect(forgetOldSeen(kept, NOW, { PR_listed: {} })).toBe(kept);
   });
 });
 

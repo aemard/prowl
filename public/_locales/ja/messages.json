@@ -3424,5 +3424,9 @@
         "content": "$1"
       }
     }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "あなたへのレビュー依頼がここに表示されます。チームへの依頼は別のセクションにあり、現在オフです。",
+    "description": "Empty Review section while the Team reviews section is off"
   }
 }

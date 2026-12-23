@@ -15,8 +15,8 @@ export const MAX_BODY_LENGTH = 65_536;
 
 /**
  * `addPullRequestReview` is one mutation for three outcomes; the name keeps them apart. `$oid`
- * pins the review to the head commit the reviewer looked at, so a push made just before the
- * click is not approved unseen.
+ * records the review on the head commit the reviewer looked at, not on a push made just before
+ * the click.
  */
 const reviewMutation = (name: string) => /* GraphQL */ `
 mutation ${name}($id: ID!, $event: PullRequestReviewEvent!, $body: String, $oid: GitObjectID) {

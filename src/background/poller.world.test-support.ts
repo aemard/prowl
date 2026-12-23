@@ -108,9 +108,15 @@ const verdict = (pr: WorldPr) => {
 /** Open and let through by GitHub's verdict: it would merge it once computed. */
 export const isReady = (pr: WorldPr) => pr.state === 'OPEN' && verdict(pr) !== 'BLOCKED';
 
+/** The viewer asked for changes and a push followed: theirs to review again, asked or not. */
+const toReviewAgain = (pr: WorldPr) =>
+  pr.reviews.some(
+    (r) => r.author === VIEWER && r.state === 'CHANGES_REQUESTED' && pr.pushedAt > r.submittedAt,
+  );
+
 /** In a default section: "Created by me", or "Review requested" for someone else's. */
 export const isListed = (pr: WorldPr) =>
-  pr.state === 'OPEN' && (pr.author === VIEWER || pr.requested);
+  pr.state === 'OPEN' && (pr.author === VIEWER || pr.requested || toReviewAgain(pr));
 
 const user = (login: string) => ({ __typename: login === BOT ? 'Bot' : 'User', login });
 
@@ -171,9 +177,12 @@ export class World {
     const found = this.prs
       .filter(isListed)
       .filter((pr) =>
-        query.includes('author:@me')
+        query.includes(' author:@me')
           ? pr.author === VIEWER
-          : query.includes('user-review-requested:@me') && pr.author !== VIEWER,
+          : pr.author !== VIEWER &&
+            (query.includes('reviewed-by:@me')
+              ? pr.reviews.some((r) => r.author === VIEWER)
+              : query.includes('user-review-requested:@me') && pr.requested),
       )
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     return searchResponse(

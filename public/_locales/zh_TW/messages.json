@@ -3424,5 +3424,9 @@
         "content": "$1"
       }
     }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "請求你審查的 PR 將顯示在這裡。請求你團隊的審查有獨立的區段，目前已關閉。",
+    "description": "Empty Review section while the Team reviews section is off"
   }
 }
