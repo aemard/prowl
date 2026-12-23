@@ -20,7 +20,7 @@ Every release ships its zip, an SBOM and a provenance attestation, and rebuilds 
 What Prowl plans to do from November 2026 to October 2027, in priority order. It is a plan, not a
 promise: issues track the progress.
 
-Done since 1.5.0 (next release): merge queues
+Done since 1.5.0 (next release): the Your turn section, badge and notification; merge queues
 (add, position, remove); GitHub stacks as one list item with "Merge K of N"; review
 conversations (reply, resolve); deployments of the head commit; optional on-device AI
 (summaries, failing-check explanations); fast updates (notifications check every minute,

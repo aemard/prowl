@@ -47,19 +47,21 @@ export const MAX_PER_SECTION = 100;
  * events they lack on, as they were then (`SETTINGS_MIGRATIONS[3]`).
  */
 const EVENT_DEFAULTS: Record<PrEventType, boolean> = {
+  your_turn: true,
   review_requested: true,
   ci_failed: true,
   changes_requested: true,
-  ready_to_merge: true,
   ci_passed: false,
   review_new: false,
   approved: false,
   comment_new: false,
+  ready_to_merge: false,
   merged: false,
   closed: false,
 };
 
 const BADGE_MODES: Record<BadgeMode, true> = {
+  turn: true,
   attention: true,
   unseen: true,
   off: true,
@@ -110,7 +112,7 @@ export const DEFAULT_SETTINGS: Settings = deepFreeze({
     events: { ...EVENT_DEFAULTS },
     quietHours: { enabled: false, start: '22:00', end: '08:00' },
   },
-  badge: 'attention',
+  badge: 'turn',
   theme: 'system',
   language: 'system',
   sort: 'updated',
@@ -138,7 +140,8 @@ export type SettingsMigration = (raw: Record<string, unknown>) => Record<string,
  */
 export const SETTINGS_MIGRATIONS: Readonly<Record<number, SettingsMigration>> = Object.freeze({
   1: (raw) => ({ ...raw, language: raw.language ?? 'system' }),
-  // 3 added the review request event, local AI and single-key shortcuts: their defaults fill them in. Older copies synced by another device keep this
+  // 3 added the turn badge, the your-turn section and events, local AI and single-key
+  // shortcuts: their defaults fill them in. Older copies synced by another device keep this
   // device's values for them (`syncedSettings.ts`).
   2: (raw) => raw,
   // 4 added the inactive fold and the density (their defaults fill them in; older copies synced by another device keep

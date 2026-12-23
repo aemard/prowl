@@ -23,7 +23,8 @@ const LEGACY_EVENTS = [
 
 /**
  * Prowl 1.5.0's `normalizeSettings` (`git show main:src/lib/storage/settings.ts`), for the fields
- * where it differs: version 2, its own event list, no local AI, single-key shortcuts, inactive fold or density, the hiding settings
+ * where it differs: version 2, no turn badge (its default is "attention"), no your-turn section,
+ * its own event list, no local AI, single-key shortcuts, inactive fold or density, the hiding settings
  * kept off.
  */
 function normalizeAs150(value: unknown) {
@@ -38,6 +39,8 @@ function normalizeAs150(value: unknown) {
   return {
     ...shared,
     version: 2,
+    badge: shared.badge === 'turn' ? 'attention' : shared.badge,
+    sections: shared.sections.filter((section) => section.kind !== 'your_turn'),
     notifications: {
       ...shared.notifications,
       events: Object.fromEntries(LEGACY_EVENTS.map((type) => [type, events[type]])),
@@ -53,13 +56,17 @@ const remote = async () => (await chrome.storage.sync.get(SYNCED_KEY))[SYNCED_KE
 it('keeps the settings a 1.5.0 device cannot carry through its round trip', async () => {
   const mine = await updateSettings((settings) => ({
     ...settings,
+    badge: 'turn',
     localAi: true,
     singleKeyShortcuts: false,
     foldInactiveAfterDays: 90,
     density: 'compact',
+    sections: settings.sections.map((section) =>
+      section.kind === 'your_turn' ? { ...section, enabled: false } : section,
+    ),
     notifications: {
       ...settings.notifications,
-      events: { ...settings.notifications.events, review_requested: false },
+      events: { ...settings.notifications.events, review_requested: false, your_turn: false },
     },
   }));
   watchSettingsSync();

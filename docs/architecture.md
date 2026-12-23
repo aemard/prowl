@@ -30,7 +30,7 @@ Where to go next:
 
 | To know | Read |
 |---|---|
-| What the two halves exchange, store, and call an event | [contracts.md](contracts.md) |
+| What the two halves exchange, store, and call an event or a turn | [contracts.md](contracts.md) |
 | Which GitHub calls are made, how answers are read, what they cost | [github-api.md](github-api.md) |
 | How the background work behaves, and a poll followed step by step | [service-worker.md](service-worker.md) |
 | Which helper to call, and the known traps | [patterns.md](patterns.md) |
@@ -61,8 +61,8 @@ next snapshot replaces.
 | `src/lib/diff/` | `diffSnapshots(prev, next, viewer)` → `PrEvent[]`; CI transitions (`checkTransitions.ts`). Pure. | **95%** |
 | `src/lib/notify/` | `filterEvents`, notification texts (`messages.ts`), the quiet-hours digest (`quietDigest.ts`). Pure. | 80% |
 | `src/lib/badge/` | `computeBadge(snapshot, prLocal, mode, now)` → text, tooltip, danger flag. Pure. | 80% |
-| `src/lib/needsYou.ts` | `needsYou`, `needsYouIds`: what a PR needs from the viewer, for the badge and the inactive fold. Pure. | 80% |
-| `src/lib/mergeEligibility.ts` | `isReadyToMerge`, `mergeFacts`, `mergeFactsKnown`, `mergeabilityPending`, `failingChecksBlock`, `mergesItself`, `awaitsMerge`: the one merge rule. Pure. | 80% |
+| `src/lib/turn/` | `whoseTurn`, `turnIn`, `yourTurnIds`. Pure. | 80% |
+| `src/lib/mergeEligibility.ts` | `isReadyToMerge`, `mergeFacts`, `mergeFactsKnown`, `mergeabilityPending`, `failingChecksBlock`, `mergesItself`, `awaitsMerge`: the one merge rule, apart so `diff` and `turn` do not import each other. Pure. | 80% |
 | `src/lib/activity.ts` | `activityKey(pr)`: the facts that count as activity for "unseen". Pure. | 80% |
 | `src/lib/stacks.ts` | `listItems`, `stackMembers`, `stackState`, `stackSummary`. Pure. | 80% |
 | `src/lib/url.ts` | `isGitHubUrl`: the one allowlist for URLs Prowl opens | 80% |
@@ -153,11 +153,11 @@ next snapshot replaces.
 - Unseen: cards 60% visible for 1.5 s send `markSeen`; the worker drops versions superseded since.
 - Each section ends with up to two folds (`splitSection`, `views/ListModel.ts`, pure): inactive
   PRs, with no activity on GitHub (`updatedAt`) for `foldInactiveAfterDays` (30 by default, 0 off)
-  and not needing the viewer (`needsYouIds`), then snoozed ones; snoozed wins, and a stack folds
+  and not the viewer's turn (`yourTurnIds`), then snoozed ones; snoozed wins, and a stack folds
   only when all its listed open members do. Tab counts cover the main list. The inactive fold is
   open when the user opened it under the current filter text (`inactiveFolds`, panel session),
   else when nothing else shows or a filter matches inside it; its cards count as on screen only
-  while it is open. The badge and notifications never read it.
+  while it is open. Your turn, the badge and notifications never read it.
 - `StatusBanner` (`describeStatus`, `StatusBannerModel.ts`, pure) shows at most one banner from
   `pollState`, the snapshot age and token expiry, and never hides the list.
 - Settings save at once through `saveSettings(patch | updater, { refresh })`; `refresh` sends one

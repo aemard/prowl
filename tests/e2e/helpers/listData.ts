@@ -4,7 +4,7 @@
  * white to near black, titles and names that are too long for the panel, and one authored PR
  * with no commit for 34 days and two Dependabot PRs, all visible. Dates are relative to now.
  */
-import { headCommit, prNode as node, requestedReviewer, reviewNode } from '../../fixtures/github';
+import { headCommit, prNode as node, reviewAsked, reviewNode } from '../../fixtures/github';
 import { MOCK_ORIGIN } from '../mock-github/server';
 
 type NodeOverrides = Parameters<typeof node>[0];
@@ -164,11 +164,11 @@ export const authored = [
   }),
 ];
 
-/** A review asked of the viewer, as `user-review-requested:@me` finds it. */
-const askedOfViewer = { reviewRequests: { nodes: [requestedReviewer('octocat')] } };
+/** A review asked of the viewer `hours` ago, as `user-review-requested:@me` finds it. */
+const askedOfViewer = (hours: number) => reviewAsked('octocat', ago(hours));
 
 /**
- * Review requests as GitHub has them, each asking octocat: two new ones,
+ * Review requests as GitHub has them, each asking octocat (Your turn: "Review"): two new ones,
  * and one where octocat asked for changes and carol pushed and asked again.
  */
 export const reviewRequested = [
@@ -180,7 +180,7 @@ export const reviewRequested = [
     createdAt: ago(24),
     updatedAt: ago(0.3),
     commits: headCommit({ SUCCESS: 9 }, {}, ago(0.4)),
-    ...askedOfViewer,
+    ...askedOfViewer(24),
     labels: labels(['feature', '0e8a16']),
   }),
   prNode({
@@ -191,7 +191,7 @@ export const reviewRequested = [
     createdAt: ago(2 * 24),
     updatedAt: ago(5),
     commits: headCommit({ FAILURE: 1, SUCCESS: 7 }, {}, ago(6)),
-    ...askedOfViewer,
+    ...askedOfViewer(48),
     labels: labels(['bug', 'd73a4a']),
     reviewThreads: threads(1),
     totalCommentsCount: 5,
@@ -204,7 +204,7 @@ export const reviewRequested = [
     createdAt: ago(3 * 24),
     updatedAt: ago(20),
     commits: headCommit(null, {}, ago(20)),
-    ...askedOfViewer,
+    ...askedOfViewer(20),
     reviewDecision: 'CHANGES_REQUESTED',
     latestReviews: { nodes: [reviewNode('octocat', 'CHANGES_REQUESTED', ago(2 * 24))] },
   }),

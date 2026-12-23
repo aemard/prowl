@@ -1240,8 +1240,7 @@
     "message": "Neuer Kommentar"
   },
   "countsPullRequestsThatNeedYouFailingCiChanges": {
-    "message": "Zählt von dir angefragte Reviews und deine eigenen PRs mit fehlgeschlagener CI, angeforderten Änderungen, Konflikten oder bereit zum Mergen.",
-    "description": "Settings: what the Needs attention badge counts"
+    "message": "Zählt PRs, die Aufmerksamkeit benötigen: fehlgeschlagene CI, angeforderte Änderungen, Konflikte oder bereit zum Mergen."
   },
   "countsPullRequestsWithChangesYouHaveNotLooked": {
     "message": "Zählt PRs mit Änderungen, die du noch nicht angesehen hast."
@@ -2349,6 +2348,70 @@
       }
     }
   },
+  "yourTurnSection": {
+    "message": "Du bist dran"
+  },
+  "yourTurnEmpty": {
+    "message": "Nichts wartet auf dich. Ein Pull Request erscheint hier, sobald du am Zug bist: ein Review, eine rote CI, Feedback zum Beantworten oder ein Merge."
+  },
+  "yourTurnPreset": {
+    "message": "Pull Requests, die auf eine Aktion von dir warten",
+    "description": "Extension text: Pull requests waiting for you to act"
+  },
+  "yourTurnEventDescription": {
+    "message": "Wenn ein Pull Request beginnt, auf eine Aktion von dir zu warten",
+    "description": "Extension text: When a pull request starts waiting for you to act"
+  },
+  "yourTurnBadgeHint": {
+    "message": "Zählt Pull Requests, die auf eine Aktion von dir warten.",
+    "description": "Extension text: Counts pull requests waiting for you to act."
+  },
+  "waitingOnYou": {
+    "message": "$P1$: $P2$, bei denen du dran bist ($P3$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "turnReviewRequested": {
+    "message": "Review"
+  },
+  "turnReReview": {
+    "message": "Erneut prüfen"
+  },
+  "turnCiFailed": {
+    "message": "CI reparieren"
+  },
+  "turnChangesRequested": {
+    "message": "Änderungen umsetzen"
+  },
+  "turnConflicts": {
+    "message": "Konflikte lösen"
+  },
+  "turnFeedback": {
+    "message": "Feedback beantworten"
+  },
+  "turnReadyToMerge": {
+    "message": "Mergen"
+  },
+  "yourTurnSince": {
+    "message": "Du bist dran: $P1$, seit $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
   "localAiLabel": {
     "message": "Chromes KI auf dem Gerät"
   },
@@ -2476,6 +2539,9 @@
   },
   "shortcutSnooze": {
     "message": "Den ausgewählten Pull Request 1 Stunde zurückstellen"
+  },
+  "shortcutYourTurn": {
+    "message": "Anzeigen, was auf dich wartet (Du bist dran)"
   },
   "snoozedForAnHour": {
     "message": "Für 1 Stunde zurückgestellt: $P1$",
@@ -2754,11 +2820,14 @@
       }
     }
   },
+  "yourTurnPrefix": {
+    "message": "Du bist dran:"
+  },
   "singleKeyShortcutsLabel": {
     "message": "Tastenkürzel mit einer Taste"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j, k, o, s, r, / und ? steuern die Liste. Schalte sie aus, wenn du Spracheingabe nutzt oder versehentlich Tasten drückst; Pfeiltasten und Eingabe funktionieren weiter."
+    "message": "j, k, o, s, t, r, / und ? steuern die Liste. Schalte sie aus, wenn du Spracheingabe nutzt oder versehentlich Tasten drückst; Pfeiltasten und Eingabe funktionieren weiter."
   },
   "singleKeyShortcutsOff": {
     "message": "Darstellung mit einer Taste sind aus. Schalte sie unter Einstellungen → Darstellung ein.",
@@ -2777,6 +2846,22 @@
   },
   "badgeReviewRequestedOther": {
     "message": "$P1$ Reviews angefragt",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReReviewOne": {
+    "message": "$P1$ erneut zu prüfen",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReReviewOther": {
+    "message": "$P1$ erneut zu prüfen",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2831,6 +2916,22 @@
       }
     }
   },
+  "badgeFeedbackOne": {
+    "message": "$P1$ mit offenem Feedback",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeFeedbackOther": {
+    "message": "$P1$ mit offenem Feedback",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "badgeReadyToMergeOne": {
     "message": "$P1$ bereit zum Mergen",
     "placeholders": {
@@ -2847,8 +2948,78 @@
       }
     }
   },
+  "turnUnresolvedThreads": {
+    "message": "Unterhaltungen auflösen"
+  },
+  "badgeUnresolvedThreadsOne": {
+    "message": "$P1$ mit offenen Unterhaltungen",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUnresolvedThreadsOther": {
+    "message": "$P1$ mit offenen Unterhaltungen",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUpdateBranchOne": {
+    "message": "$P1$ hinter dem Basis-Branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUpdateBranchOther": {
+    "message": "$P1$ hinter dem Basis-Branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "inMergeQueueShort": {
     "message": "In der Merge-Warteschlange"
+  },
+  "turnChipDetail": {
+    "message": "$P1$. $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "notifyTurnReReview": {
+    "message": "Du bist dran: erneut prüfen"
+  },
+  "notifyTurnCiFailed": {
+    "message": "Du bist dran: CI reparieren"
+  },
+  "notifyTurnChangesRequested": {
+    "message": "Du bist dran: angeforderte Änderungen umsetzen"
+  },
+  "notifyTurnConflicts": {
+    "message": "Du bist dran: Konflikte lösen"
+  },
+  "notifyTurnFeedback": {
+    "message": "Du bist dran: auf Feedback antworten"
+  },
+  "notifyTurnUnresolvedThreads": {
+    "message": "Du bist dran: Unterhaltungen auflösen"
+  },
+  "notifyTurnUpdateBranch": {
+    "message": "Du bist dran: Branch aktualisieren"
+  },
+  "notifyTurnReadyToMerge": {
+    "message": "Du bist dran: jetzt mergen"
   },
   "listSeparator": {
     "message": ", "
@@ -2966,6 +3137,28 @@
     }
   },
   "prDone": {
+    "message": "$P1$ $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackTurnOne": {
+    "message": "$P1$ · #$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackTurnMany": {
     "message": "$P1$ $P2$",
     "placeholders": {
       "p1": {
@@ -3129,13 +3322,22 @@
   "bannerRequestRefused": {
     "message": "GitHub konnte eine Anfrage von Prowl nicht beantworten. Versuche es jetzt erneut oder warte auf den nächsten Versuch."
   },
+  "yourTurnSinceUnknown": {
+    "message": "Du bist dran: $P1$; angefragt zu unbekannter Zeit, letzter Push $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
   "notifyOfferTitle": {
-    "message": "Benachrichtigen, wenn ein PR mich braucht?",
-    "description": "Offer to turn on notifications"
+    "message": "Benachrichtigen, wenn ich dran bin?"
   },
   "notifyOfferText": {
-    "message": "Eine Desktop-Benachrichtigung, wenn ein Review von dir angefragt wird, deine CI fehlschlägt, Änderungen angefordert werden oder ein PR bereit zum Mergen ist. Änderbar in den Einstellungen.",
-    "description": "Offer to turn on notifications: what they tell"
+    "message": "Eine Desktop-Benachrichtigung, wenn ein Review von dir angefragt wird, deine CI fehlschlägt, Änderungen angefordert werden oder du dran bist. Änderbar in den Einstellungen."
   },
   "notNow": {
     "message": "Nicht jetzt"
@@ -3144,8 +3346,7 @@
     "message": "Benachrichtigungen an. Ereignisse wählst du in den Einstellungen."
   },
   "desktopNotificationsHint": {
-    "message": "Eine Benachrichtigung für die gewählten Ereignisse anzeigen. Standard: Review angefragt, CI fehlgeschlagen, Änderungen angefordert und bereit zum Mergen.",
-    "description": "Settings: under the desktop notifications switch"
+    "message": "Eine Benachrichtigung für die gewählten Ereignisse anzeigen. Standard: du bist dran, Review angefragt, CI fehlgeschlagen und Änderungen angefordert."
   },
   "enableNotifications": {
     "message": "Aktivieren"

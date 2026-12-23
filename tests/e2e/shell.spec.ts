@@ -85,6 +85,7 @@ test.describe('signed in', () => {
     await panel.clock.pauseAt(start + 1_000);
     for (const groupByRepo of [false, true]) {
       for (const theme of ['light', 'dark']) {
+        // Only Mine: the default sections would open on an empty Your turn.
         await seedStorage({ settings: { groupByRepo, theme, sections: onlyMine } });
         for (const width of [320, 400, 600]) {
           await panel.setViewportSize({ width, height: 760 });

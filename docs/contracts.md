@@ -1,7 +1,7 @@
 # Contracts
 
 What the side panel and the service worker agree on: messages, when a poll may run, what is
-stored, and what counts as an event or as needing the viewer. The types are in `src/lib/model.ts`.
+stored, and what counts as an event or as someone's turn. The types are in `src/lib/model.ts`.
 Start with [architecture.md](architecture.md); this page is for looking things up.
 
 ## Messages (`BackgroundRequest`, `src/lib/model.ts`)
@@ -84,7 +84,7 @@ absent (older snapshots).
 |---|---|
 | `fetchedAt`, `viewer` | When the last complete poll started reading GitHub (a progressive publication keeps its baseline's; the first poll's are dated as that poll), and for whom. A snapshot of another login is never a diff baseline. |
 | `pullRequests` | id → `PullRequest`; merged or closed PRs stay one poll, in no section |
-| `sections` | section id → ordered PR ids; a PR may be in several |
+| `sections` | section id → ordered PR ids; a PR may be in several; `your_turn` has no entry |
 | `sectionCoverage` | Per section: `hasMore`, `partial`, `stale` and per-query cursors and totals |
 | `sectionsPending` | Sections not yet searched in a progressive publication |
 | `sectionScopes` | Section id → fingerprint of what its search asked for (`sectionScopes(settings)`) |
@@ -132,15 +132,16 @@ lower bound) and sort before GitHub-dated events of the same poll.
 | `comment_new` | `commentCount` grows and `lastHumanComment` is newer | commenter | its `createdAt` | its `createdAt` |
 | `ready_to_merge` | `awaitsMerge` turns true (ready, and neither auto-merge nor a queue merges it) | null | `fetchedAt` | head SHA |
 | `merged`, `closed` | `open` → merged / closed | `closedBy` | `updatedAt` | head SHA |
-| `review_requested` | the viewer's review becomes requested on an open, non-draft PR of someone else | null | `updatedAt` | `updatedAt` |
+| `review_requested` | `whoseTurn` becomes `you` for `review_requested` | null | `updatedAt` | `updatedAt` |
+| `your_turn` | `whoseTurn` becomes `you` for any other reason; carries `reason` | null | `fetchedAt` | reason + since |
 
 Rules:
 
 - No events for a null `prev` (first poll after sign-in, including its progressive
   publications) or a `prev` of another account. Events caused by the viewer are dropped; logins
   compare case-insensitively.
-- A PR only in `prev` gives nothing (it left the scope). A PR only in `next` gives at most
-  `review_requested`, and only when it *arrived*: GitHub updated it after `prev` (the earlier of
+- A PR only in `prev` gives nothing (it left the scope). A PR only in `next` gives at most its turn
+  event, and only when it *arrived*: GitHub updated it after `prev` (the earlier of
   `prev.fetchedAt`, its poll's start, and the newest `updatedAt` it read, so a fast local clock
   hides nothing) and a section that has it ran with the same `sectionScopes` fingerprint in
   `prev`. A PR that appears because a section, query, filter or limit changed is not news.
@@ -151,23 +152,42 @@ Rules:
   pending → success gives one `ci_passed`, success → pending → success none.
 - `comment_new` needs a newer latest person's issue comment because `commentCount` also counts
   review comments, which the review events report. Bots' comments (and comment-only reviews) are
-  never news; a stored snapshot without `lastHumanComment` compares with
+  never news, as for whose turn it is; a stored snapshot without `lastHumanComment` compares with
   its `lastComment`.
+- Turn events are emitted beside the event that caused them; `filterEvents` shows one of the two
+  (see [Notifications](service-worker.md#notifications)).
 
-## What needs the viewer
+## Turn reasons
 
-`needsYou(pr, viewerLogin)` (`src/lib/needsYou.ts`, pure, no GitHub read) lists what an open,
-non-draft PR needs from the viewer. It only restates GitHub: it compares no dates and reads no
-comments. The `attention` badge counts the PRs with a need, and the inactive fold never hides one.
+`whoseTurn(pr, viewerLogin, teams)` (`src/lib/turn/whoseTurn.ts`, pure, no GitHub read) returns
+`{ owner, reason, since }`. It is the one rule behind the Your turn section, the card's turn chip,
+the `turn` badge and the turn events. The first match wins:
 
-| PR | Need | When |
+| PR | Reason | Owner |
 |---|---|---|
-| someone else's | `review_requested` | GitHub lists the viewer among the requested reviewers (a team request alone does not count) |
-| the viewer's own | `ci_failed` | `failingChecksBlock`: a failure under `unstable` is optional |
-| | `changes_requested` | a latest review asks for changes and its author was not asked again, or GitHub's decision says so |
-| | `conflicts` | `mergeable` is `conflicting` |
-| | `ready_to_merge` | `awaitsMerge`, and the viewer can merge |
+| any | `closed`, `draft` | none |
+| viewer's own | `ci_failed` (`failingChecksBlock`: a failure under `unstable` is optional and falls through) | you |
+| | `changes_requested` (after the last push; a bot's too) | you |
+| | `conflicts` | you |
+| | `feedback`: a non-bot review or issue comment (`lastHumanComment`) newer than the last push and the viewer's latest reply | you |
+| | `in_merge_queue`; ready with auto-merge on: `auto_merge` | none |
+| | ready: `ready_to_merge` with write access, else `waiting_on_merge`, since the latest approval or push | you / them |
+| | reviewed, `behind`, `viewerCanUpdate`: `update_branch` | you |
+| | checks pending: `waiting_on_checks` | them |
+| | reviewed, `blocked`, unresolved threads: `unresolved_threads` (a heuristic; the card names the real blocker) | you |
+| | any merge fact `unknown` (`mergeFactsKnown`): `merge_unknown` | none |
+| | otherwise `waiting_on_reviewers` | them |
+| someone else's | review asked of the viewer: `review_requested`, since the request | you |
+| | the viewer requested changes and a push followed: `re_review` (found by "Review requested", even when nobody asks again) | you |
+| | one of the viewer's teams asked (`snapshot.teamRequests`): `team_review`, since the earliest team request | team |
+| | otherwise `waiting_on_author` | them |
 
-GitHub reports `blocked` ahead of `unstable`, and the search reads check counts, not which checks
-are required, so an unapproved PR failing only an optional check counts as `ci_failed` (a known
-heuristic; the loaded card's readiness line names the real blocker).
+"Last push" is the head commit's `committedDate`, so a force-push of an old commit can read as
+older than it is. A request's time is its latest `ReviewRequestedEvent` (`reviewRequestedAt`, the
+last 20 events); when unknown (an older snapshot, more events) the later of opening and the last
+push stands in, flagged `estimated`, and the chip's tooltip says so. GitHub reports `blocked` ahead of `unstable`, and the search reads check counts,
+not which checks are required, so an unapproved PR failing only an optional check reads as
+`ci_failed` (a known heuristic; the loaded card's readiness line names the real blocker).
+`yourTurnIds(snapshot)` lists the PRs of every other section where the owner is `you`, shown in
+the list's sort order like every section; the Your turn section is never searched.
+

@@ -5,8 +5,8 @@ import { defaultSettings } from '../../src/lib/storage/settings';
 import {
   headCommit,
   prNode,
-  requestedReviewer,
   requestedTeam,
+  reviewAsked,
   searchResponse,
   teamJson,
   userTeamsPage,
@@ -60,7 +60,7 @@ const direct = node(4, 'Bump the API client', {
   author: by('erin'),
   createdAt: ago(3 * 24),
   updatedAt: ago(4),
-  reviewRequests: { nodes: [requestedReviewer('octocat')] },
+  ...reviewAsked('octocat', ago(5)),
 });
 
 const TEAMS = [teamJson('acme/web', 'Web'), teamJson('acme/core', 'Core')];
@@ -154,7 +154,7 @@ test('finds the teams and lists what they are asked to review in Team reviews', 
   await expect.poll(() => cards(panel)).toEqual([failing.id, shared.id, draft.id]);
   await expect(panel.locator('.team-picker')).toHaveCount(0);
   await expect(panel.getByRole('button', { name: 'Edit teams' })).toHaveCount(0);
-  // The badge counts the review asked of the viewer; team requests do not count.
+  // The badge counts the review asked of the viewer; team requests are their team's turn.
   await expect.poll(() => serviceWorker.evaluate(() => chrome.action.getBadgeText({}))).toBe('1');
   // Each card says which of the viewer's teams is asked, in the chip and to a screen reader.
   const sharedCard = panel.locator(`[data-pr-id="${shared.id}"]`);

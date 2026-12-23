@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useId } from 'preact/hooks';
 import { countMessage, formatNumber, type MessageKey, t } from '../../lib/i18n';
-import type { PullRequest } from '../../lib/model';
+import type { PullRequest, Snapshot, TurnReason } from '../../lib/model';
 import {
   FACT_STATE,
   STACK_FACTS,
@@ -9,11 +9,13 @@ import {
   stackState,
   stackSummary,
 } from '../../lib/stacks';
+import { RED_TURNS, TURN_LABELS, turnIn } from '../../lib/turn/whoseTurn';
 import { openStacks, toggleStack } from '../state/stacks';
 import { GitHubLink } from './GitHubLink';
-import { ChevronDownIcon, ChevronUpIcon } from './icons';
+import { ChevronDownIcon, ChevronUpIcon, ZapIcon } from './icons';
 import { StackIcon } from './icons/StackIcon';
 import { MergeButton } from './MergeAction';
+import { Badge } from './ui/Badge';
 import { IconButton } from './ui/IconButton';
 import './StackItem.css';
 
@@ -41,22 +43,47 @@ function factCounts(counts: Partial<Record<StackFact, number>>) {
   });
 }
 
+/**
+ * What waits on the viewer in the stack, one chip per reason: "Review 2", "Fix CI · #2473".
+ * Not "Merge it" while the stack's own Merge button offers it (`merging`): one control per move.
+ */
+function turnChips(snapshot: Snapshot, members: PullRequest[], merging: boolean) {
+  const byReason = new Map<TurnReason, PullRequest[]>();
+  for (const pr of members) {
+    const turn = turnIn(snapshot, pr);
+    if (merging && turn.reason === 'ready_to_merge') continue;
+    if (turn.owner === 'you' && TURN_LABELS[turn.reason])
+      byReason.set(turn.reason, [...(byReason.get(turn.reason) ?? []), pr]);
+  }
+  return [...byReason].map(([reason, prs]) => {
+    const label = t(TURN_LABELS[reason] as MessageKey);
+    return {
+      reason,
+      text:
+        prs.length === 1
+          ? t('stackTurnOne', label, String(prs[0]?.number))
+          : t('stackTurnMany', label, formatNumber(prs.length)),
+    };
+  });
+}
+
 export interface StackItemProps {
   /** Every member Prowl knows, from all sections, bottom (position 1) to top (`stackMembers`). */
   members: PullRequest[];
   /** The members this section shows (after the filter), as `listItems` gives them. */
   shown: PullRequest[];
+  snapshot: Snapshot;
   /** Renders one member as the list's card. */
   card: (pr: PullRequest) => JSX.Element;
 }
 
 /**
- * A GitHub stack as one item of the list: what it is, how far it got, and
+ * A GitHub stack as one item of the list: what it is, how far it got, what waits on you, and
  * Merge for the ready run at the bottom, all counted over every member Prowl knows. Opened, it
  * lists the members this section shows top to bottom, each the usual card with its details, on
  * a numbered rail down to the base branch, and says how many are elsewhere or unknown.
  */
-export function StackItem({ members, shown, card }: StackItemProps) {
+export function StackItem({ members, shown, snapshot, card }: StackItemProps) {
   const listId = useId();
   const first = members[0];
   if (!first?.stack) return null;
@@ -110,6 +137,7 @@ export function StackItem({ members, shown, card }: StackItemProps) {
           </li>
         ))}
       </ul>
+      <TurnChips snapshot={snapshot} members={members} merging={top?.viewerCanMerge === true} />
       {open && (
         <>
           <ol id={listId} class="pr-list stack-item__list" reversed>
@@ -130,6 +158,36 @@ export function StackItem({ members, shown, card }: StackItemProps) {
       )}
       {top?.viewerCanMerge && <StackMerge members={mergeable} top={top} open={total} />}
     </li>
+  );
+}
+
+function TurnChips({
+  snapshot,
+  members,
+  merging,
+}: {
+  snapshot: Snapshot;
+  members: PullRequest[];
+  merging: boolean;
+}) {
+  const chips = turnChips(snapshot, members, merging);
+  if (chips.length === 0) return null;
+  return (
+    <span class="pr-card__chips">
+      {chips.map(({ reason, text }) => (
+        <Badge
+          key={reason}
+          tone={RED_TURNS.has(reason) ? 'danger' : 'accent'}
+          variant="subtle"
+          icon={<ZapIcon size={12} />}
+          title={t('yourTurnSection')}
+        >
+          {/* The chip is a status, not a button: it says whose move it is. */}
+          <span class="sr-only">{t('yourTurnPrefix')} </span>
+          {text}
+        </Badge>
+      ))}
+    </span>
   );
 }
 

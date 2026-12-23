@@ -9,9 +9,9 @@ const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number) => new Date(NOW - days * DAY).toISOString();
 const idle = (number: number, days: number, overrides: Partial<PullRequest> = {}) =>
   buildPullRequest({ number, updatedAt: daysAgo(days), ...overrides });
-const rule = (afterDays: number, needing: PullRequest[] = []): InactiveRule => ({
+const rule = (afterDays: number, yourTurn: PullRequest[] = []): InactiveRule => ({
   afterDays,
-  needsYou: new Set(needing.map((pr) => pr.id)),
+  yourTurn: new Set(yourTurn.map((pr) => pr.id)),
 });
 
 const recent = idle(1, 2, { lastCommitAt: daysAgo(60) });
@@ -51,7 +51,7 @@ describe('splitSection', () => {
     expect(splitSection([old, idle(5, 400)], emptyPrLocal(), NOW, rule(0)).inactive).toEqual([]);
   });
 
-  it('never folds a PR that needs the viewer', () => {
+  it('never folds a PR where it is the viewer’s turn', () => {
     const waiting = idle(6, 200);
     expect(splitSection([waiting, old], emptyPrLocal(), NOW, rule(30, [waiting]))).toEqual({
       shown: [waiting],

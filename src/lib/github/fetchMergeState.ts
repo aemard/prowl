@@ -62,8 +62,8 @@ const verdictInputs = (pr: PullRequest) => ({
 /**
  * The merge facts `pr` starts a poll with, given its previous copy `before`. They are kept (though
  * due for a read) when only things that cannot move GitHub's verdict changed: a comment, a label,
- * the title, requested reviewers. Resetting them on any change made a ready PR leave the badge's
- * count until its batch was read, then come back as news. They turn unknown when checks, reviews,
+ * the title, requested reviewers. Resetting them on any change made a ready PR leave "Your turn"
+ * until its batch was read, then come back as news. They turn unknown when checks, reviews,
  * conversations, the draft flag, the head or the base changed: a cached `clean` must not outlive
  * a failing check.
  */

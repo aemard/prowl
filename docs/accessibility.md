@@ -13,6 +13,7 @@ Everything is reachable with Tab and operable with Enter/Space. In the list:
 | `Enter` / `Space` | Expand or collapse the focused pull request |
 | `o` | Open the focused pull request on GitHub |
 | `s` | Snooze the focused pull request for an hour (Undo in its toast) |
+| `t` | Show Your turn |
 | `r` | Refresh now |
 | `/` | Filter pull requests |
 | `?` | Show keyboard shortcuts (also in the account menu) |

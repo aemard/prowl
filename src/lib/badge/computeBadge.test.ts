@@ -21,15 +21,6 @@ const conflicting = (number: number) => quiet(number, { mergeable: 'CONFLICTING'
 const ready = (number: number) =>
   quiet(number, { mergeStateStatus: 'CLEAN', reviewDecision: 'APPROVED' });
 
-// Fixture PRs are the viewer's own (octocat); these are someone else's.
-const theirs = (number: number, overrides: Node = {}) =>
-  quiet(number, {
-    author: { __typename: 'User', login: 'bob', avatarUrl: 'a' },
-    ...overrides,
-  });
-const asked = (number: number) =>
-  theirs(number, { reviewRequests: { nodes: [requestedReviewer(viewerNode().login)] } });
-
 function snapshot(prs: PullRequest[], sections = { authored: prs.map(({ id }) => id) }): Snapshot {
   return {
     fetchedAt: '2026-10-06T11:59:00Z',
@@ -88,15 +79,17 @@ describe('computeBadge: attention', () => {
 
   it.each([
     // Only optional checks fail (`unstable`): ready to merge, not red.
-    ['UNSTABLE', { text: '1', danger: false }],
-    ['BLOCKED', { text: '1', danger: true }],
-  ] as const)('reads failing checks under %s', (status, view) => {
+    ['UNSTABLE', 'APPROVED', 'turn', { text: '1', danger: false }],
+    ['UNSTABLE', 'APPROVED', 'attention', { text: '1', danger: false }],
+    ['BLOCKED', 'APPROVED', 'turn', { text: '1', danger: true }],
+    ['BLOCKED', 'APPROVED', 'attention', { text: '1', danger: true }],
+  ] as const)('reads failing checks under %s %s in %s mode', (status, decision, mode, view) => {
     const pr = quiet(1, {
       commits: headCommit({ FAILURE: 1, SUCCESS: 1 }),
       mergeStateStatus: status,
-      reviewDecision: 'APPROVED',
+      reviewDecision: decision,
     });
-    expect(badge([pr])).toMatchObject(view);
+    expect(badge([pr], mode)).toMatchObject(view);
   });
 
   it('says "1 pull request" in the singular', () => {
@@ -161,17 +154,13 @@ describe('computeBadge: attention', () => {
     expect(computeBadge(snapshot([old, recent]), emptyPrLocal(), 'attention', NOW).text).toBe('2');
   });
 
-  it('counts reviews asked of you, and nothing else on the pull requests of others', () => {
-    const broken = theirs(1, { commits: headCommit({ FAILURE: 1 }), mergeable: 'CONFLICTING' });
-    expect(badge([broken])).toEqual(NO_BADGE);
-    const prs = [asked(2), asked(3), ready(4), broken];
-    expect(badge(prs)).toEqual({
-      text: '3',
-      title: 'Prowl: 3 pull requests needing attention (2 reviews requested, 1 ready to merge)',
-      danger: false,
+  it('counts drafts and bots', () => {
+    const draft = quiet(1, { isDraft: true, commits: headCommit({ FAILURE: 1 }) });
+    const bot = quiet(2, {
+      author: { __typename: 'Bot', login: 'dependabot', avatarUrl: 'a' },
+      commits: headCommit({ FAILURE: 1 }),
     });
-    fakeChrome().__state.locale = 'fr';
-    expect(badge(prs).title).toContain('(2 revues demandées, 1 prête à fusionner)');
+    expect(badge([draft, bot, failing(3)]).text).toBe('3');
   });
 
   it('shows 99+ above 99', () => {
@@ -217,5 +206,58 @@ describe('computeBadge: off and signed out', () => {
   it('shows nothing', () => {
     expect(badge([failing(1)], 'off')).toEqual(NO_BADGE);
     expect(computeBadge(undefined, emptyPrLocal(), 'attention', NOW)).toEqual(NO_BADGE);
+  });
+});
+
+describe('turn badge', () => {
+  // Fixture PRs are the viewer's own (octocat); these are someone else's.
+  const login = viewerNode().login;
+  const bob = { __typename: 'User', login: 'bob', avatarUrl: 'a' } as const;
+  const theirs = (number: number, overrides: Node = {}) =>
+    quiet(number, { author: bob, ...overrides });
+
+  it('counts the PRs waiting on the viewer and says why', () => {
+    const asked = theirs(1, {
+      reviewRequests: { nodes: [requestedReviewer(login)] },
+    });
+    const red = failing(2);
+    const others = theirs(3, { commits: headCommit({ FAILURE: 1 }) });
+    expect(badge([asked, red, others], 'turn')).toEqual({
+      text: '2',
+      title: 'Prowl: 2 pull requests waiting on you (1 review requested, 1 with failing CI)',
+      danger: true,
+    });
+  });
+
+  it('counts each reason with a noun phrase and its plural, in Chrome’s language', () => {
+    const asked = (number: number) =>
+      theirs(number, { reviewRequests: { nodes: [requestedReviewer(login)] } });
+    const ready = quiet(3, { mergeStateStatus: 'CLEAN', reviewDecision: 'APPROVED' });
+    const prs = [asked(1), asked(2), ready];
+    expect(badge(prs, 'turn').title).toBe(
+      'Prowl: 3 pull requests waiting on you (2 reviews requested, 1 ready to merge)',
+    );
+    fakeChrome().__state.locale = 'fr';
+    expect(badge(prs, 'turn').title).toBe(
+      'Prowl : en attente de votre part : 3 PR (2 revues demandées, 1 prête à fusionner)',
+    );
+  });
+
+  it('counts branches to update and conversations to resolve', () => {
+    const approved = { reviewDecision: 'APPROVED' } as const;
+    const behind = quiet(1, { ...approved, mergeStateStatus: 'BEHIND' });
+    const threads = quiet(2, {
+      ...approved,
+      reviewThreads: { nodes: [{ isResolved: false }] },
+    });
+    expect(badge([behind, threads], 'turn').title).toBe(
+      'Prowl: 2 pull requests waiting on you (1 with conversations to resolve, 1 behind its base branch)',
+    );
+  });
+
+  it('shows nothing when nothing waits on the viewer', () => {
+    expect(badge([theirs(1, { commits: headCommit({ FAILURE: 1 }) }), quiet(2)], 'turn')).toEqual(
+      NO_BADGE,
+    );
   });
 });

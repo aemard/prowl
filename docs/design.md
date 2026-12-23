@@ -262,6 +262,7 @@ Prowl's own artwork.
 | `CommentIcon`, `CommentDiscussionIcon`, `EyeIcon`, `EyeClosedIcon`, `PersonIcon`, `PeopleIcon`, `MentionIcon`, `FileDiffIcon` | Comments, unresolved conversations, review required (and the Review section), an all-snoozed section, author (and Assigned), team reviews, mentioned, changes requested |
 | `SyncIcon`, `GearIcon`, `KebabHorizontalIcon`, `ChevronDownIcon`, `ChevronUpIcon`, `ChevronRightIcon`, `ArrowLeftIcon` | Refresh, settings, more actions, expand, navigate, back |
 | `PulseIcon` | Last activity on GitHub, beside its age, so it is not taken for the opening date |
+| `ZapIcon` | The viewer's move: the Your turn tab and its chips; the bell means notifications only |
 | `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `CopyIcon` | Filter, custom section, notifications, muted, snooze (and the rate-limit and stale banners), open in GitHub, copy |
 | `ArchiveIcon` | The "No activity for 30 days (N)" fold, so it never looks like the snooze fold's clock |
 | `SignOutIcon`, `MarkGithubIcon`, `KeyIcon`, `PlusIcon`, `TrashIcon`, `PencilIcon`, `InboxIcon`, `CloudOfflineIcon` | Account, sign-in, token (and the rejected-token banner), add/remove/edit, empty list, offline (and the offline banner) |
@@ -299,13 +300,13 @@ Built from the components above, in `components/` (behaviour is in each file's h
 
 | Component | Look |
 |---|---|
-| `PullRequestCard` | A glass card, one thing per row: the author's avatar, repo#number and "Opened 9 d ago by alice" ("No activity for 40 days" in the inactive fold), last activity, menu and chevron; the title (link to GitHub, 2 lines, whole when expanded); for an unseen change, what others and CI did since (`prNews.ts`: "alice approved · CI failed"); the status chips; then labels and counts, a row left out when there are none. Short of room "by alice" drops out whole, then the age, and the counts wrap below the labels; labels keep to one line: at most three, the last ellipsized down to 4em, the rest counted in "+N" (`CardLabels`, measured) and named in tooltips and the description. 14 px padding, 8 px between rows. An accent dot in the gutter marks unseen changes. With Card size on Compact, a collapsed card is two lines: title and controls, then number, last activity and unfilled chips, wrapping when short of room. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
+| `PullRequestCard` | A glass card, one thing per row: the author's avatar, repo#number and "Opened 9 d ago by alice" ("No activity for 40 days" in the inactive fold), last activity, menu and chevron; the title (link to GitHub, 2 lines, whole when expanded); for an unseen change, what others and CI did since (`prNews.ts`: "alice approved · CI failed"); the status chips, the viewer's move first; then labels and counts, a row left out when there are none. Short of room "by alice" drops out whole, then the age, and the counts wrap below the labels; labels keep to one line: at most three, the last ellipsized down to 4em, the rest counted in "+N" (`CardLabels`, measured) and named in tooltips and the description. 14 px padding, 8 px between rows. An accent dot in the gutter marks unseen changes. With Card size on Compact, a collapsed card is two lines: title and controls, then number, last activity and unfilled chips, wrapping when short of room. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
 | `PullRequestDetails` | The expanded part, each fact once: one "Actions for #N" fieldset first, then "Merge status" (one icon and line per blocker the rest of the card does not say: conflicts, behind, approvals missing, branch rules; left out when there is none), Checks (failures first, passed folded), conversations and Reviewers. "Required" marks the checks and conversations the base branch insists on. |
 | `StatusBanner` | A strip under the header: tone icon, semibold title, then `--text-sm` lines: what the user can do or why in plain words (never the title again, never GitHub's raw message, which is the line's tooltip), and "Showing the list updated 5 min ago." (outside the live region); at most one `sm` button. `danger` for a rejected token and GitHub errors, `warning` for rate limits, offline and stale data; text stays `--color-fg` on the tint, so icon and words carry the meaning. |
-| `NotifyOffer` | Laid out like `StatusBanner`, on the accent tint, under it: "Notify me when a pull request needs me?", one line on the default events, Enable (primary `sm`) and Not now (ghost). Shown once a list has loaded while notifications are off; both buttons hand focus to `main`, Enable confirms with a toast. |
-| `SectionTabs` | The floating bar at the bottom: up to five equal slots (icon, count `Badge`, short label; the selected one on an accent tint), past five a "More" `Menu`. The first section is the default tab; a tab chosen before is restored. APG tabs with one tab stop. Icons and short names per kind are in `KINDS` (`views/sectionKinds.ts`). |
+| `NotifyOffer` | Laid out like `StatusBanner`, on the accent tint, under it: "Notify me when it's my turn?", one line on the default events, Enable (primary `sm`) and Not now (ghost). Shown once a list has loaded while notifications are off; both buttons hand focus to `main`, Enable confirms with a toast. |
+| `SectionTabs` | The floating bar at the bottom: up to five equal slots (icon, count `Badge`, short label; the selected one on an accent tint), past five a "More" `Menu`. Your turn is pinned first (`shownInOrder`, render only) and is the default tab; a tab chosen before is restored. APG tabs with one tab stop. Icons and short names per kind are in `KINDS` (`views/sectionKinds.ts`). |
 | `RepoGroup` | A repository's header in a grouped list: chevron, `owner/name` in `--text-sm` semibold, count badge; folded, its cards are not rendered. |
-| `StackItem` | A GitHub stack as one item: stack icon, name and base, progress bar with its legend (fact counts, see [Glossary](#glossary)) and Merge; opened, its cards on a numbered rail. |
+| `StackItem` | A GitHub stack as one item: stack icon, name and base, progress bar with its legend (fact counts, see [Glossary](#glossary)), turn chips (no "Merge it" beside its Merge button) and Merge; opened, its cards on a numbered rail. |
 | `MergeAction`, `MergeDialog` | Every merge (now, auto-merge, merge queue, a stack's run): emphasized only when ready; the dialog repeats the blockers, the method and the commit title. |
 | `SettingsHome` | One screen of rows on glass cards: icon, page name, what it is set to now, chevron; the account first, About last. Each opens a short page (`SETTINGS_PAGES`) with a back button beside its title. On a page, a label and its select or number share a line. |
 | `RepoFilter`, `NumberField`, `SettingsGroup` | Settings building blocks: mono chips with a remove button; a number field that saves as you type; one glass card of a settings page, titled (`h3`) only when the page's title does not name it. |
@@ -315,25 +316,32 @@ Built from the components above, in `components/` (behaviour is in each file's h
 Draft (neutral); CI "2 failing" / "3 pending" / "8 passed" (none without
 checks); Approved / Changes requested / Review required (hidden on drafts); Conflicts (warning),
 In merge queue, Auto-merge, or Ready to merge (success, replacing Approved and passing checks).
-Chips state facts, never orders, one per fact, and none for a fact another chip already says.
+When it is the viewer's turn, the chip stating the problem their move answers becomes the action
+(`withTurn`): always the first chip, with a bolt (`ZapIcon`), accent instead of attention, and words saying
+what to do ("Fix CI · 1 failing", "Review", "Merge it"). A review
+asked of the viewer answers only "Review required": beside another reviewer's "Changes requested"
+or "Approved" it is an accent chip up front and the decision stays, as does any reason without a
+chip of its own (feedback to answer). One chip per problem, and none for a fact another chip
+already says.
 
 ### Glossary
 
 One word per state, everywhere Prowl names it: card chips, the stack legend, the badge tooltip,
-notifications and the expanded card. Facts take GitHub's words. Counts use the "N + fact"
+notifications and the expanded card. Facts take GitHub's words; only the
+viewer's move (the turn chip, a `your_turn` notification) takes a verb. Counts use the "N + fact"
 phrases below with one/other plurals.
 
-| State | Fact (chip, detail) | Counted (badge tooltip, stack legend) |
-|---|---|---|
-| Draft | Draft | 1 draft · 2 drafts |
-| Checks failing (blocking) | 2 failing · Checks failing: … | 1 with failing CI |
-| Checks running | 3 pending · Checks running: … | 1 with CI running |
-| Changes requested | Changes requested | 1 with changes requested |
-| Review required | Review required | 1 with review required |
-| Conflicts | Conflicts | 1 with conflicts |
-| Ready to merge | Ready to merge | 1 ready to merge |
-| None of the above yet | (no chip) | 1 not ready to merge |
-| Merging by itself | In merge queue · Auto-merge | |
+| State | Fact (chip, detail) | Counted (badge tooltip, stack legend) | Viewer's move |
+|---|---|---|---|
+| Draft | Draft | 1 draft · 2 drafts | |
+| Checks failing (blocking) | 2 failing · Checks failing: … | 1 with failing CI | Fix CI |
+| Checks running | 3 pending · Checks running: … | 1 with CI running | |
+| Changes requested | Changes requested | 1 with changes requested | Address changes (your PR); beside it on another's PR: Review, Review again |
+| Review required | Review required | 1 with review required | Review (asked of you), Review again |
+| Conflicts | Conflicts | 1 with conflicts | Resolve conflicts |
+| Ready to merge | Ready to merge | 1 ready to merge | Merge it |
+| None of the above yet | (no chip) | 1 not ready to merge | |
+| Merging by itself | In merge queue · Auto-merge | | |
 
 Sections have two names on purpose: a short one where room is scarce (the section bar, `KINDS`
 in `views/sectionKinds.ts`) and the full one wherever the section is named in a sentence or a
@@ -342,6 +350,7 @@ list (Settings, the bar's tooltip, the "More" menu, the tab panel's accessible n
 
 | Section | Bar (short) | Settings, tooltip, "More" (full) |
 |---|---|---|
+| `your_turn` | Your turn | Your turn |
 | `authored` | Mine | Created by me |
 | `review_requested` | Review | Review requested |
 | `team_review_requested` | Teams | Team reviews |

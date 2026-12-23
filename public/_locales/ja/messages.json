@@ -1240,8 +1240,7 @@
     "message": "新しいコメント"
   },
   "countsPullRequestsThatNeedYouFailingCiChanges": {
-    "message": "あなたへのレビュー依頼と、CI 失敗、変更の要求、競合、マージ可能のいずれかに当たる自分の PR を数えます。",
-    "description": "Settings: what the Needs attention badge counts"
+    "message": "CI 失敗、変更要求、競合、マージ可能など、対応が必要な PR を数えます。"
   },
   "countsPullRequestsWithChangesYouHaveNotLooked": {
     "message": "まだ確認していない変更がある PR を数えます。"
@@ -2349,6 +2348,70 @@
       }
     }
   },
+  "yourTurnSection": {
+    "message": "あなたの番"
+  },
+  "yourTurnEmpty": {
+    "message": "あなたを待っているものはありません。レビュー、CI の修正、フィードバックへの対応、マージなど、あなたが動く番になったプルリクエストがここに表示されます。"
+  },
+  "yourTurnPreset": {
+    "message": "あなたの対応を待っているプルリクエスト",
+    "description": "Extension text: Pull requests waiting for you to act"
+  },
+  "yourTurnEventDescription": {
+    "message": "プルリクエストがあなたの対応待ちになったとき",
+    "description": "Extension text: When a pull request starts waiting for you to act"
+  },
+  "yourTurnBadgeHint": {
+    "message": "あなたの対応を待っているプルリクエストを数えます。",
+    "description": "Extension text: Counts pull requests waiting for you to act."
+  },
+  "waitingOnYou": {
+    "message": "$P1$: あなたを待っている $P2$（$P3$）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "turnReviewRequested": {
+    "message": "レビュー"
+  },
+  "turnReReview": {
+    "message": "再レビュー"
+  },
+  "turnCiFailed": {
+    "message": "CI を修正"
+  },
+  "turnChangesRequested": {
+    "message": "変更に対応"
+  },
+  "turnConflicts": {
+    "message": "競合を解消"
+  },
+  "turnFeedback": {
+    "message": "フィードバックに対応"
+  },
+  "turnReadyToMerge": {
+    "message": "マージ"
+  },
+  "yourTurnSince": {
+    "message": "あなたの番: $P1$（$P2$ から）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
   "localAiLabel": {
     "message": "Chrome のオンデバイス AI"
   },
@@ -2476,6 +2539,9 @@
   },
   "shortcutSnooze": {
     "message": "選択中のプルリクエストを 1 時間スヌーズ"
+  },
+  "shortcutYourTurn": {
+    "message": "あなたを待っているものを表示（あなたの番）"
   },
   "snoozedForAnHour": {
     "message": "1 時間スヌーズしました: $P1$",
@@ -2754,11 +2820,14 @@
       }
     }
   },
+  "yourTurnPrefix": {
+    "message": "あなたの番："
+  },
   "singleKeyShortcutsLabel": {
     "message": "1 キーのショートカット"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j、k、o、s、r、/、? でリストを操作します。音声入力を使う場合や誤ってキーを押してしまう場合はオフにしてください。矢印キーと Enter は引き続き使えます。"
+    "message": "j、k、o、s、t、r、/、? でリストを操作します。音声入力を使う場合や誤ってキーを押してしまう場合はオフにしてください。矢印キーと Enter は引き続き使えます。"
   },
   "singleKeyShortcutsOff": {
     "message": "1 キーのショートカットはオフです。設定 → 表示でオンにできます。",
@@ -2777,6 +2846,22 @@
   },
   "badgeReviewRequestedOther": {
     "message": "レビュー依頼 $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReReviewOne": {
+    "message": "再レビュー $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReReviewOther": {
+    "message": "再レビュー $P1$ 件",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2831,6 +2916,22 @@
       }
     }
   },
+  "badgeFeedbackOne": {
+    "message": "未対応のフィードバック $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeFeedbackOther": {
+    "message": "未対応のフィードバック $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "badgeReadyToMergeOne": {
     "message": "マージ可能 $P1$ 件",
     "placeholders": {
@@ -2847,8 +2948,78 @@
       }
     }
   },
+  "turnUnresolvedThreads": {
+    "message": "会話を解決"
+  },
+  "badgeUnresolvedThreadsOne": {
+    "message": "未解決の会話あり $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUnresolvedThreadsOther": {
+    "message": "未解決の会話あり $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUpdateBranchOne": {
+    "message": "ベースブランチより遅れ $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUpdateBranchOther": {
+    "message": "ベースブランチより遅れ $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "inMergeQueueShort": {
     "message": "マージキュー内"
+  },
+  "turnChipDetail": {
+    "message": "$P1$。$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "notifyTurnReReview": {
+    "message": "あなたの番: 再レビュー"
+  },
+  "notifyTurnCiFailed": {
+    "message": "あなたの番: CI を修正"
+  },
+  "notifyTurnChangesRequested": {
+    "message": "あなたの番: 依頼された変更に対応"
+  },
+  "notifyTurnConflicts": {
+    "message": "あなたの番: 競合を解消"
+  },
+  "notifyTurnFeedback": {
+    "message": "あなたの番: フィードバックに返答"
+  },
+  "notifyTurnUnresolvedThreads": {
+    "message": "あなたの番: 会話を解決"
+  },
+  "notifyTurnUpdateBranch": {
+    "message": "あなたの番: ブランチを更新"
+  },
+  "notifyTurnReadyToMerge": {
+    "message": "あなたの番: マージする"
   },
   "listSeparator": {
     "message": "、"
@@ -2967,6 +3138,28 @@
   },
   "prDone": {
     "message": "$P1$ $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackTurnOne": {
+    "message": "$P1$ · #$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackTurnMany": {
+    "message": "$P1$ $P2$ 件",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3129,13 +3322,22 @@
   "bannerRequestRefused": {
     "message": "GitHub が Prowl のリクエストに応答できませんでした。今すぐ再試行するか、次の試行をお待ちください。"
   },
+  "yourTurnSinceUnknown": {
+    "message": "あなたの番: $P1$（依頼日時は不明、最後のプッシュ $P2$）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
   "notifyOfferTitle": {
-    "message": "PR に対応が必要になったら通知しますか？",
-    "description": "Offer to turn on notifications"
+    "message": "自分の番になったら通知しますか？"
   },
   "notifyOfferText": {
-    "message": "レビューを依頼されたとき、CI が失敗したとき、変更を求められたとき、PR がマージ可能になったときにデスクトップ通知を表示します。設定でいつでも変更できます。",
-    "description": "Offer to turn on notifications: what they tell"
+    "message": "レビューを依頼されたとき、CI が失敗したとき、変更を求められたとき、あなたの番になったときにデスクトップ通知を表示します。設定でいつでも変更できます。"
   },
   "notNow": {
     "message": "今はしない"
@@ -3144,8 +3346,7 @@
     "message": "通知をオンにしました。イベントは設定で選べます。"
   },
   "desktopNotificationsHint": {
-    "message": "選んだイベントで通知を表示します。既定: レビュー依頼、CI の失敗、変更の要求、マージ可能。",
-    "description": "Settings: under the desktop notifications switch"
+    "message": "選んだイベントで通知を表示します。既定: あなたの番、レビュー依頼、CI の失敗、変更の要求。"
   },
   "enableNotifications": {
     "message": "有効にする"

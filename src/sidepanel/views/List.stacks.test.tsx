@@ -104,12 +104,12 @@ describe('GitHub stacks in the list', () => {
     );
     expect(within(stack).getByRole('button', { name: 'Merge 2 of 4' })).toBeTruthy();
     // The legend says the same in the card chips' words; the Merge button alone offers the
-    // merge, no "Ready to merge" chip beside it.
+    // merge, no "Merge it" chip beside it.
     const legend = [...stack.querySelectorAll('.stack-item__counts li')].map(
       (li) => li.textContent,
     );
     expect(legend).toEqual(['2 ready to merge', '1 draft']);
-    expect(within(stack).queryByText('Ready to merge')).toBeNull();
+    expect(within(stack).queryByText(/Merge it/)).toBeNull();
     fireEvent.click(
       within(stack).getByRole('button', { name: 'Show the pull requests of stack #7' }),
     );
@@ -120,5 +120,19 @@ describe('GitHub stacks in the list', () => {
       ),
     ).toBeTruthy();
     expect(within(stack).getByText('1 more in this stack is not in your sections.')).toBeTruthy();
+  });
+
+  it('says it is your turn in the chips, not only what to do', async () => {
+    snapshot.value = buildSnapshotOf({
+      authored: [
+        member(1, {
+          author: { login: 'octocat', avatarUrl: '', isBot: false },
+          checks: { state: 'failure', total: 1, passed: 0, failed: 1, pending: 0, neutral: 0 },
+        }),
+      ],
+    });
+    render(<ListView />);
+    const stack = await stackItem();
+    expect(stack.querySelector('.pr-card__chips')?.textContent).toBe('Your turn: Fix CI · #11');
   });
 });

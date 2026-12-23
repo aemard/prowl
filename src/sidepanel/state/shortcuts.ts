@@ -6,7 +6,15 @@ import { signal } from '@preact/signals';
 import { t } from '../../lib/i18n';
 import { sendToBackground } from './background';
 
-type Shortcut = 'next' | 'previous' | 'open' | 'snooze' | 'refresh' | 'filter' | 'help';
+type Shortcut =
+  | 'next'
+  | 'previous'
+  | 'open'
+  | 'snooze'
+  | 'yourTurn'
+  | 'refresh'
+  | 'filter'
+  | 'help';
 
 export const SHORTCUTS: ReadonlyArray<{ keys: string[]; action: string }> = [
   {
@@ -39,6 +47,12 @@ export const SHORTCUTS: ReadonlyArray<{ keys: string[]; action: string }> = [
     keys: ['s'],
     get action() {
       return t('shortcutSnooze');
+    },
+  },
+  {
+    keys: ['t'],
+    get action() {
+      return t('shortcutYourTurn');
     },
   },
   {
@@ -81,7 +95,7 @@ const isEditable = (el: Element) =>
   el.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
 
 /** The character keys (WCAG 2.1.4's single-key shortcuts), which the user can turn off. */
-const CHARACTER_KEYS = new Set(['j', 'k', 'o', 's', 'r', '/', '?']);
+const CHARACTER_KEYS = new Set(['j', 'k', 'o', 's', 't', 'r', '/', '?']);
 
 /**
  * What `event` asks for, or null when the key is not a shortcut there (typing, a menu...).
@@ -107,6 +121,8 @@ export function shortcutFor(event: KeyLike, singleKeys = true): Shortcut | null 
       return inList ? 'open' : null;
     case 's':
       return inList ? 'snooze' : null;
+    case 't':
+      return 'yourTurn';
     case 'r':
       return 'refresh';
     case '/':

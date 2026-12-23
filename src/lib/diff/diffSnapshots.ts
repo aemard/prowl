@@ -1,14 +1,20 @@
 /**
  * What changed between two polls, as `PrEvent`s for the notifier. Pure. PRs are compared one by
  * one. A PR only in `prev` gives nothing: leaving the search scope is not news. A PR only in
- * `next` has no baseline, so the only news it can be is a review asked of the viewer (see
- * `arrived`).
+ * `next` has no baseline, so the only news it can be is the viewer's move (see `arrived`).
  */
 
 import { sameLogin } from '../login';
 import { awaitsMerge, isReadyToMerge, mergeFacts } from '../mergeEligibility';
-import type { PrEvent, PrEventType, PullRequest, ReviewState, Snapshot } from '../model';
-import { needsYou } from '../needsYou';
+import type {
+  PrEvent,
+  PrEventType,
+  PullRequest,
+  ReviewState,
+  Snapshot,
+  TurnReason,
+} from '../model';
+import { turnIn } from '../turn/whoseTurn';
 import { ciOutcome } from './checkTransitions';
 
 /** Dismissed reviews no longer count, so they are not news. */
@@ -20,7 +26,13 @@ const REVIEW_EVENTS: Partial<Record<ReviewState, PrEventType>> = {
 
 export { carrySettledChecks } from './checkTransitions';
 
-type Add = (type: PrEventType, key: string, actor: string | null, at: string) => void;
+type Add = (
+  type: PrEventType,
+  key: string,
+  actor: string | null,
+  at: string,
+  reason?: TurnReason,
+) => void;
 
 /**
  * How far `prev` saw GitHub, in GitHub's time: when its poll started (`fetchedAt`), or its newest
@@ -56,14 +68,14 @@ function humanSeen(before: PullRequest): string {
   return seen?.createdAt ?? '';
 }
 
-/** The events of a PR in both snapshots, except a review asked of the viewer. */
+/** The events of a PR in both snapshots, except the turn. */
 function changes(prev: Snapshot, next: Snapshot, before: PullRequest, pr: PullRequest, add: Add) {
   const outcome = ciOutcome(prev, before, pr);
   if (outcome)
     add(outcome, `${pr.headSha}:${(prev.ciOutcomes?.[pr.id] ?? 0) + 1}`, null, next.fetchedAt);
 
   // A bot's comment-only review (Copilot code review, CodeRabbit) is no more news than its issue
-  // comments: both come after every push.
+  // comments: both come after every push, and whose turn it is ignores them too.
   const known = new Set(before.reviews.map(({ id }) => id));
   for (const review of pr.reviews) {
     const type = REVIEW_EVENTS[review.state];
@@ -85,16 +97,30 @@ function changes(prev: Snapshot, next: Snapshot, before: PullRequest, pr: PullRe
     add(pr.state, pr.headSha, pr.closedBy, pr.updatedAt);
 }
 
-const reviewAsked = (pr: PullRequest, viewerLogin: string) =>
-  needsYou(pr, viewerLogin).includes('review_requested');
+/**
+ * A PR that became the viewer's move (or arrived as it). A review asked of them is
+ * `review_requested`, keyed by the update that asked; any other reason is `your_turn`.
+ */
+function turnChange(
+  prev: Snapshot,
+  next: Snapshot,
+  before: PullRequest | undefined,
+  pr: PullRequest,
+  add: Add,
+) {
+  const turn = turnIn(next, pr);
+  if (turn.owner !== 'you' || (before && turnIn(prev, before).owner === 'you')) return;
+  if (turn.reason === 'review_requested') add('review_requested', pr.updatedAt, null, pr.updatedAt);
+  else add('your_turn', `${turn.reason}:${turn.since}`, null, next.fetchedAt, turn.reason);
+}
 
 /**
  * Events for the changes from `prev` to `next`, oldest first. None when `prev` is null (first
  * poll) or another account's, and none for what the viewer did (their reviews, comments, merges).
  *
  * Ids are `<pr id>:<type>:<key>` and never hold the poll time, so a repeated poll yields the same
- * ids for the notifier to dedupe. `at` is GitHub's time where the snapshot has one. Check and
- * ready-to-merge changes have none and take `next.fetchedAt`; for a publication that is
+ * ids for the notifier to dedupe. `at` is GitHub's time where the snapshot has one. Check,
+ * ready-to-merge and turn changes have none and take `next.fetchedAt`; for a publication that is
  * the baseline's, the last complete read before the change.
  *
  * Merge facts `prev` never read (`mergeUnread`) count as read now, so a first read is no news.
@@ -117,14 +143,16 @@ export function diffSnapshots(
     const read = prev.mergeUnread?.includes(pr.id) ? mergeFacts(pr) : prev.mergeLastRead?.[pr.id];
     const before = stored && read ? { ...stored, ...read } : stored;
     const { id: prId, repo, number, title, url } = pr;
-    const add: Add = (type, key, actor, at) => {
+    const add: Add = (type, key, actor, at, reason) => {
       if (sameLogin(actor, viewerLogin)) return;
       const id = `${prId}:${type}:${key}`;
-      events.set(id, { id, type, prId, repo: repo.nameWithOwner, number, title, url, actor, at });
+      const event = { id, type, prId, repo: repo.nameWithOwner, number, title, url, actor, at };
+      events.set(id, reason ? { ...event, reason } : event);
     };
     if (before) changes(prev, next, before, pr, add);
-    if (reviewAsked(pr, viewerLogin) && !(before && reviewAsked(before, viewerLogin)))
-      add('review_requested', pr.updatedAt, null, pr.updatedAt);
+    // Even when an event above tells the same: only the notifier knows which of them the
+    // settings let through (`filterEvents`).
+    turnChange(prev, next, before, pr, add);
   }
   return [...events.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
@@ -132,12 +160,12 @@ export function diffSnapshots(
 /**
  * The `events` of a publication that no earlier publication of the poll gave; records them in
  * `emitted`. Every publication is diffed against the poll's baseline, so a change read early is
- * told once and a change read late (a PR merged out of the first section) is still told. A review
- * is asked once per poll, whatever a later read dates it.
+ * told once and a change read late (a PR merged out of the first section) is still told. A PR
+ * becomes the viewer's move once per poll, whatever reason a later read gives.
  */
 export function unemitted(events: PrEvent[], emitted: Set<string>): PrEvent[] {
   const key = ({ id, prId, type }: PrEvent) =>
-    type === 'review_requested' ? `${prId}:${type}` : id;
+    type === 'your_turn' || type === 'review_requested' ? `${prId}:turn` : id;
   const fresh = events.filter((event) => !emitted.has(key(event)));
   for (const event of fresh) emitted.add(key(event));
   return fresh;
