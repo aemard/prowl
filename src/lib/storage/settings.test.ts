@@ -23,20 +23,21 @@ describe('DEFAULT_SETTINGS', () => {
         enabled: false,
         // Only the events that ask something of the viewer.
         events: {
+          your_turn: true,
           review_requested: true,
           ci_failed: true,
           changes_requested: true,
-          ready_to_merge: true,
           ci_passed: false,
           review_new: false,
           approved: false,
           comment_new: false,
+          ready_to_merge: false,
           merged: false,
           closed: false,
         },
         quietHours: { enabled: false, start: '22:00', end: '08:00' },
       },
-      badge: 'attention',
+      badge: 'turn',
       theme: 'system',
       language: 'system',
       sort: 'updated',
@@ -66,13 +67,14 @@ describe('DEFAULT_SETTINGS', () => {
 
   it('lists every event type and preset kind', () => {
     expect(PR_EVENT_TYPES).toEqual(Object.keys(DEFAULT_SETTINGS.notifications.events));
-    expect(PR_EVENT_TYPES).toHaveLength(10);
+    expect(PR_EVENT_TYPES).toHaveLength(11);
     expect(BUILT_IN_SECTION_KINDS).toEqual([
       'authored',
       'review_requested',
       'team_review_requested',
       'mentioned',
       'assigned',
+      'your_turn',
     ]);
   });
 });
@@ -217,11 +219,7 @@ describe('normalizeSettings', () => {
 
   it('falls back to the default badge, theme and sort for unknown values', () => {
     const settings = normalizeSettings({ badge: 'count', theme: 'toString', sort: 42 });
-    expect([settings.badge, settings.theme, settings.sort]).toEqual([
-      'attention',
-      'system',
-      'updated',
-    ]);
+    expect([settings.badge, settings.theme, settings.sort]).toEqual(['turn', 'system', 'updated']);
     const valid = normalizeSettings({ badge: 'off', theme: 'light', sort: 'created' });
     expect([valid.badge, valid.theme, valid.sort]).toEqual(['off', 'light', 'created']);
   });

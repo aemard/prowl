@@ -4,6 +4,7 @@ import { t } from '../../lib/i18n';
 import type { Section } from '../../lib/model';
 import { sectionLabel } from '../../lib/sectionLabel';
 import { MAX_SECTION_LABEL_LENGTH } from '../../lib/storage/settings';
+import { shownInOrder } from '../../lib/storage/settingsSections';
 import { PencilIcon, PlusIcon, TrashIcon } from '../components/icons';
 import { RepoFilter } from '../components/RepoFilter';
 import { Button } from '../components/ui/Button';
@@ -239,7 +240,7 @@ export function SectionsSettings() {
   return (
     <SettingsGroup description={t('chooseWhichPullRequestsProwlFollows')}>
       <ul class="settings-list">
-        {sections.map((section) => (
+        {shownInOrder(sections).map((section) => (
           <SectionSwitch key={section.id} section={section} onEdit={() => setEditing(section)} />
         ))}
       </ul>

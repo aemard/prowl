@@ -16,8 +16,7 @@ afterEach(() => {
   toasts.value = [];
 });
 
-const offer = () =>
-  screen.queryByRole('region', { name: 'Notify me when a pull request needs me?' });
+const offer = () => screen.queryByRole('region', { name: 'Notify me when it’s my turn?' });
 
 async function setup(stored: Record<string, unknown> = {}) {
   await setItems({ auth: buildAuth(), ...stored });

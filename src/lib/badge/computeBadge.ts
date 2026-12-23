@@ -5,15 +5,17 @@
  */
 import { activityKey } from '../activity';
 import { countMessage, type MessageKey, t } from '../i18n';
+import { awaitsMerge, failingChecksBlock } from '../mergeEligibility';
 import {
   type BadgeMode,
   listedPullRequests,
   type PrLocalState,
   type PullRequest,
   type Snapshot,
+  type TurnReason,
 } from '../model';
-import { type Need, needsYou } from '../needsYou';
 import { isSeen, isSnoozed } from '../storage/prLocal';
+import { RED_TURNS, turnIn } from '../turn/whoseTurn';
 
 export interface BadgeView {
   /** Badge text: empty for none, `99+` above 99. */
@@ -27,31 +29,91 @@ export interface BadgeView {
 export const BADGE_TITLE = 'Prowl';
 const MAX_SHOWN = 99;
 
-/** How the tooltip counts each need, singular and plural, in this order, and which are red. */
-const NEEDS: { need: Need; one: MessageKey; other: MessageKey; red?: true }[] = [
+interface Reason {
+  /** How the tooltip counts it, singular and plural: "1 with failing CI", "2 with conflicts". */
+  one: MessageKey;
+  other: MessageKey;
+  red: boolean;
+  applies: (pr: PullRequest) => boolean;
+}
+
+/** Why an open PR needs attention, in the order the tooltip lists them. */
+const REASONS: Reason[] = [
   {
-    need: 'review_requested',
-    one: 'badgeReviewRequestedOne',
-    other: 'badgeReviewRequestedOther',
+    one: 'badgeCiFailedOne',
+    other: 'badgeCiFailedOther',
+    red: true,
+    applies: failingChecksBlock,
   },
-  { need: 'ci_failed', one: 'badgeCiFailedOne', other: 'badgeCiFailedOther', red: true },
   {
-    need: 'changes_requested',
     one: 'badgeChangesRequestedOne',
     other: 'badgeChangesRequestedOther',
     red: true,
+    applies: (pr) => pr.reviewDecision === 'changes_requested',
   },
-  { need: 'conflicts', one: 'badgeConflictsOne', other: 'badgeConflictsOther' },
-  { need: 'ready_to_merge', one: 'badgeReadyToMergeOne', other: 'badgeReadyToMergeOther' },
+  {
+    one: 'badgeConflictsOne',
+    other: 'badgeConflictsOther',
+    red: false,
+    applies: (pr) => pr.mergeable === 'conflicting',
+  },
+  // Auto-merge or the merge queue merges it: nothing to attend to.
+  {
+    one: 'badgeReadyToMergeOne',
+    other: 'badgeReadyToMergeOther',
+    red: false,
+    applies: awaitsMerge,
+  },
 ];
 
 /** A cleared badge: no text, the plain tooltip. */
 export const NO_BADGE: BadgeView = { text: '', title: BADGE_TITLE, danger: false };
 
+const reasonsOf = (pr: PullRequest) =>
+  pr.state === 'open' ? REASONS.filter((reason) => reason.applies(pr)) : [];
+
+/**
+ * How the tooltip counts each reason it is the viewer's move, in this order: noun phrases with
+ * their plural ("2 reviews requested, 1 with failing CI"), not the cards' imperative chip labels.
+ */
+const TURN_COUNTS: [TurnReason, MessageKey, MessageKey][] = [
+  ['review_requested', 'badgeReviewRequestedOne', 'badgeReviewRequestedOther'],
+  ['re_review', 'badgeReReviewOne', 'badgeReReviewOther'],
+  ['ci_failed', 'badgeCiFailedOne', 'badgeCiFailedOther'],
+  ['changes_requested', 'badgeChangesRequestedOne', 'badgeChangesRequestedOther'],
+  ['conflicts', 'badgeConflictsOne', 'badgeConflictsOther'],
+  ['feedback', 'badgeFeedbackOne', 'badgeFeedbackOther'],
+  ['unresolved_threads', 'badgeUnresolvedThreadsOne', 'badgeUnresolvedThreadsOther'],
+  ['update_branch', 'badgeUpdateBranchOne', 'badgeUpdateBranchOther'],
+  ['ready_to_merge', 'badgeReadyToMergeOne', 'badgeReadyToMergeOther'],
+];
+
+/** `turn`: the PRs where it is the viewer's move, and why, from the same rule as the list. */
+function turnBadge(snapshot: Snapshot, prs: PullRequest[]): BadgeView {
+  const reasons = prs
+    .map((pr) => turnIn(snapshot, pr))
+    .flatMap((turn) => (turn.owner === 'you' ? [turn.reason] : []));
+  if (reasons.length === 0) return NO_BADGE;
+  const why = TURN_COUNTS.map(([reason, one, other]) => ({
+    one,
+    other,
+    n: reasons.filter((r) => r === reason).length,
+  }))
+    .filter(({ n }) => n > 0)
+    .map(({ one, other, n }) => countMessage(n, one, other));
+  const pulls = countMessage(reasons.length, 'pullCountOne', 'pullCountOther');
+  return {
+    text: reasons.length > MAX_SHOWN ? `${MAX_SHOWN}+` : String(reasons.length),
+    title: t('waitingOnYou', BADGE_TITLE, pulls, why.join(', ')),
+    danger: reasons.some((reason) => RED_TURNS.has(reason)),
+  };
+}
+
 /**
  * The badge for `snapshot` under `mode`. Only PRs in a section count, never a snoozed one; a
- * muted one does: mute only silences notifications. `attention` counts the PRs that need the
- * viewer (`needsYou`); `unseen` counts PRs updated since the user saw them. No snapshot (signed
+ * muted one does: mute only silences notifications. `turn` counts PRs where it is the viewer's
+ * move (`whoseTurn`); `attention` counts open PRs with failing CI (`failingChecksBlock`), requested changes, conflicts
+ * or ready to merge; `unseen` counts PRs updated since the user saw them. No snapshot (signed
  * out) and `off` show nothing.
  */
 export function computeBadge(
@@ -62,29 +124,28 @@ export function computeBadge(
 ): BadgeView {
   if (!snapshot || mode === 'off') return NO_BADGE;
   const awake = listedPullRequests(snapshot).filter((pr) => !isSnoozed(local, pr.id, now));
-  const needs = (pr: PullRequest) => needsYou(pr, snapshot.viewer.login);
+  if (mode === 'turn') return turnBadge(snapshot, awake);
   const counted = awake.filter((pr) =>
     mode === 'attention'
-      ? needs(pr).length > 0
+      ? reasonsOf(pr).length > 0
       : !isSeen(local, pr.id, pr.updatedAt, activityKey(pr)),
   );
   if (counted.length === 0) return NO_BADGE;
 
   const count = counted.length;
   const pulls = countMessage(count, 'pullCountOne', 'pullCountOther');
-  const why = NEEDS.map(({ need, one, other }) => ({
-    one,
-    other,
-    n: counted.filter((pr) => needs(pr).includes(need)).length,
+  const why = REASONS.map((reason) => ({
+    reason,
+    n: counted.filter((pr) => reasonsOf(pr).includes(reason)).length,
   }))
     .filter(({ n }) => n > 0)
-    .map(({ one, other, n }) => countMessage(n, one, other));
+    .map(({ reason, n }) => countMessage(n, reason.one, reason.other));
   return {
     text: count > MAX_SHOWN ? `${MAX_SHOWN}+` : String(count),
     title:
       mode === 'unseen'
         ? t('withUnseenChanges', BADGE_TITLE, pulls)
         : t('needingAttention', BADGE_TITLE, pulls, why.join(', ')),
-    danger: NEEDS.some(({ need, red }) => red && counted.some((pr) => needs(pr).includes(need))),
+    danger: counted.some((pr) => reasonsOf(pr).some((reason) => reason.red)),
   };
 }

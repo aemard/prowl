@@ -1,6 +1,5 @@
 /** Section searches: bounded scans, their coverage, and the cached members a cut scan keeps. */
 import { t } from '../i18n';
-import { sameLogin } from '../login';
 import type {
   ErrorKind,
   PullRequest,
@@ -9,6 +8,7 @@ import type {
   Snapshot,
   TeamsState,
 } from '../model';
+import { whoseTurn } from '../turn/whoseTurn';
 import type { GitHubClient, PartialError } from './client';
 import { GitHubError } from './errors';
 import { carriedMergeFacts, isNode } from './fetchMergeState';
@@ -249,10 +249,9 @@ export class SearchContext {
   }
 
   /**
-   * Adds to `page` the PRs that got commits since the viewer asked for changes: GitHub took them
-   * off the viewer's requests when they answered. ponytail: reads one page, the most recently
-   * updated PRs they reviewed, which is where a push puts them. A failure leaves the section
-   * partial, never empty.
+   * Adds to `page` the PRs the viewer has to review again: they asked for changes and a push
+   * followed (`whoseTurn`). ponytail: reads one page, the most recently updated PRs they reviewed,
+   * which is where a push puts them. A failure leaves the section partial, never empty.
    */
   private async addReReviews(page: SearchResult): Promise<void> {
     const { viewerLogin } = this;
@@ -261,13 +260,7 @@ export class SearchContext {
       const reviewed = await this.search(reReviewQuery(this.settings), false, PAGE_SIZE);
       const again = reviewed.prs.filter(
         (pr) =>
-          pr.reviews.some(
-            (review) =>
-              review.state === 'changes_requested' &&
-              sameLogin(review.author, viewerLogin) &&
-              pr.lastCommitAt > review.submittedAt,
-          ) &&
-          !pr.isDraft &&
+          whoseTurn(pr, viewerLogin).reason === 're_review' &&
           !page.prs.some(({ id }) => id === pr.id),
       );
       page.prs.push(...again.slice(0, this.settings.maxPerSection - page.prs.length));

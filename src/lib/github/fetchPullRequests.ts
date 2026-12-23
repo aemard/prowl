@@ -54,7 +54,7 @@ const IDS_PER_QUERY = 100;
  * Open PRs of `previous` that no section found are read by id. Merged or closed ones stay, in no
  * section, so the diff can tell who merged or closed them; still-open ones are dropped.
  *
- * `viewerLogin` tells which PRs got commits since the viewer asked for changes (`addReReviews`).
+ * `viewerLogin` tells which PRs the viewer reviewed they have to review again (`addReReviews`).
  *
  * Merge facts: see `readMergeState`.
  *
@@ -165,7 +165,10 @@ async function searchSections(
   onProgress?: (result: FetchResult, mergePending: string[]) => Promise<void>,
 ) {
   const { settings } = context;
-  const enabled = settings.sections.filter((section) => section.enabled);
+  // "Your turn" lists the other sections' PRs (`yourTurnIds`): there is nothing to search.
+  const enabled = settings.sections.filter(
+    (section) => section.enabled && section.kind !== 'your_turn',
+  );
   const pending = new Set(enabled.map(({ id }) => id));
   for (const section of enabled) {
     await context.searchSection(section);

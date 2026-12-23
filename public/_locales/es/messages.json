@@ -1240,8 +1240,7 @@
     "message": "Nuevo comentario"
   },
   "countsPullRequestsThatNeedYouFailingCiChanges": {
-    "message": "Cuenta las revisiones que te piden y tus PR con CI fallida, cambios solicitados, conflictos o listas para fusionar.",
-    "description": "Settings: what the Needs attention badge counts"
+    "message": "Cuenta las PR que requieren atención: CI fallida, cambios solicitados, conflictos o listas para fusionar."
   },
   "countsPullRequestsWithChangesYouHaveNotLooked": {
     "message": "Cuenta las PR con cambios que aún no has visto."
@@ -2349,6 +2348,70 @@
       }
     }
   },
+  "yourTurnSection": {
+    "message": "Tu turno"
+  },
+  "yourTurnEmpty": {
+    "message": "Nada te espera. Una pull request aparece aquí cuando te toca: una revisión pendiente, una CI que arreglar, comentarios que atender o un merge que hacer."
+  },
+  "yourTurnPreset": {
+    "message": "Pull requests que esperan una acción tuya",
+    "description": "Extension text: Pull requests waiting for you to act"
+  },
+  "yourTurnEventDescription": {
+    "message": "Cuando una pull request empieza a esperar una acción tuya",
+    "description": "Extension text: When a pull request starts waiting for you to act"
+  },
+  "yourTurnBadgeHint": {
+    "message": "Cuenta las pull requests que esperan una acción tuya.",
+    "description": "Extension text: Counts pull requests waiting for you to act."
+  },
+  "waitingOnYou": {
+    "message": "$P1$: esperando tu acción: $P2$ ($P3$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "turnReviewRequested": {
+    "message": "Revisar"
+  },
+  "turnReReview": {
+    "message": "Revisar de nuevo"
+  },
+  "turnCiFailed": {
+    "message": "Arreglar la CI"
+  },
+  "turnChangesRequested": {
+    "message": "Aplicar cambios"
+  },
+  "turnConflicts": {
+    "message": "Resolver conflictos"
+  },
+  "turnFeedback": {
+    "message": "Responder comentarios"
+  },
+  "turnReadyToMerge": {
+    "message": "Hacer merge"
+  },
+  "yourTurnSince": {
+    "message": "Tu turno: $P1$, desde $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
   "localAiLabel": {
     "message": "IA de Chrome en el dispositivo"
   },
@@ -2476,6 +2539,9 @@
   },
   "shortcutSnooze": {
     "message": "Posponer la pull request seleccionada 1 hora"
+  },
+  "shortcutYourTurn": {
+    "message": "Mostrar lo que te espera (Tu turno)"
   },
   "snoozedForAnHour": {
     "message": "Pospuesta 1 hora: $P1$",
@@ -2754,11 +2820,14 @@
       }
     }
   },
+  "yourTurnPrefix": {
+    "message": "Tu turno:"
+  },
   "singleKeyShortcutsLabel": {
     "message": "Atajos de una sola tecla"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j, k, o, s, r, / y ? actúan sobre la lista. Desactívalos si usas entrada por voz o pulsas teclas sin querer; las flechas e Intro siguen funcionando."
+    "message": "j, k, o, s, t, r, / y ? actúan sobre la lista. Desactívalos si usas entrada por voz o pulsas teclas sin querer; las flechas e Intro siguen funcionando."
   },
   "singleKeyShortcutsOff": {
     "message": "Los atajos de una sola tecla están desactivados. Actívalos en Ajustes → Visualización.",
@@ -2777,6 +2846,22 @@
   },
   "badgeReviewRequestedOther": {
     "message": "$P1$ revisiones solicitadas",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReReviewOne": {
+    "message": "$P1$ por revisar de nuevo",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReReviewOther": {
+    "message": "$P1$ por revisar de nuevo",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2831,6 +2916,22 @@
       }
     }
   },
+  "badgeFeedbackOne": {
+    "message": "$P1$ con comentarios por responder",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeFeedbackOther": {
+    "message": "$P1$ con comentarios por responder",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "badgeReadyToMergeOne": {
     "message": "$P1$ lista para fusionar",
     "placeholders": {
@@ -2847,8 +2948,78 @@
       }
     }
   },
+  "turnUnresolvedThreads": {
+    "message": "Resolver conversaciones"
+  },
+  "badgeUnresolvedThreadsOne": {
+    "message": "$P1$ con conversaciones por resolver",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUnresolvedThreadsOther": {
+    "message": "$P1$ con conversaciones por resolver",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUpdateBranchOne": {
+    "message": "$P1$ por detrás de su rama base",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUpdateBranchOther": {
+    "message": "$P1$ por detrás de su rama base",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "inMergeQueueShort": {
     "message": "En la cola de fusión"
+  },
+  "turnChipDetail": {
+    "message": "$P1$. $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "notifyTurnReReview": {
+    "message": "Tu turno: revisar de nuevo"
+  },
+  "notifyTurnCiFailed": {
+    "message": "Tu turno: arreglar la CI"
+  },
+  "notifyTurnChangesRequested": {
+    "message": "Tu turno: atender los cambios solicitados"
+  },
+  "notifyTurnConflicts": {
+    "message": "Tu turno: resolver conflictos"
+  },
+  "notifyTurnFeedback": {
+    "message": "Tu turno: responder a los comentarios"
+  },
+  "notifyTurnUnresolvedThreads": {
+    "message": "Tu turno: resolver conversaciones"
+  },
+  "notifyTurnUpdateBranch": {
+    "message": "Tu turno: actualizar la rama"
+  },
+  "notifyTurnReadyToMerge": {
+    "message": "Tu turno: fusionarla"
   },
   "listSeparator": {
     "message": ", "
@@ -2966,6 +3137,28 @@
     }
   },
   "prDone": {
+    "message": "$P1$ $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackTurnOne": {
+    "message": "$P1$ · #$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackTurnMany": {
     "message": "$P1$ $P2$",
     "placeholders": {
       "p1": {
@@ -3129,13 +3322,22 @@
   "bannerRequestRefused": {
     "message": "GitHub no pudo responder a una solicitud de Prowl. Vuelve a intentarlo ahora o espera al próximo intento."
   },
+  "yourTurnSinceUnknown": {
+    "message": "Tu turno: $P1$; solicitado en un momento desconocido, último push $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
   "notifyOfferTitle": {
-    "message": "¿Avisarme cuando una PR me necesite?",
-    "description": "Offer to turn on notifications"
+    "message": "¿Avisarme cuando sea mi turno?"
   },
   "notifyOfferText": {
-    "message": "Una notificación de escritorio cuando te pidan una revisión, falle tu CI, se soliciten cambios o una PR esté lista para fusionar. Puedes cambiarlo en Ajustes.",
-    "description": "Offer to turn on notifications: what they tell"
+    "message": "Una notificación de escritorio cuando te pidan una revisión, falle tu CI, se soliciten cambios o sea tu turno. Puedes cambiarlo en Ajustes."
   },
   "notNow": {
     "message": "Ahora no"
@@ -3144,8 +3346,7 @@
     "message": "Notificaciones activadas. Elige los eventos en Ajustes."
   },
   "desktopNotificationsHint": {
-    "message": "Mostrar una notificación para los eventos que elijas. Por defecto: revisión solicitada, CI fallida, cambios solicitados y lista para fusionar.",
-    "description": "Settings: under the desktop notifications switch"
+    "message": "Mostrar una notificación para los eventos que elijas. Por defecto: tu turno, revisión solicitada, CI fallida y cambios solicitados."
   },
   "enableNotifications": {
     "message": "Activar"

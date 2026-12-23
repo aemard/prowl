@@ -121,6 +121,8 @@ describe('App', () => {
       }),
     });
     expect(screen.getByRole('alert').textContent).toContain('token was revoked or expired');
+    // Your turn opens first; the PR waits on reviewers, in Mine.
+    fireEvent.click(screen.getByRole('tab', { name: /^Mine/ }));
     expect(screen.getByRole('link', { name: /Still readable/ })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));

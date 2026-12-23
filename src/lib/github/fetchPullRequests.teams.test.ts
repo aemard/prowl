@@ -29,7 +29,8 @@ const opts = (extra = {}) => settings({ sections: [teamSection], ...extra });
 describe('team search', () => {
   it('isolates Team fields from shared searches', () => {
     expect(SEARCH_QUERY).not.toContain('... on Team');
-    expect(TEAM_SEARCH_QUERY.split('... on Team { slug organization { login } }')).toHaveLength(2);
+    // Both the requests and their events (when each was asked) name the team.
+    expect(TEAM_SEARCH_QUERY.split('... on Team { slug organization { login } }')).toHaveLength(3);
   });
 
   it('uses one query for more than ten teams, with repository filters', async () => {
@@ -225,7 +226,7 @@ describe('team search', () => {
       { teams: [], error: { kind: 'server', message: 'Discovery failed' } },
     );
     expect(result.sections.team_review_requested).toEqual([pr.id]);
-    // Still the team's review: the card names the teams asked.
+    // Still the team's review: the chip and whose turn need the teams asked.
     expect(result.teamRequests).toEqual({ [pr.id]: ['acme/off'] });
     expect(result.sectionErrors.team_review_requested).toContain('No access');
     expect(result.sectionCoverage?.team_review_requested?.stale).toBe(true);

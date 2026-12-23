@@ -1240,8 +1240,7 @@
     "message": "Nouveau commentaire"
   },
   "countsPullRequestsThatNeedYouFailingCiChanges": {
-    "message": "Compte les revues qui vous sont demandées, et vos PR en échec de CI, avec des modifications demandées, en conflit ou prêtes à fusionner.",
-    "description": "Settings: what the Needs attention badge counts"
+    "message": "Compte les PR à traiter : CI en échec, modifications demandées, conflits ou prêtes à fusionner."
   },
   "countsPullRequestsWithChangesYouHaveNotLooked": {
     "message": "Compte les PR avec des modifications que vous n’avez pas encore vues."
@@ -2349,6 +2348,70 @@
       }
     }
   },
+  "yourTurnSection": {
+    "message": "À vous"
+  },
+  "yourTurnEmpty": {
+    "message": "Rien ne vous attend. Une pull request arrive ici quand c’est à vous d’agir : une review à faire, une CI à réparer, un retour à traiter ou un merge à faire."
+  },
+  "yourTurnPreset": {
+    "message": "Les pull requests qui attendent une action de votre part",
+    "description": "Extension text: Pull requests waiting for you to act"
+  },
+  "yourTurnEventDescription": {
+    "message": "Quand une pull request commence à attendre une action de votre part",
+    "description": "Extension text: When a pull request starts waiting for you to act"
+  },
+  "yourTurnBadgeHint": {
+    "message": "Compte les pull requests qui attendent une action de votre part.",
+    "description": "Extension text: Counts pull requests waiting for you to act."
+  },
+  "waitingOnYou": {
+    "message": "$P1$ : en attente de votre part : $P2$ ($P3$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "turnReviewRequested": {
+    "message": "Review"
+  },
+  "turnReReview": {
+    "message": "À revoir"
+  },
+  "turnCiFailed": {
+    "message": "CI à réparer"
+  },
+  "turnChangesRequested": {
+    "message": "Changements à faire"
+  },
+  "turnConflicts": {
+    "message": "Conflits à résoudre"
+  },
+  "turnFeedback": {
+    "message": "Retours à traiter"
+  },
+  "turnReadyToMerge": {
+    "message": "À merger"
+  },
+  "yourTurnSince": {
+    "message": "À vous : $P1$, depuis $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
   "localAiLabel": {
     "message": "IA locale de Chrome"
   },
@@ -2476,6 +2539,9 @@
   },
   "shortcutSnooze": {
     "message": "Mettre en pause la pull request sélectionnée pendant 1 heure"
+  },
+  "shortcutYourTurn": {
+    "message": "Afficher ce qui vous attend (À vous)"
   },
   "snoozedForAnHour": {
     "message": "En pause pendant 1 heure : $P1$",
@@ -2754,11 +2820,14 @@
       }
     }
   },
+  "yourTurnPrefix": {
+    "message": "À vous :"
+  },
   "singleKeyShortcutsLabel": {
     "message": "Raccourcis à une touche"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j, k, o, s, r, / et ? agissent sur la liste. Désactivez-les si vous utilisez la saisie vocale ou appuyez sur des touches par erreur ; les flèches et Entrée fonctionnent toujours."
+    "message": "j, k, o, s, t, r, / et ? agissent sur la liste. Désactivez-les si vous utilisez la saisie vocale ou appuyez sur des touches par erreur ; les flèches et Entrée fonctionnent toujours."
   },
   "singleKeyShortcutsOff": {
     "message": "Les raccourcis à une touche sont désactivés. Activez-les dans Paramètres → Affichage.",
@@ -2777,6 +2846,22 @@
   },
   "badgeReviewRequestedOther": {
     "message": "$P1$ revues demandées",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReReviewOne": {
+    "message": "$P1$ à revoir",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReReviewOther": {
+    "message": "$P1$ à revoir",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2831,6 +2916,22 @@
       }
     }
   },
+  "badgeFeedbackOne": {
+    "message": "$P1$ avec des retours à traiter",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeFeedbackOther": {
+    "message": "$P1$ avec des retours à traiter",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "badgeReadyToMergeOne": {
     "message": "$P1$ prête à fusionner",
     "placeholders": {
@@ -2847,8 +2948,78 @@
       }
     }
   },
+  "turnUnresolvedThreads": {
+    "message": "Conversations à résoudre"
+  },
+  "badgeUnresolvedThreadsOne": {
+    "message": "$P1$ avec des conversations à résoudre",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUnresolvedThreadsOther": {
+    "message": "$P1$ avec des conversations à résoudre",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUpdateBranchOne": {
+    "message": "$P1$ en retard sur sa branche de base",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeUpdateBranchOther": {
+    "message": "$P1$ en retard sur leur branche de base",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "inMergeQueueShort": {
     "message": "Dans la file de fusion"
+  },
+  "turnChipDetail": {
+    "message": "$P1$. $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "notifyTurnReReview": {
+    "message": "À vous : relire à nouveau"
+  },
+  "notifyTurnCiFailed": {
+    "message": "À vous : corriger la CI"
+  },
+  "notifyTurnChangesRequested": {
+    "message": "À vous : traiter les modifications demandées"
+  },
+  "notifyTurnConflicts": {
+    "message": "À vous : résoudre les conflits"
+  },
+  "notifyTurnFeedback": {
+    "message": "À vous : répondre aux retours"
+  },
+  "notifyTurnUnresolvedThreads": {
+    "message": "À vous : résoudre les conversations"
+  },
+  "notifyTurnUpdateBranch": {
+    "message": "À vous : mettre à jour la branche"
+  },
+  "notifyTurnReadyToMerge": {
+    "message": "À vous : la fusionner"
   },
   "listSeparator": {
     "message": ", "
@@ -2966,6 +3137,28 @@
     }
   },
   "prDone": {
+    "message": "$P1$ $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackTurnOne": {
+    "message": "$P1$ · #$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackTurnMany": {
     "message": "$P1$ $P2$",
     "placeholders": {
       "p1": {
@@ -3129,13 +3322,22 @@
   "bannerRequestRefused": {
     "message": "GitHub n’a pas pu répondre à une requête de Prowl. Réessayez maintenant, ou attendez le prochain essai."
   },
+  "yourTurnSinceUnknown": {
+    "message": "À vous : $P1$ ; demandé à une date inconnue, dernier push $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
   "notifyOfferTitle": {
-    "message": "Me prévenir quand une PR a besoin de moi ?",
-    "description": "Offer to turn on notifications"
+    "message": "Me prévenir quand c’est à moi ?"
   },
   "notifyOfferText": {
-    "message": "Une notification de bureau quand on vous demande une revue, que votre CI échoue, que des modifications sont demandées ou qu’une PR est prête à fusionner. Modifiable dans les Paramètres.",
-    "description": "Offer to turn on notifications: what they tell"
+    "message": "Une notification de bureau quand on vous demande une revue, que votre CI échoue, que des modifications sont demandées ou que c’est à vous. Modifiable dans les Paramètres."
   },
   "notNow": {
     "message": "Pas maintenant"
@@ -3144,8 +3346,7 @@
     "message": "Notifications activées. Choisissez les événements dans les Paramètres."
   },
   "desktopNotificationsHint": {
-    "message": "Afficher une notification pour les événements choisis. Par défaut : revue demandée, CI en échec, modifications demandées et PR prête à fusionner.",
-    "description": "Settings: under the desktop notifications switch"
+    "message": "Afficher une notification pour les événements choisis. Par défaut : à vous, revue demandée, CI en échec et modifications demandées."
   },
   "enableNotifications": {
     "message": "Activer"

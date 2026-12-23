@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { normalizePrLocal } from '../../lib/storage/prLocal';
 import { defaultSettings } from '../../lib/storage/settings';
 import { getItem } from '../../lib/storage/storage';
+import { activeSectionId } from '../state/listContext';
 import { settings } from '../state/store';
 import { useShortcuts } from './Shortcuts';
 import { toasts } from './ui/Toast';
@@ -67,7 +68,15 @@ describe('card shortcuts', () => {
     const first = screen.getByRole('button', { name: 'Details PR_1' });
     first.focus();
     fireEvent.keyDown(first, { key: 's' });
+    fireEvent.keyDown(document.body, { key: 't' });
     expect(toasts.value).toEqual([]);
+    expect(activeSectionId.value).not.toBe('your_turn');
     expect(normalizePrLocal(await getItem('prLocal')).snoozed).toEqual({});
+  });
+
+  it('t shows the Your turn section when it is on', () => {
+    render(<Harness />);
+    fireEvent.keyDown(document.body, { key: 't' });
+    expect(activeSectionId.value).toBe('your_turn');
   });
 });

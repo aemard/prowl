@@ -124,6 +124,7 @@ describe('normalizeSettings sections', () => {
       'team_review_requested',
       'mentioned',
       'assigned',
+      'your_turn',
     ]);
     expect(new Set(ids).size).toBe(ids.length);
   });

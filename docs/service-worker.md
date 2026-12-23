@@ -26,8 +26,8 @@ policy: during a wait or after a rejected token it asks GitHub nothing.
   (`tests/e2e/cadence.spec.ts`). That it costs no points is documented, not yet measured live
   ([status.md](status.md)).
 - The same alarm asks for a `ci` poll while `ciWatched`: CI *running* (not merely waiting) on one
-  of the viewer's own open listed PRs that changed in the last hour. Only their own: CI asks
-  something only of the author, and an active team would otherwise keep the fastest cadence. The
+  of the viewer's own open listed PRs that changed in the last hour. Only their own: CI decides
+  the turn only for the author, and an active team would otherwise keep the fastest cadence. The
   alarms run on their own phases, so a scheduled poll skips a list read under a minute before
   (`SCHEDULE_STALE_MS`): with a 2-minute interval the watch only moves a poll earlier.
 
@@ -45,12 +45,13 @@ policy: during a wait or after a rejected token it asks GitHub nothing.
 ## Notifications
 
 `notifyEvents(events, settings.notifications, prLocal)` (`notifier.ts`) runs at each publication
-and never rejects. Only `review_requested`, `ci_failed`, `changes_requested` and `ready_to_merge` are
+and never rejects. Only `your_turn`, `review_requested`, `ci_failed` and `changes_requested` are
 on by default (`EVENT_DEFAULTS`); settings stored before version 4 keep every event they lack on
 (`SETTINGS_MIGRATIONS[3]`), so no existing install loses an event.
 
 1. `filterEvents` (`src/lib/notify/filterEvents.ts`) drops everything when notifications are off,
-   then events whose type is off and those of a muted or snoozed PR. Quiet hours (`isQuietNow`: local
+   then events whose type is off and those of a muted or snoozed PR, then a `your_turn` whose
+   reason a kept event of the same PR already tells (`TOLD_BY`). Quiet hours (`isQuietNow`: local
    time, start inclusive, end exclusive, may wrap midnight) hold events in `quietHeld`; the first
    poll after the window shows them as one `digest:<time>` notification, filtered again.
 2. Ids already in `notified` are dropped.
@@ -63,8 +64,8 @@ on by default (`EVENT_DEFAULTS`); settings stored before version 4 keep every ev
 ## Badge
 
 `computeBadge` (pure) and `updateBadge` (`badge.ts`) derive the badge from `snapshot`, `prLocal`
-and `settings` alone, so any context may change those keys. Modes: `attention`
-(default, the PRs that [need the viewer](contracts.md#what-needs-the-viewer)),
+and `settings` alone, so any context may change those keys. Modes: `turn` (default, the PRs where
+it is the viewer's move), `attention` (failing CI, changes requested, conflicts or `awaitsMerge`),
 `unseen` (activity newer than `prLocal.seen` or facts different from `seenFacts`) and `off`.
 Snoozed PRs and PRs outside every section never count; muted ones do. Text is the count, empty for
 0, `99+` above 99. The color is danger (`#c2272d`) when a counted PR has red CI or changes
@@ -95,7 +96,7 @@ baseline (the stored list) is from 10:00. At 10:02 `pollVerdict` lets the alarm'
 
 1. "Created by me": Alice requested changes on #1, the viewer's PR. Publication 1 shows the two
    other sections' cached cards (`sectionsPending`) and tells `changes_requested` (Alice, at her
-   review's time).
+   review's time) and `your_turn` (dated 10:00, the last complete read); one is notified.
 2. "Review requested": #4 is new, updated after 10:00 and found by a search the baseline ran too,
    so it arrived: `review_requested`. #3 is no longer found but keeps its card. Publication 2
    derives #1's events again; `unemitted` drops them.
@@ -120,8 +121,8 @@ worker stops at random requests, and restarts:
 - a change by someone else to a listed PR (merge, close, review, comment, CI conclusion) and a
   review asked are told before the next complete poll ends, and notified; nothing the viewer
   did is told, and no notification id is shown twice, worker restarts included;
-- one `review_requested` per PR per poll; at most 3 separate notifications plus one summary per poll;
-- no `ready_to_merge` beyond the times GitHub's verdict turned ready, so none for facts merely
-  read late;
+- one turn event per PR per poll; at most 3 separate notifications plus one summary per poll;
+- no `ready_to_merge` or merge-derived `your_turn` (ready, update, conflicts, conversations)
+  beyond the times GitHub's verdict turned ready, so none for facts merely read late;
 - a failed poll stores a valid baseline: the last complete `fetchedAt`, `lastSuccessAt` kept,
   the failure counted (from 1 once a publication landed), no rate-limit wait.

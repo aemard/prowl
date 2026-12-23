@@ -7,6 +7,7 @@ import { sectionLabel } from '../../lib/sectionLabel';
 import { listItems, stackMembers } from '../../lib/stacks';
 import { isMuted, isSeen, isSnoozed } from '../../lib/storage/prLocal';
 import { formatDuration } from '../../lib/time/relative';
+import { turnIn } from '../../lib/turn/whoseTurn';
 import {
   AlertIcon,
   ArchiveIcon,
@@ -35,7 +36,7 @@ import {
 } from './ListState';
 import { KINDS } from './sectionKinds';
 
-// Not every list has a stack: it loads on first use, out of the startup chunk.
+// Not every list has a stack or shows Your turn: both load on first use, out of the startup chunk.
 const StackItem = lazy(() => import('../components/StackItem').then((m) => m.StackItem));
 
 function ListCard({
@@ -64,6 +65,7 @@ function ListCard({
       news={news}
       muted={isMuted(data.local, pr.id)}
       teams={data.snap.teamRequests?.[pr.id]}
+      turn={turnIn(data.snap, known)}
       grouped={grouped}
       inactive={inactive}
       snoozedUntil={snoozed ? data.local.snoozed[pr.id] : undefined}
@@ -86,6 +88,7 @@ function ShownRequests({ data }: { data: LoadedListData }) {
           key={item.id}
           members={stackMembers(Object.values(data.snap.pullRequests), item.id)}
           shown={item.members}
+          snapshot={data.snap}
           card={member}
         />
       ),

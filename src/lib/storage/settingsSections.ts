@@ -17,11 +17,23 @@ const BUILT_IN_SECTIONS: Record<BuiltInSectionKind, { label: string; enabled: bo
   team_review_requested: { label: 'Team reviews', enabled: false },
   mentioned: { label: 'Mentioned', enabled: false },
   assigned: { label: 'Assigned to me', enabled: false },
+  // Last, so installs from before it get it appended in the same place as new ones.
+  your_turn: { label: 'Your turn', enabled: true },
 };
 
 export const BUILT_IN_SECTION_KINDS = Object.keys(
   BUILT_IN_SECTIONS,
 ) as readonly BuiltInSectionKind[];
+
+/**
+ * Sections in the order the panel shows them: "Your turn" first, so it is the default tab and
+ * never overflows into "More". Pinned at render: the stored order (where it is last) stays as
+ * every device and synced copy already has it.
+ */
+export const shownInOrder = <T extends Pick<Section, 'kind'>>(sections: readonly T[]): T[] => [
+  ...sections.filter((section) => section.kind === 'your_turn'),
+  ...sections.filter((section) => section.kind !== 'your_turn'),
+];
 
 export function builtInSection(
   kind: BuiltInSectionKind,

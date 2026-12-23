@@ -61,9 +61,11 @@ and `Settings.teams.test.tsx`). `first-run.spec.ts` replaces the deleted wizard 
 note or notification prompt, before and after a reload; no wizard or Account rerun remains.
 Unit tests cover install/update markers, old progress, no-op defaults, immediate team saves,
 cap labels, loading, no teams, singular counts and the single missing read:org notice.
-`card-tools.spec.ts` runs on the rich list data with the on-device AI on: a summary and a CI explanation from a fake of Chrome's `LanguageModel` / `Summarizer` (installed with
+`your-turn.spec.ts` checks the Your turn section and badge on a small dataset. `card-tools.spec.ts`
+runs on the rich list data with Your turn and the on-device AI on: the Your turn queue, a summary
+and a CI explanation from a fake of Chrome's `LanguageModel` / `Summarizer` (installed with
 `context.addInitScript`, since the real model cannot run in CI), review conversations, and a merge
-queue position. Each passes axe and writes a screenshot (`local-ai`,
+queue position. Each passes axe and writes a screenshot (`your-turn`, `local-ai`,
 `review-threads`, `merge-queue`) shown in the README.
 `stacks.spec.ts` covers a GitHub stack of six as one list item, its members on the rail, the merge confirmation and the `merge-async` call (the dialog closes once GitHub accepted it, focus back on Merge, and toasts report the outcome), with axe, and writes the `stack` screenshot.
 Specs not mapped above: `design` (themes, reduced motion and transparency, icons), `i18n` and
