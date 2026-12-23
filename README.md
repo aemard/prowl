@@ -63,6 +63,7 @@ Details: [sign-in guide](docs/auth.md).
   the panel, with its count. Group a section's PRs by repository, and snooze a PR into a
   "Snoozed" fold until the time you pick. PRs with no activity for 30 days (14 to 90, or off)
   wait in a counted "No activity" fold at the end of their section, never one that waits on you.
+  Compact cards (Settings → Display → Card size) fit about twice as many on screen.
 - **Your turn**: a section, the toolbar badge (by default) and a notification say which pull
   requests wait on you and why (your review, a re-review after a push, CI to fix, feedback to
   answer, a merge to make), in your chosen sort order. On a card, the chip that states the fact becomes

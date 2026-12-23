@@ -24,7 +24,7 @@ const LEGACY_EVENTS = [
 /**
  * Prowl 1.5.0's `normalizeSettings` (`git show main:src/lib/storage/settings.ts`), for the fields
  * where it differs: version 2, no turn badge (its default is "attention"), no your-turn section,
- * its own event list, no local AI, single-key shortcuts or inactive fold, the hiding settings
+ * its own event list, no local AI, single-key shortcuts, inactive fold or density, the hiding settings
  * kept off.
  */
 function normalizeAs150(value: unknown) {
@@ -32,6 +32,7 @@ function normalizeAs150(value: unknown) {
     localAi: _ai,
     singleKeyShortcuts: _keys,
     foldInactiveAfterDays: _fold,
+    density: _density,
     ...shared
   } = normalizeSettings(value);
   const { events } = shared.notifications;
@@ -59,6 +60,7 @@ it('keeps the settings a 1.5.0 device cannot carry through its round trip', asyn
     localAi: true,
     singleKeyShortcuts: false,
     foldInactiveAfterDays: 90,
+    density: 'compact',
     sections: settings.sections.map((section) =>
       section.kind === 'your_turn' ? { ...section, enabled: false } : section,
     ),

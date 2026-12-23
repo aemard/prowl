@@ -41,7 +41,11 @@ const ADDED_IN: Readonly<Record<number, Keep>> = {
     localAi: local.localAi,
     singleKeyShortcuts: local.singleKeyShortcuts,
   }),
-  4: (incoming, local) => ({ ...incoming, foldInactiveAfterDays: local.foldInactiveAfterDays }),
+  4: (incoming, local) => ({
+    ...incoming,
+    foldInactiveAfterDays: local.foldInactiveAfterDays,
+    density: local.density,
+  }),
 };
 
 /**

@@ -92,6 +92,9 @@ export type Language = 'system' | 'en' | 'ja' | 'zh-CN' | 'zh-TW' | 'fr' | 'de' 
 
 export type SortOrder = 'updated' | 'created' | 'repo';
 
+/** How much room a collapsed card takes: every row, or two lines. */
+export type Density = 'comfortable' | 'compact';
+
 /** Days without activity before a PR goes into its section's fold; 0 is off. */
 export type InactiveFoldDays = 0 | 14 | 30 | 60 | 90;
 
@@ -117,6 +120,7 @@ export interface Settings {
    * goes into a counted fold at the end of its section. 0 is off; default 30.
    */
   foldInactiveAfterDays: InactiveFoldDays;
+  density: Density;
   /** The list groups each section's PRs under their repository (independent of `sort`). */
   groupByRepo: boolean;
   /** Expanded cards offer summaries and CI explanations from Chrome's on-device AI. */

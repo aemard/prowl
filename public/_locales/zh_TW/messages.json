@@ -3428,5 +3428,21 @@
   "conversationsMustBeResolved": {
     "message": "基礎分支要求解決所有對話",
     "description": "Tooltip of the Required badge beside an open card's conversations"
+  },
+  "densityLabel": {
+    "message": "卡片大小",
+    "description": "Settings, Display: label of the select for how much room each pull request takes"
+  },
+  "densityComfortable": {
+    "message": "寬鬆",
+    "description": "Card size option: every row of the card shows"
+  },
+  "densityCompact": {
+    "message": "緊湊",
+    "description": "Card size option: two lines per card"
+  },
+  "densityHint": {
+    "message": "緊湊模式可顯示更多拉取請求：標籤、留言數和建立時間在展開卡片後顯示。",
+    "description": "Hint under the card size select"
   }
 }

@@ -4009,5 +4009,21 @@
   "conversationsMustBeResolved": {
     "message": "The base branch requires every conversation to be resolved",
     "description": "Tooltip of the Required badge beside an open card's conversations"
+  },
+  "densityLabel": {
+    "message": "Card size",
+    "description": "Settings, Display: label of the select for how much room each pull request takes"
+  },
+  "densityComfortable": {
+    "message": "Comfortable",
+    "description": "Card size option: every row of the card shows"
+  },
+  "densityCompact": {
+    "message": "Compact",
+    "description": "Card size option: two lines per card"
+  },
+  "densityHint": {
+    "message": "Compact fits more pull requests: labels, comments and age show once a card is open.",
+    "description": "Hint under the card size select"
   }
 }

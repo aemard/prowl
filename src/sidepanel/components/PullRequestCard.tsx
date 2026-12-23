@@ -11,6 +11,7 @@ import { lazy } from './lazy';
 import { CardChips, CardHead, CardNews, CardStats } from './PullRequestCardParts';
 import { describePullRequest, pullRequestStatuses } from './prStatus';
 import './PullRequestCard.css';
+import './PullRequestCardCompact.css';
 import './PullRequestCardMotion.css';
 
 /** The expanded part (checks, reviewers, actions, dialogs) loads with the first expand. */

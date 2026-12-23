@@ -15,6 +15,7 @@ describe('App', () => {
     stop = undefined;
     location.hash = '';
     delete document.documentElement.dataset.theme;
+    delete document.documentElement.dataset.density;
   });
 
   async function open(stored: Record<string, unknown> = {}) {
@@ -101,6 +102,13 @@ describe('App', () => {
 
     await act(() => chrome.storage.local.set({ settings: { theme: 'system' } }));
     expect(theme()).toBeUndefined();
+  });
+
+  it('puts the card size on the page, and follows a change', async () => {
+    await open();
+    expect(document.documentElement.dataset.density).toBe('comfortable');
+    await act(() => chrome.storage.local.set({ settings: { density: 'compact' } }));
+    expect(document.documentElement.dataset.density).toBe('compact');
   });
 
   it('shows a banner above the list without hiding it, and not on the sign-in screen', async () => {

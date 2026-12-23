@@ -76,7 +76,10 @@ function Shell() {
 
 /** The panel shell: skeleton until the store is hydrated, then header plus the current view. */
 export function App() {
-  useSignalEffect(() => applyTheme(settings.value.theme));
+  useSignalEffect(() => {
+    applyTheme(settings.value.theme);
+    document.documentElement.dataset.density = settings.value.density;
+  });
   return (
     <>
       {hydrated.value ? (

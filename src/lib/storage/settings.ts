@@ -6,6 +6,7 @@
  */
 import {
   type BadgeMode,
+  type Density,
   type InactiveFoldDays,
   type Language,
   type NotificationSettings,
@@ -78,6 +79,8 @@ const LANGUAGES: Record<Language, true> = {
 };
 const SORT_ORDERS: Record<SortOrder, true> = { updated: true, created: true, repo: true };
 
+const DENSITIES: Record<Density, true> = { comfortable: true, compact: true };
+
 /** The choices of "Fold pull requests with no activity for", in days; 0 is off. */
 export const INACTIVE_FOLD_DAYS: readonly InactiveFoldDays[] = [0, 14, 30, 60, 90];
 
@@ -114,6 +117,7 @@ export const DEFAULT_SETTINGS: Settings = deepFreeze({
   language: 'system',
   sort: 'updated',
   foldInactiveAfterDays: 30,
+  density: 'comfortable',
   groupByRepo: true,
   localAi: false,
   singleKeyShortcuts: true,
@@ -140,8 +144,8 @@ export const SETTINGS_MIGRATIONS: Readonly<Record<number, SettingsMigration>> = 
   // shortcuts: their defaults fill them in. Older copies synced by another device keep this
   // device's values for them (`syncedSettings.ts`).
   2: (raw) => raw,
-  // 4 added the inactive fold (its default fills it in; older copies synced by another device keep
-  // this device's value, `syncedSettings.ts`) and turned most events off by default: stored
+  // 4 added the inactive fold and the density (their defaults fill them in; older copies synced by another device keep
+  // this device's values, `syncedSettings.ts`) and turned most events off by default: stored
   // notification settings keep every event they lack on, as the defaults were.
   3: (raw) =>
     isRecord(raw.notifications) ? { ...raw, notifications: allEventsOn(raw.notifications) } : raw,
@@ -234,6 +238,7 @@ export function normalizeSettings(value: unknown): Settings {
     foldInactiveAfterDays:
       INACTIVE_FOLD_DAYS.find((days) => days === raw.foldInactiveAfterDays) ??
       DEFAULT_SETTINGS.foldInactiveAfterDays,
+    density: oneOf(raw.density, DENSITIES, DEFAULT_SETTINGS.density),
     groupByRepo: bool(raw.groupByRepo, DEFAULT_SETTINGS.groupByRepo),
     localAi: bool(raw.localAi, DEFAULT_SETTINGS.localAi),
     singleKeyShortcuts: bool(raw.singleKeyShortcuts, DEFAULT_SETTINGS.singleKeyShortcuts),

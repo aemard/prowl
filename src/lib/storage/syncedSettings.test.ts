@@ -19,12 +19,13 @@ const local = (): Settings => {
     localAi: true,
     singleKeyShortcuts: false,
     foldInactiveAfterDays: 60,
+    density: 'compact',
   };
 };
 
 /** A version 3 copy: what a version 3 device keeps of `settings`, with a change of its own. */
 const v3Copy = (settings: Settings) => {
-  const { foldInactiveAfterDays: _fold, ...rest } = settings;
+  const { foldInactiveAfterDays: _fold, density: _density, ...rest } = settings;
   return { ...rest, version: 3, theme: 'dark' };
 };
 
@@ -64,10 +65,13 @@ describe('mergeSyncedSettings', () => {
     });
   });
 
-  it('keeps the inactive fold when a version 3 device wrote the copy', () => {
+  it('keeps the inactive fold and the density when a version 3 device wrote the copy', () => {
     const mine = local();
     expect(mergeSyncedSettings(v3Copy(mine), mine)).toEqual({ ...mine, theme: 'dark' });
-    expect(mergeSyncedSettings(v3Copy(defaultSettings()), mine).foldInactiveAfterDays).toBe(60);
+    expect(mergeSyncedSettings(v3Copy(defaultSettings()), mine)).toMatchObject({
+      foldInactiveAfterDays: 60,
+      density: 'compact',
+    });
   });
 
   it('takes a badge a version 2 device chose, unless it is the fallback it reads turn as', () => {

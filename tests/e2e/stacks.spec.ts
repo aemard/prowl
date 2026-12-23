@@ -89,6 +89,13 @@ test('a GitHub stack is one item: counts, members on a rail, and Merge for the r
   await expectNoStubs(panel);
   await saveScreenshot(panel, 'stack');
 
+  // Compact cards keep their positions on the rail.
+  await panel.evaluate(() => {
+    document.documentElement.dataset.density = 'compact';
+  });
+  await expectNoA11yViolations(panel);
+  await panel.screenshot({ path: test.info().outputPath('stack-compact.png') });
+
   // A member's own card merges only through the stack, up to itself.
   await stack.getByRole('button', { name: 'Details for Add the payment session client' }).click();
   await stack.getByRole('button', { name: 'Merge stack #7 up to acme/web#2471' }).click();

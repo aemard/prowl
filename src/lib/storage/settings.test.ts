@@ -42,6 +42,7 @@ describe('DEFAULT_SETTINGS', () => {
       language: 'system',
       sort: 'updated',
       foldInactiveAfterDays: 30,
+      density: 'comfortable',
       groupByRepo: true,
       localAi: false,
       singleKeyShortcuts: true,
@@ -224,6 +225,8 @@ describe('normalizeSettings', () => {
   });
 
   it('folds inactive PRs after 30 days unless one of the offered spans is stored', () => {
+    expect(normalizeSettings({ density: 'tiny' }).density).toBe('comfortable');
+    expect(normalizeSettings({ density: 'compact' }).density).toBe('compact');
     expect(normalizeSettings({}).foldInactiveAfterDays).toBe(30);
     expect(normalizeSettings({ version: 3, theme: 'dark' }).foldInactiveAfterDays).toBe(30);
     for (const junk of [20, '60', -1, null, 30.5])

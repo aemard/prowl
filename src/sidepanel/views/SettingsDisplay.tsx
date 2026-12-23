@@ -1,5 +1,5 @@
 import { t } from '../../lib/i18n';
-import type { Language, SortOrder, Theme } from '../../lib/model';
+import type { Density, Language, SortOrder, Theme } from '../../lib/model';
 import {
   INACTIVE_FOLD_DAYS,
   MAX_PER_SECTION,
@@ -28,6 +28,11 @@ export const SORTS: SelectOption<SortOrder>[] = [
   { value: 'repo', label: t('repository2') },
 ];
 
+const DENSITIES: SelectOption<Density>[] = [
+  { value: 'comfortable', label: t('densityComfortable') },
+  { value: 'compact', label: t('densityCompact') },
+];
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FOLD_CHOICES: SelectOption<string>[] = INACTIVE_FOLD_DAYS.map((days) => ({
   value: String(days),
@@ -47,7 +52,7 @@ const LANGUAGES: SelectOption<Language>[] = [
 
 /** How Prowl looks: the panel itself, then the list, then the keyboard. */
 export function DisplaySettings() {
-  const { theme, language, sort, foldInactiveAfterDays, groupByRepo } = settings.value;
+  const { theme, language, sort, density, foldInactiveAfterDays, groupByRepo } = settings.value;
   return (
     <>
       <SettingsGroup>
@@ -67,6 +72,13 @@ export function DisplaySettings() {
         />
       </SettingsGroup>
       <SettingsGroup title={t('list')}>
+        <Select
+          label={t('densityLabel')}
+          value={density}
+          options={DENSITIES}
+          hint={t('densityHint')}
+          onValueChange={(value) => void saveSettings({ density: value })}
+        />
         <Select
           label={t('sortPullRequestsBy')}
           value={sort}

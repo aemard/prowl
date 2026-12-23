@@ -36,6 +36,31 @@ test.describe('appearance', () => {
     await expect(panel.locator('html')).not.toHaveAttribute('data-theme');
   });
 
+  test('compact cards show more pull requests, and open in full', async ({
+    openPanel,
+    expectNoA11yViolations,
+  }) => {
+    const panel = await openPanel('#/settings/display');
+    await panel.getByLabel('Card size').selectOption('compact');
+    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    const card = panel.locator('.pr-card', { hasText: 'Refactor checkout flow' });
+    const height = async () => (await card.boundingBox())?.height ?? 0;
+    expect(await height()).toBeLessThan(80);
+    await expect(card.getByText('needs-design', { exact: true })).toBeHidden();
+    await expect(card.locator('.ui-badge', { hasText: 'Fix CI' })).toBeVisible();
+    await expectNoA11yViolations(panel);
+    await saveScreenshot(panel, 'list-compact');
+
+    // Opening its menu changes nothing; opening the card brings every row back.
+    await card.getByRole('button', { name: /^More actions/ }).click();
+    expect(await height()).toBeLessThan(80);
+    await panel.keyboard.press('Escape');
+    await card.getByRole('button', { name: /^Details for/ }).click();
+    await expect(card.getByText('needs-design', { exact: true })).toBeVisible();
+    await panel.setViewportSize({ width: 320, height: 760 });
+    await expectNoA11yViolations(panel);
+  });
+
   test('sort order applies to the list', async ({ openPanel }) => {
     const panel = await openPanel('#/settings/display');
     await panel.getByLabel('Sort pull requests by').selectOption('repo');
