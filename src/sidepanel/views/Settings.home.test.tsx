@@ -20,9 +20,9 @@ describe('settings home', () => {
       rows().map((link) => [...link.querySelectorAll('span > span')].map((s) => s.textContent)),
     ).toEqual([
       ['octocat', 'Classic personal access token'],
-      ['Sections', 'Your turn, Created by me, Review requested'],
+      ['Sections', 'Created by me, Review requested'],
       ['Repositories', 'Every repository'],
-      ['Notifications and badge', 'Notifications: Off · Badge: Your turn'],
+      ['Notifications and badge', 'Notifications: Off · Badge: Needs attention'],
       ['Display', 'Match system · Recently updated'],
       ['Refresh', 'Every 2 min · 50 per section'],
       ['On-device AI in Chrome', 'Off'],

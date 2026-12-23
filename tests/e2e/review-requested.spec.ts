@@ -94,7 +94,7 @@ test('a review answered with changes comes back when the author pushes, asked ag
   await signIn();
   await poll();
   const panel = await openPanel();
-  await panel.getByRole('tab', { name: /^Your turn/ }).click();
+  await panel.getByRole('tab', { name: /^Review/ }).click();
   await expect(panel.locator('.pr-card')).toHaveCount(1);
 
   answered = true;
@@ -102,6 +102,7 @@ test('a review answered with changes comes back when the author pushes, asked ag
   pr = {
     ...pr,
     reviewRequests: { nodes: [] },
+    reviewDecision: 'CHANGES_REQUESTED',
     updatedAt: reviewedAt,
     latestReviews: {
       nodes: [
@@ -121,6 +122,7 @@ test('a review answered with changes comes back when the author pushes, asked ag
   pr = { ...pr, commits: headCommit({ SUCCESS: 1 }, {}, pushedAt), updatedAt: pushedAt };
   await poll();
   await expect(panel.locator('.pr-card')).toHaveCount(1);
-  await expect(panel.locator('.pr-card')).toContainText('Review again');
-  expect(await shown(serviceWorker)).toEqual([`${pr.id}:your_turn:re_review:${pushedAt}`]);
+  await expect(panel.locator('.pr-card')).toContainText('Changes requested');
+  // The author did not ask again: back in the list, but not announced as a request.
+  expect(await shown(serviceWorker)).toEqual([]);
 });

@@ -46,7 +46,7 @@ test.describe('card tools', () => {
       searchResponse(nodesFor(variables.query), variables),
     );
     mockDetail(github);
-    const on = ['authored', 'review_requested', 'mentioned', 'your_turn'];
+    const on = ['authored', 'review_requested', 'mentioned'];
     await seedStorage({
       settings: {
         groupByRepo: false,
@@ -57,17 +57,6 @@ test.describe('card tools', () => {
     await signIn();
     await poll();
     for (const page of context.pages()) if (page.url().includes('/sidepanel/')) await page.close();
-  });
-
-  test('the Your turn section lists what waits on you, with why', async ({
-    openPanel,
-    expectNoA11yViolations,
-  }) => {
-    const panel = await openPanel();
-    await panel.getByRole('tab', { name: /^Your turn/ }).click();
-    await expect(panel.getByText(/^Your turn: Fix CI · \d+ failing$/).first()).toBeVisible();
-    await expectNoA11yViolations(panel);
-    await saveScreenshot(panel, 'your-turn');
   });
 
   test("summarizes a pull request and explains its failing checks with Chrome's on-device AI", async ({
@@ -175,7 +164,7 @@ test.describe('card tools', () => {
     // The card's own chip follows the detail read since the poll: queued, nothing to merge.
     const chips = queued.locator('.pr-card__chips');
     await expect(chips).toContainText('In merge queue');
-    await expect(chips).not.toContainText('Merge it');
+    await expect(chips).not.toContainText('Ready to merge');
     await expectNoA11yViolations(panel);
     await saveScreenshot(panel, 'merge-queue');
   });

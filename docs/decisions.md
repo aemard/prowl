@@ -12,7 +12,7 @@ Why Prowl is the way it is. Read the short list below first; the rest is for loo
 - **GitHub's word wins.** Prowl never shows a pull request as better than GitHub says, and calls
   what it could not read unknown.
 - **Only what you saw gets merged.** Every write names the commit you were looking at.
-- **"Your turn" is one rule**, used by the section, the chips, the badge and the notifications.
+- **Cards state facts.** Prowl repeats what GitHub states and never guesses whose move it is.
 - **Quiet by default.** Notifications start off, then with only what asks something of you.
 - **Nothing is hidden silently.** What is set aside is counted, named and one click away.
 - **Few dependencies, small bundle.** A new one needs a reason here and must fit the budget.
@@ -61,7 +61,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-06 — New custom sections get `custom-<8 hex>` ids, so a removed id never returns with its old snapshot entry; removal shows Undo, not a confirmation (one query lost, one click back).
 - 2026-10-07 — Settings sync keeps no timestamps: Chrome sync keeps the last write, and turning sync on adopts the shared copy (else shares this one); the on/off choice is a local key in Privacy and permissions.
 - 2026-10-30 — New settings default to desktop notifications off and repository grouping on; stored choices stay authoritative.
-- 2026-11-30 — Settings v3 (turn badge, your-turn section and events, local AI, single-key shortcuts). A synced copy from an older version keeps this device's values for fields added since: an installed older Prowl cannot change, so the newer device protects them.
+- 2026-11-30 — Settings v3 (review request event, local AI, single-key shortcuts). A synced copy from an older version keeps this device's values for fields added since: an installed older Prowl cannot change, so the newer device protects them.
 - 2026-11-30 — Settings sync stamps its copy with a random device id (`writer`) and serializes push/pull on stored values: a device ignores its own copies, so echoes of racing writes cannot loop. Enabling adopts the shared copy (remote wins) unless it is this device's own; then local wins.
 - 2026-11-30 — A version 2 settings copy with badge "attention" leaves "turn" in place on a newer device (`ADDED_IN[3]`, `syncedSettings.ts`): version 2 stores the unknown "turn" as "attention", so its copy cannot tell a deliberate choice from that fallback; losing "turn" to every old device's echo was the worse case.
 
@@ -95,11 +95,11 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-11-22 — GraphQL contract test validates every exported operation against a pinned public schema, deprecated fields included, and fails on an unexported one: the E2E mock answers anything. `graphql` is a devDependency for it alone (not bundled); the pin changes only through `pnpm schema:update` in a pull request.
 - 2026-11-22 — Stacks are feature-detected: when GitHub refuses `stackEntry`, that poll repeats the search without it (`withoutStacks`), so stacks come back on their own; a separate stack query would cost a request every poll.
 - 2026-11-22 — REST stays on 2022-11-28 except `merge-async` (2026-03-10, the only version documenting it): no breaking change there touches Prowl's reads. A `merge-async` 409 follows the pending uuid; a 200 is reported as already merged or queued.
-- 2026-11-22 — Merge facts survive search changes that cannot move the verdict (kept undated and due while head, base, checks, reviews, conversations and draft are unchanged), and a same-head `UNKNOWN` keeps them: resets flipped ready PRs out of Your turn on each publication. Refines 2026-11-01.
+- 2026-11-22 — Merge facts survive search changes that cannot move the verdict (kept undated and due while head, base, checks, reviews, conversations and draft are unchanged), and a same-head `UNKNOWN` keeps them: resets dropped ready PRs from the badge on each publication. Refines 2026-11-01.
 - 2026-11-23 — A consulted card's merge read keeps carried facts on a same-head `UNKNOWN`, like polls (`settledMergeFacts`).
 - 2026-11-23 — The weekly schema run fails only when an operation stops validating, uses a deprecated field, or a selected field's type, arguments or enum values differ from the pin (`PROWL_PINNED_SCHEMA`); a stale pin writes a summary. Supersedes failing on any byte (2026-11-22): descriptions change weekly.
 - 2026-11-29 — The search reads the last 20 issue comments (`COMMENTS_READ`, same cost: GitHub prices connections, not nodes) and keeps the latest person's as `lastHumanComment`: bot reports after a question hid it. An all-bot window reads as no feedback.
-- 2026-11-29 — A partial merge-state batch doubts only the nodes its errors name (`path`): one error reset all ten PRs, and since unread PRs sort first the same batch repeated each poll and flipped its mates out of Your turn.
+- 2026-11-29 — A partial merge-state batch doubts only the nodes its errors name (`path`): one error reset all ten PRs, and since unread PRs sort first the same batch repeated each poll and dropped its mates from the badge.
 - 2026-11-29 — A poll fails when every search failed, whatever the kind (a `server` failure first): it passed when every section was refused, with every section in error, and reset the backoff each time. A query edit is an explicit poll, so it skips that backoff.
 - 2026-12-05 — A review request waits since it was asked: `ProwlSearch` reads the last 20 `ReviewRequestedEvent`s per PR (one more connection, still about 2 points a page; `ReviewRequest` has no date). Unknown times fall back on the later of opening and last push, and the tooltip says so.
 
@@ -152,9 +152,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-07 — Notification buttons "Open" and "Snooze 1 h" only on single-event notifications (a summary has no one PR); macOS shows none, a click still opens.
 - 2026-11-08 — CI event ids are `<pr id>:ci_failed|ci_passed:<head SHA>:<n>` with `n` from `Snapshot.ciOutcomes` (200 departed PRs kept): a re-run failing again on the same commit notifies again, replays still dedupe.
 - 2026-11-22 — Quiet hours hold events for one digest at the first poll after the window, refiltered on release (2026-11-21, supersedes discarding: overnight news was lost); held in `local` `quietHeld`, newest 50, under a day old (Chrome closed overnight emptied `session`).
-- 2026-11-22 — A PR new to the previous snapshot notifies only if it arrived (updated since and found by a section searched with the same `sectionScopes` fingerprint), and only its turn (`review_requested`, `your_turn`): a review asked on a new PR must notify, a changed scope must not burst. Supersedes "new PRs give nothing" (2026-10-06).
-- 2026-11-22 — `your_turn` notifications say why (one catalog title per `TurnReason`); held events without a reason keep "Your turn". Badge tooltips count with singular/plural noun phrases, not the chips' imperative labels.
-- 2026-11-22 — The notifier, not the diff, chooses between a turn event and its cause: the diff always emits it, `filterEvents` drops a `your_turn` only when a kept event of its PR tells the same reason (`TOLD_BY`). Supersedes dropping it in the diff, which lost turns when other toggles were off.
+- 2026-11-22 — A PR new to the previous snapshot notifies only if it arrived (updated since and found by a section searched with the same `sectionScopes` fingerprint), and only as `review_requested`: a review asked on a new PR must notify, a changed scope must not burst. Supersedes "new PRs give nothing" (2026-10-06).
 - 2026-11-22 — The legacy hiding settings leave the model (refines the 2026-11-08 migration that forced them off): only `pushSettings` adds them, off, to the synced copy, so an older Prowl on another device cannot revive 20-day hiding; `normalizePrLocal` drops `alwaysShown`.
 - 2026-11-23 — Signing in as another login drops `quietHeld` (the digest held one account's events for the next); a token change for the same login keeps it.
 - 2026-11-29 — Merge facts a poll reset (`carriedMergeFacts`) need no restoring for the diff: every publication compares with the baseline's copy, so a ready PR read ready again is no news. Supersedes `lastKnownMergeFacts` (2026-11-29). The badge still counts it out until its read.
@@ -162,12 +160,12 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-11-29 — The 3-notification cap counts per poll across its publications (`PollNotices`), the rest going to one summary replaced as it grows: each publication had its own cap, up to about 12 separate notifications a poll.
 - 2026-11-30 — `comment_new` follows `lastHumanComment` and a bot's comment-only review is no news: coverage bots notified on every push and took the credit for a person's comment. `lastComment` stays, only for `activityKey` (changing it would mark every seen PR unread once).
 - 2026-11-30 — Merge facts a change reset keep their last read (`Snapshot.mergeLastRead`) for the diff: a ready PR stored unknown by a failed poll or the read budget, then read ready, was `ready_to_merge` news. Found by the poll property tests.
-- 2026-12-05 — Notifications start with only the events that ask something of the viewer (Your turn, Review requested, CI fails, Changes requested); the seven others wait under "More events". All eleven on taught users to ignore Prowl. Settings stored before version 4 keep every event they had.
+- 2026-12-05 — Notifications start with only the events that ask something of the viewer (Review requested, CI fails, Changes requested, Ready to merge); the six others wait under "More events". All of them on taught users to ignore Prowl. Settings stored before version 4 keep every event they had.
 - 2026-12-05 — After the first list, one inline card offers notifications (Enable / Not now): Enable turns them on with the default events. "Not now" is kept per account in `panelState`, local, not synced: notifications show on each machine, and a new synced field would need a settings version. Not the dropped 2026-11-09 setup note.
 
 ## Badge
 
-- 2026-10-06 — Badge `attention` = PRs with failing CI, changes requested, conflicts or ready to merge, by each PR's own state whoever wrote it; red when a counted PR fails CI or has changes requested. Default `turn` since 2026-11-21.
+- 2026-10-06 — Badge `attention` = PRs with failing CI, changes requested, conflicts or ready to merge, red when a counted PR fails CI or has changes requested. Since 2026-12-23 it counts reviews asked of the viewer and only their own PRs' problems (`needsYou`).
 - 2026-10-06 — The badge is derived from storage (`snapshot`, `prLocal`, `settings`) and repainted on each change under a lock that reads inside, so an older read never wins; also painted on install and startup, as Chrome drops it on restart.
 - 2026-10-06 — Muted PRs still count, snoozed ones do not; no `seen` entry is unseen. Text is `99+` above 99 (Chrome clips at about four characters).
 - 2026-10-06 — Badge colors are the light danger/accent token hex values as worker constants (no CSS, no theme there); a unit test catches drift.
@@ -226,14 +224,14 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-11-09 — No setup at all: sign-in opens the list (a wizard, then a first-run note, were both found off and dropped; three reviewers agreed defaults are clearer). Supersedes the 2026-11-08 wizards and the 2026-11-09 note.
 - 2026-11-09 — Simpler UI: Team reviews is chosen only under its Settings → Sections switch; routine merge-fact narration goes, independent blockers show without headings, maintenance joins the action row, a single merge method is named without a select. Supersedes the 2026-11-08/09 team pickers.
 - 2026-11-09 — Sign-in reads "See your pull requests here": primary "Continue with GitHub", token form and help on request, no hero or About.
-- 2026-11-21 — One chip per fact: when it is the viewer's move the fact's chip becomes the action ("Fix CI · 1 failing", "Review", "Merge it"); the branch-chain "On #12" chip is removed.
+- 2026-11-21 — One chip per fact; the branch-chain "On #12" chip is removed.
 - 2026-11-21 — Status chips follow shared rules: no CI chip without checks, no "Review required" on drafts, "Ready to merge" replaces "Approved", conflicts win over ready. Labels are outlined pills with a color dot, so their text never depends on a user's color.
-- 2026-11-22 — Product terms used everywhere: "Your turn", "GitHub stacks"/"stack", "merge queue", "on-device AI", "fast updates".
+- 2026-11-22 — Product terms used everywhere: "GitHub stacks"/"stack", "merge queue", "on-device AI", "fast updates".
 - 2026-11-22 — Single-key shortcuts can be turned off (Settings → Display, default on), per WCAG 2.1.4; `s` gets Undo since one stray key snoozes.
 - 2026-11-23 — The glass overrides are folded into each component stylesheet as base rules; their radii, insets and durations are tokens, which `tokens.test.ts` enforces. Rendering unchanged.
 - 2026-11-23 — `GitHubLink` renders an off-`env.webUrl` URL as plain text: an `<a>` without `href` looked like a link but was skipped by Tab.
-- 2026-11-30 — The refresh announcement counts the cards the list shows (`listedPullRequests`, unsnoozed), not `snapshot.pullRequests`, which also holds PRs merged or closed since the last poll and counts a PR once whatever its sections. Badge, cadence and whose turn share the helper.
-- 2026-12-05 — Pull requests with no activity for 30 days fold (Settings → Display: off, 14, 30, 60 or 90; `foldInactiveAfterDays`). The older silent hiding blurred what Prowl covers, so this fold is counted, named and in place; any push, comment or review unfolds; one where it is the viewer's turn never folds, so Your turn, the badge and notifications ignore it; snooze wins over it; a stack folds only as a whole.
+- 2026-11-30 — The refresh announcement counts the cards the list shows (`listedPullRequests`, unsnoozed), not `snapshot.pullRequests`, which also holds PRs merged or closed since the last poll and counts a PR once whatever its sections. Badge and cadence share the helper.
+- 2026-12-05 — Pull requests with no activity for 30 days fold (Settings → Display: off, 14, 30, 60 or 90; `foldInactiveAfterDays`). The older silent hiding blurred what Prowl covers, so this fold is counted, named and in place; any push, comment or review unfolds; one that needs the viewer never folds, so the badge never counts one out of sight; snooze wins over it; a stack folds only as a whole.
 - 2026-12-23 — Card size (Settings → Display: Comfortable, the default, or Compact). Compact is CSS alone (`data-density` on the page, `PullRequestCardCompact.css`): two lines per collapsed card, chips never cut, an open card in full, the same description for screen readers. Three redesigned lists were mocked up and turned down: the cards stay.
 - 2026-12-05 — Banner bodies say what to do and which list is shown ("Showing the list updated 5 min ago."), never the title again; a poll error is worded by kind and HTTP status (`pollState.lastError.status`), GitHub's raw message ("Server Error") only in the line's tooltip.
 - 2026-12-05 — Card rows degrade by dropping whole parts, never to stubs: "by alice" goes first, then "Opened …" (they wrap onto a hidden line), and a label that would keep under 4em joins "+N" (measured with a `ResizeObserver`). The avatar, tooltips and description still name them.
@@ -269,25 +267,18 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-11-29 — A sign-in as another login forgets what the previous one was notified (`notified`, shown notifications, held digest) as sign-out does (`forgetNotifications`): its notifications stayed on screen, still opening its pull requests.
 - 2026-11-30 — "Re-run failed" shows for `checks.rerunnable` (failed, timed-out, never-started check runs), not `failed`: failed statuses and ACTION_REQUIRED runs offered a re-run that could only refuse. The re-run is pinned to the head the card showed, like Update branch.
 
-## Your turn and stacks
+## What needs the viewer, and stacks
 
-- 2026-11-21 — "Whose turn" is computed from the snapshot alone (`whoseTurn`), at no extra GraphQL cost, with named misses (thread replies, force-pushed old commits). The badge defaults to `turn`; "Your turn" is a panel-derived preset, so its count matches the badge.
+- 2026-12-23 — "Your turn" (a section, chips, a badge mode, a notification and a `t` key over one `whoseTurn` engine) left before its first release. It guessed from dates and comments whose move it was: a colleague's "Thanks, LGTM" read as feedback to answer, updating the branch as answering a review. The number on the icon was worth keeping, so `needsYou` counts only what GitHub states, and Ready to merge notifies by default. The feature is parked on the `claude/your-turn` branch.
 - 2026-11-21 — A GitHub stack (`stackEntry`) is one list item holding its members' full cards; "Merge K of N" uses `merge-async` on the top of the ready run (GraphQL refuses stacked PRs); titled by its bottom PR.
-- 2026-11-22 — Bots are recognized by `author { __typename }` in whose turn (supersedes login matching): a bot's COMMENTED review or comment is not feedback, its requested changes are. Elsewhere `Actor.isBot` is `Bot` or a `[bot]` login (US-035).
-- 2026-11-22 — A queued PR is nobody's move (`in_merge_queue`, via the free `isInMergeQueue` scalar): no ready news, no "Merge it", no attention count. The merge rule lives in `mergeEligibility.ts`.
-- 2026-11-22 — The author's leftovers: `update_branch` when reviewed and behind, `unresolved_threads` when reviewed and blocked with open conversations, `merge_unknown` when facts are unread; a ready PR the viewer cannot merge is `waiting_on_merge`.
-- 2026-11-22 — Feedback is answered by a reply too: a comment counts only if newer than the viewer's own latest review and comment.
-- 2026-11-22 — Turn chips keep their action wording and add a screen-reader "Your turn:" so they read as status, not a control.
-- 2026-11-22 — Whose turn follows GitHub's `unstable` verdict: non-required failures are no "Fix CI" and no red badge (`failingChecksBlock`); `ci_failed` still notifies; red reasons are one set (`RED_TURNS`).
+- 2026-11-22 — Bots are recognized by `author { __typename }` (supersedes login matching): a bot's COMMENTED review or comment is not news, its requested changes are. Elsewhere `Actor.isBot` is `Bot` or a `[bot]` login (US-035).
+- 2026-11-22 — A queued PR needs nobody (the free `isInMergeQueue` scalar): no ready news, no attention count. The merge rule lives in `mergeEligibility.ts`.
+- 2026-11-22 — The badge follows GitHub's `unstable` verdict: non-required failures are not red (`failingChecksBlock`); `ci_failed` still notifies.
 - 2026-11-22 — Stack counts and Merge use every member Prowl knows from all sections; its members are its open PRs, and the ready run starts at the lowest open position (20 entries read; longer falls back to 1); merged members show as plain cards.
 - 2026-11-22 — A stacked PR merges only through its stack ("Merge up to here"); the stack dialog decides queue or direct merge and methods from the top's detail, and refuses once when a lower head changed.
-- 2026-11-23 — "Your turn" follows the list's sort like every section, at the maintainer's request (a same-day newest-first order was dropped).
-- 2026-11-29 — One `mergeFactsKnown` (all three facts) decides offers, readiness, turn and re-reads; `mergeabilityPending` leaves out the review decision on purpose: GitHub computes only mergeability later, so an unreadable decision stands as unknown instead of keeping an older one.
-- 2026-12-05 — One glossary for PR states (`docs/design.md`): facts in GitHub's words ("Review required"), a verb only for the viewer's move. A stack's legend counts facts and drops "Merge it" beside its Merge button.
-- 2026-12-05 — A card's chips and turn take the merge-queue state of its detail when read since the poll (`withDetailFacts`): a PR queued after the poll said "Merge it" collapsed and "In the merge queue" expanded. Your turn and the badge follow at the next poll.
-- 2026-12-05 — Your turn is pinned first in the section bar and Settings, and is the default tab (a remembered tab still wins). Pinned at render (`shownInOrder`): the stored order keeps it last, so synced copies and older devices need no migration, and it never falls into "More".
-- 2026-12-05 — A review asked of the viewer replaces only the "Review required" chip; beside "Changes requested" or "Approved" it comes first and the decision stays, since merging the two hid another reviewer's verdict.
-- 2026-12-22 — Your turn opens on its cards, with no summary sentence: it repeated the tab's count, counted snoozed pull requests, and spoke of ones that wait on somebody else. The viewer's move has its own icon, a bolt, on the tab and the chips; the bell means notifications only. Every setting describes it the same way: pull requests waiting for you to act.
+- 2026-11-29 — One `mergeFactsKnown` (all three facts) decides offers, readiness and re-reads; `mergeabilityPending` leaves out the review decision on purpose: GitHub computes only mergeability later, so an unreadable decision stands as unknown instead of keeping an older one.
+- 2026-12-05 — One glossary for PR states (`docs/design.md`): facts in GitHub's words ("Review required"). A stack's legend counts facts.
+- 2026-12-05 — A card's chips take the merge-queue state of its detail when read since the poll (`withDetailFacts`): a PR queued after the poll said "Ready to merge" collapsed and "In the merge queue" expanded. The badge follows at the next poll.
 
 ## Teams
 

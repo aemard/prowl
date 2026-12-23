@@ -52,7 +52,7 @@ test.describe('appearance', () => {
     const compact = await height();
     expect(compact).toBeLessThan(comfortable * 0.6);
     await expect(card.getByText('needs-design', { exact: true })).toBeHidden();
-    await expect(card.locator('.ui-badge', { hasText: 'Fix CI' })).toBeVisible();
+    await expect(card.locator('.ui-badge', { hasText: 'failing' })).toBeVisible();
     await expectNoA11yViolations(panel);
     await saveScreenshot(panel, 'list-compact');
 

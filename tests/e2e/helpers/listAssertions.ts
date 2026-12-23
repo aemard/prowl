@@ -8,8 +8,7 @@ import { expect } from '../fixtures';
 export const allSections = (): Section[] =>
   defaultSettings().sections.map((section) => ({
     ...section,
-    // "Your turn" has its own spec (your-turn.spec.ts); these lists follow the searched sections.
-    enabled: section.kind !== 'team_review_requested' && section.kind !== 'your_turn',
+    enabled: section.kind !== 'team_review_requested',
   }));
 
 /** Ids of the authored PRs, newest activity first (the default sort). */

@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { sameLogin } from '../../lib/login';
 import type { Section, Snapshot } from '../../lib/model';
 import { isSeen } from '../../lib/storage/prLocal';
-import { shownInOrder } from '../../lib/storage/settingsSections';
 import { useNow } from '../components/useNow';
 import { sendToBackground } from '../state/background';
 import { useCardTransitions } from '../state/cardTransitions';
@@ -25,7 +24,7 @@ export {
 } from '../state/listContext';
 
 import { activityKey } from '../../lib/activity';
-import { yourTurnIds } from '../../lib/turn/whoseTurn';
+import { needsYouIds } from '../../lib/needsYou';
 import {
   activeSectionId,
   filterQuery,
@@ -35,11 +34,8 @@ import {
 } from '../state/listContext';
 
 const NOTHING: SectionParts = { shown: [], inactive: [], snoozed: [] };
-/** A section's PRs; "Your turn" is derived from the others (`yourTurnIds`). */
 export const pullRequestsOf = (snap: Snapshot, section: Section) =>
-  (section.kind === 'your_turn' ? yourTurnIds(snap) : (snap.sections[section.id] ?? [])).flatMap(
-    (id) => snap.pullRequests[id] ?? [],
-  );
+  (snap.sections[section.id] ?? []).flatMap((id) => snap.pullRequests[id] ?? []);
 
 function currentSnapshot() {
   // Never show a snapshot left by another account when sign-out raced a poll.
@@ -58,7 +54,7 @@ function sectionParts(enabled: Section[], snap: Snapshot | undefined, query: str
   const clock = Date.now();
   const rule = {
     afterDays: current.foldInactiveAfterDays,
-    yourTurn: new Set(snap ? yourTurnIds(snap) : []),
+    needsYou: snap ? needsYouIds(snap) : new Set<string>(),
   };
   return new Map(
     enabled.map((section) => [
@@ -93,7 +89,7 @@ export function useListData() {
   );
   const local = prLocal.value;
   const query = filterQuery.value;
-  const enabled = shownInOrder(current.sections.filter((section) => section.enabled));
+  const enabled = current.sections.filter((section) => section.enabled);
   const selected = enabled.find((section) => section.id === activeSectionId.value) ?? enabled[0];
   const parts = sectionParts(enabled, snap, query);
   const { shown, inactive, snoozed } = (selected && parts.get(selected.id)) || NOTHING;

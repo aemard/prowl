@@ -301,12 +301,6 @@ export function requestedReviewer(login: string | null) {
   return { requestedReviewer: login === null ? {} : { login, avatarUrl: AVATAR } };
 }
 
-/** A review asked of `login` at `at`: the pending request and its `ReviewRequestedEvent`. */
-export const reviewAsked = (login: string, at: string) => ({
-  reviewRequests: { nodes: [requestedReviewer(login)] },
-  reviewRequestEvents: { nodes: [{ createdAt: at, requestedReviewer: { login } }] },
-});
-
 /**
  * The PR node of `ProwlPullRequestDetail`: one page of `checks` (`pageSize` per page from the
  * `after` cursor, the index of the next one, like `searchResponse`) and any field overridden.

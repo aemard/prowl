@@ -159,7 +159,7 @@
   margin: calc(var(--space-1) * -1) calc(var(--space-1-5) * -1) calc(var(--space-1) * -1) 0;
 }
 
-/* What is going on, on its own row: filled chips in each fact's hue; the viewer's move has a bell. */
+/* What is going on, on its own row: filled chips in each fact's hue. */
 .pr-card__chips {
   display: flex;
   flex-wrap: wrap;

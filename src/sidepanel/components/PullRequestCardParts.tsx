@@ -24,7 +24,6 @@ import {
   PulseIcon,
   SyncIcon,
   XIcon,
-  ZapIcon,
 } from './icons';
 import type { IconComponent } from './icons/Icon';
 import { PrMenu } from './PrMenu';
@@ -43,7 +42,6 @@ const STATUS_ICONS: Record<StatusIcon, IconComponent> = {
   eye: EyeIcon,
   alert: AlertIcon,
   merge: GitMergeIcon,
-  zap: ZapIcon,
 };
 
 type CardHeadProps = Pick<
@@ -212,12 +210,10 @@ export function CardChips({
 function StatusBadges({ statuses }: { statuses: Statuses }) {
   return (
     <>
-      {statuses.map(({ id, turn, tone, icon, label, detail }) => {
+      {statuses.map(({ id, tone, icon, label, detail }) => {
         const Icon = STATUS_ICONS[icon];
         return (
           <Badge key={id} tone={tone} icon={<Icon size={12} />} title={detail}>
-            {/* A turn chip reads like an action ("Fix CI") but is a status: say whose move it is. */}
-            {turn && <span class="sr-only">{t('yourTurnPrefix')} </span>}
             {label}
           </Badge>
         );

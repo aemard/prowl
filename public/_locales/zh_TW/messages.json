@@ -1240,7 +1240,8 @@
     "message": "新留言"
   },
   "countsPullRequestsThatNeedYouFailingCiChanges": {
-    "message": "統計需要關注的 PR：CI 失敗、已要求變更、衝突或可合併。"
+    "message": "統計請你審查的 PR，以及你自己的 CI 失敗、被要求修改、有衝突或可合併的 PR。",
+    "description": "Settings: what the Needs attention badge counts"
   },
   "countsPullRequestsWithChangesYouHaveNotLooked": {
     "message": "統計包含你尚未檢視的變更的 PR。"
@@ -2348,70 +2349,6 @@
       }
     }
   },
-  "yourTurnSection": {
-    "message": "輪到你"
-  },
-  "yourTurnEmpty": {
-    "message": "沒有等你處理的事項。輪到你行動時（待審查、待修復 CI、待回覆意見或待合併），拉取請求會出現在這裡。"
-  },
-  "yourTurnPreset": {
-    "message": "等待你操作的拉取請求",
-    "description": "Extension text: Pull requests waiting for you to act"
-  },
-  "yourTurnEventDescription": {
-    "message": "當拉取請求開始等待你操作時",
-    "description": "Extension text: When a pull request starts waiting for you to act"
-  },
-  "yourTurnBadgeHint": {
-    "message": "統計等待你操作的拉取請求。",
-    "description": "Extension text: Counts pull requests waiting for you to act."
-  },
-  "waitingOnYou": {
-    "message": "$P1$：$P2$ 在等你（$P3$）",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      },
-      "p3": {
-        "content": "$3"
-      }
-    }
-  },
-  "turnReviewRequested": {
-    "message": "審查"
-  },
-  "turnReReview": {
-    "message": "再次審查"
-  },
-  "turnCiFailed": {
-    "message": "修復 CI"
-  },
-  "turnChangesRequested": {
-    "message": "處理修改意見"
-  },
-  "turnConflicts": {
-    "message": "解決衝突"
-  },
-  "turnFeedback": {
-    "message": "回覆意見"
-  },
-  "turnReadyToMerge": {
-    "message": "去合併"
-  },
-  "yourTurnSince": {
-    "message": "輪到你：$P1$，自 $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "localAiLabel": {
     "message": "Chrome 裝置端 AI"
   },
@@ -2539,9 +2476,6 @@
   },
   "shortcutSnooze": {
     "message": "將選取的拉取請求暫停提醒 1 小時"
-  },
-  "shortcutYourTurn": {
-    "message": "顯示等你處理的內容（輪到你）"
   },
   "snoozedForAnHour": {
     "message": "已暫停提醒 1 小時：$P1$",
@@ -2820,14 +2754,11 @@
       }
     }
   },
-  "yourTurnPrefix": {
-    "message": "輪到你："
-  },
   "singleKeyShortcutsLabel": {
     "message": "單鍵快速鍵"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j、k、o、s、t、r、/ 和 ? 用於操作清單。若你使用語音輸入或常誤按按鍵，請關閉它們；方向鍵和 Enter 仍可使用。"
+    "message": "j、k、o、s、r、/ 和 ? 用於操作清單。若你使用語音輸入或常誤按按鍵，請關閉它們；方向鍵和 Enter 仍可使用。"
   },
   "singleKeyShortcutsOff": {
     "message": "單鍵快速鍵已關閉。可在「設定 → 顯示」中開啟。",
@@ -2846,22 +2777,6 @@
   },
   "badgeReviewRequestedOther": {
     "message": "審查請求 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeReReviewOne": {
-    "message": "待再次審查 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeReReviewOther": {
-    "message": "待再次審查 $P1$ 個",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2916,22 +2831,6 @@
       }
     }
   },
-  "badgeFeedbackOne": {
-    "message": "待回覆意見 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeFeedbackOther": {
-    "message": "待回覆意見 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "badgeReadyToMergeOne": {
     "message": "可合併 $P1$ 個",
     "placeholders": {
@@ -2948,78 +2847,8 @@
       }
     }
   },
-  "turnUnresolvedThreads": {
-    "message": "解決對話"
-  },
-  "badgeUnresolvedThreadsOne": {
-    "message": "有待解決對話 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeUnresolvedThreadsOther": {
-    "message": "有待解決對話 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeUpdateBranchOne": {
-    "message": "落後於基礎分支 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeUpdateBranchOther": {
-    "message": "落後於基礎分支 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "inMergeQueueShort": {
     "message": "在合併佇列中"
-  },
-  "turnChipDetail": {
-    "message": "$P1$。$P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "notifyTurnReReview": {
-    "message": "輪到你：再次審查"
-  },
-  "notifyTurnCiFailed": {
-    "message": "輪到你：修復 CI"
-  },
-  "notifyTurnChangesRequested": {
-    "message": "輪到你：處理要求的變更"
-  },
-  "notifyTurnConflicts": {
-    "message": "輪到你：解決衝突"
-  },
-  "notifyTurnFeedback": {
-    "message": "輪到你：回覆意見"
-  },
-  "notifyTurnUnresolvedThreads": {
-    "message": "輪到你：解決對話"
-  },
-  "notifyTurnUpdateBranch": {
-    "message": "輪到你：更新分支"
-  },
-  "notifyTurnReadyToMerge": {
-    "message": "輪到你：合併它"
   },
   "listSeparator": {
     "message": "、"
@@ -3138,28 +2967,6 @@
   },
   "prDone": {
     "message": "$P1$ $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "stackTurnOne": {
-    "message": "$P1$ · #$P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "stackTurnMany": {
-    "message": "$P1$ $P2$ 個",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3322,22 +3129,13 @@
   "bannerRequestRefused": {
     "message": "GitHub 無法回應 Prowl 的一個請求。請立即重試，或等待下一次嘗試。"
   },
-  "yourTurnSinceUnknown": {
-    "message": "輪到你：$P1$；請求時間未知，最近推送 $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "notifyOfferTitle": {
-    "message": "輪到我時通知我？"
+    "message": "PR 需要我處理時通知我？",
+    "description": "Offer to turn on notifications"
   },
   "notifyOfferText": {
-    "message": "當有人請你審查、你的 CI 失敗、被要求修改或輪到你時，顯示桌面通知。可在設定中變更。"
+    "message": "當有人請你審查、你的 CI 失敗、被要求修改或 PR 可合併時，顯示桌面通知。可在設定中變更。",
+    "description": "Offer to turn on notifications: what they tell"
   },
   "notNow": {
     "message": "暫不"
@@ -3346,7 +3144,8 @@
     "message": "通知已開啟。可在設定中選擇事件。"
   },
   "desktopNotificationsHint": {
-    "message": "為所選事件顯示通知。預設：輪到你、請你審查、CI 失敗和被要求修改。"
+    "message": "為所選事件顯示通知。預設：請你審查、CI 失敗、被要求修改和可合併。",
+    "description": "Settings: under the desktop notifications switch"
   },
   "enableNotifications": {
     "message": "啟用"

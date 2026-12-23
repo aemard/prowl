@@ -193,38 +193,6 @@ describe('mapPullRequest', () => {
     expect(mapPullRequest(prNode({ reviewRequests: null })).requestedReviewers).toEqual([]);
   });
 
-  it('times each pending request by its latest event, users by login and teams by key', () => {
-    const event = (createdAt: string, requestedReviewer: Record<string, unknown> | null) => ({
-      createdAt,
-      requestedReviewer,
-    });
-    const team = { slug: 'Web', organization: { login: 'Acme' } };
-    const pr = mapPullRequest(
-      prNode({
-        reviewRequests: {
-          nodes: [{ requestedReviewer: { login: 'MonaLisa' } }, { requestedReviewer: team }],
-        },
-        reviewRequestEvents: {
-          nodes: [
-            event('2026-10-01T09:00:00Z', { login: 'monalisa' }),
-            event('2026-10-03T09:00:00Z', team),
-            event('2026-10-04T09:00:00Z', { login: 'MonaLisa' }),
-            // Asked, then removed: no longer pending.
-            event('2026-10-05T09:00:00Z', { login: 'hubot' }),
-            event('2026-10-06T09:00:00Z', null),
-            null,
-          ],
-        },
-      }),
-    );
-    expect(pr.reviewRequestedAt).toEqual({
-      monalisa: '2026-10-04T09:00:00Z',
-      'acme/web': '2026-10-03T09:00:00Z',
-    });
-    // Not read at all (an older fixture): unknown, not empty.
-    expect(mapPullRequest(prNode()).reviewRequestedAt).toBeUndefined();
-  });
-
   it('validates label colors and falls back to a neutral one', () => {
     const colors = ['FFAA00', 'red', '#ffaa00', '', 'ffaa001'];
     const { labels } = mapPullRequest(

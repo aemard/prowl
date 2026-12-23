@@ -1,6 +1,6 @@
 /**
  * Whether GitHub would merge a pull request now, and whether anyone has to: the one rule the
- * diff engine, "whose turn", the badge, the stacks and the card's chips and merge controls share.
+ * diff engine, `needsYou`, the badge, the stacks and the card's chips and merge controls share.
  * Pure and dependency-free, so none of them imports another to reach it.
  */
 import type { PullRequest } from './model';
@@ -45,7 +45,7 @@ export const mergeFacts = (pr: PullRequest): MergeFacts => ({
 });
 
 /**
- * GitHub's merge facts of `pr` were read: until then nothing decides on them (whose turn, the
+ * GitHub's merge facts of `pr` were read: until then nothing decides on them (the badge, the
  * readiness line, the merge offers) and the poll reads them again. The review decision counts:
  * an unread one could hide a required review.
  */
@@ -66,7 +66,7 @@ export const mergeabilityPending = (pr: Omit<MergeFactFields, 'reviewDecision'>)
 /**
  * Failing checks hold it back: some check fails and GitHub has not called the failure optional
  * (`unstable`: only checks that are not required fail, the PR may merge). An unread verdict
- * counts as blocking. Whose turn ("Fix CI"), the badge's red, stack states and the card's CI chip
+ * counts as blocking. The badge's red, stack states and the card's CI chip
  * share it; the readiness line sharpens it per check once the detail is loaded.
  */
 export const failingChecksBlock = (pr: PullRequest): boolean =>
@@ -74,7 +74,7 @@ export const failingChecksBlock = (pr: PullRequest): boolean =>
 
 /**
  * GitHub merges it without anyone's click: auto-merge is on, or it sits in a merge queue.
- * Such a PR is neither news when it turns ready nor anyone's move.
+ * Such a PR is neither news when it turns ready nor anyone's to merge.
  */
 const mergesItself = (pr: PullRequest): boolean =>
   pr.state === 'open' && (pr.autoMerge !== null || pr.inMergeQueue === true);

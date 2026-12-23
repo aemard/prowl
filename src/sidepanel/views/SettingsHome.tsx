@@ -2,7 +2,6 @@ import type { ComponentChildren } from 'preact';
 import { formatNumber, t } from '../../lib/i18n';
 import type { Settings } from '../../lib/model';
 import { sectionLabel } from '../../lib/sectionLabel';
-import { shownInOrder } from '../../lib/storage/settingsSections';
 import { GitHubLink } from '../components/GitHubLink';
 import {
   BellIcon,
@@ -36,7 +35,7 @@ function repositoriesSummary({ repoInclude, repoExclude }: Settings): string {
 /** What each page is set to, so the home answers most questions without opening one. */
 const SUMMARIES: Record<Exclude<SettingsPage, 'account'>, (current: Settings) => string> = {
   sections: ({ sections }) =>
-    shownInOrder(sections)
+    sections
       .filter((section) => section.enabled)
       .map(sectionLabel)
       .join(t('listSeparator')) || t('none'),

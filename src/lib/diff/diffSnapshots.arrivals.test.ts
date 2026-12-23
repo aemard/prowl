@@ -93,19 +93,15 @@ describe('diffSnapshots on pull requests new to the previous poll', () => {
     expect(types(ahead, poll([known, asked()], POLLED))).toEqual([['review_requested', 2]]);
   });
 
-  it('says your turn for another reason, and nothing when it is not the viewer’s move', () => {
+  it('says nothing for an arrival that asks the viewer for no review', () => {
     const conflicting = pr({
       id: 'PR_mine',
       number: 3,
       mergeable: 'conflicting',
       updatedAt: ASKED,
     });
-    const events = diffSnapshots(poll([known], SEEN), poll([known, conflicting], POLLED), VIEWER);
-    expect(events.map(({ type, number, reason }) => [type, number, reason])).toEqual([
-      ['your_turn', 3, 'conflicts'],
-    ]);
-    const notYours = asked({ requestedReviewers: [] });
-    expect(types(poll([known], SEEN), poll([known, notYours], POLLED))).toEqual([]);
+    const arrivals = [conflicting, asked({ requestedReviewers: [] })];
+    expect(types(poll([known], SEEN), poll([known, ...arrivals], POLLED))).toEqual([]);
   });
 
   it('says review requested when a known pull request asks the viewer again', () => {

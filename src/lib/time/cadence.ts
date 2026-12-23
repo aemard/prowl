@@ -85,9 +85,8 @@ export function pollVerdict(
 
 /**
  * True while CI runs (not merely waits) on one of the viewer's own listed open PRs that changed
- * within `CI_WATCH_MS`: the cue for `ci` polls. Only their own, because CI decides whose turn it is
- * only for the author (`whoseTurn`: failing CI, waiting on checks, ready to merge); someone else's
- * CI shows at the next scheduled poll. Bounded, so a check stuck in the queue or a wrong clock
+ * within `CI_WATCH_MS`: the cue for `ci` polls. Only their own, because their CI
+ * asks something of them (fix it, merge); someone else's shows at the next scheduled poll. Bounded, so a check stuck in the queue or a wrong clock
  * never keeps the fast cadence for long.
  */
 export function ciWatched(snapshot: Snapshot | undefined, now: number): boolean {

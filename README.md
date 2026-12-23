@@ -33,7 +33,7 @@ Your token stays in your browser and is only ever sent to GitHub.
 1. Open [Prowl in the Chrome Web Store](https://chromewebstore.google.com/detail/prowl/homnofbclfgoailffidcbgekohciglcf) and click **Add to Chrome**. It updates itself.
 2. Pin Prowl from the puzzle-piece menu, then click its icon to open the side panel.
 3. Sign in: **Continue with GitHub**, or paste a token (see below). Once your list loads, Prowl
-   asks once whether to notify you when it is your turn: **Enable** or **Not now**.
+   asks once whether to notify you when a pull request needs you: **Enable** or **Not now**.
 
 Requires Chrome 116 or later. A new version reaches the store a few days after its GitHub
 release, once Google has reviewed it. To run a release without the store, download
@@ -57,22 +57,21 @@ Details: [sign-in guide](docs/auth.md).
 
 ## Features
 
-- **Scope**: PRs you authored, reviews requested from you and Your turn by default; add team
-  reviews (requests to your teams, found with `read:org`), mentioned, assigned, custom GitHub
+- **Scope**: PRs you authored and reviews requested from you by default; add team reviews
+  (requests to your teams, found with `read:org`), mentioned, assigned, custom GitHub
   searches, and repository include/exclude filters. Each section sits in a bar at the bottom of
   the panel, with its count. Group a section's PRs by repository, and snooze a PR into a
   "Snoozed" fold until the time you pick. PRs with no activity for 30 days (14 to 90, or off)
-  wait in a counted "No activity" fold at the end of their section, never one that waits on you.
+  wait in a counted "No activity" fold at the end of their section, never one that needs you.
   Compact cards (Settings → Display → Card size) fit about twice as many on screen.
-- **Your turn**: a section, the toolbar badge (by default) and a notification say which pull
-  requests wait on you and why (your review, a re-review after a push, CI to fix, feedback to
-  answer, a merge to make), in your chosen sort order. On a card, the chip that states the fact becomes
-  the action, with a bolt ("Review", "Fix CI · 1 failing", "Merge it").
+- **What needs you**: the number on the toolbar icon counts reviews asked of you, and your own
+  pull requests with failing CI, requested changes, conflicts or ready to merge. It states only
+  what GitHub states; its tooltip gives the detail. Or count unseen changes, or nothing.
 - **What changed**: a card you have not seen since it moved says why: "alice approved · CI failed".
 - **Deployments**: an expanded card lists where its head commit is deployed (preview, staging)
   and how that went.
 - **GitHub stacks**: a stack is one item of the list, with its progress (ready, in progress,
-  blocked, drafts), what waits on you, and its pull requests in merge order, each with its
+  blocked, drafts) and its pull requests in merge order, each with its
   details. Merge the ready bottom of the stack, or the whole stack, in one go, or queue it.
 - **Merge queues**: on a branch with a merge queue, add a ready PR to the queue, or let GitHub
   queue it when ready, take it out, and see its position.
@@ -88,12 +87,12 @@ Details: [sign-in guide](docs/auth.md).
 - **State on every card**: CI rollup, review decision, mergeable or conflicts, draft, labels,
   unresolved threads, comments, last activity and age. Expand a card for failing checks,
   reviewers and what blocks the merge.
-- **Notifications**: your turn, review requested (new pull requests included), CI failed, CI
+- **Notifications**: review requested (new pull requests included), CI failed, CI
   passed after a failure, new review, approved, changes requested, new comment, ready to merge,
   merged or closed by someone else, with Open and Snooze 1 h buttons. Per-event toggles and
   quiet hours (what happens during them arrives as one digest afterwards, even after Chrome was
   closed). Notifications are off until you turn them on (the list offers it once); then only the events that ask something
-  of you are (your turn, review requested, CI failed, changes requested), the others are one
+  of you are (review requested, CI failed, changes requested, ready to merge), the others are one
   switch away under "More events".
 - **Actions**: approve, request changes, comment, merge (with confirmation, the methods the
   repository allows and GitHub's own commit title), turn auto-merge on or off, update a branch
@@ -111,7 +110,7 @@ Details: [sign-in guide](docs/auth.md).
 ### A closer look
 
 <p align="center">
-  <img src="docs/screenshots/your-turn.png" alt="The Your turn section: four pull requests waiting on you, each with a chip saying what to do" width="400" height="760">
+  <img src="docs/screenshots/list-compact.png" alt="The list with compact cards: title, status chips and age on two lines each" width="400" height="760">
   <img src="docs/screenshots/local-ai.png" alt="An expanded card with a summary of the pull request written by Chrome's on-device AI" width="400" height="760">
 </p>
 <p align="center">
@@ -119,7 +118,7 @@ Details: [sign-in guide](docs/auth.md).
   <img src="docs/screenshots/merge-queue.png" alt="An expanded card in a merge queue at position 2, about 9 minutes, with a Remove from merge queue button" width="400" height="760">
 </p>
 <p align="center">
-  <img src="docs/screenshots/stack.png" alt="A GitHub stack of six pull requests: progress bar, counts, chips for what waits on you, and its pull requests on a numbered rail" width="400" height="760">
+  <img src="docs/screenshots/stack.png" alt="A GitHub stack of six pull requests: progress bar, counts, and its pull requests on a numbered rail" width="400" height="760">
 </p>
 
 ## Privacy

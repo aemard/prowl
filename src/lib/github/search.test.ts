@@ -207,7 +207,6 @@ describe('sectionScopes', () => {
     sections: [
       { id: 'authored', kind: 'authored', label: 'Mine', enabled: true },
       { id: 'off', kind: 'mentioned', label: 'Off', enabled: false },
-      { id: 'your_turn', kind: 'your_turn', label: 'Your turn', enabled: true },
       { id: 'teams', kind: 'team_review_requested', label: 'Teams', enabled: true },
     ] satisfies Section[],
     repoInclude: [] as string[],

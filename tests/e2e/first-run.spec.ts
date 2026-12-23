@@ -5,7 +5,8 @@ import { expect, saveScreenshot, test } from './fixtures';
 import { openSettingsPage } from './helpers/listAssertions';
 import { nodesFor } from './helpers/listData';
 
-const offer = (page: Page) => page.getByRole('region', { name: 'Notify me when it’s my turn?' });
+const offer = (page: Page) =>
+  page.getByRole('region', { name: 'Notify me when a pull request needs me?' });
 const stored = (serviceWorker: Worker) =>
   serviceWorker.evaluate(() => chrome.storage.local.get(['settings', 'panelState']));
 
@@ -59,5 +60,5 @@ test('"Enable" turns on notifications for the events that ask something of you',
   });
   await openSettingsPage(page, 'Notifications and badge');
   await expect(page.getByRole('switch', { name: /^Desktop notifications/ })).toBeChecked();
-  await expect(page.getByRole('switch', { name: /^Your turn/ }).first()).toBeChecked();
+  await expect(page.getByRole('switch', { name: /^Ready to merge/ })).toBeChecked();
 });

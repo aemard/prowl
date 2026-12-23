@@ -90,7 +90,7 @@ describe('SettingsView', () => {
       expect(options('Sort pull requests by')).toEqual(['updated', 'created', 'repo']);
       cleanup();
       await open('notifications');
-      expect(options('Toolbar badge')).toEqual(['turn', 'attention', 'unseen', 'off']);
+      expect(options('Toolbar badge')).toEqual(['attention', 'unseen', 'off']);
     });
   });
 

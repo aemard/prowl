@@ -20,13 +20,6 @@ import { RATE_LIMIT_FIELDS } from './rateLimit';
  */
 export const COMMENTS_READ = 20;
 
-/**
- * Review request events read per PR, for when the viewer's (or their team's) review was asked
- * (`PullRequest.reviewRequestedAt`); free like `COMMENTS_READ`. ponytail: a request followed by
- * this many requests of others reads as unknown, and the turn falls back on the last push.
- */
-const REQUEST_EVENTS_READ = 20;
-
 /** Entries read per stack: a longer stack's open bottom is not known (`PullRequest.stack.bottom`). */
 const STACK_ENTRIES = 20;
 
@@ -88,9 +81,6 @@ query ProwlSearch($query: String!, $first: Int!, $after: String) {
               ... on Mannequin { login }
             }
           }
-        }
-        reviewRequestEvents: timelineItems(itemTypes: [REVIEW_REQUESTED_EVENT], last: ${REQUEST_EVENTS_READ}) {
-          nodes { ... on ReviewRequestedEvent { createdAt requestedReviewer { ... on User { login } } } }
         }
         reviewThreads(first: 100) { totalCount pageInfo { hasNextPage } nodes { isResolved } }
         ${STACK_ENTRY}
@@ -232,11 +222,6 @@ export interface PullRequestNode {
   reviewRequests: Nodes<{
     requestedReviewer: RequestedReviewerNode;
   }> | null;
-  /** `ReviewRequestedEvent`s, oldest first; a team names itself only in `TEAM_SEARCH_QUERY`. Absent in older fixtures. */
-  reviewRequestEvents?: Nodes<{
-    createdAt: string;
-    requestedReviewer: RequestedReviewerNode;
-  }>;
   reviewThreads: Nodes<{ isResolved: boolean }>;
   /** Null outside a GitHub stack; absent in older fixtures. */
   stackEntry?: {

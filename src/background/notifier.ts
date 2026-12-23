@@ -110,7 +110,7 @@ export async function notifyEvents(
       return await hold(events, notified, settings, local);
     const digest = await flushHeld(notified, settings, local);
     const reported = new Set([...Object.keys(notified), ...digest.map(([id]) => id)]);
-    // Filtered before dropping what was reported, so a repeated poll drops the same turn events.
+    // Filtered before dropping what was reported, so a repeated poll drops the same events.
     const shown = filterEvents(events, settings, local).filter((e) => !reported.has(e.id));
     const kept = [
       ...Object.entries(notified),

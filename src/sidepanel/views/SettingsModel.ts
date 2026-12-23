@@ -21,7 +21,6 @@ export const PAGE_TITLES: Record<SettingsPage, string> = {
 };
 
 export const PRESET_DESCRIPTIONS: Record<Exclude<SectionKind, 'custom'>, string> = {
-  your_turn: t('yourTurnPreset'),
   authored: t('pullRequestsYouOpened'),
   review_requested: t('pullRequestsThatAskYouForAReviewYour'),
   team_review_requested: t('reviewRequestsSentToYourTeams'),
@@ -43,11 +42,9 @@ export const EVENT_LABELS: Record<PrEventType, { label: string; description?: st
     label: t('reviewRequested'),
     description: t('reviewRequestedEventDescription'),
   },
-  your_turn: { label: t('yourTurnSection'), description: t('yourTurnEventDescription') },
 };
 
 export const BADGE_HINTS: Record<BadgeMode, string> = {
-  turn: t('yourTurnBadgeHint'),
   attention: t('countsPullRequestsThatNeedYouFailingCiChanges'),
   unseen: t('countsPullRequestsWithChangesYouHaveNotLooked'),
   off: t('theToolbarIconShowsNoNumber'),

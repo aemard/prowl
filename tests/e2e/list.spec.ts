@@ -222,14 +222,13 @@ test.describe('with a rich set of pull requests', () => {
 
     await expect(cardFor(panel, /^WIP: migrate/)).toContainText('Draft');
     await expect(cardFor(panel, /^WIP: migrate/)).toContainText('3 pending');
-    // The viewer's own conflicting PR: the conflicts chip is the action (one chip per fact).
-    await expect(cardFor(panel, /^Fix crash when rotating/)).toContainText('Resolve conflicts');
+    await expect(cardFor(panel, /^Fix crash when rotating/)).toContainText('Conflicts');
     await expect(cardFor(panel, /^Add rate limiting/)).toContainText('Ready to merge');
     await expect(cardFor(panel, /^Dark mode: fix contrast/)).toContainText('1 pending');
     await expect(cardFor(panel, /^Dark mode: fix contrast/)).toContainText('Approved');
     await expect(cardFor(panel, /^Update README badges/)).not.toContainText('passed');
-    // The viewer's move is the first chip; labels keep to one line, the rest "+N".
-    await expect(checkout.locator('.pr-card__chips > *').first()).toContainText('Fix CI');
+    // What failed is the first chip; labels keep to one line, the rest "+N".
+    await expect(checkout.locator('.pr-card__chips > *').first()).toContainText('failing');
     for (const labels of await panel.locator('.pr-card__labels').all())
       expect((await labels.boundingBox())?.height).toBeLessThan(24);
 

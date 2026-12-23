@@ -46,8 +46,6 @@ type Step = { mutations: Mutation[]; fault: Fault | { kind: 'restart' } };
 type Scenario = { initial: InitialPr[]; steps: Step[] };
 
 const RUNS = Number(process.env.PROWL_PROPERTY_RUNS) || 100;
-const TURN = new Set(['your_turn', 'review_requested']);
-const MERGE_TURNS = new Set(['ready_to_merge', 'update_branch', 'conflicts', 'unresolved_threads']);
 
 const actor = fc.constantFrom(VIEWER, ...OTHERS);
 const commenter = fc.constantFrom(VIEWER, ...OTHERS, BOT);
@@ -96,7 +94,6 @@ const scenario: fc.Arbitrary<Scenario> = fc.record({
 /** A change that must be told before the next complete poll, if `holds` then. */
 interface Must {
   prId: string;
-  /** `<type>` of the event, or `turn` for any turn event. */
   type: string;
   since: number;
   holds: () => boolean;
@@ -204,7 +201,7 @@ class Run {
     }
     const asked =
       m.kind === 'arrive' ? m.author !== VIEWER : m.kind === 'request' && m.on && !listed;
-    if (asked) add('turn', () => still() && p.requested);
+    if (asked) add('review_requested', () => still() && p.requested);
   }
 
   /** One poll (with the restarted worker's poll after a stop); checks what it stored and told. */
@@ -261,22 +258,19 @@ class Run {
     for (const must of this.musts.splice(0)) {
       if (!must.holds()) continue;
       const events = this.polls.slice(must.since).flatMap((poll) => poll.events);
-      const match = (e: PrEvent) =>
-        e.prId === must.prId && (must.type === 'turn' ? TURN.has(e.type) : e.type === must.type);
+      const match = (e: PrEvent) => e.prId === must.prId && e.type === must.type;
       expect(events.some(match), `${must.type} of ${must.prId}`).toBe(true);
-      if (must.type !== 'turn')
-        expect([...this.notified].some((id) => id.startsWith(`${must.prId}:${must.type}:`))).toBe(
-          true,
-        );
+      const notified = (id: string) => id.startsWith(`${must.prId}:${must.type}:`);
+      expect([...this.notified].some(notified)).toBe(true);
     }
   }
 }
 
-/** Invariants over the whole run: presence, turn events per poll, caps, duplicates, news. */
+/** Invariants over the whole run: presence, review requests per poll, caps, duplicates, news. */
 function checkRun(run: Run) {
   for (const { events, notes } of run.polls) {
-    const turns = events.filter((e) => TURN.has(e.type)).map((e) => e.prId);
-    expect(new Set(turns).size, 'one turn event per PR per poll').toBe(turns.length);
+    const asked = events.filter((e) => e.type === 'review_requested').map((e) => e.prId);
+    expect(new Set(asked).size, 'one review request per PR per poll').toBe(asked.length);
     expect(notes.filter((id) => !id.startsWith('summary:')).length).toBeLessThanOrEqual(3);
     expect(new Set(notes.filter((id) => id.startsWith('summary:'))).size).toBeLessThanOrEqual(1);
     expect(events.every((e) => e.actor !== VIEWER)).toBe(true);
@@ -296,8 +290,6 @@ function checkRun(run: Run) {
       count((e) => e.type === 'ready_to_merge'),
       `ready_to_merge of ${p.id}`,
     ).toBeLessThanOrEqual(p.becameReady);
-    const mergeTurns = count((e) => e.type === 'your_turn' && MERGE_TURNS.has(e.reason ?? ''));
-    expect(mergeTurns, `merge-derived your_turn of ${p.id}`).toBeLessThanOrEqual(p.becameReady);
     expect(count((e) => e.type === 'ci_failed')).toBeLessThanOrEqual(p.failed);
     expect(count((e) => e.type === 'ci_passed')).toBeLessThanOrEqual(p.passed);
     checkPresence(run, p);

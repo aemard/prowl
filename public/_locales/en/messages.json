@@ -1529,8 +1529,8 @@
     "description": "Extension text: New comment"
   },
   "countsPullRequestsThatNeedYouFailingCiChanges": {
-    "message": "Counts pull requests that need you: failing CI, changes requested, conflicts or ready to merge.",
-    "description": "Extension text: Counts pull requests that need you: failing CI, changes requested, conflicts or ready to merge."
+    "message": "Counts reviews asked of you, and your own pull requests with failing CI, requested changes, conflicts or ready to merge.",
+    "description": "Settings: what the Needs attention badge counts"
   },
   "countsPullRequestsWithChangesYouHaveNotLooked": {
     "message": "Counts pull requests with changes you have not looked at yet.",
@@ -2761,81 +2761,6 @@
       }
     }
   },
-  "yourTurnSection": {
-    "message": "Your turn",
-    "description": "Extension text: Your turn"
-  },
-  "yourTurnEmpty": {
-    "message": "Nothing waits for you. A pull request comes here when it is your move: a review to give, CI to fix, feedback to answer or a merge to make.",
-    "description": "Extension text: Nothing waits for you. A pull request comes here when it is your move: a review to give, CI to fix, feedback to answer or a merge to make."
-  },
-  "yourTurnPreset": {
-    "message": "Pull requests waiting for you to act",
-    "description": "Extension text: Pull requests waiting for you to act"
-  },
-  "yourTurnEventDescription": {
-    "message": "When a pull request starts waiting for you to act",
-    "description": "Extension text: When a pull request starts waiting for you to act"
-  },
-  "yourTurnBadgeHint": {
-    "message": "Counts pull requests waiting for you to act.",
-    "description": "Extension text: Counts pull requests waiting for you to act."
-  },
-  "waitingOnYou": {
-    "message": "$P1$: $P2$ waiting on you ($P3$)",
-    "description": "Extension text: $P1$: $P2$ waiting on you ($P3$)",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      },
-      "p3": {
-        "content": "$3"
-      }
-    }
-  },
-  "turnReviewRequested": {
-    "message": "Review",
-    "description": "Extension text: Review (it is your turn to review)"
-  },
-  "turnReReview": {
-    "message": "Review again",
-    "description": "Extension text: Review again"
-  },
-  "turnCiFailed": {
-    "message": "Fix CI",
-    "description": "Extension text: Fix CI"
-  },
-  "turnChangesRequested": {
-    "message": "Address changes",
-    "description": "Extension text: Address changes"
-  },
-  "turnConflicts": {
-    "message": "Resolve conflicts",
-    "description": "Extension text: Resolve conflicts"
-  },
-  "turnFeedback": {
-    "message": "Answer feedback",
-    "description": "Extension text: Answer feedback"
-  },
-  "turnReadyToMerge": {
-    "message": "Merge it",
-    "description": "Extension text: Merge it"
-  },
-  "yourTurnSince": {
-    "message": "Your turn: $P1$, since $P2$",
-    "description": "Extension text: Your turn: $P1$, since $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "localAiLabel": {
     "message": "On-device AI in Chrome",
     "description": "Extension text: On-device AI in Chrome"
@@ -2994,10 +2919,6 @@
   "shortcutSnooze": {
     "message": "Snooze the focused pull request for 1 hour",
     "description": "Extension text: Snooze the focused pull request for 1 hour"
-  },
-  "shortcutYourTurn": {
-    "message": "Show what waits on you (Your turn)",
-    "description": "Extension text: Show what waits on you (Your turn)"
   },
   "snoozedForAnHour": {
     "message": "Snoozed for 1 hour: $P1$",
@@ -3316,17 +3237,13 @@
       }
     }
   },
-  "yourTurnPrefix": {
-    "message": "Your turn:",
-    "description": "Extension text: Your turn:"
-  },
   "singleKeyShortcutsLabel": {
     "message": "Single-key shortcuts",
     "description": "Extension text: Single-key shortcuts"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j, k, o, s, t, r, / and ? act on the list. Turn them off if you use speech input or press keys by accident; the arrows and Enter still work.",
-    "description": "Extension text: j, k, o, s, t, r, / and ? act on the list. Turn them off if you use speech input or press keys by accident; the arrows and Enter still work."
+    "message": "j, k, o, s, r, / and ? act on the list. Turn them off if you use speech input or press keys by accident; the arrows and Enter still work.",
+    "description": "Extension text: j, k, o, s, r, / and ? act on the list. Turn them off if you use speech input or press keys by accident; the arrows and Enter still work."
   },
   "singleKeyShortcutsOff": {
     "message": "Single-key shortcuts are off. Turn them on in Settings → Display.",
@@ -3348,24 +3265,6 @@
   "badgeReviewRequestedOther": {
     "message": "$P1$ reviews requested",
     "description": "Extension text: $P1$ reviews requested",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeReReviewOne": {
-    "message": "$P1$ to review again",
-    "description": "Extension text: $P1$ to review again",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeReReviewOther": {
-    "message": "$P1$ to review again",
-    "description": "Extension text: $P1$ to review again",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3426,24 +3325,6 @@
       }
     }
   },
-  "badgeFeedbackOne": {
-    "message": "$P1$ with feedback to answer",
-    "description": "Extension text: $P1$ with feedback to answer",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeFeedbackOther": {
-    "message": "$P1$ with feedback to answer",
-    "description": "Extension text: $P1$ with feedback to answer",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "badgeReadyToMergeOne": {
     "message": "$P1$ ready to merge",
     "description": "Extension text: $P1$ ready to merge",
@@ -3462,93 +3343,9 @@
       }
     }
   },
-  "turnUnresolvedThreads": {
-    "message": "Resolve conversations",
-    "description": "Extension text: Resolve conversations"
-  },
-  "badgeUnresolvedThreadsOne": {
-    "message": "$P1$ with conversations to resolve",
-    "description": "Extension text: $P1$ with conversations to resolve",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeUnresolvedThreadsOther": {
-    "message": "$P1$ with conversations to resolve",
-    "description": "Extension text: $P1$ with conversations to resolve",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeUpdateBranchOne": {
-    "message": "$P1$ behind its base branch",
-    "description": "Extension text: $P1$ behind its base branch",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "badgeUpdateBranchOther": {
-    "message": "$P1$ behind their base branch",
-    "description": "Extension text: $P1$ behind their base branch",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "inMergeQueueShort": {
     "message": "In merge queue",
     "description": "Extension text: In merge queue"
-  },
-  "turnChipDetail": {
-    "message": "$P1$. $P2$",
-    "description": "Extension text: $P1$. $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "notifyTurnReReview": {
-    "message": "Your turn: review again",
-    "description": "Extension text: Your turn: review again"
-  },
-  "notifyTurnCiFailed": {
-    "message": "Your turn: fix CI",
-    "description": "Extension text: Your turn: fix CI"
-  },
-  "notifyTurnChangesRequested": {
-    "message": "Your turn: address the requested changes",
-    "description": "Extension text: Your turn: address the requested changes"
-  },
-  "notifyTurnConflicts": {
-    "message": "Your turn: resolve conflicts",
-    "description": "Extension text: Your turn: resolve conflicts"
-  },
-  "notifyTurnFeedback": {
-    "message": "Your turn: answer feedback",
-    "description": "Extension text: Your turn: answer feedback"
-  },
-  "notifyTurnUnresolvedThreads": {
-    "message": "Your turn: resolve conversations",
-    "description": "Extension text: Your turn: resolve conversations"
-  },
-  "notifyTurnUpdateBranch": {
-    "message": "Your turn: update the branch",
-    "description": "Extension text: Your turn: update the branch"
-  },
-  "notifyTurnReadyToMerge": {
-    "message": "Your turn: merge it",
-    "description": "Extension text: Your turn: merge it"
   },
   "listSeparator": {
     "message": ", ",
@@ -3686,30 +3483,6 @@
   "prDone": {
     "message": "$P1$ $P2$",
     "description": "Toast once GitHub confirmed an action: what happened ($1, such as 'Merged'), then the pull request ($2, such as acme/web#12).",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "stackTurnOne": {
-    "message": "$P1$ · #$P2$",
-    "description": "Chip of a stack: what waits on you ($1, such as 'Review'), then the number of the one pull request it concerns ($2).",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
-  "stackTurnMany": {
-    "message": "$P1$ $P2$",
-    "description": "Chip of a stack: what waits on you ($1, such as 'Review'), then how many of its pull requests it concerns ($2).",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3896,25 +3669,13 @@
     "message": "GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try.",
     "description": "Extension text: GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try."
   },
-  "yourTurnSinceUnknown": {
-    "message": "Your turn: $P1$; asked at an unknown time, last push $P2$",
-    "description": "Extension text: Your turn: $P1$; asked at an unknown time, last push $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "notifyOfferTitle": {
-    "message": "Notify me when it’s my turn?",
-    "description": "Extension text: Notify me when it’s my turn?"
+    "message": "Notify me when a pull request needs me?",
+    "description": "Offer to turn on notifications"
   },
   "notifyOfferText": {
-    "message": "A desktop notification when a review is asked of you, your CI fails, changes are requested or it is your move. You can change this in Settings.",
-    "description": "Extension text: A desktop notification when a review is asked of you, your CI fails, changes are requested or it is your move. You can change this in Settings."
+    "message": "A desktop notification when a review is asked of you, your CI fails, changes are requested or a pull request is ready to merge. You can change this in Settings.",
+    "description": "Offer to turn on notifications: what they tell"
   },
   "notNow": {
     "message": "Not now",
@@ -3925,8 +3686,8 @@
     "description": "Extension text: Notifications on. Choose the events in Settings."
   },
   "desktopNotificationsHint": {
-    "message": "Show a notification for the events you choose. By default: your turn, a review asked of you, failing CI and requested changes.",
-    "description": "Extension text: Show a notification for the events you choose. By default: your turn, a review asked of you, failing CI and requested changes."
+    "message": "Show a notification for the events you choose. By default: a review asked of you, failing CI, requested changes and ready to merge.",
+    "description": "Settings: under the desktop notifications switch"
   },
   "enableNotifications": {
     "message": "Enable",

@@ -21,8 +21,6 @@ for (const count of [50, 51]) {
     await signIn();
     await poll();
     const panel = await openPanel();
-    // Your turn opens first; coverage belongs to a searched section.
-    await panel.getByRole('tab', { name: /^Mine/ }).click();
     const coverage = panel.getByLabel('List coverage');
     if (count === 50) {
       await expect(coverage).toHaveCount(0);

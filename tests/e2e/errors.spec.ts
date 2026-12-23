@@ -100,8 +100,6 @@ test('a rejected token: banner with a way back in, the list stays readable', asy
   await panel.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(panel.getByRole('main', { name: 'Pull requests' })).toBeVisible();
-  // The default sections are back, Your turn first: the PR waits on reviewers, in Mine.
-  await panel.getByRole('tab', { name: /^Mine/ }).click();
   await expect(card(panel)).toBeVisible();
   await expect(panel.getByRole('alert')).toHaveCount(0);
   const { settings, auth, pollState } = await serviceWorker.evaluate(() =>

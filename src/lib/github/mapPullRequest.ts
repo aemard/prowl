@@ -20,11 +20,9 @@ import type {
   MergeStateNode,
   Nodes,
   PullRequestNode,
-  RequestedReviewerNode,
   StateCount,
   TypedLogin,
 } from './queries';
-import { teamKey } from './teams';
 
 /** GitHub's name for a deleted account. */
 export const GHOST = 'ghost';
@@ -177,28 +175,6 @@ export function mapMergeState(node: Partial<MergeStateNode>): MergeFacts {
   };
 }
 
-/**
- * When each reviewer still requested was last asked, from the request events: a user by login
- * (lowercase), a team by `teamKey`. Absent when the events were not read (older fixtures).
- */
-function requestTimes(node: PullRequestNode): Pick<PullRequest, 'reviewRequestedAt'> {
-  if (!node.reviewRequestEvents) return {};
-  const key = (reviewer: RequestedReviewerNode) =>
-    reviewer?.login
-      ? reviewer.login.toLowerCase()
-      : reviewer?.slug && reviewer.organization
-        ? teamKey({ org: reviewer.organization.login, slug: reviewer.slug })
-        : null;
-  const requested = new Set(present(node.reviewRequests).map((r) => key(r.requestedReviewer)));
-  const times: Record<string, string> = {};
-  for (const { createdAt, requestedReviewer } of present(node.reviewRequestEvents)) {
-    const reviewer = key(requestedReviewer);
-    if (reviewer && requested.has(reviewer) && createdAt > (times[reviewer] ?? ''))
-      times[reviewer] = createdAt;
-  }
-  return { reviewRequestedAt: times };
-}
-
 function mapConversation(node: PullRequestNode) {
   const comments = present(node.comments);
   const lastComment = comments.at(-1);
@@ -310,7 +286,6 @@ export function mapPullRequest(node: PullRequestNode & Partial<MergeStateNode>):
     ),
     ...mapMergeState(node),
     ...mapConversation(node),
-    ...requestTimes(node),
     // A search result does not carry the ClosedEvent: closed PRs get their closer from
     // `mapClosedState`, merged ones from `mergedBy`.
     closedBy: node.mergedBy?.login ?? null,

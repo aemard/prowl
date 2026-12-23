@@ -66,7 +66,7 @@ export function groupByRepo(prs: PullRequest[]): RepoGroup[] {
 export interface SectionParts {
   /** Cards, and the section's count. */
   shown: PullRequest[];
-  /** Behind "No activity for N days (N)": idle for `afterDays`, not the viewer's turn. */
+  /** Behind "No activity for N days (N)": idle for `afterDays`, not needing the viewer. */
   inactive: PullRequest[];
   /** Behind "Snoozed (N)". */
   snoozed: PullRequest[];
@@ -76,8 +76,8 @@ export interface SectionParts {
 export interface InactiveRule {
   /** `Settings.foldInactiveAfterDays`; 0 folds nothing. */
   afterDays: number;
-  /** The PRs where it is the viewer's turn (`yourTurnIds`): they never fold. */
-  yourTurn: ReadonlySet<string>;
+  /** The PRs that need the viewer (`needsYouIds`): they never fold. */
+  needsYou: ReadonlySet<string>;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -86,8 +86,8 @@ const openStack = (pr: PullRequest) => (pr.state === 'open' ? pr.stack?.id : und
 
 /**
  * Sets aside the snoozed PRs, then the inactive ones: no activity on GitHub (`updatedAt`: a push,
- * a comment, a review) for `afterDays` and not the viewer's turn, so Your turn and the badge never
- * miss one. Snoozed wins over inactive. A stack's open members fold only together: one active
+ * a comment, a review) for `afterDays` and not needing the viewer, so the badge never counts one
+ * out of sight. Snoozed wins over inactive. A stack's open members fold only together: one active
  * member keeps the others in the list with it.
  */
 export function splitSection(
@@ -98,7 +98,7 @@ export function splitSection(
 ): SectionParts {
   const idle = (pr: PullRequest) =>
     rule.afterDays > 0 &&
-    !rule.yourTurn.has(pr.id) &&
+    !rule.needsYou.has(pr.id) &&
     now - Date.parse(pr.updatedAt) >= rule.afterDays * DAY_MS;
   const awake = prs.filter((pr) => !isSnoozed(local, pr.id, now));
   const activeStacks = new Set(awake.filter((pr) => !idle(pr)).map(openStack));

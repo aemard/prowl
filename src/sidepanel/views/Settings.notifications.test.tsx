@@ -21,7 +21,7 @@ describe('SettingsView', () => {
       const notifications = group('Notifications and badge');
       const asking = within(notifications.getByRole('list', { name: 'Notify me when' }));
       expect(asking.getAllByRole('switch')).toHaveLength(4);
-      for (const name of ['Your turn', 'Review requested', 'CI fails', 'Changes requested'])
+      for (const name of ['Review requested', 'CI fails', 'Changes requested', 'Ready to merge'])
         expect(asking.getByRole('switch', { name }).getAttribute('aria-checked')).toBe('true');
 
       const more = notifications.getByText('More events').closest('details') as HTMLDetailsElement;
@@ -29,7 +29,7 @@ describe('SettingsView', () => {
       fireEvent.click(notifications.getByText('More events'));
       expect(more.open).toBe(true);
       const others = within(notifications.getByRole('list', { name: 'More events' }));
-      expect(others.getAllByRole('switch')).toHaveLength(7);
+      expect(others.getAllByRole('switch')).toHaveLength(6);
       for (const box of others.getAllByRole('switch'))
         expect(box.getAttribute('aria-checked')).toBe('false');
       fireEvent.click(toggle('CI passes', notifications));

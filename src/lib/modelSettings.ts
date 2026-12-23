@@ -1,7 +1,6 @@
 /**
- * The stored preferences and local state of the domain model: settings, per-PR local state,
- * panel organization and the "whose turn" vocabulary. Re-exported by `model.ts`, which is the
- * module everything imports.
+ * The stored preferences and local state of the domain model: settings, per-PR local state and
+ * panel organization. Re-exported by `model.ts`, which is the module everything imports.
  */
 import type { PrEventType, Section } from './model';
 
@@ -39,52 +38,8 @@ export interface NotificationSettings {
   quietHours: QuietHours;
 }
 
-/**
- * `turn`: PRs where it is the viewer's move (`whoseTurn`). `attention`: PRs with failing CI,
- * changes requested, conflicts or ready to merge, whoever has to act. `unseen`: changed since seen.
- */
-export type BadgeMode = 'turn' | 'attention' | 'unseen' | 'off';
-
-/** Why a PR is someone's turn, most urgent first for the viewer's own PRs. */
-export type TurnReason =
-  | 'review_requested'
-  | 're_review'
-  | 'team_review'
-  | 'ci_failed'
-  | 'changes_requested'
-  | 'conflicts'
-  | 'feedback'
-  /** Reviewed, but GitHub blocks it while review conversations are unresolved. */
-  | 'unresolved_threads'
-  /** Reviewed, but the base moved on and strict status checks need the branch updated. */
-  | 'update_branch'
-  | 'ready_to_merge'
-  | 'waiting_on_reviewers'
-  /** Ready, but the viewer cannot merge it: someone with write access has to. */
-  | 'waiting_on_merge'
-  | 'waiting_on_checks'
-  | 'waiting_on_author'
-  /** Ready, with auto-merge on: GitHub merges it on its own. */
-  | 'auto_merge'
-  /** In GitHub's merge queue: it merges once the queue reaches it. */
-  | 'in_merge_queue'
-  /** GitHub's merge facts are not read yet for this head: nobody's move until they are. */
-  | 'merge_unknown'
-  | 'draft'
-  | 'closed';
-
-/** Who has to move on a PR: the viewer, one of their teams, someone else, or nobody. */
-export interface Turn {
-  owner: 'you' | 'team' | 'them' | 'none';
-  reason: TurnReason;
-  /** Since when, as best the snapshot knows (ISO). */
-  since: string;
-  /**
-   * `since` stands in for a time the snapshot lacks: when a review was asked, read as the later
-   * of opening and the last push.
-   */
-  estimated?: true;
-}
+/** `attention`: PRs that need the viewer (`needsYou`). `unseen`: changed since seen. */
+export type BadgeMode = 'attention' | 'unseen' | 'off';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -116,8 +71,8 @@ export interface Settings {
   language: Language;
   sort: SortOrder;
   /**
-   * A PR with no activity on GitHub (`updatedAt`) for this many days, and not the viewer's turn,
-   * goes into a counted fold at the end of its section. 0 is off; default 30.
+   * A PR with no activity on GitHub (`updatedAt`) for this many days, and that does
+   * not need the viewer, goes into a counted fold at the end of its section. 0 is off; default 30.
    */
   foldInactiveAfterDays: InactiveFoldDays;
   density: Density;
@@ -126,7 +81,7 @@ export interface Settings {
   /** Expanded cards offer summaries and CI explanations from Chrome's on-device AI. */
   localAi: boolean;
   /**
-   * The list's single-key shortcuts (j, k, o, s, t, r, /, ?) are on. Off, only keys with a
+   * The list's single-key shortcuts (j, k, o, s, r, /, ?) are on. Off, only keys with a
    * modifier and the focused control's own keys work (WCAG 2.1.4): speech input and stray keys
    * cannot trigger them. Default true.
    */

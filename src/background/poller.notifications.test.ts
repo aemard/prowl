@@ -45,7 +45,7 @@ describe('poll', () => {
     expect(await types('success')).toEqual(['ci_passed']);
     expect(await types('pending')).toEqual([]);
     expect(await types('success')).toEqual([]);
-    expect(await types('failure')).toEqual(['ci_failed', 'your_turn']);
+    expect(await types('failure')).toEqual(['ci_failed']);
   });
 
   it('notifies each recovery once and stays silent after a worker module reload', async () => {
@@ -168,9 +168,9 @@ describe('poll', () => {
     expect(badge.text).toBe('1');
   });
 
-  it('notifies and counts a draft opened by a bot despite legacy preferences', async () => {
+  it('notifies about a draft opened by a bot despite legacy preferences', async () => {
     // Keys an older version stored: normalization drops them.
-    const legacy = { hideDrafts: true, hideBots: true, badge: 'attention' as const };
+    const legacy = { hideDrafts: true, hideBots: true };
     await setItem('settings', { ...defaultSettings(), ...legacy });
     let checks: CheckState = 'pending';
     const dependabot = { __typename: 'Bot', login: 'dependabot', avatarUrl: 'a' };
@@ -189,9 +189,8 @@ describe('poll', () => {
     checks = 'failure';
     later(2 * MINUTE);
     await poll();
-    const { notifications, badge } = fakeChrome().__state;
+    const { notifications } = fakeChrome().__state;
     expect([...notifications.keys()]).toEqual([`${PR}:ci_failed:${'a'.repeat(40)}:1`]);
-    expect(badge.text).toBe('1');
   });
 
   it('says a PR is ready once: not again when a review or a CI re-run resets its merge facts', async () => {
@@ -216,7 +215,7 @@ describe('poll', () => {
     };
     checks = 'success';
     mergeStateStatus = 'CLEAN';
-    expect(await types()).toEqual(['ready_to_merge', 'your_turn']);
+    expect(await types()).toEqual(['ready_to_merge']);
     // Ready before the poll and after its merge read: no news but the review.
     reviews = [...reviews, reviewNode('octobot', 'COMMENTED')];
     expect(await types()).toEqual(['review_new']);
@@ -237,6 +236,6 @@ describe('poll', () => {
     await poll();
     checks = 'failure';
     later(2 * MINUTE);
-    expect((await poll())?.events).toHaveLength(2);
+    expect((await poll())?.events).toHaveLength(1);
   });
 });

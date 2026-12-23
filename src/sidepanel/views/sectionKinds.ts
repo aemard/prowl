@@ -7,7 +7,6 @@ import {
   MentionIcon,
   PeopleIcon,
   PersonIcon,
-  ZapIcon,
 } from '../components/icons';
 import type { IconComponent } from '../components/icons/Icon';
 
@@ -16,15 +15,6 @@ import type { IconComponent } from '../components/icons/Icon';
  * label) and the hint of its empty list. A new kind is one entry here.
  */
 export const KINDS: Record<SectionKind, { icon: IconComponent; short?: string; empty: string }> = {
-  your_turn: {
-    icon: ZapIcon,
-    get short() {
-      return t('yourTurnSection');
-    },
-    get empty() {
-      return t('yourTurnEmpty');
-    },
-  },
   authored: {
     icon: GitPullRequestIcon,
     get short() {

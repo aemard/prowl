@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { countMessage, t } from '../../lib/i18n';
 import { listedPullRequests, type Snapshot } from '../../lib/model';
 import { isSnoozed, snooze, unsnooze, updatePrLocal } from '../../lib/storage/prLocal';
-import { selectSection } from '../state/listContext';
 import { refreshRequested, requestRefresh, SHORTCUTS, shortcutFor } from '../state/shortcuts';
 import { pollState, prLocal, settings, snapshot } from '../state/store';
 import { Dialog } from './ui/Dialog';
@@ -54,12 +53,6 @@ function snoozeFocused() {
   });
 }
 
-/** `t`: selects the "Your turn" section when it is on. */
-function showYourTurn() {
-  const section = settings.value.sections.find((s) => s.kind === 'your_turn' && s.enabled);
-  if (section) void selectSection(section.id);
-}
-
 const HOUR = 60 * 60 * 1000;
 
 /** Wires the list shortcuts to the document while the shell is shown. */
@@ -79,7 +72,6 @@ export function useShortcuts(enabled: boolean): void {
           ?.querySelector<HTMLElement>('.pr-card__title')
           ?.click();
       else if (shortcut === 'snooze') snoozeFocused();
-      else if (shortcut === 'yourTurn') showYourTurn();
       else if (shortcut === 'refresh') requestRefresh();
       else if (shortcut === 'filter')
         document.querySelector<HTMLElement>('.list__filter input')?.focus();

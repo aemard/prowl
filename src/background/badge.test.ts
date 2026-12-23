@@ -35,7 +35,7 @@ describe('updateBadge', () => {
     expect(shown()).toEqual({
       text: '2',
       color: BADGE_COLORS.danger,
-      title: 'Prowl: 2 pull requests waiting on you (1 with failing CI, 1 ready to merge)',
+      title: 'Prowl: 2 pull requests needing attention (1 with failing CI, 1 ready to merge)',
     });
 
     await setItem('snapshot', snapshot(ready));
@@ -115,25 +115,16 @@ describe('watchBadge', () => {
     await repainted('1');
   });
 
-  it('counts drafts and bots, even with legacy hiding keys stored', async () => {
-    const draft = mapPullRequest(
-      prNode({ number: 2, isDraft: true, commits: headCommit({ FAILURE: 1 }) }),
-    );
-    const bot = mapPullRequest(
-      prNode({
-        number: 3,
-        author: { __typename: 'Bot', login: 'dependabot', avatarUrl: 'a' },
-        commits: headCommit({ FAILURE: 1 }),
-      }),
-    );
-    await setItem('snapshot', snapshot(failing, draft, bot));
+  it('ignores legacy hiding keys stored', async () => {
+    const stale = { ...failing, lastCommitAt: '2020-01-01T00:00:00Z' };
+    await setItem('snapshot', snapshot(stale, ready));
     await updateSettings({ badge: 'attention' });
     await updateBadge();
     watchBadge();
-    await repainted('3');
+    await repainted('2');
     const legacy = { hideDrafts: true, hideBots: true, hideStaleAfterDays: 20 };
     await chrome.storage.local.set({ settings: { ...(await loadSettings()), ...legacy } });
-    await repainted('3');
+    await repainted('2');
   });
 });
 

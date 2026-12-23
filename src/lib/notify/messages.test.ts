@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { prEvent } from '../../../tests/fixtures/events';
-import type { PrEvent, PrEventType, TurnReason } from '../model';
+import type { PrEventType } from '../model';
 import { notificationContent, summaryContent } from './messages';
 
 describe('notificationContent', () => {
@@ -14,6 +14,7 @@ describe('notificationContent', () => {
     ['ready_to_merge', null, 'Ready to merge'],
     ['merged', 'hubot', 'Merged by hubot'],
     ['closed', 'hubot', 'Closed by hubot'],
+    ['review_requested', null, 'Review requested'],
   ] satisfies [PrEventType, string | null, string][])('titles %s by %s', (type, actor, title) => {
     expect(notificationContent(prEvent({ type, actor })).title).toBe(title);
   });
@@ -27,23 +28,6 @@ describe('notificationContent', () => {
     ['closed', 'Closed'],
   ] satisfies [PrEventType, string][])('titles %s without an actor', (type, title) => {
     expect(notificationContent(prEvent({ type, actor: null })).title).toBe(title);
-  });
-
-  it.each([
-    ['conflicts', 'Your turn: resolve conflicts'],
-    ['feedback', 'Your turn: answer feedback'],
-    ['update_branch', 'Your turn: update the branch'],
-    ['unresolved_threads', 'Your turn: resolve conversations'],
-    ['ready_to_merge', 'Your turn: merge it'],
-    ['re_review', 'Your turn: review again'],
-  ] satisfies [TurnReason, string][])('says what to do for your turn on %s', (reason, title) => {
-    expect(notificationContent(prEvent({ type: 'your_turn', reason })).title).toBe(title);
-  });
-
-  it('falls back to "Your turn" for an event held without a known reason', () => {
-    expect(notificationContent(prEvent({ type: 'your_turn' })).title).toBe('Your turn');
-    const odd = { type: 'your_turn', reason: 'toString' } as unknown as Partial<PrEvent>;
-    expect(notificationContent(prEvent(odd)).title).toBe('Your turn');
   });
 
   it('puts the PR title in the message and the PR in the context', () => {

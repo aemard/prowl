@@ -111,7 +111,7 @@ test.describe('expanding a card', () => {
     const ready = card(panel, /^Add rate limiting/);
     await toggle(ready).click();
     await expect(ready.getByRole('list', { name: 'Reviewers' })).toBeVisible();
-    // Its chip says it is ready ("Merge it"), and Merge is the first thing under it.
+    // Its chip says it is ready ("Ready to merge"), and Merge is the first thing under it.
     await expect(ready.getByRole('list', { name: 'Merge status' })).toHaveCount(0);
     await expect(ready.locator('.pr-detail button').first()).toHaveText('Merge');
     // The two stay open side by side.

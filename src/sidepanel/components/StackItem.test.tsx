@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PullRequest } from '../../lib/model';
-import { buildAuth, buildPullRequest, buildSnapshotOf } from '../../test/panel';
+import { buildAuth, buildPullRequest } from '../../test/panel';
 import { openStacks } from '../state/stacks';
 import { auth } from '../state/store';
 import { StackItem } from './StackItem';
@@ -17,15 +17,9 @@ const member = (position: number, size: number, overrides: Partial<PullRequest> 
   });
 
 function show(members: PullRequest[], shown = members) {
-  const snapshot = buildSnapshotOf({ authored: members });
   return render(
     <ul>
-      <StackItem
-        members={members}
-        shown={shown}
-        snapshot={snapshot}
-        card={(pr) => <li key={pr.id}>{pr.title}</li>}
-      />
+      <StackItem members={members} shown={shown} card={(pr) => <li key={pr.id}>{pr.title}</li>} />
     </ul>,
   );
 }
@@ -41,12 +35,7 @@ describe('StackItem', () => {
 
   it('renders nothing for pull requests outside a stack', () => {
     const { container } = render(
-      <StackItem
-        members={[buildPullRequest()]}
-        shown={[]}
-        snapshot={buildSnapshotOf({})}
-        card={() => <li />}
-      />,
+      <StackItem members={[buildPullRequest()]} shown={[]} card={() => <li />} />,
     );
     expect(container.innerHTML).toBe('');
   });

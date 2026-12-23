@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildPollState, buildPullRequest, buildSnapshotOf } from '../../test/panel';
 import type { CheckSummary, PollReason } from '../model';
-import { whoseTurn } from '../turn/whoseTurn';
 import { CI_WATCH_MS, ciWatched, inboxDue, isTrailing, pollVerdict } from './cadence';
 
 const NOW = Date.parse('2026-11-22T12:00:00.000Z');
@@ -125,16 +124,10 @@ describe('ciWatched', () => {
     expect(watched({ checks: checks(1) })).toBe(true);
   });
 
-  it("ignores CI on other people's pull requests: it never changes the viewer's turn there", () => {
+  it("ignores CI on other people's pull requests: it asks nothing of the viewer", () => {
     const teammate = { login: 'alice', avatarUrl: '', isBot: false };
     expect(watched({ checks: checks(1), author: teammate })).toBe(false);
     expect(watched({ checks: checks(1), author: null })).toBe(false);
-    // The premise: whatever CI does on a teammate's PR, the viewer's turn there stays the same.
-    const states = ['pending', 'failure', 'success'] as const;
-    const turns = states.map((state) =>
-      whoseTurn(buildPullRequest({ checks: { ...checks(1), state } }), 'octocat'),
-    );
-    expect(new Set(turns.map((turn) => turn.reason)).size).toBe(1);
   });
 
   it('ignores waiting checks, old snapshots without running counts, closed and unlisted PRs', () => {

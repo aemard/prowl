@@ -4,7 +4,6 @@
  * everything else depends only on these types.
  */
 import type { MergeFacts } from './mergeEligibility';
-import type { TurnReason } from './modelSettings';
 
 /** Aggregated CI state for the head commit. `none` = no checks configured. */
 export type CheckState = 'success' | 'failure' | 'pending' | 'none';
@@ -140,12 +139,6 @@ export interface PullRequest {
   reviews: Review[];
   /** Logins of the users whose review is requested (team requests are in `Snapshot.teamRequests`). */
   requestedReviewers: string[];
-  /**
-   * When each reviewer still requested was last asked (`ReviewRequestedEvent`), keyed by
-   * lowercase login or `teamKey`. Absent in snapshots stored before Prowl read it; a reviewer
-   * missing from it was asked at an unknown time.
-   */
-  reviewRequestedAt?: Record<string, string>;
   mergeable: Mergeable;
   mergeStateStatus: MergeStateStatus;
   labels: Label[];
@@ -162,9 +155,8 @@ export interface PullRequest {
   lastComment: { author: string; isBot: boolean; createdAt: string } | null;
   /**
    * The latest issue comment not by a bot among the last 20 (`COMMENTS_READ`), so a CI or
-   * coverage report posted after a question does not hide it: whose turn and `comment_new`
-   * follow it. Absent in snapshots stored before Prowl read it (both then fall back on
-   * `lastComment`).
+   * coverage report posted after a question does not hide it from `comment_new`.
+   * Absent in snapshots stored before Prowl read it (which then falls back on `lastComment`).
    */
   lastHumanComment?: { author: string; createdAt: string } | null;
   /** Set once the PR is merged or closed. */
@@ -257,8 +249,6 @@ export interface ReviewThread {
  * team the viewer belongs to (one viewer-team search, filtered by `Settings.unfollowedTeams`).
  */
 export type SectionKind =
-  /** Derived, never searched: the PRs of the other sections where it is the viewer's turn. */
-  | 'your_turn'
   | 'authored'
   | 'review_requested'
   | 'team_review_requested'
@@ -404,10 +394,8 @@ export type PrEventType =
   | 'ready_to_merge'
   | 'merged'
   | 'closed'
-  /** A review was asked of the viewer (`whoseTurn` reason `review_requested`), new PRs included. */
-  | 'review_requested'
-  /** A PR became the viewer's turn (see `whoseTurn`) without another event saying why. */
-  | 'your_turn';
+  /** A review was asked of the viewer, new PRs included. */
+  | 'review_requested';
 
 export interface PrEvent {
   /** Deterministic: the same change always produces the same id (used for dedupe). */
@@ -421,8 +409,6 @@ export interface PrEvent {
   /** Who caused it, when known. */
   actor: string | null;
   at: string;
-  /** `your_turn` only: why it became the viewer's move (absent in events held before). */
-  reason?: TurnReason;
 }
 
 /** An event quiet hours silenced, waiting for the digest (`quietHeld`). */

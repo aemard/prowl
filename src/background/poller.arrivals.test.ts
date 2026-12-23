@@ -242,19 +242,6 @@ describe('poll on merge facts read for the first time', () => {
     expect(shown()).toEqual([]);
   });
 
-  it('still says when a PR new to a section searched as before arrives ready', async () => {
-    const own = ready(1).map((node) => ({ ...node, updatedAt: at(NOW + MINUTE) }));
-    const shownNow: FullPullRequestNode[] = [];
-    ownReady(shownNow);
-    await twoSections(['authored']);
-    await poll();
-    shownNow.push(...own);
-    ownReady(shownNow);
-    later(2 * MINUTE);
-    await poll();
-    expect(shown()).toEqual([expect.stringContaining(`${own[0]?.id}:your_turn:ready_to_merge:`)]);
-  });
-
   it('still says ready once a PR read before turns ready after a change', async () => {
     const own = ready(1).map((node) => ({ ...node, mergeStateStatus: 'BLOCKED' }));
     ownReady(own);

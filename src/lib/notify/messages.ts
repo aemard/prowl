@@ -1,5 +1,5 @@
-import { countMessage, type MessageKey, t } from '../i18n';
-import type { PrEvent, PrEventType, TurnReason } from '../model';
+import { countMessage, t } from '../i18n';
+import type { PrEvent, PrEventType } from '../model';
 
 export interface NotificationContent {
   title: string;
@@ -9,19 +9,7 @@ export interface NotificationContent {
 
 const someone = (actor: string | null) => actor ?? t('someone');
 
-/** What the viewer has to do, per reason a `your_turn` event can give (see `whoseTurn`). */
-const TURN_TITLES: Partial<Record<TurnReason, MessageKey>> = {
-  re_review: 'notifyTurnReReview',
-  ci_failed: 'notifyTurnCiFailed',
-  changes_requested: 'notifyTurnChangesRequested',
-  conflicts: 'notifyTurnConflicts',
-  feedback: 'notifyTurnFeedback',
-  unresolved_threads: 'notifyTurnUnresolvedThreads',
-  update_branch: 'notifyTurnUpdateBranch',
-  ready_to_merge: 'notifyTurnReadyToMerge',
-};
-
-const TITLES: Record<PrEventType, (actor: string | null, event: PrEvent) => string> = {
+const TITLES: Record<PrEventType, (actor: string | null) => string> = {
   ci_failed: () => t('ciFailed'),
   ci_passed: () => t('ciPassed'),
   review_new: (actor) => t('reviewed', someone(actor)),
@@ -32,8 +20,6 @@ const TITLES: Record<PrEventType, (actor: string | null, event: PrEvent) => stri
   merged: (actor) => (actor ? t('mergedBy', actor) : t('merged')),
   closed: (actor) => (actor ? t('closedBy', actor) : t('closed')),
   review_requested: () => t('reviewRequested'),
-  your_turn: (_, { reason }) =>
-    t((reason && Object.hasOwn(TURN_TITLES, reason) && TURN_TITLES[reason]) || 'yourTurnSection'),
 };
 
 /** `acme/widgets#12` */
@@ -42,7 +28,7 @@ const ref = (event: PrEvent) => `${event.repo}#${event.number}`;
 /** What happened as the title, the PR title as the message, the PR as context. */
 export function notificationContent(event: PrEvent): NotificationContent {
   return {
-    title: TITLES[event.type](event.actor, event),
+    title: TITLES[event.type](event.actor),
     message: event.title,
     contextMessage: ref(event),
   };

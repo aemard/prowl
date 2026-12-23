@@ -67,7 +67,6 @@ GitHub refuses one it cannot take.
 | `mentioned` | `is:pr is:open mentions:@me archived:false` |
 | `assigned` | `is:pr is:open assignee:@me archived:false` |
 | `custom` | `is:pr <query>` |
-| `your_turn` | never searched |
 
 - `fetchPullRequests` appends `sort:updated-desc` unless a custom query has its own `sort:`, so
   the PRs kept are the most recently updated.
@@ -206,7 +205,7 @@ by what it returns. `rateLimit.cost` in each response gives the real figure.
 
 | Query | Requests | Points |
 |---|---|---|
-| `ProwlSearch`, page of 25 | 1 + 25 × 9 connections (labels, latestReviews, reviewRequests, review request events, reviewThreads, comments, commits, contexts, stack entries) = 226 | about 2 |
+| `ProwlSearch`, page of 25 | 1 + 25 × 8 connections (labels, latestReviews, reviewRequests, reviewThreads, comments, commits, contexts, stack entries) = 201 | about 2 |
 | `ProwlMergeState`, 10 ids | 1 (no connection) | 1 |
 | `ProwlNodes`, 100 ids | 1 + 100 (timelineItems) = 101 | 1 |
 | `ProwlStackHeads`, before a stack merge | 1 + 1 (the top's stack entries) = 2 | 1 |
@@ -215,7 +214,7 @@ by what it returns. `rateLimit.cost` in each response gives the real figure.
 | `ProwlPullRequestText`, on demand | 1 + 4 (comments, reviews, commits, contexts) + 50 (annotations) = 55 | 1 |
 
 Reading the last 20 comments instead of 1 costs nothing: the price counts connections, not nodes.
-With the defaults (two searched sections, Your turn needs none, up to 50 PRs each, every
+With the defaults (two sections, up to 50 PRs each, every
 2 minutes) a poll costs 4 points when each section fits one page and 8 when both are full: 120
 to 240 points an hour (2.4% to 4.8% of 5,000). Four sections of 100 every 2 minutes (32 a poll)
 stay under 1,000. `ProwlMergeState` adds about a point per 10 changed PRs. `/user/teams` and

@@ -44,8 +44,7 @@ appending a newer one.
   `seedStorage()`, `poll()`, `expectNoA11yViolations(page)`, `saveScreenshot(page, name)` and
   `github` (the mock: `onGraphQL(operation, fn)`, `on(method, path, fn)`, `requestsFor(...)`).
   List data is `tests/e2e/helpers/listData.ts`, expanded-card data `helpers/detailData.ts`.
-  Its review requests ask octocat (`requestedReviewer`), so Your turn holds reviews as well as
-  authored PRs; mind the Your turn count (7) when the data changes.
+  Its review requests ask octocat (`requestedReviewer`).
 - `poll()` leaves a panel page open that marks cards seen: close `/sidepanel/` pages after it, and
   for later polls send `chrome.runtime.sendMessage({ type: 'poll', reason: 'user' })` from a page.
 - Poll pipeline changes: run `src/background/poller.properties.test.ts` (fast-check, seeded) with
@@ -119,8 +118,7 @@ appending a newer one.
   reading the list (`onChromeFocused`, `checkFastLane`). Write `snapshot` only through `setItem` /
   `setItems`, which stamp it; a raw E2E write must set `snapshotStamp` too (`fireInbox`).
 - Notifications: `notifyEvents` (`notifier.ts`) over the pure `filterEvents` (`src/lib/notify`)
-  and `isQuietNow`. The diff always emits turn events; `filterEvents` drops a `your_turn` that
-  a kept event of its PR tells (`TOLD_BY`), so filter before the dedupe. Reported ids live in `chrome.storage.session` key `notified`, held events in
+  and `isQuietNow`. Reported ids live in `chrome.storage.session` key `notified`, held events in
   `quietHeld` (`quietDigest.ts`). Test a browser restart with `chrome.storage.session.clear()`
   plus `vi.resetModules()`.
 - Badge: `computeBadge` (`src/lib/badge`) is pure; `watchBadge()` (`badge.ts`) repaints on
@@ -189,32 +187,24 @@ appending a newer one.
 
 ## List and cards
 
-- A section's PRs come from `pullRequestsOf(snap, section)` (`views/ListState.ts`), never
-  `snap.sections[id]` (Your turn is never searched). Pure filter, sort and `groupByRepo` are in
+- A section's PRs come from `pullRequestsOf(snap, section)` (`views/ListState.ts`). Pure filter, sort and `groupByRepo` are in
   `views/ListModel.ts`; snoozed and inactive PRs fold through `splitSection`, whose inactive
-  rule takes `yourTurnIds` so a PR that waits on the viewer never folds.
+  rule takes `needsYouIds` so a PR that needs the viewer never folds.
 - E2E `signIn` marks the notifications offer answered (`panelState.notifyOfferDismissed`);
   `first-run.spec.ts` removes it to test the offer. Unit tests meet it with default settings.
 - Card rows never show stubs: `expectNoStubs(panel)` (E2E, `helpers/listAssertions.ts`) checks
   the age parts and labels before each list screenshot; labels fit by measure (`CardLabels`).
-- Show sections through `shownInOrder` (Your turn first, the default tab); never reorder stored
-  `settings.sections`. E2E that expects Mine's cards clicks `getByRole('tab', { name: /^Mine/ })`.
 - A new section kind is one entry in `KINDS` (`views/sectionKinds.ts`). Bar names are short;
   E2E finds a tab with `getByRole('tab', { name: /^Review/ })`.
-- Words for a PR state come from the Glossary in `docs/design.md` (facts in GitHub's words, a verb
-  only for the viewer's move); reuse its messages, never coin a synonym.
+- Words for a PR state come from the Glossary in `docs/design.md` (facts in GitHub's words); reuse its messages, never coin a synonym.
 - Card chips and accessible names: `pullRequestStatuses` and `describePullRequest`
-  (`components/prStatus.ts`); whose turn comes from `whoseTurn` / `turnIn` / `yourTurnIds`
-  (`src/lib/turn`), the one rule for section, chips, badge and events. Merge eligibility
-  (`isReadyToMerge`, `mergesItself`, `awaitsMerge`) lives in `src/lib/mergeEligibility.ts`, which
-  both `diff` and `turn` import (they must not import each other). Ask `mergeFactsKnown` whether
+  (`components/prStatus.ts`); what needs the viewer comes from `needsYou`
+  (`src/lib/needsYou.ts`), the one rule for the badge and the inactive fold. Merge eligibility
+  (`isReadyToMerge`, `mergesItself`, `awaitsMerge`) lives in `src/lib/mergeEligibility.ts`. Ask `mergeFactsKnown` whether
   facts were read (all three); `mergeabilityPending` (no review decision) only whether a read
   settles them. "Red CI" is
-  `failingChecksBlock` there (an `unstable` verdict means only optional checks fail), and the red
-  turn reasons are `RED_TURNS` in `whoseTurn.ts`: never test `checks.state === 'failure'` alone.
-- A review request waits since its event (`reviewRequestedAt`, lowercase login or `teamKey`);
-  fixtures: `reviewAsked(login, at)`. Without it the turn is `estimated` (last push).
-- Feedback reads `lastHumanComment` (latest non-bot of the last 20 comments, `COMMENTS_READ`); so does `comment_new`;
+  `failingChecksBlock` there (an `unstable` verdict means only optional checks fail): never test `checks.state === 'failure'` alone.
+- `comment_new` reads `lastHumanComment` (latest non-bot of the last 20 comments, `COMMENTS_READ`);
   `lastComment` (any author) only keys unread facts (`activityKey`). Builders: `comments`, `botReport`.
 - Card code that walks the DOM (`j` / `k`, the seen observer) skips folded groups, stacks and
   section folds for free; code that works from data must check `isFolded` and `inactiveOpen`
