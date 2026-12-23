@@ -1,22 +1,15 @@
 /** Section searches: bounded scans, their coverage, and the cached members a cut scan keeps. */
 import { t } from '../i18n';
 import { sameLogin } from '../login';
-import type {
-  ErrorKind,
-  PullRequest,
-  Section,
-  SectionCoverage,
-  Snapshot,
-  TeamsState,
-} from '../model';
-import type { GitHubClient, PartialError } from './client';
+import type { ErrorKind, PullRequest, Section, SectionCoverage, Snapshot } from '../model';
+import type { GitHubClient } from './client';
 import { GitHubError } from './errors';
 import { carriedMergeFacts, isNode } from './fetchMergeState';
-import type { FetchResult, FetchSettings } from './fetchPullRequests';
+import type { FetchOptions, FetchResult, FetchSettings } from './fetchPullRequests';
 import { mapPullRequest } from './mapPullRequest';
-import { SEARCH_QUERY, type SearchData, TEAM_SEARCH_QUERY, withoutStacks } from './queries';
-import { parseRateLimit } from './rateLimit';
+import type { SearchData } from './queries';
 import { buildSearchQuery, filterByRepo, reReviewQuery, validateCustomQuery } from './search';
+import { SearchReader } from './searchReader';
 import { teamEvidence } from './teamEvidence';
 
 /** A query that already says how GitHub sorts its results. */
@@ -33,49 +26,24 @@ const PAGE_SIZE = 25;
  */
 const POLL_LEVEL: readonly ErrorKind[] = ['unauthorized', 'rate_limited', 'network'];
 
-/** GitHub refused the query because its stack fields are gone ("Field 'stackEntry' doesn't exist"). */
-const missingStacks = (error: unknown) =>
-  error instanceof GitHubError &&
-  error.kind === 'graphql' &&
-  /stackEntry|PullRequestStack/.test(error.message);
-
 export type PreviousSnapshot = Pick<Snapshot, 'pullRequests' | 'mergeStateAt'> & Partial<Snapshot>;
 
 type SearchResult = { prs: PullRequest[]; coverage: SectionCoverage; problems: string[] };
 
 export class SearchContext {
   constructor(
-    readonly client: GitHubClient,
+    client: GitHubClient,
     readonly settings: FetchSettings,
-    readonly previous: PreviousSnapshot | null,
-    readonly teams: Pick<TeamsState, 'teams' | 'error' | 'incomplete'> | null,
+    readonly options: Pick<FetchOptions, 'previous' | 'teams' | 'viewerLogin'>,
     readonly result: FetchResult,
-    readonly viewerLogin?: string,
-  ) {}
+  ) {
+    this.reader = new SearchReader(client, result);
+  }
+  readonly reader: SearchReader;
   /** Whether GitHub answered a search of this poll. */
   searched = false;
   private serverError: GitHubError | undefined;
   private failure: GitHubError | undefined;
-
-  private partial: PartialError[] = [];
-  private get partialMessages() {
-    return this.partial.map(({ message }) => message);
-  }
-  /** One GraphQL read. Keeps its partial errors for the caller, and the budget it reported. */
-  async read<T extends { rateLimit: unknown }>(
-    query: string,
-    variables: Record<string, unknown>,
-  ): Promise<T> {
-    this.partial = [];
-    const data = await this.client.graphql<T>(query, variables, {
-      partial: true,
-      onPartialErrors: (errors) => {
-        this.partial = errors;
-      },
-    });
-    this.result.rateLimit = parseRateLimit(data.rateLimit) ?? this.result.rateLimit;
-    return data;
-  }
 
   /**
    * Pages through `query` until `limit` PRs are kept or the scan budget is spent. A
@@ -101,13 +69,13 @@ export class SearchContext {
       pages++;
       const first = Math.min(PAGE_SIZE, limit - found.size, scanBudget - examined);
       try {
-        const { search: page } = await this.searchPage({ query, first, after }, teamSearch);
+        const { search: page } = await this.reader.page({ query, first, after }, teamSearch);
         this.searched = true;
         examined += first;
         total = page.issueCount;
         for (const pr of this.pagePrs(page, teamSearch)) found.set(pr.id, pr);
         hasMore = page.pageInfo.hasNextPage;
-        if (this.partialMessages.length) problems.push(...this.partialMessages);
+        problems.push(...this.reader.partial.map(({ message }) => message));
         const cursor: string | null = page.pageInfo.endCursor;
         if (!hasMore) break;
         if (!cursor || cursor === after) {
@@ -136,66 +104,15 @@ export class SearchContext {
     };
   }
 
-  /**
-   * One search page. Without its stack fields when GitHub no longer has them, so a change to
-   * that recent feature costs the stacks, not the list. ponytail: found again on every poll (one
-   * refused request), which also notices when the field is back.
-   */
-  private async searchPage(
-    variables: Record<string, unknown>,
-    teams: boolean,
-  ): Promise<SearchData> {
-    try {
-      return await this.searchPageWithTeams(variables, teams);
-    } catch (error) {
-      if (this.stacksMissing || !missingStacks(error)) throw error;
-      this.stacksMissing = true;
-      return this.searchPageWithTeams(variables, teams);
-    }
-  }
-
-  private stacksMissing = false;
-  private query(teams: boolean) {
-    const query = teams && !this.teamFallback ? TEAM_SEARCH_QUERY : SEARCH_QUERY;
-    return this.stacksMissing ? withoutStacks(query) : query;
-  }
-
-  /** A team search without its Team fields when the token cannot read them (`read:org`). */
-  private async searchPageWithTeams(
-    variables: Record<string, unknown>,
-    teams: boolean,
-  ): Promise<SearchData> {
-    try {
-      const data = await this.read<SearchData>(this.query(teams), variables);
-      if (teams && !data.search && this.partialMessages.length) {
-        this.teamFallback = true;
-        return this.read<SearchData>(this.query(false), variables);
-      }
-      return data;
-    } catch (error) {
-      if (
-        !teams ||
-        this.teamFallback ||
-        missingStacks(error) ||
-        !(error instanceof GitHubError) ||
-        !['forbidden', 'graphql'].includes(error.kind)
-      )
-        throw error;
-      this.teamFallback = true;
-      return this.read<SearchData>(this.query(false), variables);
-    }
-  }
-
-  private teamFallback = false;
   readonly excludedPrs = new Set<string>();
   private pagePrs(page: SearchData['search'], teamSearch: boolean): PullRequest[] {
     const nodes = (page.nodes ?? []).filter(isNode).filter((node) => {
       if (!teamSearch) return true;
       const evidence = teamEvidence(
         node,
-        this.teams,
+        this.options.teams ?? null,
         this.settings.unfollowedTeams,
-        !this.teamFallback && this.partialMessages.length === 0,
+        this.reader.teamsReadable,
       );
       if (evidence.drop) this.excludedPrs.add(node.id);
       else if (evidence.keys.length) this.result.teamRequests[node.id] = evidence.keys;
@@ -211,7 +128,7 @@ export class SearchContext {
     }
   };
   put = (pr: PullRequest) => {
-    const before = this.previous?.pullRequests[pr.id];
+    const before = this.options.previous?.pullRequests[pr.id];
     this.result.pullRequests[pr.id] = before ? { ...pr, ...carriedMergeFacts(before, pr) } : pr;
   };
   /**
@@ -221,8 +138,8 @@ export class SearchContext {
    */
   preserve = (section: Section) => {
     const members = new Set(this.result.sections[section.id]);
-    const cached = (this.previous?.sections?.[section.id] ?? []).flatMap(
-      (id) => this.previous?.pullRequests[id] ?? [],
+    const cached = (this.options.previous?.sections?.[section.id] ?? []).flatMap(
+      (id) => this.options.previous?.pullRequests[id] ?? [],
     );
     for (const pr of filterByRepo(cached, this.settings)) {
       if (section.kind === 'team_review_requested' && this.excludedPrs.has(pr.id)) continue;
@@ -230,7 +147,7 @@ export class SearchContext {
       members.add(pr.id);
       if (this.result.pullRequests[pr.id]) continue;
       this.result.pullRequests[pr.id] = pr;
-      const teams = this.previous?.teamRequests?.[pr.id];
+      const teams = this.options.previous?.teamRequests?.[pr.id];
       if (teams) this.result.teamRequests[pr.id] = teams;
     }
     if (members.size) this.result.sections[section.id] = [...members];
@@ -249,13 +166,13 @@ export class SearchContext {
   }
 
   /**
-   * Adds to `page` the PRs that got commits since the viewer asked for changes: GitHub took them
+   * Adds to `page` the PRs whose head is no longer the commit the viewer asked changes on: GitHub took them
    * off the viewer's requests when they answered. ponytail: reads one page, the most recently
    * updated PRs they reviewed, which is where a push puts them. A failure leaves the section
    * partial, never empty.
    */
   private async addReReviews(page: SearchResult): Promise<void> {
-    const { viewerLogin } = this;
+    const { viewerLogin } = this.options;
     if (!viewerLogin) return;
     try {
       const reviewed = await this.search(reReviewQuery(this.settings), false, PAGE_SIZE);
@@ -265,7 +182,8 @@ export class SearchContext {
             (review) =>
               review.state === 'changes_requested' &&
               sameLogin(review.author, viewerLogin) &&
-              pr.lastCommitAt > review.submittedAt,
+              !!review.commitSha &&
+              review.commitSha !== pr.headSha,
           ) &&
           !pr.isDraft &&
           !page.prs.some(({ id }) => id === pr.id),
@@ -306,7 +224,7 @@ export class SearchContext {
       if (!this.sectionLevel(error)) throw error;
       this.result.sectionErrors[id] = error.message;
       this.preserve(section);
-      const cached = this.previous?.sectionCoverage?.[id];
+      const cached = this.options.previous?.sectionCoverage?.[id];
       const queries = cached?.queries ?? [];
       this.coverageFor(id, {
         hasMore: cached?.hasMore ?? false,
@@ -317,7 +235,6 @@ export class SearchContext {
     }
   }
 
-  partialErrors = () => this.partial;
   /** No search succeeded and one failed: the poll fails with it, GitHub's own failure first. */
   checkSearches() {
     const failure = this.serverError ?? this.failure;

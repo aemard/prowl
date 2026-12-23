@@ -1,42 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { headCommit, prNode, searchResponse } from '../../../tests/fixtures/github';
+import { headCommit, prNode, reviewNode, searchResponse } from '../../../tests/fixtures/github';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import { fetchPullRequests } from './fetchPullRequests';
 import { bySearch, mapped, section, settings, setup } from './fetchPullRequests.test-support';
 
 const REVIEWED = '2026-10-05T10:00:00Z';
-/** hubot's PR the viewer reviewed, last pushed to at `pushed`. */
-const reviewed = (number: number, state: string, pushed: string) =>
+const HEAD = 'a'.repeat(40);
+/** hubot's PR the viewer reviewed at commit `oid`; its head was committed before that review. */
+const reviewed = (number: number, state: string, oid: string | null) =>
   prNode({
     number,
     author: { __typename: 'User', login: 'hubot', avatarUrl: '' },
-    commits: headCommit({ SUCCESS: 1 }, {}, pushed),
+    headRefOid: HEAD,
+    commits: headCommit({ SUCCESS: 1 }, {}, '2026-10-04T10:00:00Z'),
     latestReviews: {
-      nodes: [
-        {
-          id: `R${number}`,
-          state,
-          submittedAt: REVIEWED,
-          author: { __typename: 'User', login: 'octocat' },
-        },
-      ],
+      nodes: [{ ...reviewNode('octocat', state, REVIEWED), commit: oid === null ? null : { oid } }],
     },
   });
-const again = reviewed(1, 'CHANGES_REQUESTED', '2026-10-06T10:00:00Z');
-const waiting = reviewed(2, 'CHANGES_REQUESTED', '2026-10-04T10:00:00Z');
-const commented = reviewed(3, 'COMMENTED', '2026-10-06T10:00:00Z');
+const OLD = 'c'.repeat(40);
+const again = reviewed(1, 'CHANGES_REQUESTED', OLD);
+const waiting = reviewed(2, 'CHANGES_REQUESTED', HEAD);
+const commented = reviewed(3, 'COMMENTED', OLD);
+const unknown = reviewed(5, 'CHANGES_REQUESTED', null);
 const asked = prNode({ number: 4 });
 
 const options = settings({ sections: [section('review_requested')], repoExclude: ['acme/old'] });
 const run = (client: Parameters<typeof fetchPullRequests>[0], previous = null as never) =>
-  fetchPullRequests(client, options, previous, null, undefined, undefined, undefined, 'octocat');
+  fetchPullRequests(client, options, { previous, viewerLogin: 'octocat' });
 
 describe('reviews to do again', () => {
   it('joins the PRs pushed to after the viewer asked for changes, though nobody asked again', async () => {
     const { client, queries } = setup({
       ProwlSearch: bySearch({
         'user-review-requested:@me': [asked],
-        'reviewed-by:@me': [waiting, again, commented],
+        'reviewed-by:@me': [waiting, again, commented, unknown],
       }),
     });
     const result = await run(client);

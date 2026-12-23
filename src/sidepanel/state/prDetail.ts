@@ -60,7 +60,7 @@ export function detailOf(pr: PullRequest): { detail?: PullRequestDetail; failed:
  * `pr` with what its loaded detail read later than the list: whether the merge queue holds it.
  * The list's `isInMergeQueue` is as old as the last poll, so a PR queued since (on GitHub, or by
  * auto-merge) still read "Ready to merge" on its card while the expanded card showed its place in the
- * queue. The card's chips and turn take this instead.
+ * queue. The card's chips take this instead.
  */
 export function withDetailFacts(pr: PullRequest): PullRequest {
   const queue = detailOf(pr).detail?.mergeQueue;

@@ -188,16 +188,14 @@ async function runPoll(reason: PollReason, refreshTeams = false): Promise<Run> {
   try {
     const client = createGitHubClient({ token: auth.token, apiUrl: env.apiUrl });
     if (discover) teams = await discoverTeams(client, auth, teams, now);
-    const fetched = await fetchPullRequests(
-      client,
-      settings,
+    const fetched = await fetchPullRequests(client, settings, {
       previous,
       teams,
-      normalizePrLocal(stored.prLocal),
-      publish,
-      mergePriority,
-      auth.viewer.login,
-    );
+      local: normalizePrLocal(stored.prLocal),
+      onProgress: publish,
+      priorityIds: mergePriority,
+      viewerLogin: auth.viewer.login,
+    });
     rateLimit = fetched.rateLimit ?? rateLimit;
     snapshot = snapshotOf(auth, previous, fetched, new Date(now).toISOString());
   } catch (error) {

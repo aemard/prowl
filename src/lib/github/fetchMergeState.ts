@@ -10,7 +10,7 @@ import { jsonEqual } from '../storage/guards';
 import { isSnoozed } from '../storage/prLocal';
 import type { PartialError } from './client';
 import { GitHubError } from './errors';
-import type { FetchResult, FetchSettings } from './fetchPullRequests';
+import type { FetchResult } from './fetchPullRequests';
 import { mapMergeState } from './mapPullRequest';
 import { MERGE_STATE_QUERY, type MergeStateData, type MergeStateNode } from './queries';
 
@@ -225,7 +225,6 @@ export async function readMergeState({
   reportPartial,
 }: {
   result: FetchResult;
-  settings: FetchSettings;
   previous: Pick<Snapshot, 'pullRequests' | 'mergeStateAt'> | null;
   local: PrLocalState;
   read: ReadGitHub;

@@ -13,12 +13,24 @@ export type Need =
   | 'conflicts'
   | 'ready_to_merge';
 
-/** A reviewer still asks for changes: the author has not asked them to look again. */
+/**
+ * Whether changes are requested, as GitHub decides it. Where no review is required it decides
+ * nothing, but a reviewer still asked for changes.
+ */
+export const changesRequested = (pr: PullRequest): boolean =>
+  pr.reviewDecision === 'changes_requested' ||
+  (pr.reviewDecision === 'none' && pr.reviews.some(({ state }) => state === 'changes_requested'));
+
+/**
+ * Changes are requested and the author has not asked every asking reviewer to look again. The
+ * card keeps its "Changes requested" chip until they answer, as GitHub does: it is then on them.
+ */
 function changesOutstanding(pr: PullRequest): boolean {
+  if (!changesRequested(pr)) return false;
   const asking = pr.reviews.filter(({ state }) => state === 'changes_requested');
-  if (asking.length === 0) return pr.reviewDecision === 'changes_requested';
-  return asking.some(
-    ({ author }) => !pr.requestedReviewers.some((login) => sameLogin(login, author)),
+  return !(
+    asking.length > 0 &&
+    asking.every(({ author }) => pr.requestedReviewers.some((login) => sameLogin(login, author)))
   );
 }
 

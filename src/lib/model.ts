@@ -64,6 +64,8 @@ export interface Review {
   isBot: boolean;
   state: ReviewState;
   submittedAt: string;
+  /** The head commit it reviewed. Null when gone; absent in snapshots stored before Prowl read it. */
+  commitSha?: string | null;
 }
 
 export interface Reviewer {

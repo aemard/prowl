@@ -32,7 +32,6 @@ describe('searches when GitHub drops stacks', () => {
     const result = await fetchPullRequests(
       client,
       settings({ sections: [section('authored'), section('review_requested')] }),
-      null,
     );
     expect(result.sections).toEqual({ authored: [pr.id], review_requested: [pr.id] });
     expect(result.sectionErrors).toEqual({});
@@ -46,12 +45,9 @@ describe('searches when GitHub drops stacks', () => {
     const { client, searchTexts } = setup({
       ProwlSearch: (v) => (searchTexts.length === 1 ? undefinedField() : searchResponse([pr], v)),
     });
-    await fetchPullRequests(
-      client,
-      settings({ sections: [section('team_review_requested')] }),
-      null,
-      { teams: [{ org: 'acme', slug: 'core', name: 'core' }], error: null },
-    );
+    await fetchPullRequests(client, settings({ sections: [section('team_review_requested')] }), {
+      teams: { teams: [{ org: 'acme', slug: 'core', name: 'core' }], error: null },
+    });
     const retry = searchTexts[1] ?? '';
     expect(retry).toContain('... on Team');
     expect(retry).not.toContain('stackEntry');
@@ -62,6 +58,6 @@ describe('searches when GitHub drops stacks', () => {
       ProwlSearch: () => jsonResponse({ errors: [{ message: "Field 'title' doesn't exist" }] }),
     });
     // The only search failing, the poll fails with it.
-    await expect(fetchPullRequests(client, settings(), null)).rejects.toThrow('title');
+    await expect(fetchPullRequests(client, settings())).rejects.toThrow('title');
   });
 });

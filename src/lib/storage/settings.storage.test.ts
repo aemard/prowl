@@ -27,9 +27,9 @@ describe('migrateSettings', () => {
     });
   });
 
-  it('keeps on every event that notification settings stored before version 4 lack', () => {
+  it('keeps on every event that notification settings stored before version 3 lack', () => {
     const stored = {
-      version: 3,
+      version: 2,
       notifications: { enabled: true, events: { merged: false, comment_new: 'yes' } },
     };
     const { events } = normalizeSettings(stored).notifications;
@@ -38,7 +38,7 @@ describe('migrateSettings', () => {
       merged: false,
     });
     // Without stored notification settings, the new defaults apply when they are turned on.
-    expect(normalizeSettings({ version: 3, theme: 'dark' }).notifications).toEqual(
+    expect(normalizeSettings({ version: 2, theme: 'dark' }).notifications).toEqual(
       DEFAULT_SETTINGS.notifications,
     );
   });

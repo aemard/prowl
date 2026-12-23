@@ -62,7 +62,7 @@ GitHub refuses one it cannot take.
 |---|---|
 | `authored` | `is:pr is:open author:@me archived:false` |
 | `review_requested` | `is:pr is:open user-review-requested:@me archived:false` |
-| `review_requested`, second search | `is:pr is:open reviewed-by:@me -author:@me -review:approved archived:false`, one page: kept only when the viewer asked for changes and a push followed (`addReReviews`), as GitHub ends a request once it is answered |
+| `review_requested`, second search | `is:pr is:open reviewed-by:@me -author:@me -review:approved archived:false`, one page: kept only when the viewer asked for changes on a commit that is no longer the head (`latestReviews.commit.oid`, `addReReviews`), as GitHub ends a request once it is answered |
 | `team_review_requested` | `is:pr is:open team-review-requested-user:@me archived:false` (one search for all teams) |
 | `mentioned` | `is:pr is:open mentions:@me archived:false` |
 | `assigned` | `is:pr is:open assignee:@me archived:false` |

@@ -1,5 +1,5 @@
 import type { Worker } from '@playwright/test';
-import { closedNode, headCommit, nodesResponse, prNode, searchResponse } from '../fixtures/github';
+import { closedNode, nodesResponse, prNode, searchResponse } from '../fixtures/github';
 import { expect, test } from './fixtures';
 
 const shown = (worker: Worker) =>
@@ -110,6 +110,7 @@ test('a review answered with changes comes back when the author pushes, asked ag
           id: 'R1',
           state: 'CHANGES_REQUESTED',
           submittedAt: reviewedAt,
+          commit: { oid: pr.headRefOid },
           author: { __typename: 'User', login: 'octocat' },
         },
       ],
@@ -118,8 +119,9 @@ test('a review answered with changes comes back when the author pushes, asked ag
   await poll();
   await expect(panel.locator('.pr-card')).toHaveCount(0);
 
+  // Committed before the review, pushed after it.
   const pushedAt = new Date(Date.now() + 1000).toISOString();
-  pr = { ...pr, commits: headCommit({ SUCCESS: 1 }, {}, pushedAt), updatedAt: pushedAt };
+  pr = { ...pr, headRefOid: 'b'.repeat(40), updatedAt: pushedAt };
   await poll();
   await expect(panel.locator('.pr-card')).toHaveCount(1);
   await expect(panel.locator('.pr-card')).toContainText('Changes requested');

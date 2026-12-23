@@ -82,11 +82,14 @@ export function reviewNode(
   login: string | null,
   state = 'APPROVED',
   submittedAt: string | null = '2026-10-05T10:00:00Z',
+  /** The head it reviewed: `prNode`'s own by default, another once the author pushed. */
+  oid = 'a'.repeat(40),
 ) {
   return {
     id: `PRR_${login ?? 'ghost'}_${state}_${submittedAt ?? 'pending'}`,
     state,
     submittedAt,
+    commit: { oid },
     author: login === null ? null : { __typename: 'User', login },
   };
 }

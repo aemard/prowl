@@ -85,11 +85,11 @@ describe('poll across sections', () => {
   it('tells what changed on a PR that moved to a later section', async () => {
     await sections(['authored', 'review_requested', 'mentioned']);
     let moved = false;
-    const theirs = (failing: boolean) =>
+    const theirs = (passing: boolean) =>
       prNode({
         author: { __typename: 'User', login: 'hubot', avatarUrl: '' },
-        updatedAt: failing ? ENDED : '2026-10-05T12:00:00Z',
-        ...(failing ? { commits: headCommit(CHECKS.failure) } : {}),
+        updatedAt: passing ? ENDED : '2026-10-05T12:00:00Z',
+        commits: headCommit(passing ? CHECKS.success : CHECKS.failure),
       });
     github((query) => {
       if (query?.includes(REVIEW)) return searchResponse(moved ? [] : [theirs(false)]);
@@ -101,7 +101,7 @@ describe('poll across sections', () => {
     moved = true;
     later(3 * MINUTE);
     const result = await poll();
-    expect(types(result)).toEqual(['ci_failed']);
+    expect(types(result)).toEqual(['ci_passed']);
     expect(result?.snapshot.sections).toMatchObject({ review_requested: [], mentioned: [PR] });
   });
 

@@ -191,12 +191,13 @@ class Run {
         CHANGES_REQUESTED: 'changes_requested',
         COMMENTED: 'review_new',
       }[m.state];
-      add(type, () => still() && p.reviews.includes(review as WorldPr['reviews'][number]));
+      if (p.author === VIEWER || type !== 'changes_requested')
+        add(type, () => still() && p.reviews.includes(review as WorldPr['reviews'][number]));
     }
     if (m.kind === 'ci' && listed) {
       const seen = stored.pullRequests[p.id]?.checks.state;
       const holds = () => still() && p.checks === m.to && p.head === head;
-      if (m.to === 'failure' && seen !== 'failure') add('ci_failed', holds);
+      if (m.to === 'failure' && seen !== 'failure' && p.author === VIEWER) add('ci_failed', holds);
       if (m.to === 'success' && this.concluded.get(p.id) === 'failure') add('ci_passed', holds);
     }
     const asked =

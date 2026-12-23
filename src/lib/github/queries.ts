@@ -71,7 +71,7 @@ query ProwlSearch($query: String!, $first: Int!, $after: String) {
         isInMergeQueue
         totalCommentsCount
         labels(first: 20) { nodes { name color } }
-        latestReviews(first: 20) { totalCount pageInfo { hasNextPage } nodes { id state submittedAt author { __typename login } } }
+        latestReviews(first: 20) { totalCount pageInfo { hasNextPage } nodes { id state submittedAt commit { oid } author { __typename login } } }
         reviewRequests(first: 20) {
           totalCount pageInfo { hasNextPage }
           nodes {
@@ -104,11 +104,8 @@ query ProwlSearch($query: String!, $first: Int!, $after: String) {
   ${RATE_LIMIT_FIELDS}
 }`;
 
-/**
- * Team fields are isolated: repo-only tokens must still load all other sections. Both the review
- * requests and their events name teams here.
- */
-export const TEAM_SEARCH_QUERY = SEARCH_QUERY.replaceAll(
+/** Team fields are isolated: repo-only tokens must still load all other sections. */
+export const TEAM_SEARCH_QUERY = SEARCH_QUERY.replace(
   '... on User { login }',
   '... on User { login } ... on Team { slug organization { login } }',
 );
@@ -216,6 +213,7 @@ export interface PullRequestNode {
     id: string;
     state: string;
     submittedAt: string | null;
+    commit: { oid: string } | null;
     author: TypedLogin | null;
   }> | null;
   /** `{}` for a team (not selected, see `SEARCH_QUERY`). */

@@ -68,6 +68,11 @@ describe('needsYou', () => {
     );
   });
 
+  it('takes GitHub’s word over a review it does not count', () => {
+    const pr = mine({ ...ready, reviews: [review('drive-by', 'changes_requested')] });
+    expect(needsYou(pr, ME)).toEqual(['ready_to_merge']);
+  });
+
   it('lists the PRs of a snapshot that need the viewer', () => {
     const [a, b] = [mine({ number: 1, checks: failure }), mine({ number: 2 })];
     expect([...needsYouIds(buildSnapshotOf({ authored: [a, b] }))]).toEqual([a.id]);

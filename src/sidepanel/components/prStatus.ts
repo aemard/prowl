@@ -7,6 +7,7 @@
 import { countMessage, t } from '../../lib/i18n';
 import { failingChecksBlock, isReadyToMerge } from '../../lib/mergeEligibility';
 import type { CheckSummary, MergeMethod, PullRequest } from '../../lib/model';
+import { changesRequested } from '../../lib/needsYou';
 import { formatDuration, formatRelativeTime } from '../../lib/time/relative';
 import type { Tone } from './ui/cx';
 
@@ -81,10 +82,7 @@ export function ciStatus(checks: CheckSummary, block = true): Status | null {
 }
 
 function reviewStatus(pr: PullRequest): Status | null {
-  // Without a review requirement GitHub decides nothing, but a reviewer still asked for changes.
-  const asked =
-    pr.reviewDecision === 'none' && pr.reviews.some(({ state }) => state === 'changes_requested');
-  switch (asked ? 'changes_requested' : pr.reviewDecision) {
+  switch (changesRequested(pr) ? 'changes_requested' : pr.reviewDecision) {
     case 'approved':
       return {
         id: 'review',

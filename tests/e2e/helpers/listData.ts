@@ -206,7 +206,9 @@ export const reviewRequested = [
     commits: headCommit(null, {}, ago(20)),
     ...askedOfViewer,
     reviewDecision: 'CHANGES_REQUESTED',
-    latestReviews: { nodes: [reviewNode('octocat', 'CHANGES_REQUESTED', ago(2 * 24))] },
+    latestReviews: {
+      nodes: [reviewNode('octocat', 'CHANGES_REQUESTED', ago(2 * 24), 'c'.repeat(40))],
+    },
   }),
 ];
 

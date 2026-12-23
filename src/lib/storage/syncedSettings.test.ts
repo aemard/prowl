@@ -3,7 +3,7 @@ import type { Settings } from '../model';
 import { defaultSettings, SETTINGS_VERSION } from './settings';
 import { mergeSyncedSettings } from './syncedSettings';
 
-/** This device: every field versions 3 and 4 added moved away from its default. */
+/** This device: every field version 3 added moved away from its default. */
 const local = (): Settings => {
   const settings = defaultSettings();
   return {
@@ -19,20 +19,19 @@ const local = (): Settings => {
   };
 };
 
-/** A version 3 copy: what a version 3 device keeps of `settings`, with a change of its own. */
-const v3Copy = (settings: Settings) => {
-  const { foldInactiveAfterDays: _fold, density: _density, ...rest } = settings;
-  return { ...rest, version: 3, theme: 'dark' };
-};
-
 /** A version 2 copy: what a version 2 device keeps of `settings`, with changes of its own. */
 const v2Copy = (settings: Settings) => {
-  const { localAi: _ai, singleKeyShortcuts: _keys, ...rest } = v3Copy(settings);
+  const {
+    localAi: _ai,
+    singleKeyShortcuts: _keys,
+    foldInactiveAfterDays: _fold,
+    density: _density,
+    ...rest
+  } = settings;
   const { review_requested: _review, ...events } = settings.notifications.events;
   return {
     ...rest,
     version: 2,
-    theme: settings.theme,
     sort: 'repo',
     notifications: { ...settings.notifications, events: { ...events, ci_failed: false } },
   };
@@ -56,15 +55,6 @@ describe('mergeSyncedSettings', () => {
         ...mine.notifications,
         events: { ...mine.notifications.events, ci_failed: false },
       },
-    });
-  });
-
-  it('keeps the inactive fold and the density when a version 3 device wrote the copy', () => {
-    const mine = local();
-    expect(mergeSyncedSettings(v3Copy(mine), mine)).toEqual({ ...mine, theme: 'dark' });
-    expect(mergeSyncedSettings(v3Copy(defaultSettings()), mine)).toMatchObject({
-      foldInactiveAfterDays: 60,
-      density: 'compact',
     });
   });
 

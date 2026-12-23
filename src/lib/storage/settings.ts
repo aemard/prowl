@@ -35,7 +35,7 @@ export {
 } from './settingsSections';
 export { normalizeRepoPattern, normalizeTime, TEAM_KEY } from './settingsValues';
 
-export const SETTINGS_VERSION: Settings['version'] = 4;
+export const SETTINGS_VERSION: Settings['version'] = 3;
 export const MIN_POLL_INTERVAL_MINUTES = 2;
 export const MAX_POLL_INTERVAL_MINUTES = 60;
 export const MIN_PER_SECTION = 1;
@@ -43,8 +43,8 @@ export const MAX_PER_SECTION = 100;
 
 /**
  * On by default, first: the events that ask something of the viewer. The others are a switch
- * away under "More events" (decisions.md, 2026-12-05). Settings stored before version 4 keep the
- * events they lack on, as they were then (`SETTINGS_MIGRATIONS[3]`).
+ * away under "More events" (decisions.md, 2026-12-05). Settings stored before version 3 keep the
+ * events they lack on, as they were then (`SETTINGS_MIGRATIONS[2]`).
  */
 const EVENT_DEFAULTS: Record<PrEventType, boolean> = {
   review_requested: true,
@@ -138,13 +138,11 @@ export type SettingsMigration = (raw: Record<string, unknown>) => Record<string,
  */
 export const SETTINGS_MIGRATIONS: Readonly<Record<number, SettingsMigration>> = Object.freeze({
   1: (raw) => ({ ...raw, language: raw.language ?? 'system' }),
-  // 3 added the review request event, local AI and single-key shortcuts: their defaults fill them in. Older copies synced by another device keep this
-  // device's values for them (`syncedSettings.ts`).
-  2: (raw) => raw,
-  // 4 added the inactive fold and the density (their defaults fill them in; older copies synced by another device keep
-  // this device's values, `syncedSettings.ts`) and turned most events off by default: stored
+  // 3 added the review request event, local AI, single-key shortcuts, the inactive fold and the
+  // density: their defaults fill them in (an older copy synced by another device keeps this
+  // device's values, `syncedSettings.ts`). It also turned most events off by default: stored
   // notification settings keep every event they lack on, as the defaults were.
-  3: (raw) =>
+  2: (raw) =>
     isRecord(raw.notifications) ? { ...raw, notifications: allEventsOn(raw.notifications) } : raw,
 });
 

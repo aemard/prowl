@@ -33,6 +33,7 @@ interface Review {
   author: string;
   state: ReviewState;
   submittedAt: string;
+  commit: { oid: string };
 }
 
 export interface WorldPr {
@@ -107,10 +108,13 @@ const verdict = (pr: WorldPr) => {
 /** Open and let through by GitHub's verdict: it would merge it once computed. */
 export const isReady = (pr: WorldPr) => pr.state === 'OPEN' && verdict(pr) !== 'BLOCKED';
 
+const headOid = (pr: WorldPr) =>
+  `${String(pr.number).padStart(8, '0')}${String(pr.head).padStart(32, '0')}`;
+
 /** The viewer asked for changes and a push followed: theirs to review again, asked or not. */
 const toReviewAgain = (pr: WorldPr) =>
   pr.reviews.some(
-    (r) => r.author === VIEWER && r.state === 'CHANGES_REQUESTED' && pr.pushedAt > r.submittedAt,
+    (r) => r.author === VIEWER && r.state === 'CHANGES_REQUESTED' && r.commit.oid !== headOid(pr),
   );
 
 /** In a default section: "Created by me", or "Review requested" for someone else's. */
@@ -215,7 +219,7 @@ export class World {
       author: { ...user(pr.author), avatarUrl: AVATAR },
       state: pr.state,
       mergedBy: pr.state === 'MERGED' && pr.closer ? { login: pr.closer } : null,
-      headRefOid: `${String(pr.number).padStart(8, '0')}${String(pr.head).padStart(32, '0')}`,
+      headRefOid: headOid(pr),
       createdAt: pr.createdAt,
       updatedAt: pr.updatedAt,
       reviewDecision: decision(pr),
@@ -260,7 +264,8 @@ export class World {
   }
 
   private review(pr: WorldPr, by: string, state: ReviewState, at: string) {
-    const review = { id: `PRR_${++this.reviewIds}`, author: by, state, submittedAt: at };
+    const commit = { oid: headOid(pr) };
+    const review = { id: `PRR_${++this.reviewIds}`, author: by, state, submittedAt: at, commit };
     pr.reviews = [...pr.reviews.filter((r) => r.author !== by), review];
     // GitHub drops the request once the viewer reviews.
     if (by === VIEWER) pr.requested = false;

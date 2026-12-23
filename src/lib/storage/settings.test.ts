@@ -13,7 +13,7 @@ import { presets } from './settings.test-support';
 describe('DEFAULT_SETTINGS', () => {
   it('matches the product defaults', () => {
     expect(DEFAULT_SETTINGS).toEqual({
-      version: 4,
+      version: 3,
       sections: presets(),
       repoInclude: [],
       repoExclude: [],
@@ -230,7 +230,7 @@ describe('normalizeSettings', () => {
     expect(normalizeSettings({ density: 'tiny' }).density).toBe('comfortable');
     expect(normalizeSettings({ density: 'compact' }).density).toBe('compact');
     expect(normalizeSettings({}).foldInactiveAfterDays).toBe(30);
-    expect(normalizeSettings({ version: 3, theme: 'dark' }).foldInactiveAfterDays).toBe(30);
+    expect(normalizeSettings({ version: 2, theme: 'dark' }).foldInactiveAfterDays).toBe(30);
     for (const junk of [20, '60', -1, null, 30.5])
       expect(normalizeSettings({ foldInactiveAfterDays: junk }).foldInactiveAfterDays).toBe(30);
     for (const days of [0, 14, 60, 90] as const)

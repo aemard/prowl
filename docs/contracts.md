@@ -47,7 +47,7 @@ writes them); everything else is normalized on read.
 
 | Key | Type | Written by | Notes |
 |---|---|---|---|
-| `settings` | `Settings` | panel (`saveSettings`), sync | Version 4, migrated on read (`SETTINGS_MIGRATIONS`) |
+| `settings` | `Settings` | panel (`saveSettings`), sync | Version 3, migrated on read (`SETTINGS_MIGRATIONS`) |
 | `auth` | `AuthState` | panel (sign-in / sign-out) | The only place the token lives |
 | `snapshot` | `Snapshot` | worker | See [Snapshot](#snapshot) |
 | `snapshotStamp` | `SnapshotStamp` | `storage.ts`, with every `snapshot` write and removal | Its login and `fetchedAt` (58 bytes against about 480 KB for 400 PRs): focus and the fast lane judge freshness from it |
@@ -126,11 +126,11 @@ lower bound) and sort before GitHub-dated events of the same poll.
 
 | Event | When (prev → next) | `actor` | `at` | Id key |
 |---|---|---|---|---|
-| `ci_failed` | checks become `failure`, or are `failure` on a new head | null | `fetchedAt` | head SHA + CI outcome ordinal |
+| `ci_failed` | on the viewer's own PR, checks become `failure`, or are `failure` on a new head | null | `fetchedAt` | head SHA + CI outcome ordinal |
 | `ci_passed` | checks `success` after CI last concluded `failure` (`settledChecks`) | null | `fetchedAt` | head SHA + CI outcome ordinal |
-| `approved`, `changes_requested`, `review_new` | a new review id, state approved / changes requested / commented (`review_new` not by a bot) | reviewer | `submittedAt` | review id |
+| `approved`, `changes_requested`, `review_new` | a new review id, state approved / changes requested (on the viewer's own PR) / commented (`review_new` not by a bot) | reviewer | `submittedAt` | review id |
 | `comment_new` | `commentCount` grows and `lastHumanComment` is newer | commenter | its `createdAt` | its `createdAt` |
-| `ready_to_merge` | `awaitsMerge` turns true (ready, and neither auto-merge nor a queue merges it) | null | `fetchedAt` | head SHA |
+| `ready_to_merge` | `awaitsMerge` turns true on the viewer's own PR they can merge (ready, and neither auto-merge nor a queue merges it) | null | `fetchedAt` | head SHA |
 | `merged`, `closed` | `open` → merged / closed | `closedBy` | `updatedAt` | head SHA |
 | `review_requested` | the viewer's review becomes requested on an open, non-draft PR of someone else | null | `updatedAt` | `updatedAt` |
 
@@ -164,7 +164,7 @@ comments. The `attention` badge counts the PRs with a need, and the inactive fol
 |---|---|---|
 | someone else's | `review_requested` | GitHub lists the viewer among the requested reviewers (a team request alone does not count) |
 | the viewer's own | `ci_failed` | `failingChecksBlock`: a failure under `unstable` is optional |
-| | `changes_requested` | a latest review asks for changes and its author was not asked again, or GitHub's decision says so |
+| | `changes_requested` | GitHub's decision says so (a review alone where none is required), until every reviewer who asked is asked again |
 | | `conflicts` | `mergeable` is `conflicting` |
 | | `ready_to_merge` | `awaitsMerge`, and the viewer can merge |
 

@@ -56,10 +56,20 @@ function humanSeen(before: PullRequest): string {
   return seen?.createdAt ?? '';
 }
 
-/** The events of a PR in both snapshots, except a review asked of the viewer. */
-function changes(prev: Snapshot, next: Snapshot, before: PullRequest, pr: PullRequest, add: Add) {
+/**
+ * The events of a PR in both snapshots, except a review asked of the viewer. Failing CI, requested
+ * changes and "ready to merge" ask something of the author: they are news on the viewer's own PRs
+ * only, as the badge counts them (`needsYou`).
+ */
+function changes(
+  { prev, next, viewerLogin }: { prev: Snapshot; next: Snapshot; viewerLogin: string },
+  before: PullRequest,
+  pr: PullRequest,
+  add: Add,
+) {
+  const mine = sameLogin(pr.author?.login, viewerLogin);
   const outcome = ciOutcome(prev, before, pr);
-  if (outcome)
+  if (outcome && (mine || outcome !== 'ci_failed'))
     add(outcome, `${pr.headSha}:${(prev.ciOutcomes?.[pr.id] ?? 0) + 1}`, null, next.fetchedAt);
 
   // A bot's comment-only review (Copilot code review, CodeRabbit) is no more news than its issue
@@ -67,7 +77,8 @@ function changes(prev: Snapshot, next: Snapshot, before: PullRequest, pr: PullRe
   const known = new Set(before.reviews.map(({ id }) => id));
   for (const review of pr.reviews) {
     const type = REVIEW_EVENTS[review.state];
-    if (type && !known.has(review.id) && !(type === 'review_new' && review.isBot))
+    if (!type || known.has(review.id) || (type === 'review_new' && review.isBot)) continue;
+    if (mine || type !== 'changes_requested')
       add(type, review.id, review.author, review.submittedAt);
   }
 
@@ -78,7 +89,7 @@ function changes(prev: Snapshot, next: Snapshot, before: PullRequest, pr: PullRe
     add('comment_new', comment.createdAt, comment.author, comment.createdAt);
 
   // With auto-merge on or in a merge queue, GitHub merges it itself: `merged` follows.
-  if (awaitsMerge(pr) && !isReadyToMerge(before))
+  if (mine && pr.viewerCanMerge && awaitsMerge(pr) && !isReadyToMerge(before))
     add('ready_to_merge', pr.headSha, null, next.fetchedAt);
 
   if (before.state === 'open' && pr.state !== 'open')
@@ -122,7 +133,7 @@ export function diffSnapshots(
       const id = `${prId}:${type}:${key}`;
       events.set(id, { id, type, prId, repo: repo.nameWithOwner, number, title, url, actor, at });
     };
-    if (before) changes(prev, next, before, pr, add);
+    if (before) changes({ prev, next, viewerLogin }, before, pr, add);
     if (reviewAsked(pr, viewerLogin) && !(before && reviewAsked(before, viewerLogin)))
       add('review_requested', pr.updatedAt, null, pr.updatedAt);
   }

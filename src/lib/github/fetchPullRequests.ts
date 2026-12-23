@@ -41,7 +41,21 @@ export type FetchSettings = Pick<
   'sections' | 'repoInclude' | 'repoExclude' | 'maxPerSection' | 'unfollowedTeams'
 >;
 
+export interface FetchOptions {
+  /** The last stored snapshot, whose facts and members stand where this poll reads nothing. */
+  previous?: PreviousSnapshot | null;
+  /** The viewer's discovered teams; null before they are. */
+  teams?: Pick<TeamsState, 'teams' | 'error' | 'incomplete'> | null;
+  local?: PrLocalState;
+  onProgress?: (result: FetchResult, mergePending: string[]) => Promise<void>;
+  /** The PRs on screen, whose merge facts are read first. */
+  priorityIds?: () => readonly string[];
+  /** Tells which PRs got commits since the viewer asked for changes (`addReReviews`). */
+  viewerLogin?: string;
+}
+
 const IDS_PER_QUERY = 100;
+
 /**
  * Reads every enabled section (its `maxPerSection` most recently updated PRs), dedupes PRs across
  * sections and applies the repo filters.
@@ -54,8 +68,6 @@ const IDS_PER_QUERY = 100;
  * Open PRs of `previous` that no section found are read by id. Merged or closed ones stay, in no
  * section, so the diff can tell who merged or closed them; still-open ones are dropped.
  *
- * `viewerLogin` tells which PRs got commits since the viewer asked for changes (`addReReviews`).
- *
  * Merge facts: see `readMergeState`.
  *
  * `onProgress` publishes the list as it goes: after each section while others are still to
@@ -65,12 +77,14 @@ const IDS_PER_QUERY = 100;
 export async function fetchPullRequests(
   client: GitHubClient,
   settings: FetchSettings,
-  previous: PreviousSnapshot | null = null,
-  teams: Pick<TeamsState, 'teams' | 'error' | 'incomplete'> | null = null,
-  local: PrLocalState = { snoozed: {}, muted: {}, seen: {} },
-  onProgress?: (result: FetchResult, mergePending: string[]) => Promise<void>,
-  priorityIds: () => readonly string[] = () => [],
-  viewerLogin?: string,
+  {
+    previous = null,
+    teams = null,
+    local = { snoozed: {}, muted: {}, seen: {} },
+    onProgress,
+    priorityIds = () => [],
+    viewerLogin,
+  }: FetchOptions = {},
 ): Promise<FetchResult> {
   const result: FetchResult = {
     pullRequests: {},
@@ -81,18 +95,17 @@ export async function fetchPullRequests(
     sectionScopes: sectionScopes(settings),
     rateLimit: null,
   };
-  const context = new SearchContext(client, settings, previous, teams, result, viewerLogin);
+  const context = new SearchContext(client, settings, { previous, teams, viewerLogin }, result);
   await searchSections(context, onProgress);
   await readGone(context);
   await readMergeState({
     result,
-    settings,
     previous,
     local,
-    read: (query, variables) => context.read(query, variables),
+    read: (query, variables) => context.reader.read(query, variables),
     onProgress,
     priorityIds,
-    partialErrors: context.partialErrors,
+    partialErrors: () => context.reader.partial,
     reportPartial: (id, messages) => {
       result.sectionErrors[id] = t('mergeRequirementsUnreadable', context.problemText(messages));
       context.coverageFor(id, {
@@ -108,7 +121,8 @@ export async function fetchPullRequests(
 
 /** The open PRs of `previous` that no search of this poll found (yet): `readGone` reads them. */
 function unfound(context: SearchContext): PullRequest[] {
-  const { settings, result, previous, excludedPrs } = context;
+  const { settings, result, excludedPrs } = context;
+  const { previous } = context.options;
   const open = Object.values(previous?.pullRequests ?? {}).filter(
     ({ id, state }) => state === 'open' && !(id in result.pullRequests) && !excludedPrs.has(id),
   );
@@ -123,7 +137,8 @@ function unfound(context: SearchContext): PullRequest[] {
  * section may find them, or `readGone` tells whether they were merged or closed.
  */
 function pendingPublication(context: SearchContext, pending: Set<string>): FetchResult {
-  const { result, previous } = context;
+  const { result } = context;
+  const { previous } = context.options;
   const cached = <T>(own: Record<string, T> | undefined, before: Record<string, T> | undefined) => {
     const out = { ...own };
     for (const id of pending) {
@@ -184,7 +199,7 @@ async function readGone(context: SearchContext) {
   const gone = unfound(context);
   for (let start = 0; start < gone.length; start += IDS_PER_QUERY) {
     const batch = gone.slice(start, start + IDS_PER_QUERY);
-    const { nodes } = await context.read<NodesData>(NODES_QUERY, {
+    const { nodes } = await context.reader.read<NodesData>(NODES_QUERY, {
       ids: batch.map(({ id }) => id),
     });
     // `nodes` follows the order of `ids`.

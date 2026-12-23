@@ -70,6 +70,7 @@ describe('mapPullRequest', () => {
           isBot: false,
           state: 'commented',
           submittedAt: expect.any(String),
+          commitSha: expect.any(String),
         },
       ],
       requestedReviewers: ['monalisa'],

@@ -172,7 +172,7 @@ describe('poll', () => {
     // Keys an older version stored: normalization drops them.
     const legacy = { hideDrafts: true, hideBots: true };
     await setItem('settings', { ...defaultSettings(), ...legacy });
-    let checks: CheckState = 'pending';
+    let checks: CheckState = 'failure';
     const dependabot = { __typename: 'Bot', login: 'dependabot', avatarUrl: 'a' };
     github(() =>
       searchResponse([
@@ -186,11 +186,11 @@ describe('poll', () => {
     });
     await signIn();
     await poll();
-    checks = 'failure';
+    checks = 'success';
     later(2 * MINUTE);
     await poll();
     const { notifications } = fakeChrome().__state;
-    expect([...notifications.keys()]).toEqual([`${PR}:ci_failed:${'a'.repeat(40)}:1`]);
+    expect([...notifications.keys()]).toEqual([`${PR}:ci_passed:${'a'.repeat(40)}:1`]);
   });
 
   it('says a PR is ready once: not again when a review or a CI re-run resets its merge facts', async () => {

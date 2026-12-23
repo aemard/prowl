@@ -54,7 +54,7 @@ export type Density = 'comfortable' | 'compact';
 export type InactiveFoldDays = 0 | 14 | 30 | 60 | 90;
 
 export interface Settings {
-  version: 4;
+  version: 3;
   sections: Section[];
   /** `owner/name` or `owner`. Empty = all repositories. */
   repoInclude: string[];

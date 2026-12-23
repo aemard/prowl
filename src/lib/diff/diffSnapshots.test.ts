@@ -132,7 +132,34 @@ describe('diffSnapshots', () => {
   it('returns nothing when the previous snapshot belongs to another account', () => {
     const prev = snapshot([pr()], FETCHED_AT, 'hubot');
     expect(diffSnapshots(prev, snapshot([pr(ci('failure'))]), VIEWER)).toEqual([]);
-    expect(diffSnapshots(prev, snapshot([pr(ci('failure'))]), 'HUBOT')).not.toEqual([]);
+    const commented = snapshot([pr(comments(1, 'monalisa'))]);
+    expect(diffSnapshots(prev, commented, 'HUBOT')).not.toEqual([]);
+  });
+
+  it('tells failing CI, requested changes and readiness on the viewer’s own PRs only', () => {
+    const told = (login: string, viewerCanMerge = true) => {
+      const author = { login, avatarUrl: '', isBot: false };
+      const before = pr({ author, viewerCanMerge });
+      const types = (after: Partial<PullRequest>) =>
+        diffSnapshots(snapshot([before]), snapshot([{ ...before, ...after }]), VIEWER).map(
+          ({ type }) => type,
+        );
+      return [
+        ...types(ci('failure')),
+        ...types(reviews(review('hubot', 'changes_requested'))),
+        ...types(ready()),
+        ...types(reviews(review('hubot', 'approved'))),
+      ];
+    };
+    expect(told('OctoCat')).toEqual([
+      'ci_failed',
+      'changes_requested',
+      'ready_to_merge',
+      'approved',
+    ]);
+    expect(told('monalisa')).toEqual(['approved']);
+    // Ready, but someone else has to merge it.
+    expect(told('octocat', false)).toEqual(['ci_failed', 'changes_requested', 'approved']);
   });
 
   it('ignores PRs that left the scope and PRs that are new', () => {

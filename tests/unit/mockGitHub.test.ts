@@ -44,7 +44,7 @@ it('serves ProwlSearch, ProwlNodes and, by default, ProwlMergeState over HTTP', 
   const second = await fetchPullRequests(
     client,
     { ...settings, sections: [] },
-    { pullRequests: { [merged.id]: mapPullRequest(merged) } },
+    { previous: { pullRequests: { [merged.id]: mapPullRequest(merged) } } },
   );
 
   expect(first.sections).toEqual({ authored: [open.id] });

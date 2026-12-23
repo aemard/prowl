@@ -181,7 +181,7 @@ function mapConversation(node: PullRequestNode) {
   const lastHuman = comments.findLast(({ author }) => !author || !isBot(author));
   return {
     reviews: present(node.latestReviews)
-      .flatMap(({ id, state, submittedAt, author }) => {
+      .flatMap(({ id, state, submittedAt, commit, author }) => {
         const mapped = pick(REVIEW_STATES, state, null);
         return mapped && submittedAt
           ? [
@@ -191,6 +191,7 @@ function mapConversation(node: PullRequestNode) {
                 isBot: author ? isBot(author) : false,
                 state: mapped,
                 submittedAt,
+                commitSha: commit?.oid ?? null,
               },
             ]
           : [];
