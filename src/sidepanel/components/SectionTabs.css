@@ -96,3 +96,10 @@
   display: inline-flex;
   color: var(--color-warning-fg);
 }
+
+/* Forced colors drop the tint: the selected section keeps a frame, which the others do not have. */
+@media (forced-colors: active) {
+  .section-tabs__item:is([aria-selected="true"], [data-selected="true"]) {
+    border: 2px solid Highlight;
+  }
+}

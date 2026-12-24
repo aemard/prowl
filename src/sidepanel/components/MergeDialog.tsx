@@ -7,7 +7,7 @@ import { sendToBackground } from '../state/background';
 import { loadDetail, mergeDetailOf } from '../state/loadDetail';
 import { pendingActions, prRef, runPrAction } from '../state/prActions';
 import { detailKey } from '../state/prDetail';
-import { snapshot } from '../state/store';
+import { auth, snapshot } from '../state/store';
 import { GitHubLink } from './GitHubLink';
 import { AlertIcon } from './icons';
 import { mergeReadiness } from './mergeReadiness';
@@ -118,21 +118,32 @@ function useMergeDialog({ target, placement, onClose }: MergeDialogProps) {
 }
 
 /**
- * New commits take a lone PR's dialog away with its detail (`MergeAction` waits for the new
- * head's): says so, rather than let the dialog vanish.
+ * A poll can take the dialog away: new commits (a lone PR's detail goes with its head) or a stack
+ * whose run is no longer ready. Says so, rather than let the dialog vanish. Returns the `onClose`
+ * that marks the closings which need no explanation.
  */
-function useNewCommitsNotice(pr: PullRequest) {
-  const shown = useRef(pr);
-  shown.current = pr;
+function useClosedNotice({ target, onClose }: MergeDialogProps) {
+  const shown = useRef(target);
+  shown.current = target;
+  const asked = useRef(false);
   useEffect(
     () => () => {
-      const { id, headSha } = shown.current;
-      const now = snapshot.peek()?.pullRequests[id];
-      if (now?.state === 'open' && now.headSha !== headSha)
-        showToast({ message: t('mergeClosedNewCommits', prRef(now)) });
+      const now = snapshot.peek()?.pullRequests;
+      if (asked.current || !auth.peek() || !now) return;
+      const { pr, stack } = shown.current;
+      const moved = (stack?.members ?? [pr]).find(
+        ({ id, headSha }) => now[id]?.state === 'open' && now[id].headSha !== headSha,
+      );
+      if (moved) showToast({ message: t('mergeClosedNewCommits', prRef(moved)) });
+      else if (now[pr.id]?.state === 'open')
+        showToast({ message: t('mergeClosedChanged', prRef(pr)) });
     },
     [],
   );
+  return () => {
+    asked.current = true;
+    onClose();
+  };
 }
 
 type MergeDialogState = ReturnType<typeof useMergeDialog>;
@@ -145,8 +156,8 @@ type MergeDialogState = ReturnType<typeof useMergeDialog>;
  * closes (focus back on its opener, which shows the merge running) and toasts tell how it ends.
  */
 export function MergeDialog(props: MergeDialogProps) {
-  const state = useMergeDialog(props);
-  useNewCommitsNotice(props.target.pr);
+  const onClose = useClosedNotice(props);
+  const state = useMergeDialog({ ...props, onClose });
   const { pr, stack } = props.target;
   return (
     <Dialog

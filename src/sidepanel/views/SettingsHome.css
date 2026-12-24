@@ -63,14 +63,16 @@
   font-weight: var(--weight-medium);
 }
 
-/* Short of room the name wraps, so the value stays whole; only a long list of names is cut. */
+/* Short of room both wrap; only a long list of repositories is cut. */
 .settings-nav__summary {
+  display: -webkit-box;
   max-width: 55%;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   color: var(--color-fg-muted);
   text-align: end;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .settings-quick {

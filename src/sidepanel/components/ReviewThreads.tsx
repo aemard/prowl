@@ -1,4 +1,4 @@
-import { Fragment } from 'preact';
+import { Fragment, type RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { replyToThread, resolveThread } from '../../lib/github/threads';
 import { countMessage, t } from '../../lib/i18n';
@@ -6,11 +6,15 @@ import type { PullRequest, ReviewThread } from '../../lib/model';
 import { pendingActions, runPrAction } from '../state/prActions';
 import { reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
 import { loadThreads, reviewThreads, threadsStale } from '../state/reviewThreads';
+import { snapshot } from '../state/store';
 import { GitHubLink } from './GitHubLink';
 import { AlertIcon } from './icons';
+import { copy } from './PrMenu';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
+import { recoverFocus } from './ui/focus';
 import { TextField } from './ui/TextField';
+import { showToast } from './ui/Toast';
 import './ReviewThreads.css';
 
 const placeOf = ({ path, line }: ReviewThread) => (line ? `${path}:${line}` : path);
@@ -118,9 +122,51 @@ function ReplyBox({
   );
 }
 
+/** A conversation that goes (resolved elsewhere, its PR left) hands back the reply it held. */
+function useUnsentReply(pr: PullRequest, thread: ReviewThread) {
+  useEffect(
+    () => () => {
+      const text = reviewDrafts.peek()[pr.id]?.[`reply:${thread.id}`]?.trim();
+      const prs = snapshot.peek()?.pullRequests;
+      const threads = reviewThreads.peek()[pr.id]?.threads;
+      const here = !prs || (prs[pr.id] && threads?.some(({ id }) => id === thread.id));
+      if (!text || here) return;
+      showToast({
+        message: t('replyNotSent', placeOf(thread)),
+        action: { label: t('copy'), onClick: () => void copy(text) },
+        durationMs: 0,
+      });
+    },
+    [],
+  );
+}
+
+/**
+ * Sending disables or removes the control that had the focus. Called before, returns what gives it
+ * back: to this conversation, else the one that took its place, else the card.
+ */
+function useKeepPlace(row: RefObject<HTMLLIElement>) {
+  return () => {
+    const card = row.current?.closest('.pr-card');
+    const index = row.current
+      ? [...(row.current.parentElement?.children ?? [])].indexOf(row.current)
+      : 0;
+    return () =>
+      recoverFocus(() => {
+        const threads = card?.querySelectorAll('.review-thread') ?? [];
+        return (
+          threads[Math.min(index, threads.length - 1)]?.querySelector<HTMLElement>(
+            'textarea, .review-thread__actions button',
+          ) ?? card?.querySelector<HTMLElement>('.pr-card__toggle')
+        );
+      });
+  };
+}
+
 /**
  * One conversation: where it is, its opening and last comments as text, Reply (which opens a box)
- * and Resolve, both named by the place they act on. A failed reply or resolve says why under the thread's buttons.
+ * and Resolve, both named by the place they act on. A failed reply or resolve says why under the
+ * thread's buttons.
  */
 function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
   const kind = `reply:${thread.id}` as const;
@@ -130,16 +176,22 @@ function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
   const [error, setError] = useState<string>();
   const busy = pendingActions.value[pr.id] !== undefined;
   const where = placeOf(thread);
+  const row = useRef<HTMLLIElement>(null);
+  const recover = useKeepPlace(row);
+  useUnsentReply(pr, thread);
   const act = async (name: string, done: string, run: Parameters<typeof runPrAction>[3]) => {
     setError(undefined);
+    const recoverHere = recover();
     if (await runPrAction(pr, name, done, run, setError)) {
       setReviewDraft(pr.id, kind, '');
       setWriting(false);
-      void loadThreads(pr);
+      recoverHere();
+      await loadThreads(pr);
     }
+    recoverHere();
   };
   return (
-    <li class="review-thread">
+    <li class="review-thread" ref={row}>
       <Where thread={thread} />
       <Comments thread={thread} />
       {writing && (

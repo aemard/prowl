@@ -173,8 +173,9 @@ export async function mergeStackUpTo(
       );
     } catch (error) {
       // GitHub is merging whether or not this read got through: only its answer says "failed".
-      if (!(error instanceof GitHubError && ['network', 'server'].includes(error.kind)))
-        throw error;
+      // A blip is read again; anything else (a rate limit) would not get better by asking.
+      if (!(error instanceof GitHubError)) throw error;
+      if (error.kind !== 'network' && error.kind !== 'server') return 'pending';
     }
   }
   if (answer?.status === 'merged' || answer?.status === 'enqueued') return answer.status;

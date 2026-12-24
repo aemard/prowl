@@ -23,6 +23,7 @@ import {
   KebabHorizontalIcon,
   LinkExternalIcon,
 } from './icons';
+import { leaveCard } from './listFocus';
 import { canToggleDraft, draftActionName, toggleDraft } from './MaintenanceActions';
 import { IconButton } from './ui/IconButton';
 import { Menu, type MenuEntry } from './ui/Menu';
@@ -36,7 +37,7 @@ export const isRiskyBranchName = (name: string) =>
   /[^\w./+@-]/.test(name) || /[\u202A-\u202E\u2066-\u2069]/.test(name);
 
 /** Copies `text`, with a fallback for when the async clipboard is refused. */
-async function copy(text: string): Promise<boolean> {
+export async function copy(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -86,7 +87,10 @@ function localEntries(pr: PullRequest, now: number): MenuEntry[] {
             id: 'unsnooze',
             label: t('unsnooze'),
             icon: <ClockIcon />,
-            onSelect: () => void updatePrLocal((state) => unsnooze(state, pr.id)),
+            onSelect: () => {
+              leaveCard();
+              void updatePrLocal((state) => unsnooze(state, pr.id));
+            },
           },
         ]
       : SNOOZE_PRESETS.map((preset) => ({
@@ -95,6 +99,8 @@ function localEntries(pr: PullRequest, now: number): MenuEntry[] {
           icon: <ClockIcon />,
           shortcut: preset === 'hour' ? key('s') : undefined,
           onSelect: () => {
+            // The menu gave focus back to the card, which is about to leave.
+            leaveCard();
             const until = snoozeUntil(preset, Date.now());
             void updatePrLocal((state) => snooze(state, pr.id, until));
             showToast({ message: t('snoozed', prRef(pr)), tone: 'info' });

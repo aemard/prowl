@@ -10,6 +10,7 @@ import { RefreshAnnouncer, ShortcutsDialog, useShortcuts } from './components/Sh
 import { StatusBanner } from './components/StatusBanner';
 import { ToastRegion } from './components/ui/Toast';
 import { useRefreshOnOpen } from './state/freshness';
+import { writing } from './state/reviewDrafts';
 import { type Route, route } from './state/router';
 import { hydrated, settings } from './state/store';
 import { ListView } from './views/List';
@@ -25,6 +26,9 @@ const VIEWS: Record<Route, ComponentType> = {
   settings: SettingsView,
   onboarding: OnboardingView,
 };
+
+// Loads when a message is first written, out of the startup chunk.
+const ReviewDialog = lazy(() => import('./components/ReviewDialog').then((m) => m.ReviewDialog));
 
 /** Accessible name of the main landmark, announced when focus moves there on navigation. */
 const LABELS: Record<Route, string> = {
@@ -69,6 +73,7 @@ function Shell() {
         <View />
       </main>
       <ShortcutsDialog />
+      {writing.value && <ReviewDialog />}
       <RefreshAnnouncer />
     </>
   );

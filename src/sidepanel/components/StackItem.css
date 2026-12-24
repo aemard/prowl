@@ -54,6 +54,8 @@
 .stack-item__bar {
   display: flex;
   gap: 3px;
+  /* Its colors are its content, in forced colors too; the legend says them in words. */
+  forced-color-adjust: none;
 }
 
 .stack-item__bar > span {
@@ -111,6 +113,7 @@
   height: var(--space-2);
   border-radius: var(--radius-xs);
   background: var(--stack-fill);
+  forced-color-adjust: none;
 }
 
 .stack-item__counts > [data-state="draft"]::before {

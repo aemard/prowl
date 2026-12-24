@@ -3314,5 +3314,23 @@
         "content": "$1"
       }
     }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ 已有变化：请检查后再合并",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "$P1$ 上的对话已消失，你的回复未发送。",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

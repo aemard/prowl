@@ -930,7 +930,7 @@
     "message": "Ignorer"
   },
   "failed3": {
-    "message": "Échec de $P1$ : $P2$",
+    "message": "Échec de l’action « $P1$ » : $P2$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2450,10 +2450,10 @@
     }
   },
   "shortcutSnooze": {
-    "message": "Mettre en pause la pull request sélectionnée pendant 1 heure"
+    "message": "Reporter d’1 heure la pull request sélectionnée"
   },
   "snoozedForAnHour": {
-    "message": "En pause pendant 1 heure : $P1$",
+    "message": "Reportée d’1 heure : $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3309,6 +3309,24 @@
   "mergeClosedNewCommits": {
     "message": "Nouveaux commits sur $P1$ : vérifiez-les avant de fusionner",
     "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ a changé entre-temps : vérifiez avant de fusionner",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "La conversation sur $P1$ a disparu. Votre réponse n’a pas été envoyée.",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
     "placeholders": {
       "p1": {
         "content": "$1"

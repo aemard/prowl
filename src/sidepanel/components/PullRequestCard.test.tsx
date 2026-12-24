@@ -321,11 +321,15 @@ describe('expanding', () => {
   });
 
   it('leaves Escape to a dialog opened from the details: closing it keeps the card open', async () => {
-    renderCard();
+    renderCard({
+      mergeStateStatus: 'clean',
+      reviewDecision: 'approved',
+      allowedMergeMethods: ['merge'],
+    });
     fireEvent.click(toggleOf().button);
-    fireEvent.click(await screen.findByRole('button', { name: 'Comment on acme/widgets#42' }));
-    const dialog = screen.getByRole('dialog', { name: 'Comment' });
-    fireEvent.keyDown(within(dialog).getByRole('textbox'), { key: 'Escape' });
+    fireEvent.click(await screen.findByRole('button', { name: /^Merge acme/ }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.keyDown(within(dialog).getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
     act(() => {
       dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
     });

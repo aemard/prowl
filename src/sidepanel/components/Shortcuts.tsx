@@ -5,35 +5,12 @@ import { listedPullRequests, type Snapshot } from '../../lib/model';
 import { isSnoozed, snooze, unsnooze, updatePrLocal } from '../../lib/storage/prLocal';
 import { refreshRequested, requestRefresh, SHORTCUTS, shortcutFor } from '../state/shortcuts';
 import { pollState, prLocal, settings, snapshot } from '../state/store';
+import { leaveCard, moveFocus } from './listFocus';
 import { Dialog } from './ui/Dialog';
 import { showToast } from './ui/Toast';
 import './Shortcuts.css';
 
 export const shortcutsOpen = signal(false);
-
-/**
- * Focuses the expand button of the card `step` away from the focused one (the first when none is
- * focused). From a repository header, the card just after or before it: cards of a folded group
- * are not in the DOM, so they are skipped.
- */
-function moveFocus(step: 1 | -1) {
-  const toggles = [...document.querySelectorAll<HTMLElement>('.pr-list .pr-card__toggle')];
-  if (toggles.length === 0) return;
-  const from = document.activeElement;
-  const card = from?.closest('.pr-card');
-  let next = 0;
-  if (card) {
-    const index = toggles.findIndex((toggle) => toggle.closest('.pr-card') === card);
-    next = Math.min(Math.max(index + step, 0), toggles.length - 1);
-  } else if (from?.closest('.repo-group__heading')) {
-    const after = toggles.findIndex(
-      (toggle) => from.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    next = step === 1 ? after : (after === -1 ? toggles.length : after) - 1;
-  }
-  toggles[next]?.focus();
-  toggles[next]?.scrollIntoView({ block: 'nearest' });
-}
 
 /** `s`: snoozes the focused card's PR for an hour and says so (the card leaves the list). */
 function snoozeFocused() {
@@ -41,9 +18,7 @@ function snoozeFocused() {
   const id = card?.querySelector<HTMLElement>('[data-pr-id]')?.dataset.prId;
   const title = card?.querySelector('.pr-card__title')?.textContent ?? '';
   if (!id) return;
-  // Keep focus in the list: on the next card, or the previous one for the last card.
-  moveFocus(1);
-  if (document.activeElement?.closest('.pr-card') === card) moveFocus(-1);
+  leaveCard();
   void updatePrLocal((state) => snooze(state, id, Date.now() + HOUR));
   // One key did it: one click takes it back.
   showToast({

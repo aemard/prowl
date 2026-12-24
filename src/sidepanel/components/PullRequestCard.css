@@ -45,6 +45,13 @@
   background: var(--color-accent-solid);
 }
 
+@media (forced-colors: active) {
+  .pr-card__dot {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
 .pr-card__head {
   position: relative;
   display: flex;
@@ -237,6 +244,8 @@
 }
 
 .pr-label:not(.pr-label--more)::before {
+  /* Its color is its content, in forced colors too. */
+  forced-color-adjust: none;
   content: "";
   display: inline-block;
   width: var(--space-1-5);

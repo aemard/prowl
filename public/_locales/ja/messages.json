@@ -3314,5 +3314,23 @@
         "content": "$1"
       }
     }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ が更新されました。確認してからマージしてください",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "$P1$ の会話はなくなりました。返信は送信されていません。",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

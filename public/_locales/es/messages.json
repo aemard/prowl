@@ -930,7 +930,7 @@
     "message": "Descartar"
   },
   "failed3": {
-    "message": "Error en $P1$: $P2$",
+    "message": "Error en «$P1$»: $P2$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3309,6 +3309,24 @@
   "mergeClosedNewCommits": {
     "message": "Nuevos commits en $P1$: revísalos antes de fusionar",
     "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ ha cambiado mientras tanto: revísala antes de fusionar",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "La conversación en $P1$ ya no está. Tu respuesta no se envió.",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
     "placeholders": {
       "p1": {
         "content": "$1"

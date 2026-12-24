@@ -3847,5 +3847,23 @@
         "content": "$1"
       }
     }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ changed meanwhile: check it, then merge again",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "The conversation on $P1$ is gone. Your reply was not sent.",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

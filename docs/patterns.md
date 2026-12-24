@@ -175,6 +175,9 @@ appending a newer one.
   Z-index layers are tokens in `src/styles/tokens.css`; `Menu` uses the Popover API top layer.
 - Anything fixed near the bottom keeps clear of the section bar: CSS uses
   `var(--app-inset-bottom, 0px)`, JS measures `[data-bottom-bar]`.
+- A control that leaves with what it acted on takes the focus along: `recoverFocus` (`ui/focus.ts`)
+  gives it back, `leaveCard` (`listFocus.ts`) moves it before a card goes. A dialog holding typed
+  text belongs to the panel (`ReviewDialog`, `writing`), not to a card a poll can remove.
 - Mount `<ToastRegion />` once and call `showToast`. `Dialog` is controlled and restores focus;
   an action's failure goes in its `error` prop (in-dialog `role="alert"`, `setError` as
   `runPrAction`'s `onError`), never a toast under the modal. While its action is sent, pass

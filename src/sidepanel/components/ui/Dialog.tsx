@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { t } from '../../../lib/i18n';
 import { AlertIcon, XIcon } from '../icons';
 import { cx, focusableIn } from './cx';
+import { recoverFocus } from './focus';
 import { IconButton } from './IconButton';
 import './Dialog.css';
 
@@ -63,6 +64,8 @@ function useDialogLifecycle(onClose: () => void, initialFocus?: RefObject<HTMLEl
       active.current = false;
       if (dialog.open) dialog.close();
       if (previous?.isConnected) previous.focus();
+      // What opened it may be leaving the page with it.
+      recoverFocus();
     };
   }, []);
   return { ref, requestClose };
