@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { sameLogin } from '../../lib/login';
 import type { Section, Snapshot } from '../../lib/model';
-import { isSeen, isSnoozed } from '../../lib/storage/prLocal';
+import { isSeen } from '../../lib/storage/prLocal';
 import { useNow } from '../components/useNow';
 import { sendToBackground } from '../state/background';
 import { useCardTransitions } from '../state/cardTransitions';
@@ -20,7 +20,6 @@ export {
   foldedGroups,
   foldKey,
   inactiveFolds,
-  needsYouOnly,
   toggleFolded,
 } from '../state/listContext';
 
@@ -32,7 +31,6 @@ import {
   foldedGroups,
   foldKey,
   inactiveFolds,
-  needsYouOnly,
 } from '../state/listContext';
 
 const NOTHING: SectionParts = { shown: [], inactive: [], snoozed: [] };
@@ -47,21 +45,16 @@ function currentSnapshot() {
 }
 
 /**
- * Per section, the PRs that pass the filters in the chosen order: cards (counted), then the
+ * Per section, the PRs that pass the filter in the chosen order: cards (counted), then the
  * inactive and the snoozed ones, each set aside behind a fold at the end (`splitSection`).
  */
-function sectionParts(
-  enabled: Section[],
-  snap: Snapshot | undefined,
-  query: string,
-  needing: ReadonlySet<string>,
-) {
+function sectionParts(enabled: Section[], snap: Snapshot | undefined, query: string) {
   const current = settings.value;
   const local = prLocal.value;
   const clock = Date.now();
   const rule = {
     afterDays: current.foldInactiveAfterDays,
-    needsYou: needing,
+    needsYou: snap ? needsYouIds(snap) : new Set<string>(),
   };
   return new Map(
     enabled.map((section) => [
@@ -69,9 +62,7 @@ function sectionParts(
       snap
         ? splitSection(
             sortPullRequests(
-              filterPullRequests(pullRequestsOf(snap, section), query).filter(
-                ({ id }) => !needsYouOnly.value || needing.has(id),
-              ),
+              filterPullRequests(pullRequestsOf(snap, section), query),
               current.sort,
             ),
             local,
@@ -100,8 +91,7 @@ export function useListData() {
   const query = filterQuery.value;
   const enabled = current.sections.filter((section) => section.enabled);
   const selected = enabled.find((section) => section.id === activeSectionId.value) ?? enabled[0];
-  const needing = snap ? needsYouIds(snap) : new Set<string>();
-  const parts = sectionParts(enabled, snap, query, needing);
+  const parts = sectionParts(enabled, snap, query);
   const { shown, inactive, snoozed } = (selected && parts.get(selected.id)) || NOTHING;
   const inactiveOpen = inactiveFoldOpen(selected?.id ?? '', shown, inactive, query);
   // Grouped, only the cards of open groups are rendered: a folded group is not on screen, so its
@@ -116,8 +106,6 @@ export function useListData() {
   ];
   return {
     now,
-    /** What the toolbar badge counts: the PRs that need the viewer and are not snoozed. */
-    needsYou: [...needing].filter((id) => !isSnoozed(local, id, now)),
     activity: activityBySection[selected?.id ?? ''] ?? {},
     snap,
     local,

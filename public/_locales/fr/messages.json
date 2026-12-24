@@ -3244,19 +3244,6 @@
     "message": "Compact affiche plus de pull requests : labels, commentaires et ancienneté apparaissent quand la carte est ouverte.",
     "description": "Hint under the card size select"
   },
-  "needsYouFilter": {
-    "message": "À traiter",
-    "description": "Toggle next to the list filter: shows only the pull requests the toolbar badge counts. Followed by their number. Keep it very short."
-  },
-  "nothingNeedsYou": {
-    "message": "Rien à traiter dans « $P1$ ».",
-    "description": "Empty list while the \"Needs you\" filter is on. $1 is the section name.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "onYourPullRequests": {
     "message": "Sur vos propres pull requests",
     "description": "Under a notification event that is only told for the viewer's own pull requests"

@@ -3787,19 +3787,6 @@
     "message": "Compact fits more pull requests: labels, comments and age show once a card is open.",
     "description": "Hint under the card size select"
   },
-  "needsYouFilter": {
-    "message": "Needs you",
-    "description": "Toggle next to the list filter: shows only the pull requests the toolbar badge counts. Followed by their number. Keep it very short."
-  },
-  "nothingNeedsYou": {
-    "message": "Nothing in “$P1$” needs you.",
-    "description": "Empty list while the \"Needs you\" filter is on. $1 is the section name.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "onYourPullRequests": {
     "message": "On your own pull requests",
     "description": "Under a notification event that is only told for the viewer's own pull requests"

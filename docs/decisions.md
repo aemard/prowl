@@ -164,7 +164,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 
 ## Badge
 
-- 2026-10-06 — Badge `attention` = PRs with failing CI, changes requested, conflicts or ready to merge, red when a counted PR fails CI or has changes requested. Since 2026-12-23 it counts reviews asked of the viewer and only their own PRs' problems (`needsYou`). "Needs you" next to the quick filter shows those same PRs: the number on the icon had no counterpart in the panel.
+- 2026-10-06 — Badge `attention` = PRs with failing CI, changes requested, conflicts or ready to merge, red when a counted PR fails CI or has changes requested. Since 2026-12-23 it counts reviews asked of the viewer and only their own PRs' problems (`needsYou`).
 - 2026-10-06 — The badge is derived from storage (`snapshot`, `prLocal`, `settings`) and repainted on each change under a lock that reads inside, so an older read never wins; also painted on install and startup, as Chrome drops it on restart.
 - 2026-10-06 — Muted PRs still count, snoozed ones do not; no `seen` entry is unseen. Text is `99+` above 99 (Chrome clips at about four characters).
 - 2026-10-06 — Badge colors are the light danger/accent token hex values as worker constants (no CSS, no theme there); a unit test catches drift.

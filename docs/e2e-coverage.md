@@ -12,7 +12,6 @@ Pure logic behind each row is also unit-tested (`src/**/*.test.ts`).
 | Team review requests: one `team-review-requested-user:@me` search, filtered to the teams followed; teams discovered with `GET /user/teams`; missing `read:org` explained in Settings only; refresh on request | `teams` (discovery, the one search, counts including a draft, badge, axe; follow and unfollow in Settings; missing scope, then Refresh), `teams.filtering` (unfollowed teams filtered before the limit, more than ten teams, a refused team query retried), `scope` (the team preset reaches `ProwlSearch`) |
 | Repo include / exclude | `scope` (`user:`/`-repo:` qualifiers and client-side exclusion), `settings` › include and exclude lists |
 | **PR state**: CI rollup, review decision, mergeable/conflicts, draft, labels, last activity, age, unresolved comments | `list` › a card says everything about its pull request, labels show their color as a dot beside the name; `detail` › why it is blocked |
-| "Needs you" filter | `badge` › counts the pull requests that need you (same number as the icon, same cards) |
 | **Notifications**: CI failed | `notifications` › CI going from pending to failed notifies once per observed failure |
 | CI passed after failure, new review, approved, changes requested, new comment, ready to merge, merged/closed by someone else | `notifications` › every kind of change by someone else notifies with its own event |
 | Per-event toggles, quiet hours | `notifications` › switched-off events and quiet hours; `settings` › the switches, quiet hours can cross midnight |

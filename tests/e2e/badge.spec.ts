@@ -39,7 +39,6 @@ test('counts the pull requests that need you, red while your CI fails', async ({
   github,
   signIn,
   poll,
-  openPanel,
   serviceWorker,
 }) => {
   const state = serve(github);
@@ -52,14 +51,6 @@ test('counts the pull requests that need you, red while your CI fails', async ({
     color: DANGER,
     title: 'Prowl: 2 pull requests needing attention (1 with failing CI, 1 ready to merge)',
   });
-  // The panel shows the same number, and those cards alone when asked.
-  const panel = await openPanel();
-  // PR 3, idle for over 30 days, waits in its fold.
-  const fold = panel.getByRole('button', { name: /^No activity/ });
-  await expect(fold).toBeVisible();
-  await panel.getByRole('button', { name: 'Needs you 2' }).click();
-  await expect(panel.locator('.pr-card')).toHaveCount(2);
-  await expect(fold).toHaveCount(0);
 
   state.failing = false;
   await poll();

@@ -9,8 +9,6 @@ export const activeSectionId = signal<string | undefined>(undefined);
 export const foldedGroups = signal<string[]>([]);
 /** Search text never survives closing the panel or changing account. */
 export const filterQuery = signal('');
-/** Only the PRs that need the viewer, those the toolbar badge counts. Panel session only. */
-export const needsYouOnly = signal(false);
 /**
  * Section id -> the user opened or closed its "No activity" fold, under that filter text. Panel
  * session only; another filter text goes back to the automatic state (`inactiveFoldOpen`).
@@ -30,7 +28,6 @@ effect(() => {
       activeSectionId.value = undefined;
       foldedGroups.value = [];
       filterQuery.value = '';
-      needsYouOnly.value = false;
       inactiveFolds.value = {};
       notifyOfferDismissed.value = false;
     });

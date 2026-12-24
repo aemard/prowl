@@ -209,8 +209,6 @@ appending a newer one.
 - Card code that walks the DOM (`j` / `k`, the seen observer) skips folded groups, stacks and
   section folds for free; code that works from data must check `isFolded` and `inactiveOpen`
   (`useListData().seeable` does). A list fixture updated 30 days before `NOW` folds by default.
-- "Needs you" (`needsYouOnly`, `state/listContext.ts`) filters every section to what the badge
-  counts; `useListData().needsYou` is that count, snoozed ones left out.
 - A list card renders `withDetailFacts(pr)` (`state/prDetail.ts`): a detail read since the poll
   overrides the list's merge-queue fact for its chips.
 - Expanded cards: module signals in `state/prDetail.ts` (`expandedIds`, `details`, `detailOf`);
