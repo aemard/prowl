@@ -226,20 +226,22 @@ describe('SettingsView', () => {
 
   describe('keyboard shortcuts', () => {
     it('turns single-key shortcuts off and on (WCAG 2.1.4), on by default', async () => {
-      await open('display');
+      await open('shortcuts');
       const shortcuts = toggle('Single-key shortcuts');
       expect(shortcuts.getAttribute('aria-checked')).toBe('true');
       fireEvent.click(shortcuts);
       await waitFor(async () => expect(await saved()).toMatchObject({ singleKeyShortcuts: false }));
     });
 
-    it('names the shortcut that opens Prowl, or says there is none', async () => {
-      await open('display');
+    it('lists every key with what it does, the one that opens Prowl only when Chrome has one', async () => {
+      await open('shortcuts');
       expect(await screen.findByText('Ctrl+Shift+P')).toBeTruthy();
+      expect(screen.getByText('Refresh now')).toBeTruthy();
       cleanup();
-      fakeChrome().__state.commands[0] = { name: 'open-panel', shortcut: '' };
-      await open('display');
-      expect(await screen.findByText(/No keyboard shortcut opens Prowl yet/)).toBeTruthy();
+      fakeChrome().__state.commands[0] = { name: '_execute_action', shortcut: '' };
+      await open('shortcuts');
+      expect(screen.getByText('Refresh now')).toBeTruthy();
+      expect(screen.queryByText('Open or close Prowl, from any page')).toBeNull();
     });
   });
 });

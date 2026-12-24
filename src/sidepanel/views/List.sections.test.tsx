@@ -54,7 +54,7 @@ describe('several sections', () => {
     render(<ListView />);
     fireEvent.click(screen.getByRole('tab', { name: /^Review/ }));
     expect(screen.getByText(/Reviews asked of your teams have their own section/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Open settings' }));
     expect(location.hash).toBe('#/settings/sections');
     location.hash = '';
   });

@@ -20,10 +20,10 @@ import { PullRequestCard } from '../components/PullRequestCard';
 import { newsSince } from '../components/prNews';
 import { RepoGroup } from '../components/RepoGroup';
 import { SectionCoverageNotice } from '../components/SectionCoverageNotice';
-import { Button } from '../components/ui/Button';
+import { Button, ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { withDetailFacts } from '../state/prDetail';
-import { navigate } from '../state/router';
+import { settingsHref } from '../state/router';
 import { pollState } from '../state/store';
 import {
   filterQuery,
@@ -255,7 +255,7 @@ function EmptySection({
             {t('clearFilter')}
           </Button>
         ) : teamsOff ? (
-          <Button onClick={() => navigate('settings', 'sections')}>{t('openSettings')}</Button>
+          <ButtonLink href={settingsHref('sections')}>{t('openSettings')}</ButtonLink>
         ) : undefined
       }
     />

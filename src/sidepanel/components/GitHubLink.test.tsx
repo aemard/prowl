@@ -9,8 +9,16 @@ describe('GitHubLink', () => {
     render(<GitHubLink href={url}>widgets#1</GitHubLink>);
     const link = screen.getByRole('link', { name: 'widgets#1' });
     expect(link.getAttribute('href')).toBe(url);
+    expect(link.getAttribute('aria-description')).toBe('Opens in a new tab');
     expect(fireEvent.click(link)).toBe(false); // default prevented
     expect(fakeChrome().__state.createdTabs).toEqual([{ url }]);
+  });
+
+  it('leaves a Ctrl or Cmd click to Chrome, for a background tab', () => {
+    const url = 'https://github.com/acme/widgets/pull/1';
+    render(<GitHubLink href={url}>widgets#1</GitHubLink>);
+    expect(fireEvent.click(screen.getByRole('link'), { ctrlKey: true })).toBe(true);
+    expect(fakeChrome().__state.createdTabs).toEqual([]);
   });
 
   it.each([

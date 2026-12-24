@@ -56,7 +56,7 @@ test.describe('signed in', () => {
     await expect(panel.getByRole('heading', { level: 1, name: 'Prowl' })).toBeVisible();
     await expect(panel.getByText('List updated just now', { exact: true })).toBeVisible();
     await expect(panel.getByRole('button', { name: 'Refresh' })).toBeVisible();
-    await expect(panel.getByRole('button', { name: 'Settings' })).toBeVisible();
+    await expect(panel.getByRole('link', { name: 'Settings' })).toBeVisible();
     await expect(panel.getByRole('button', { name: 'Account: octocat' })).toBeVisible();
     await expect(panel.getByRole('main', { name: 'Pull requests' })).toBeVisible();
 
@@ -179,12 +179,12 @@ test.describe('signed in', () => {
     serviceWorker,
   }) => {
     const panel = await openPanel();
-    await panel.getByRole('button', { name: 'Settings' }).click();
+    await panel.getByRole('link', { name: 'Settings' }).click();
     await expect(panel).toHaveURL(/#\/settings$/);
     await expect(panel.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await expect(panel.getByRole('main', { name: 'Settings' })).toBeFocused();
 
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(panel.getByRole('main', { name: 'Pull requests' })).toBeFocused();
 
     await serviceWorker.evaluate(() => chrome.storage.local.remove('auth'));

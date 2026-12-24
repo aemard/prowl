@@ -14,6 +14,7 @@ export const PAGE_TITLES: Record<SettingsPage, string> = {
   repositories: t('repositories'),
   notifications: t('notificationsAndBadge'),
   display: t('display'),
+  shortcuts: t('keyboardShortcuts'),
   refresh: t('refresh'),
   ai: t('localAiLabel'),
   account: t('account2'),

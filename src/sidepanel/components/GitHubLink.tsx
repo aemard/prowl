@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes } from 'preact';
+import { t } from '../../lib/i18n';
 import { isGitHubUrl } from '../../lib/url';
 import { openGitHubUrl } from '../openUrl';
 
@@ -7,7 +8,8 @@ type GitHubLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 't
 };
 
 /**
- * A link to GitHub that opens in a new tab through `openGitHubUrl`. Only URLs on the GitHub web
+ * A link to GitHub that opens in a new tab through `openGitHubUrl`, and says so to assistive tech.
+ * With Ctrl, Cmd or Shift, Chrome opens it its own way (a background tab, a window). Only URLs on the GitHub web
  * origin (`env.webUrl`) are links; any other (a third-party CI, say) renders as plain text, which
  * nothing could open, so it is neither styled nor announced as a link.
  */
@@ -24,7 +26,9 @@ export function GitHubLink({ href, ...rest }: GitHubLinkProps) {
     <a
       {...rest}
       href={href}
+      aria-description={t('opensInANewTab')}
       onClick={(event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
         void openGitHubUrl(href);
       }}

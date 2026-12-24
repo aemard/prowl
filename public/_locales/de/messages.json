@@ -1203,12 +1203,6 @@
   "version": {
     "message": "Version"
   },
-  "noKeyboardShortcutOpensProwlYet": {
-    "message": "Noch kein Tastenkürzel zum Öffnen von Prowl."
-  },
-  "changeItAtChromeExtensionsShortcuts": {
-    "message": "Ändere es unter chrome://extensions/shortcuts."
-  },
   "pullRequestsYouOpened": {
     "message": "Von dir erstellte PRs"
   },
@@ -1440,14 +1434,6 @@
       }
     }
   },
-  "openWithShortcut": {
-    "message": "Öffne Prowl mit dem Tastenkürzel $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "codeCountdown": {
     "message": "Code läuft in $P1$ ab",
     "placeholders": {
@@ -1667,9 +1653,6 @@
   },
   "extensionDescription": {
     "message": "Open-Source-Verwaltung für GitHub-PRs in Chrome. CI, Reviews und Merge-Status in der Seitenleiste. Ohne Tracking."
-  },
-  "openProwl": {
-    "message": "Prowl öffnen"
   },
   "searchOperatorsHelp": {
     "message": "AND, OR und NOT funktionieren nur zwischen Suchwörtern, nicht zwischen Qualifizierern: GitHub lehnt „author:a OR author:b“ ab. Verwende einen Bereich pro Qualifizierer."
@@ -2758,11 +2741,12 @@
     "message": "Tastenkürzel mit einer Taste"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j, k, o, s, r, / und ? steuern die Liste. Schalte sie aus, wenn du Spracheingabe nutzt oder versehentlich Tasten drückst; Pfeiltasten und Eingabe funktionieren weiter."
+    "message": "Ausschalten, wenn du Spracheingabe nutzt oder versehentlich Tasten drückst; Pfeiltasten, Eingabe, Leertaste und Esc funktionieren weiter.",
+    "description": "Under the switch for single-key shortcuts"
   },
   "singleKeyShortcutsOff": {
-    "message": "Darstellung mit einer Taste sind aus. Schalte sie unter Einstellungen → Darstellung ein.",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
+    "message": "Tastenkürzel mit einer Taste sind aus. Schalte sie unter Einstellungen → Tastenkürzel ein.",
+    "description": "In the shortcuts dialog when they are off"
   },
   "reviewRequestedEventDescription": {
     "message": "Wenn dein Review angefragt wird, auch bei einem Pull Request, der neu in der Liste ist"
@@ -3247,5 +3231,21 @@
   "onYourPullRequests": {
     "message": "Bei deinen eigenen Pull Requests",
     "description": "Under a notification event that is only told for the viewer's own pull requests"
+  },
+  "opensInANewTab": {
+    "message": "Öffnet in einem neuen Tab",
+    "description": "Described to screen readers on links to GitHub"
+  },
+  "openOrCloseProwl": {
+    "message": "Prowl öffnen oder schließen, auf jeder Seite",
+    "description": "What the toolbar icon key does, in the list of shortcuts"
+  },
+  "shortcutsIntro": {
+    "message": "Drücke diese Tasten in der Liste von Prowl. Beim Tippen in einem Feld bewirken sie nichts.",
+    "description": "Above the list of shortcuts in Settings"
+  },
+  "changeTheKeyThatOpensProwl": {
+    "message": "Die Taste, die Prowl öffnet, wählst du unter chrome://extensions/shortcuts.",
+    "description": "Under the list of shortcuts in Settings; keep the address"
   }
 }

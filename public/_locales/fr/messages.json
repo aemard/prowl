@@ -1203,12 +1203,6 @@
   "version": {
     "message": "Version"
   },
-  "noKeyboardShortcutOpensProwlYet": {
-    "message": "Aucun raccourci clavier pour ouvrir Prowl."
-  },
-  "changeItAtChromeExtensionsShortcuts": {
-    "message": "Modifiez-le dans chrome://extensions/shortcuts."
-  },
   "pullRequestsYouOpened": {
     "message": "PR que vous avez ouvertes"
   },
@@ -1440,14 +1434,6 @@
       }
     }
   },
-  "openWithShortcut": {
-    "message": "Ouvrez Prowl au clavier avec $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "codeCountdown": {
     "message": "Le code expire dans $P1$",
     "placeholders": {
@@ -1667,9 +1653,6 @@
   },
   "extensionDescription": {
     "message": "Gestionnaire open source de PR GitHub pour Chrome. Suivez CI, revues et fusions dans le panneau latéral. Sans traçage."
-  },
-  "openProwl": {
-    "message": "Ouvrir Prowl"
   },
   "searchOperatorsHelp": {
     "message": "AND, OR et NOT fonctionnent entre mots, pas entre qualificateurs : GitHub rejette « author:a OR author:b ». Utilisez une section par qualificateur."
@@ -2758,11 +2741,12 @@
     "message": "Raccourcis à une touche"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j, k, o, s, r, / et ? agissent sur la liste. Désactivez-les si vous utilisez la saisie vocale ou appuyez sur des touches par erreur ; les flèches et Entrée fonctionnent toujours."
+    "message": "À désactiver si vous utilisez la saisie vocale ou appuyez sur des touches par erreur ; les flèches, Entrée, Espace et Échap fonctionnent toujours.",
+    "description": "Under the switch for single-key shortcuts"
   },
   "singleKeyShortcutsOff": {
-    "message": "Les raccourcis à une touche sont désactivés. Activez-les dans Paramètres → Affichage.",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
+    "message": "Les raccourcis à une touche sont désactivés. Activez-les dans Paramètres → Raccourcis clavier.",
+    "description": "In the shortcuts dialog when they are off"
   },
   "reviewRequestedEventDescription": {
     "message": "Quand on vous demande une revue, y compris sur une pull request nouvelle dans la liste"
@@ -3247,5 +3231,21 @@
   "onYourPullRequests": {
     "message": "Sur vos propres pull requests",
     "description": "Under a notification event that is only told for the viewer's own pull requests"
+  },
+  "opensInANewTab": {
+    "message": "S’ouvre dans un nouvel onglet",
+    "description": "Described to screen readers on links to GitHub"
+  },
+  "openOrCloseProwl": {
+    "message": "Ouvrir ou fermer Prowl, depuis n’importe quelle page",
+    "description": "What the toolbar icon key does, in the list of shortcuts"
+  },
+  "shortcutsIntro": {
+    "message": "Appuyez sur ces touches dans la liste de Prowl. Elles ne font rien pendant que vous écrivez dans un champ.",
+    "description": "Above the list of shortcuts in Settings"
+  },
+  "changeTheKeyThatOpensProwl": {
+    "message": "Choisissez la touche qui ouvre Prowl dans chrome://extensions/shortcuts.",
+    "description": "Under the list of shortcuts in Settings; keep the address"
   }
 }

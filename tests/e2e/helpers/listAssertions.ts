@@ -123,7 +123,7 @@ export async function expectRepositoryKeyboardFolding(
 
 /** Goes from the list to the settings page called `name`. */
 export async function openSettingsPage(panel: Page, name: string) {
-  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  await panel.getByRole('link', { name: 'Settings', exact: true }).click();
   await panel.getByRole('link', { name: new RegExp(`^${name}`) }).click();
 }
 
@@ -136,7 +136,7 @@ export async function enableRepositoryGrouping(panel: Page) {
   await grouping.click();
   await expect(grouping).toHaveAttribute('aria-checked', 'true');
   await expect(panel.getByLabel('Sort pull requests by')).toHaveValue('updated');
-  await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+  await panel.getByRole('link', { name: 'Back to pull requests' }).click();
 }
 
 /**

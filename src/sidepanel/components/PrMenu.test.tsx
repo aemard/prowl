@@ -38,9 +38,10 @@ describe('PrMenu', () => {
   it('lists local actions, and the GitHub ones the viewer may run', () => {
     open({ checks: { ...base.checks, state: 'failure', failed: 1 } });
     expect(labels().map((l) => l.replace(/feature\/widgets$/, ''))).toEqual([
-      'Open in GitHub',
+      // The key that does the same follows, for the eye only.
+      'Open in GitHubo',
       'Copy branch name',
-      'Snooze for 1 hour',
+      'Snooze for 1 hours',
       'Snooze for 4 hours',
       'Snooze until tomorrow',
       'Snooze until Monday',

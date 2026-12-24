@@ -1203,12 +1203,6 @@
   "version": {
     "message": "版本"
   },
-  "noKeyboardShortcutOpensProwlYet": {
-    "message": "尚未設定開啟 Prowl 的鍵盤快捷鍵。"
-  },
-  "changeItAtChromeExtensionsShortcuts": {
-    "message": "可在 chrome://extensions/shortcuts 中變更。"
-  },
   "pullRequestsYouOpened": {
     "message": "你建立的 PR"
   },
@@ -1440,14 +1434,6 @@
       }
     }
   },
-  "openWithShortcut": {
-    "message": "使用快捷鍵 $P1$ 開啟 Prowl。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "codeCountdown": {
     "message": "代碼將在 $P1$ 後過期",
     "placeholders": {
@@ -1667,9 +1653,6 @@
   },
   "extensionDescription": {
     "message": "適用於 Chrome 的開源 GitHub PR 管理工具。在側邊面板追蹤 CI、審查和合併狀態。無追蹤。"
-  },
-  "openProwl": {
-    "message": "開啟 Prowl"
   },
   "searchOperatorsHelp": {
     "message": "AND、OR 和 NOT 只能用於搜尋詞之間，不能用於限定詞之間：GitHub 會拒絕「author:a OR author:b」。請為每個限定詞建立獨立區段。"
@@ -2758,11 +2741,12 @@
     "message": "單鍵快速鍵"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j、k、o、s、r、/ 和 ? 用於操作清單。若你使用語音輸入或常誤按按鍵，請關閉它們；方向鍵和 Enter 仍可使用。"
+    "message": "如果使用語音輸入或容易誤按，請關閉；方向鍵、Enter、空白鍵和 Esc 仍然有效。",
+    "description": "Under the switch for single-key shortcuts"
   },
   "singleKeyShortcutsOff": {
-    "message": "單鍵快速鍵已關閉。可在「設定 → 顯示」中開啟。",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
+    "message": "單鍵快速鍵已關閉。可在「設定 → 鍵盤快捷鍵」中開啟。",
+    "description": "In the shortcuts dialog when they are off"
   },
   "reviewRequestedEventDescription": {
     "message": "要求你審查時，包括清單中新出現的拉取請求"
@@ -3247,5 +3231,21 @@
   "onYourPullRequests": {
     "message": "僅限你自己的拉取請求",
     "description": "Under a notification event that is only told for the viewer's own pull requests"
+  },
+  "opensInANewTab": {
+    "message": "在新分頁中開啟",
+    "description": "Described to screen readers on links to GitHub"
+  },
+  "openOrCloseProwl": {
+    "message": "在任何頁面開啟或關閉 Prowl",
+    "description": "What the toolbar icon key does, in the list of shortcuts"
+  },
+  "shortcutsIntro": {
+    "message": "在 Prowl 的清單中按這些鍵。在輸入欄位中輸入時不會作用。",
+    "description": "Above the list of shortcuts in Settings"
+  },
+  "changeTheKeyThatOpensProwl": {
+    "message": "可在 chrome://extensions/shortcuts 選擇開啟 Prowl 的按鍵。",
+    "description": "Under the list of shortcuts in Settings; keep the address"
   }
 }

@@ -16,12 +16,16 @@ export const SETTINGS_PAGES = [
   'repositories',
   'notifications',
   'display',
+  'shortcuts',
   'refresh',
   'ai',
   'account',
   'privacy',
 ] as const;
 export type SettingsPage = (typeof SETTINGS_PAGES)[number];
+
+/** The address of a view, for links to it. */
+export const routeHref = (to: Route) => HASHES[to];
 
 export const settingsHref = (page?: SettingsPage) =>
   page ? `${HASHES.settings}/${page}` : HASHES.settings;
@@ -45,6 +49,7 @@ export const settingsPage = computed(() =>
   SETTINGS_PAGES.find((page) => hash.value === settingsHref(page)),
 );
 
+/** Changes view from code; anything the user clicks to change view is a link (`routeHref`). */
 export function navigate(to: Route, page?: SettingsPage): void {
   location.hash = to === 'settings' ? settingsHref(page) : HASHES[to];
   // hashchange is delivered later; switch views immediately.

@@ -24,6 +24,7 @@ describe('settings home', () => {
       ['Repositories', 'Every repository'],
       ['Notifications and badge', 'Notifications: Off · Badge: Needs attention'],
       ['Display', 'Match system · Recently updated'],
+      ['Keyboard shortcuts', 'On'],
       ['Refresh', 'Every 2 min · 50 per section'],
       ['On-device AI in Chrome', 'Off'],
       ['Privacy and permissions', 'Settings sync off'],
@@ -50,7 +51,7 @@ describe('settings home', () => {
     await open();
     await act(() => navigate('settings', 'refresh'));
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Refresh' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Back to settings' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Back to settings' }));
     await waitFor(() => expect(document.activeElement).toBe(row('Refresh')));
     expect(location.hash).toBe('#/settings');
   });

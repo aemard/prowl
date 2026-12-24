@@ -1,4 +1,3 @@
-import { OPEN_PANEL_COMMAND } from '../lib/model';
 import { subscribeSettings } from '../lib/storage/settings';
 import { updateBadge, watchBadge } from './badge';
 import { checkFastLane, onChromeFocused } from './fastLane';
@@ -11,6 +10,7 @@ import { watchSettingsSync } from './sync';
 /** Registers every service worker listener. Listeners must be added synchronously at startup. */
 export function registerBackground(): void {
   const start = () => {
+    // The icon opens and closes the panel, and so does its key (`_execute_action`, manifest.ts).
     void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
     // The badge does not survive a browser restart: paint the stored snapshot before polling.
     void updateBadge();
@@ -29,12 +29,6 @@ export function registerBackground(): void {
   chrome.notifications.onButtonClicked.addListener(
     (id, index) => void onNotificationButtonClicked(id, index),
   );
-  // `sidePanel.open` needs the shortcut's user gesture, so it is called before anything awaits.
-  chrome.commands.onCommand.addListener((command, tab) => {
-    if (command === OPEN_PANEL_COMMAND && tab?.windowId !== undefined) {
-      void chrome.sidePanel.open({ windowId: tab.windowId });
-    }
-  });
   // A new interval applies to a running schedule; signed out or stopped, nothing is scheduled.
   subscribeSettings(({ pollIntervalMinutes }) => void scheduleAlarms(pollIntervalMinutes, true));
   watchBadge();

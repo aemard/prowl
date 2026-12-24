@@ -50,6 +50,7 @@ test('the home names every page and what it is set to; a page opens and closes f
     /^Repositories/,
     /^Notifications and badge/,
     /^Display/,
+    /^Keyboard shortcuts/,
     /^Refresh/,
     /^On-device AI in Chrome/,
     /^Privacy and permissions/,
@@ -66,7 +67,7 @@ test('the home names every page and what it is set to; a page opens and closes f
   await panel.keyboard.press('Enter');
   await expect(panel.getByRole('heading', { level: 2, name: 'Refresh' })).toBeFocused();
   await panel.getByLabel('Refresh every (minutes)').fill('5');
-  await panel.getByRole('button', { name: 'Back to settings' }).click();
+  await panel.getByRole('link', { name: 'Back to settings' }).click();
   await expect(refresh).toBeFocused();
   await expect(refresh).toContainText('Every 5 min');
 
@@ -98,7 +99,7 @@ test.describe('scope', () => {
     await expect
       .poll(() => searches(github).some((query) => query.includes('review-requested:@me')))
       .toBe(true);
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(panel.getByRole('tab', { name: /^Review/ })).toHaveText('Review3');
   });
 
@@ -128,12 +129,12 @@ test.describe('scope', () => {
     await expect
       .poll(() => searches(github).some((query) => query.includes('label:bug')))
       .toBe(true);
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(panel.getByRole('tab', { name: /Bugs/ })).toHaveText('Bugs1');
     await panel.getByRole('tab', { name: /Bugs/ }).click();
     await expect(panel.locator('.pr-card')).toContainText('Fix flaky login test');
 
-    await panel.getByRole('button', { name: 'Settings' }).click();
+    await panel.getByRole('link', { name: 'Settings' }).click();
     await panel.getByRole('link', { name: /^Sections/ }).click();
     await panel.getByRole('button', { name: 'Edit Bugs' }).click();
     await panel.getByLabel('Name').fill('Flaky tests');

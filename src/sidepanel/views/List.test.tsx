@@ -12,7 +12,7 @@ describe('states without pull requests', () => {
     withSections([]);
     render(<ListView />);
     expect(screen.getByRole('heading', { name: 'No sections turned on' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Open settings' }));
     expect(location.hash).toBe('#/settings/sections');
   });
 

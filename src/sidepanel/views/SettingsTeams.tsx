@@ -3,10 +3,10 @@ import { teamKey } from '../../lib/github/teams';
 import { t } from '../../lib/i18n';
 import type { Team, TeamsState } from '../../lib/model';
 import { SyncIcon } from '../components/icons';
-import { Button } from '../components/ui/Button';
+import { Button, ButtonLink } from '../components/ui/Button';
 import { Switch } from '../components/ui/Switch';
 import { sendToBackground } from '../state/background';
-import { navigate } from '../state/router';
+import { routeHref } from '../state/router';
 import { saveSettings } from '../state/settings';
 import { auth, pollState, settings, snapshot, teams } from '../state/store';
 import './Settings.css';
@@ -49,9 +49,9 @@ function TeamNotice({ state }: { state: TeamsState | undefined }) {
               : t('couldnTLoadYourTeams')}
           </p>
           {state.error.kind === 'missing_scope' && !fineGrained && (
-            <Button size="sm" variant="secondary" onClick={() => navigate('onboarding')}>
+            <ButtonLink size="sm" href={routeHref('onboarding')}>
               {t('signInAgain')}
-            </Button>
+            </ButtonLink>
           )}
         </div>
       )}

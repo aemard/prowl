@@ -54,7 +54,7 @@ test.describe('other states', () => {
     await seedStorage({ settings: { groupByRepo: false, sections: off } });
     await expect(panel.getByRole('heading', { name: 'No sections turned on' })).toBeVisible();
     await expectNoA11yViolations(panel);
-    await panel.getByRole('button', { name: 'Open settings' }).click();
+    await panel.getByRole('link', { name: 'Open settings' }).click();
     await expect(panel.getByRole('heading', { name: 'Sections' })).toBeVisible();
   });
 

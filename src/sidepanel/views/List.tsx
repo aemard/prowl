@@ -6,12 +6,12 @@ import { AlertIcon, InboxIcon, SearchIcon } from '../components/icons';
 import { NotifyOffer } from '../components/NotifyOffer';
 import { panelId, SectionTabs } from '../components/SectionTabs';
 import { StatusBanner } from '../components/StatusBanner';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Skeleton } from '../components/ui/Skeleton';
 import { TextField } from '../components/ui/TextField';
 import { selectSection } from '../state/listContext';
-import { navigate } from '../state/router';
+import { settingsHref } from '../state/router';
 import { pollState } from '../state/store';
 import { SectionContent } from './ListSections';
 import {
@@ -64,9 +64,7 @@ function NoSections() {
         icon={<InboxIcon size={24} />}
         title={t('noSectionsTurnedOn')}
         description={t('chooseWhichPullRequestsProwlFollowsInSettings')}
-        action={
-          <Button onClick={() => navigate('settings', 'sections')}>{t('openSettings')}</Button>
-        }
+        action={<ButtonLink href={settingsHref('sections')}>{t('openSettings')}</ButtonLink>}
       />
     </>
   );

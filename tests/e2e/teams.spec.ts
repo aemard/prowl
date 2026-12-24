@@ -218,7 +218,7 @@ test('follows and unfollows teams from Settings, which filters the results', asy
   expect((await stored(serviceWorker)).snapshot?.sections.review_requested).toEqual([direct.id]);
 
   const discoveries = () => github.requests.filter((r) => r.path.startsWith('/user/teams')).length;
-  await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+  await panel.getByRole('link', { name: 'Back to pull requests' }).click();
   await panel.getByRole('tab', { name: /^Teams/ }).click();
   await expect.poll(() => cards(panel)).toEqual([failing.id, shared.id]);
   await expect(panel.locator('.team-picker')).toHaveCount(0);
@@ -236,7 +236,7 @@ test('follows and unfollows teams from Settings, which filters the results', asy
   await expect(teams.getByRole('switch', { name: '@acme/web' })).not.toBeChecked();
   await teams.getByRole('switch', { name: '@acme/web' }).click();
   await expect(teams.getByRole('switch', { name: '@acme/web' })).toBeChecked();
-  await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+  await panel.getByRole('link', { name: 'Back to pull requests' }).click();
   await panel.getByRole('tab', { name: /^Teams/ }).click();
   await expect.poll(() => cards(panel)).toEqual([failing.id, shared.id, draft.id]);
 });
@@ -264,7 +264,7 @@ test('explains a missing read:org scope only in Settings, then finds the teams o
   const settings = await openPanel('#/settings/sections');
   const group = settings.locator('.team-picker');
   await expect(group.getByText(/Prowl can't see your teams/)).toBeVisible();
-  await expect(group.getByRole('button', { name: 'Sign in again' })).toBeVisible();
+  await expect(group.getByRole('link', { name: 'Sign in again' })).toBeVisible();
   await settings.close();
 
   const panel = await openPanel();

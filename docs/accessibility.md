@@ -17,10 +17,13 @@ Everything is reachable with Tab and operable with Enter/Space. In the list:
 | `/` | Filter pull requests |
 | `?` | Show keyboard shortcuts (also in the account menu) |
 | `Esc` | Close a dialog or menu, collapse a pull request |
+| `Ctrl+Shift+P` / `⌘⇧P` | Open or close Prowl from any page (chrome://extensions/shortcuts) |
+
+The keys also show where their action is: the refresh button's tooltip and the menus.
 
 Shortcuts never fire while typing in a field, inside a menu or a dialog, or with Ctrl, Cmd or
 Alt held. Arrows, `o` and `s` only act inside the list, so they keep their normal meaning
-elsewhere. Settings → Display → "Single-key shortcuts" (on by default, synced) turns every
+elsewhere. Settings → Keyboard shortcuts lists them all; its "Single-key shortcuts" switch (on by default, synced) turns every
 character key above off (WCAG 2.1.4): speech input or a stray key then cannot move, snooze or
 refresh; the arrows, Enter, Space and Esc keep working, and the `?` dialog (still in the account
 menu) says the shortcuts are off.
@@ -29,6 +32,14 @@ Enter or Space folds it); `j` / `k` and the arrows still go from card to card, s
 folded group (they are not rendered), and from a header go to the nearest card after or before it.
 Menus follow the ARIA menu pattern (arrows, Home/End, Esc); dialogs are native `<dialog>`s that
 trap focus and return it to the control that opened them.
+
+## Links and buttons
+
+- What takes the user somewhere is a link: settings and their pages, going back, signing in again,
+  every GitHub page. What does something is a button. A link may look like a button (`ButtonLink`,
+  `IconLink`), never the reverse.
+- Links to GitHub say "Opens in a new tab" as their description; Ctrl, Cmd or Shift with a click
+  keep Chrome's own behavior.
 
 ## Screen readers
 
@@ -50,6 +61,8 @@ trap focus and return it to the control that opened them.
 - All text and UI tokens meet AA contrast in light and dark (checked by `src/styles/tokens.test.ts`
   against the table in `docs/design.md`); a label's own color only fills a dot beside its name,
   which uses the muted text token.
+- Forced colors (Windows contrast themes): what a background shows is also drawn with a border,
+  switches included.
 - Visible focus ring on every control; `prefers-reduced-motion` turns off non-essential motion.
 - A focused element is never hidden under the sticky header or the section bar: both keep
   scrolling clear of them (`scroll-padding`).

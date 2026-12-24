@@ -47,7 +47,7 @@ test.describe('appearance', () => {
     const comfortable = await height();
     await panel.goto(panel.url().replace(/#.*|$/, '#/settings/display'));
     await panel.getByLabel('Card size').selectOption('compact');
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(card).toBeVisible();
     const compact = await height();
     expect(compact).toBeLessThan(comfortable * 0.6);
@@ -69,7 +69,7 @@ test.describe('appearance', () => {
   test('sort order applies to the list', async ({ openPanel }) => {
     const panel = await openPanel('#/settings/display');
     await panel.getByLabel('Sort pull requests by').selectOption('repo');
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     const repos = await panel.locator('.pr-card').first().textContent();
     expect(repos).toContain('acme/api');
   });
@@ -127,16 +127,13 @@ test.describe('account and about', () => {
     const version = await serviceWorker.evaluate(() => chrome.runtime.getManifest().version);
     const about = panel.getByRole('main').locator('footer');
     await expect(about).toContainText(`Version ${version}`);
-    // Chrome knows the open-panel command. Whether it binds the suggested key depends on how the
-    // extension was installed (an unpacked test load gets none), so About says either way.
+    // Chrome knows one command, the toolbar icon's own. Whether it binds the suggested key depends on how the
+    // extension was installed (an unpacked test load gets none).
     const commands = await serviceWorker.evaluate(() => chrome.commands.getAll());
-    expect(commands.map(({ name, description }) => ({ name, description }))).toContainEqual({
-      name: 'open-panel',
-      description: 'Open Prowl',
-    });
-    const shortcuts = await openPanel('#/settings/display');
-    await expect(group(shortcuts, 'Display')).toContainText(
-      'Change it at chrome://extensions/shortcuts',
+    expect(commands.map(({ name }) => name)).toEqual(['_execute_action']);
+    const shortcuts = await openPanel('#/settings/shortcuts');
+    await expect(group(shortcuts, 'Keyboard shortcuts')).toContainText(
+      'at chrome://extensions/shortcuts',
     );
     await shortcuts.close();
 
@@ -202,7 +199,7 @@ test.describe('privacy and permissions', () => {
   }) => {
     const panel = await openPanel('#/settings/privacy');
     await panel.getByRole('switch', { name: 'Sync settings with your Chrome profile' }).click();
-    await panel.getByRole('button', { name: 'Back to settings' }).click();
+    await panel.getByRole('link', { name: 'Back to settings' }).click();
     await panel.getByRole('link', { name: /^Display/ }).click();
     const sort = panel.getByLabel('Sort pull requests by');
     await sort.selectOption('repo');

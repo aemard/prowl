@@ -100,7 +100,7 @@ test('lists the shortcuts, and every screen is accessible in both themes', async
     await panel.emulateMedia({ colorScheme: scheme });
     await expectNoA11yViolations(panel);
   }
-  await panel.getByRole('banner').getByRole('button', { name: 'Settings' }).click();
+  await panel.getByRole('banner').getByRole('link', { name: 'Settings' }).click();
   await expect(panel.getByRole('heading', { name: 'Settings', level: 2 })).toBeVisible();
   for (const scheme of ['light', 'dark'] as const) {
     await panel.emulateMedia({ colorScheme: scheme });

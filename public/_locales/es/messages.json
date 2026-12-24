@@ -1203,12 +1203,6 @@
   "version": {
     "message": "Versión"
   },
-  "noKeyboardShortcutOpensProwlYet": {
-    "message": "Aún no hay atajo de teclado para abrir Prowl."
-  },
-  "changeItAtChromeExtensionsShortcuts": {
-    "message": "Cámbialo en chrome://extensions/shortcuts."
-  },
   "pullRequestsYouOpened": {
     "message": "PR que has abierto"
   },
@@ -1440,14 +1434,6 @@
       }
     }
   },
-  "openWithShortcut": {
-    "message": "Abre Prowl con el atajo $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "codeCountdown": {
     "message": "El código caduca en $P1$",
     "placeholders": {
@@ -1667,9 +1653,6 @@
   },
   "extensionDescription": {
     "message": "Gestor de PR de GitHub de código abierto para Chrome. Sigue CI, revisiones y fusiones en el panel lateral. Sin rastreo."
-  },
-  "openProwl": {
-    "message": "Abrir Prowl"
   },
   "searchOperatorsHelp": {
     "message": "AND, OR y NOT solo funcionan entre palabras, no entre calificadores: GitHub rechaza «author:a OR author:b». Usa una sección por calificador."
@@ -2758,11 +2741,12 @@
     "message": "Atajos de una sola tecla"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j, k, o, s, r, / y ? actúan sobre la lista. Desactívalos si usas entrada por voz o pulsas teclas sin querer; las flechas e Intro siguen funcionando."
+    "message": "Desactívalos si usas la entrada por voz o pulsas teclas sin querer; las flechas, Intro, Espacio y Esc siguen funcionando.",
+    "description": "Under the switch for single-key shortcuts"
   },
   "singleKeyShortcutsOff": {
-    "message": "Los atajos de una sola tecla están desactivados. Actívalos en Ajustes → Visualización.",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
+    "message": "Los atajos de una sola tecla están desactivados. Actívalos en Ajustes → Atajos de teclado.",
+    "description": "In the shortcuts dialog when they are off"
   },
   "reviewRequestedEventDescription": {
     "message": "Cuando se solicita tu revisión, también en una pull request nueva en la lista"
@@ -3247,5 +3231,21 @@
   "onYourPullRequests": {
     "message": "En tus propias pull requests",
     "description": "Under a notification event that is only told for the viewer's own pull requests"
+  },
+  "opensInANewTab": {
+    "message": "Se abre en una pestaña nueva",
+    "description": "Described to screen readers on links to GitHub"
+  },
+  "openOrCloseProwl": {
+    "message": "Abrir o cerrar Prowl desde cualquier página",
+    "description": "What the toolbar icon key does, in the list of shortcuts"
+  },
+  "shortcutsIntro": {
+    "message": "Pulsa estas teclas en la lista de Prowl. No hacen nada mientras escribes en un campo.",
+    "description": "Above the list of shortcuts in Settings"
+  },
+  "changeTheKeyThatOpensProwl": {
+    "message": "Elige la tecla que abre Prowl en chrome://extensions/shortcuts.",
+    "description": "Under the list of shortcuts in Settings; keep the address"
   }
 }

@@ -1203,12 +1203,6 @@
   "version": {
     "message": "バージョン"
   },
-  "noKeyboardShortcutOpensProwlYet": {
-    "message": "Prowl を開くショートカットは未設定です。"
-  },
-  "changeItAtChromeExtensionsShortcuts": {
-    "message": "chrome://extensions/shortcuts で変更できます。"
-  },
   "pullRequestsYouOpened": {
     "message": "自分が作成した PR"
   },
@@ -1440,14 +1434,6 @@
       }
     }
   },
-  "openWithShortcut": {
-    "message": "$P1$ で Prowl を開けます。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "codeCountdown": {
     "message": "コードの有効期限まで $P1$",
     "placeholders": {
@@ -1667,9 +1653,6 @@
   },
   "extensionDescription": {
     "message": "Chrome 向けオープンソース GitHub PR 管理ツール。サイドパネルで CI、レビュー、マージ状況を確認。トラッキングなし。"
-  },
-  "openProwl": {
-    "message": "Prowl を開く"
   },
   "searchOperatorsHelp": {
     "message": "AND、OR、NOT は検索語の間でのみ使え、修飾子の間では使えません。GitHub は「author:a OR author:b」を拒否します。修飾子ごとにセクションを作成してください。"
@@ -2758,11 +2741,12 @@
     "message": "1 キーのショートカット"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j、k、o、s、r、/、? でリストを操作します。音声入力を使う場合や誤ってキーを押してしまう場合はオフにしてください。矢印キーと Enter は引き続き使えます。"
+    "message": "音声入力を使う場合や誤ってキーを押す場合はオフにします。矢印、Enter、Space、Esc は引き続き使えます。",
+    "description": "Under the switch for single-key shortcuts"
   },
   "singleKeyShortcutsOff": {
-    "message": "1 キーのショートカットはオフです。設定 → 表示でオンにできます。",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
+    "message": "1 キーのショートカットはオフです。設定 → キーボードショートカットでオンにできます。",
+    "description": "In the shortcuts dialog when they are off"
   },
   "reviewRequestedEventDescription": {
     "message": "あなたのレビューが依頼されたとき（リストに新しく加わったプルリクエストも含む）"
@@ -3247,5 +3231,21 @@
   "onYourPullRequests": {
     "message": "自分のプルリクエストのみ",
     "description": "Under a notification event that is only told for the viewer's own pull requests"
+  },
+  "opensInANewTab": {
+    "message": "新しいタブで開きます",
+    "description": "Described to screen readers on links to GitHub"
+  },
+  "openOrCloseProwl": {
+    "message": "どのページからでも Prowl を開閉",
+    "description": "What the toolbar icon key does, in the list of shortcuts"
+  },
+  "shortcutsIntro": {
+    "message": "Prowl のリストでこれらのキーを押します。入力欄への入力中は動作しません。",
+    "description": "Above the list of shortcuts in Settings"
+  },
+  "changeTheKeyThatOpensProwl": {
+    "message": "Prowl を開くキーは chrome://extensions/shortcuts で選べます。",
+    "description": "Under the list of shortcuts in Settings; keep the address"
   }
 }

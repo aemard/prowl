@@ -4,15 +4,17 @@ import { fakeChrome } from '../../test/chrome';
 import { Message } from './Message';
 
 describe('localized markup', () => {
-  it('keeps markup safe and allows a language to reorder a shortcut', () => {
+  it('keeps markup safe and keeps its place in each language', () => {
     fakeChrome().__state.locale = 'ja';
-    const { container } = render(<Message id="openWithShortcut" values={[<kbd>Ctrl+P</kbd>]} />);
-    expect(container.textContent).toBe('Ctrl+P で Prowl を開けます。');
-    expect(container.querySelector('kbd')?.textContent).toBe('Ctrl+P');
+    const { container } = render(
+      <Message id="classicTokenHelp" values={[<code>repo</code>, <code>read:org</code>]} />,
+    );
+    expect(container.textContent).toContain('。repo スコープ');
+    expect(container.querySelector('code')?.textContent).toBe('repo');
   });
 
   it('renders untrusted values as text', () => {
-    const { container } = render(<Message id="openWithShortcut" values={['<img src=x>']} />);
+    const { container } = render(<Message id="classicTokenHelp" values={['<img src=x>', '']} />);
     expect(container.textContent).toContain('<img src=x>');
     expect(container.querySelector('img')).toBeNull();
   });

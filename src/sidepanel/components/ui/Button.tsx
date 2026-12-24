@@ -1,4 +1,9 @@
-import type { ButtonHTMLAttributes, ComponentChildren, MouseEventHandler } from 'preact';
+import type {
+  AnchorHTMLAttributes,
+  ButtonHTMLAttributes,
+  ComponentChildren,
+  MouseEventHandler,
+} from 'preact';
 import { cx } from './cx';
 import { Spinner } from './Spinner';
 import './Button.css';
@@ -22,6 +27,33 @@ export interface ButtonProps extends NativeButtonProps {
   icon?: ComponentChildren;
   class?: string;
   children: ComponentChildren;
+}
+
+export interface ButtonLinkProps
+  extends Omit<
+      AnchorHTMLAttributes<HTMLAnchorElement>,
+      'class' | 'className' | 'size' | 'icon' | 'children'
+    >,
+    Pick<ButtonProps, 'variant' | 'size' | 'icon' | 'class' | 'children'> {
+  /** A page of the panel (`routeHref`, `settingsHref`); GitHub pages go through `GitHubLink`. */
+  href: string;
+}
+
+/** A link that looks like a button: what it does is take the user to another page of the panel. */
+export function ButtonLink({
+  variant = 'secondary',
+  size = 'md',
+  icon,
+  class: className,
+  children,
+  ...rest
+}: ButtonLinkProps) {
+  return (
+    <a {...rest} class={cx('ui-button', className)} data-variant={variant} data-size={size}>
+      {icon}
+      <span class="ui-button__label">{children}</span>
+    </a>
+  );
 }
 
 /** Blocks activation (and form submission) while a control is busy. */

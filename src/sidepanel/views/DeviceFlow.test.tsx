@@ -125,7 +125,7 @@ describe('DeviceFlow', () => {
     await begin();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Open GitHub' }));
+      fireEvent.click(screen.getByRole('link', { name: 'Open GitHub' }));
     });
 
     expect(fakeChrome().__state.createdTabs).toHaveLength(2);

@@ -1480,14 +1480,6 @@
     "message": "Version",
     "description": "Extension text: Version"
   },
-  "noKeyboardShortcutOpensProwlYet": {
-    "message": "No keyboard shortcut opens Prowl yet.",
-    "description": "Extension text: No keyboard shortcut opens Prowl yet."
-  },
-  "changeItAtChromeExtensionsShortcuts": {
-    "message": "Change it at chrome://extensions/shortcuts.",
-    "description": "Extension text: Change it at chrome://extensions/shortcuts."
-  },
   "pullRequestsYouOpened": {
     "message": "Pull requests you opened",
     "description": "Extension text: Pull requests you opened"
@@ -1787,15 +1779,6 @@
       }
     }
   },
-  "openWithShortcut": {
-    "message": "Open Prowl from the keyboard with $P1$.",
-    "description": "Extension text: Open Prowl from the keyboard with $1.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "codeCountdown": {
     "message": "Code expires in $P1$",
     "description": "Extension text: Code expires in $1",
@@ -2048,10 +2031,6 @@
   "extensionDescription": {
     "message": "Open source GitHub pull request manager for Chrome. Track CI, reviews and merge status in your side panel. No tracking.",
     "description": "Extension text: Open source GitHub pull request manager for Chrome. Track CI, reviews and merge status in your side panel. No tracking."
-  },
-  "openProwl": {
-    "message": "Open Prowl",
-    "description": "Extension text: Open Prowl"
   },
   "searchOperatorsHelp": {
     "message": "AND, OR and NOT only work between search words, not between qualifiers: GitHub rejects \"author:a OR author:b\". Use one section per qualifier instead.",
@@ -3242,12 +3221,12 @@
     "description": "Extension text: Single-key shortcuts"
   },
   "singleKeyShortcutsDescription": {
-    "message": "j, k, o, s, r, / and ? act on the list. Turn them off if you use speech input or press keys by accident; the arrows and Enter still work.",
-    "description": "Extension text: j, k, o, s, r, / and ? act on the list. Turn them off if you use speech input or press keys by accident; the arrows and Enter still work."
+    "message": "Turn off if you use speech input or press keys by accident; the arrows, Enter, Space and Esc still work.",
+    "description": "Under the switch for single-key shortcuts"
   },
   "singleKeyShortcutsOff": {
-    "message": "Single-key shortcuts are off. Turn them on in Settings → Display.",
-    "description": "Extension text: Single-key shortcuts are off. Turn them on in Settings → Display."
+    "message": "Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts.",
+    "description": "In the shortcuts dialog when they are off"
   },
   "reviewRequestedEventDescription": {
     "message": "When your review is asked for, also on a pull request new to the list",
@@ -3790,5 +3769,21 @@
   "onYourPullRequests": {
     "message": "On your own pull requests",
     "description": "Under a notification event that is only told for the viewer's own pull requests"
+  },
+  "opensInANewTab": {
+    "message": "Opens in a new tab",
+    "description": "Described to screen readers on links to GitHub"
+  },
+  "openOrCloseProwl": {
+    "message": "Open or close Prowl, from any page",
+    "description": "What the toolbar icon key does, in the list of shortcuts"
+  },
+  "shortcutsIntro": {
+    "message": "Press these keys in Prowl’s list. They do nothing while you type in a field.",
+    "description": "Above the list of shortcuts in Settings"
+  },
+  "changeTheKeyThatOpensProwl": {
+    "message": "Choose the key that opens Prowl at chrome://extensions/shortcuts.",
+    "description": "Under the list of shortcuts in Settings; keep the address"
   }
 }

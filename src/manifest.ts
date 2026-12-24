@@ -1,5 +1,4 @@
 import pkg from '../package.json' with { type: 'json' };
-import { OPEN_PANEL_COMMAND } from './lib/model.ts';
 
 export type BuildMode = 'production' | 'development' | 'e2e';
 
@@ -51,11 +50,11 @@ export function createManifest(mode: BuildMode): chrome.runtime.ManifestV3 {
     side_panel: {
       default_path: 'sidepanel/index.html',
     },
-    // A keyboard shortcut, handled in src/background/register.ts. Adds no permission.
+    // A key for the toolbar icon's own command, which Chrome lists for every extension with an
+    // icon: a command of our own would be a second entry doing the same. Adds no permission.
     commands: {
-      [OPEN_PANEL_COMMAND]: {
+      _execute_action: {
         suggested_key: { default: 'Ctrl+Shift+P', mac: 'Command+Shift+P' },
-        description: '__MSG_openProwl__',
       },
     },
     background: {

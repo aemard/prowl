@@ -1,9 +1,9 @@
 import { sendToBackground } from '../state/background';
-import { navigate } from '../state/router';
+import { routeHref } from '../state/router';
 import { auth, listRefreshing, pollState, settings, snapshot } from '../state/store';
 import { AlertIcon, ClockIcon, CloudOfflineIcon, KeyIcon } from './icons';
 import { type BannerKind, describeStatus, describeTokenExpiry } from './StatusBannerModel';
-import { Button } from './ui/Button';
+import { Button, ButtonLink } from './ui/Button';
 import { useNow } from './useNow';
 import './StatusBanner.css';
 
@@ -56,16 +56,16 @@ export function StatusBanner() {
         </div>
         {banner.age && <p class="status-banner__text">{banner.age}</p>}
       </div>
-      {action && (
+      {action?.type === 'reauthenticate' && (
+        <ButtonLink size="sm" variant="primary" href={routeHref('onboarding')}>
+          {action.label}
+        </ButtonLink>
+      )}
+      {action?.type === 'retry' && (
         <Button
           size="sm"
-          variant={action.type === 'reauthenticate' ? 'primary' : 'secondary'}
-          loading={action.type === 'retry' && listRefreshing.value}
-          onClick={() =>
-            action.type === 'reauthenticate'
-              ? navigate('onboarding')
-              : void sendToBackground({ type: 'poll', reason: 'user' })
-          }
+          loading={listRefreshing.value}
+          onClick={() => void sendToBackground({ type: 'poll', reason: 'user' })}
         >
           {action.label}
         </Button>

@@ -12,6 +12,8 @@ interface MenuItem {
   icon?: ComponentChildren;
   /** Muted trailing text, e.g. "Tomorrow 9:00". */
   hint?: string;
+  /** The key that does the same without the menu. */
+  shortcut?: string;
   disabled?: boolean;
   /** Destructive item (red text). */
   danger?: boolean;
@@ -199,6 +201,7 @@ function menuEntry(item: MenuEntry, index: number, state: ReturnType<typeof useM
     tabIndex: -1,
     'data-index': index,
     'aria-disabled': item.disabled || undefined,
+    'aria-keyshortcuts': item.shortcut,
     class: cx('ui-menu__item', item.danger && 'ui-menu__item--danger'),
     onClick: () => state.select(item),
     onPointerMove: () => !item.disabled && index !== state.active && state.setActive(index),
@@ -211,6 +214,11 @@ function menuEntry(item: MenuEntry, index: number, state: ReturnType<typeof useM
       {item.icon && <span class="ui-menu__icon">{item.icon}</span>}
       <span class="ui-menu__label">{item.label}</span>
       {item.hint && <span class="ui-menu__hint">{item.hint}</span>}
+      {item.shortcut && (
+        <span aria-hidden="true">
+          <kbd>{item.shortcut}</kbd>
+        </span>
+      )}
     </>
   );
   return item.checked === undefined ? (

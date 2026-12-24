@@ -203,7 +203,7 @@ describe('SettingsView', () => {
       await screen.findByRole('button', { name: 'Refresh' });
       const teams = group('Sections');
       expect(teams.getByText("Prowl can't see your teams.")).toBeTruthy();
-      fireEvent.click(teams.getByRole('button', { name: 'Sign in again' }));
+      fireEvent.click(teams.getByRole('link', { name: 'Sign in again' }));
       expect(location.hash).toBe('#/onboarding');
     });
 

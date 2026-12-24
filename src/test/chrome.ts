@@ -228,7 +228,7 @@ export function createFakeChrome() {
   const createdTabs: chrome.tabs.CreateProperties[] = [];
   /** What `commands.getAll` answers; tests may change a shortcut. */
   const commands: chrome.commands.Command[] = [
-    { name: 'open-panel', description: 'Open Prowl', shortcut: 'Ctrl+Shift+P' },
+    { name: '_execute_action', description: '', shortcut: 'Ctrl+Shift+P' },
   ];
   const grantedOrigins = new Set<string>();
   const state = {
@@ -270,7 +270,6 @@ export function createFakeChrome() {
     permissions: fakePermissions(grantedOrigins),
     commands: {
       getAll: async () => commands.map((command) => ({ ...command })),
-      onCommand: new FakeEvent<[string, chrome.tabs.Tab | undefined]>(),
     },
     /** Test-only inspection handles. Not part of the real API. */
     __state: state,

@@ -82,6 +82,40 @@ export function useShortcuts(enabled: boolean): void {
   }, [enabled]);
 }
 
+/** The key Chrome gives the toolbar icon, which opens and closes the panel; empty when it has none. */
+function useOpenKey(): string {
+  const [key, setKey] = useState('');
+  useEffect(() => {
+    void chrome.commands
+      .getAll()
+      .then((all) => setKey(all.find(({ name }) => name === '_execute_action')?.shortcut ?? ''));
+  }, []);
+  return key;
+}
+
+/** Every shortcut and what it does: in the "?" dialog and in Settings. */
+export function ShortcutList() {
+  const openKey = useOpenKey();
+  const rows = [
+    ...(openKey ? [{ keys: [openKey], action: t('openOrCloseProwl') }] : []),
+    ...SHORTCUTS,
+  ];
+  return (
+    <dl class="shortcuts">
+      {rows.map(({ keys, action }) => (
+        <div class="shortcuts__row" key={action}>
+          <dt>
+            {keys.map((key) => (
+              <kbd key={key}>{key}</kbd>
+            ))}
+          </dt>
+          <dd>{action}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** The "?" dialog listing every shortcut. */
 export function ShortcutsDialog() {
   if (!shortcutsOpen.value) return null;
@@ -91,18 +125,7 @@ export function ShortcutsDialog() {
   return (
     <Dialog open onClose={close} title={t('keyboardShortcuts')}>
       {!settings.value.singleKeyShortcuts && <p>{t('singleKeyShortcutsOff')}</p>}
-      <dl class="shortcuts">
-        {SHORTCUTS.map(({ keys, action }) => (
-          <div class="shortcuts__row" key={action}>
-            <dt>
-              {keys.map((key) => (
-                <kbd key={key}>{key}</kbd>
-              ))}
-            </dt>
-            <dd>{action}</dd>
-          </div>
-        ))}
-      </dl>
+      <ShortcutList />
     </Dialog>
   );
 }

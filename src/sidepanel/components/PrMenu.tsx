@@ -12,7 +12,7 @@ import {
 import { SNOOZE_PRESETS, snoozeLabel, snoozeUntil } from '../../lib/time/snooze';
 import { openGitHubUrl } from '../openUrl';
 import { pendingActions, prRef } from '../state/prActions';
-import { auth, prLocal } from '../state/store';
+import { auth, prLocal, settings } from '../state/store';
 import {
   BellIcon,
   BellSlashIcon,
@@ -63,11 +63,13 @@ async function copyBranch(pr: PullRequest) {
 function localEntries(pr: PullRequest, now: number): MenuEntry[] {
   const local = prLocal.value;
   const muted = isMuted(local, pr.id);
+  const key = (letter: string) => (settings.value.singleKeyShortcuts ? letter : undefined);
   return [
     {
       id: 'open',
       label: t('openInGithub'),
       icon: <LinkExternalIcon />,
+      shortcut: key('o'),
       onSelect: () => void openGitHubUrl(pr.url),
     },
     {
@@ -91,6 +93,7 @@ function localEntries(pr: PullRequest, now: number): MenuEntry[] {
           id: `snooze-${preset}`,
           label: t('snooze', snoozeLabel(preset)),
           icon: <ClockIcon />,
+          shortcut: preset === 'hour' ? key('s') : undefined,
           onSelect: () => {
             const until = snoozeUntil(preset, Date.now());
             void updatePrLocal((state) => snooze(state, pr.id, until));

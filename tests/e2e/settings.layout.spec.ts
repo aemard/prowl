@@ -7,6 +7,7 @@ const SETTINGS_PAGES = [
   'repositories',
   'notifications',
   'display',
+  'shortcuts',
   'refresh',
   'ai',
   'account',
@@ -53,7 +54,7 @@ test('every page is accessible and fits the panel, down to 320 px', async ({
     await panel.evaluate((hash) => {
       location.hash = hash;
     }, `#/settings/${page}`);
-    await expect(panel.getByRole('button', { name: 'Back to settings' })).toBeVisible();
+    await expect(panel.getByRole('link', { name: 'Back to settings' })).toBeVisible();
     await expectNoA11yViolations(panel);
     expect(
       await panel.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

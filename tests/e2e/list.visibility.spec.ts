@@ -97,7 +97,7 @@ test.describe('with a rich set of pull requests', () => {
 
     await openSettingsPage(panel, 'Display');
     await panel.getByLabel('Fold pull requests with no activity for').selectOption('0');
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(panel.getByRole('tab', { name: /^Assigned/ })).toHaveText('Assigned3');
     await expect(panel.getByRole('button', { name: /^No activity/ })).toHaveCount(0);
     await expect(panel.locator('.pr-card')).toHaveCount(3);
@@ -152,8 +152,8 @@ test.describe('with a rich set of pull requests', () => {
     await expect(headers).toHaveCount(5);
 
     // Folded state lasts for the session: through Settings and back.
-    await panel.getByRole('button', { name: 'Settings', exact: true }).click();
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Settings', exact: true }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(header('acme/api')).toHaveAttribute('aria-expanded', 'false');
     await header('acme/api').click();
     await expect(cardFor(panel, rateLimit)).toBeVisible();

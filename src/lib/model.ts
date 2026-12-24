@@ -489,9 +489,6 @@ export interface SyncState {
   deviceId?: string;
 }
 
-/** The manifest command that opens the side panel from the keyboard. */
-export const OPEN_PANEL_COMMAND = 'open-panel';
-
 /** Keys used in `chrome.storage.local`. The token never goes to `storage.sync`. */
 export const STORAGE_KEYS = {
   sync: 'sync',

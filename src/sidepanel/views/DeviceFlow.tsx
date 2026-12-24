@@ -9,6 +9,7 @@ import {
 } from '../../lib/github/auth/deviceFlow';
 import { signInErrorMessage } from '../../lib/github/auth/pat';
 import { t } from '../../lib/i18n';
+import { GitHubLink } from '../components/GitHubLink';
 import { AlertFillIcon, CopyIcon, LinkExternalIcon, MarkGithubIcon } from '../components/icons';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
@@ -125,13 +126,15 @@ function DeviceCodePanel({ code, cancel }: { code: DeviceCode; cancel: () => voi
           {t('copy')}
         </Button>
       </div>
-      <Button
-        variant="primary"
-        icon={<LinkExternalIcon size={12} />}
-        onClick={() => void openGitHubUrl(code.verificationUri)}
+      <GitHubLink
+        class="ui-button"
+        data-variant="primary"
+        data-size="md"
+        href={code.verificationUri}
       >
+        <LinkExternalIcon size={12} />
         {t('openGithub')}
-      </Button>
+      </GitHubLink>
       <Countdown expiresAt={code.expiresAt} />
       <p class="device-flow__status" role="status">
         <Spinner size={12} />

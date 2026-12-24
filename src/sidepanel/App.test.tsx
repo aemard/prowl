@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/preact';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { t } from '../lib/i18n';
 import { fakeChrome } from '../test/chrome';
@@ -72,9 +72,9 @@ describe('App', () => {
     expect(document.body.contains(document.activeElement)).toBe(true);
     expect(document.activeElement).toBe(document.body);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
     const settings = await screen.findByRole('main', { name: 'Settings' });
-    expect(document.activeElement).toBe(settings);
+    await waitFor(() => expect(document.activeElement).toBe(settings));
     // The landmark is renamed at once; wait for the lazy view too, or its import can outlive the
     // test environment (EnvironmentTeardownError under coverage).
     await screen.findByRole('heading', { name: 'Settings', level: 2 });
@@ -123,7 +123,7 @@ describe('App', () => {
     expect(screen.getByRole('alert').textContent).toContain('token was revoked or expired');
     expect(screen.getByRole('link', { name: /Still readable/ })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Sign in again' }));
     expect(await screen.findByRole('main', { name: 'Sign in' })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });

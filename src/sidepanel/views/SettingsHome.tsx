@@ -7,6 +7,7 @@ import {
   BellIcon,
   ChevronRightIcon,
   InboxIcon,
+  KeyboardIcon,
   LinkExternalIcon,
   PaintbrushIcon,
   RepoIcon,
@@ -43,6 +44,7 @@ const SUMMARIES: Record<Exclude<SettingsPage, 'account'>, (current: Settings) =>
   notifications: ({ notifications, badge }) =>
     t('notificationsSummary', onOff(notifications.enabled), labelOf(BADGES, badge) ?? ''),
   display: ({ theme, sort }) => `${labelOf(THEMES, theme)} · ${labelOf(SORTS, sort)}`,
+  shortcuts: ({ singleKeyShortcuts }) => onOff(singleKeyShortcuts),
   refresh: ({ pollIntervalMinutes, maxPerSection }) =>
     t('refreshSummary', formatNumber(pollIntervalMinutes), formatNumber(maxPerSection)),
   ai: ({ localAi }) => onOff(localAi),
@@ -54,6 +56,7 @@ const ICONS = {
   repositories: RepoIcon,
   notifications: BellIcon,
   display: PaintbrushIcon,
+  shortcuts: KeyboardIcon,
   refresh: SyncIcon,
   ai: SparkleIcon,
   privacy: ShieldLockIcon,
@@ -62,7 +65,7 @@ const ICONS = {
 /** Rows by topic: what Prowl follows and tells, how it behaves, what it may do. */
 const GROUPS = [
   ['sections', 'repositories', 'notifications'],
-  ['display', 'refresh', 'ai'],
+  ['display', 'shortcuts', 'refresh', 'ai'],
   ['privacy'],
 ] as const;
 

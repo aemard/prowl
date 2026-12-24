@@ -2,7 +2,7 @@ import type { ComponentType } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { ArrowLeftIcon } from '../components/icons';
-import { IconButton } from '../components/ui/IconButton';
+import { IconLink } from '../components/ui/IconButton';
 import { closeSettingsPage, type SettingsPage, settingsHref, settingsPage } from '../state/router';
 import { AccountSettings } from './SettingsAccount';
 import { DisplaySettings, RefreshSettings } from './SettingsDisplay';
@@ -13,12 +13,14 @@ import { PAGE_TITLES } from './SettingsModel';
 import { NotificationsSettings } from './SettingsNotifications';
 import { PrivacySettings } from './SettingsPrivacy';
 import { RepositoriesSettings, SectionsSettings } from './SettingsScope';
+import { ShortcutsSettings } from './SettingsShortcuts';
 
 const PAGES: Record<SettingsPage, ComponentType> = {
   sections: SectionsSettings,
   repositories: RepositoriesSettings,
   notifications: NotificationsSettings,
   display: DisplaySettings,
+  shortcuts: ShortcutsSettings,
   refresh: RefreshSettings,
   ai: () => (
     <SettingsGroup>
@@ -76,9 +78,16 @@ export function SettingsView() {
   return (
     <div class="settings" ref={root}>
       <div class="settings__bar">
-        <IconButton label={t('backToSettings')} onClick={closeSettingsPage}>
+        <IconLink
+          label={t('backToSettings')}
+          href={settingsHref()}
+          onClick={(event) => {
+            event.preventDefault();
+            closeSettingsPage();
+          }}
+        >
           <ArrowLeftIcon />
-        </IconButton>
+        </IconLink>
         <h2 class="settings__title" tabIndex={-1}>
           {PAGE_TITLES[page]}
         </h2>

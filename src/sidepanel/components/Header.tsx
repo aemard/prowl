@@ -3,9 +3,9 @@ import { env } from '../../lib/env';
 import { t, uiLocale } from '../../lib/i18n';
 import { formatRelativeTime } from '../../lib/time/relative';
 import { openGitHubUrl } from '../openUrl';
-import { navigate, route } from '../state/router';
+import { route, routeHref } from '../state/router';
 import { requestRefresh } from '../state/shortcuts';
-import { auth, listRefreshing, snapshot } from '../state/store';
+import { auth, listRefreshing, settings, snapshot } from '../state/store';
 import {
   AlertIcon,
   GearIcon,
@@ -19,7 +19,7 @@ import { ProwlMark } from './icons/ProwlMark';
 import { shortcutsOpen } from './Shortcuts';
 import { SignOutDialog } from './SignOutDialog';
 import { useStatusBanner } from './StatusBanner';
-import { IconButton } from './ui/IconButton';
+import { IconButton, IconLink } from './ui/IconButton';
 import { Menu } from './ui/Menu';
 import { useNow } from './useNow';
 import './Header.css';
@@ -74,15 +74,21 @@ export function Header() {
       </div>
       {viewer && (
         <div class="header__actions">
-          <IconButton label={t('refresh')} loading={listRefreshing.value} onClick={requestRefresh}>
+          <IconButton
+            label={t('refresh')}
+            // Only the list listens for it.
+            shortcut={!inSettings && settings.value.singleKeyShortcuts ? 'r' : undefined}
+            loading={listRefreshing.value}
+            onClick={requestRefresh}
+          >
             <SyncIcon />
           </IconButton>
-          <IconButton
+          <IconLink
             label={inSettings ? t('backToPullRequests') : t('settings')}
-            onClick={() => navigate(inSettings ? 'list' : 'settings')}
+            href={routeHref(inSettings ? 'list' : 'settings')}
           >
             {inSettings ? <XIcon /> : <GearIcon />}
-          </IconButton>
+          </IconLink>
           <Menu
             align="end"
             items={[
@@ -96,7 +102,7 @@ export function Header() {
               {
                 id: 'shortcuts',
                 label: t('keyboardShortcuts'),
-                hint: '?',
+                shortcut: '?',
                 icon: <InfoIcon />,
                 onSelect: () => {
                   shortcutsOpen.value = true;

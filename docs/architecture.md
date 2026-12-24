@@ -163,8 +163,8 @@ next snapshot replaces.
 - Settings save at once through `saveSettings(patch | updater, { refresh })`; `refresh` sends one
   `change` poll 800 ms after the last edit. An interval change sends nothing: the worker's
   settings subscription recreates the alarm.
-- The keyboard command `open-panel` is answered in `register.ts` by `chrome.sidePanel.open`
-  before any await (the shortcut is the user gesture it needs).
+- The toolbar icon and its key (`_execute_action`) open and close the panel by
+  `openPanelOnActionClick`: Chrome does it, the worker has no listener for either.
 
 ## Auth
 

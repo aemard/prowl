@@ -54,7 +54,7 @@ describe('inline team picker', () => {
       });
     });
     expect(screen.getAllByText("Prowl can't see your teams.")).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Sign in again' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Sign in again' })).toHaveLength(1);
   });
 
   it('explains unidentified requests once when teams are switched off', () => {
@@ -87,7 +87,7 @@ describe('inline team picker', () => {
         'Use a fine-grained token owned by the organization with the Members: read permission.',
       ),
     ).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Sign in again' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Sign in again' })).toBeNull();
   });
 
   it('discovers automatically and shows loading without a cache', async () => {

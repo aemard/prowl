@@ -15,11 +15,10 @@ describe('toExtensionVersion', () => {
 });
 
 describe('createManifest', () => {
-  it('declares the open-panel shortcut and no other command', () => {
+  it('gives a key to the toolbar icon, and adds no command of its own', () => {
     expect(createManifest('production').commands).toEqual({
-      'open-panel': {
+      _execute_action: {
         suggested_key: { default: 'Ctrl+Shift+P', mac: 'Command+Shift+P' },
-        description: '__MSG_openProwl__',
       },
     });
   });
