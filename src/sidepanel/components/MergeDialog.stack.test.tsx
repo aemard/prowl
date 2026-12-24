@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import type { PullRequest, PullRequestDetail } from '../../lib/model';
 import { stubStackMergeFetch } from '../../test/githubFetch';
-import { buildAuth, buildDetail, buildPullRequest } from '../../test/panel';
+import { buildAuth, buildDetail, buildPullRequest, buildSnapshotOf } from '../../test/panel';
 import { pendingActions } from '../state/prActions';
 import { detailKey, details } from '../state/prDetail';
-import { auth } from '../state/store';
+import { auth, snapshot } from '../state/store';
 import { MergeButton } from './MergeAction';
 import { MergeDialog } from './MergeDialog';
 import { toasts } from './ui/Toast';
@@ -172,6 +172,29 @@ describe('MergeDialog for a stack', () => {
     fireEvent.click(confirm());
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(body(fetch)).toMatchObject({ sha: member(2).headSha });
+  });
+
+  it('says why when a poll closes it, and nothing when the user does', () => {
+    const members = [member(1), member(2)];
+    const top = members[1] as PullRequest;
+    withDetail(top);
+    const known = (...prs: PullRequest[]) => {
+      snapshot.value = buildSnapshotOf({ mine: prs });
+    };
+    known(member(1, { headSha: 'pushed' }), top);
+    open(members).unmount();
+    known(...members);
+    open(members).unmount();
+    expect(toasts.value.map(({ message }) => message)).toEqual([
+      expect.stringMatching(/^New commits on acme\/widgets#11/),
+      'acme/widgets#12 changed meanwhile: check it, then merge again',
+    ]);
+    toasts.value = [];
+    const view = open(members);
+    fireEvent.click(within(view.dialog()).getByRole('button', { name: 'Cancel' }));
+    view.unmount();
+    expect(toasts.value).toEqual([]);
+    snapshot.value = undefined;
   });
 
   it('refuses when GitHub has a lower head the list has not, then merges once the poll shows it', async () => {

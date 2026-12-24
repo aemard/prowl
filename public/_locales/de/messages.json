@@ -2450,10 +2450,10 @@
     }
   },
   "shortcutSnooze": {
-    "message": "Den ausgewählten Pull Request 1 Stunde zurückstellen"
+    "message": "Den ausgewählten Pull Request 1 Stunde pausieren"
   },
   "snoozedForAnHour": {
-    "message": "Für 1 Stunde zurückgestellt: $P1$",
+    "message": "Für 1 Stunde pausiert: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2967,7 +2967,7 @@
     "message": "PRs ohne Aktivität einklappen"
   },
   "foldInactiveHint": {
-    "message": "Sie bleiben gezählt in ihrem Abschnitt, eingeklappt am Ende; jede Aktivität holt sie zurück. PRs, die auf dich warten, werden nie eingeklappt."
+    "message": "Sie bleiben in ihrem Bereich mitgezählt, eingeklappt am Ende; jede Aktivität holt sie zurück. PRs, die auf dich warten, werden nie eingeklappt."
   },
   "notificationsAndBadge": {
     "message": "Benachrichtigungen und Badge"
@@ -3322,6 +3322,24 @@
   "mergeClosedNewCommits": {
     "message": "Neue Commits in $P1$: Prüfe sie vor dem Mergen",
     "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ hat sich inzwischen geändert: Prüfe vor dem Mergen",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "Die Unterhaltung zu $P1$ ist weg. Deine Antwort wurde nicht gesendet.",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
     "placeholders": {
       "p1": {
         "content": "$1"

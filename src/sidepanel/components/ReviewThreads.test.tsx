@@ -2,10 +2,10 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import { threadNode, threadsResponse } from '../../../tests/fixtures/threads';
-import { buildAuth, buildPullRequest } from '../../test/panel';
+import { buildAuth, buildPullRequest, buildSnapshotOf } from '../../test/panel';
 import { reviewDrafts } from '../state/reviewDrafts';
 import { reviewThreads } from '../state/reviewThreads';
-import { auth } from '../state/store';
+import { auth, snapshot } from '../state/store';
 import { ReviewThreads } from './ReviewThreads';
 import { toasts } from './ui/Toast';
 
@@ -109,6 +109,56 @@ describe('ReviewThreads', () => {
     view.unmount();
     render(<ReviewThreads pr={pr} id="d" />);
     expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Half a thought');
+  });
+
+  it('keeps focus in the conversations after a reply and a resolve', async () => {
+    open = [threadNode('1'), threadNode('2', { path: 'src/next.ts' })];
+    const pr = buildPullRequest({ unresolvedThreads: 2 });
+    render(
+      <div class="pr-card">
+        <ReviewThreads pr={pr} id="d" />
+      </div>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Show 2 conversations' }));
+    await screen.findByRole('list', { name: 'Conversations' });
+    openReply();
+    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Done' } });
+    const send = screen.getByRole('button', { name: /^Send reply/ });
+    send.focus();
+    fireEvent.click(send);
+    const focused = () => document.activeElement?.getAttribute('aria-label');
+    await waitFor(() => expect(focused()).toBe('Reply on src/widget.ts:12'));
+    await waitFor(() => expect(reviewThreads.value[pr.id]?.loading).toBe(false));
+    const resolve = screen.getByRole('button', { name: /^Resolve .*widget/ });
+    resolve.focus();
+    fireEvent.click(resolve);
+    await waitFor(() => expect(focused()).toBe('Reply on src/next.ts:12'));
+  });
+
+  it('hands back an unsent reply when its pull request leaves, not when the card folds', async () => {
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    open = [threadNode('1')];
+    const pr = buildPullRequest({ unresolvedThreads: 1 });
+    snapshot.value = buildSnapshotOf({ mine: [pr] });
+    const view = render(<ReviewThreads pr={pr} id="d" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show 1 conversation' }));
+    await screen.findByRole('list', { name: 'Conversations' });
+    openReply();
+    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Half a thought' } });
+    view.unmount();
+    expect(toasts.value).toEqual([]);
+    const again = render(<ReviewThreads pr={pr} id="d" />);
+    // Closed elsewhere: in no section, but still known for one poll.
+    snapshot.value = buildSnapshotOf(
+      { mine: [] },
+      { pullRequests: { [pr.id]: { ...pr, state: 'closed' } } },
+    );
+    again.unmount();
+    expect(toasts.value.at(-1)?.message).toMatch(/Your reply was not sent/);
+    toasts.value.at(-1)?.action?.onClick();
+    expect(writeText).toHaveBeenCalledWith('Half a thought');
+    snapshot.value = undefined;
   });
 
   it('offers Try again after a failed first load, and loads on it', async () => {

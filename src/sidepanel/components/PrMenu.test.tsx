@@ -82,6 +82,26 @@ describe('PrMenu', () => {
     await waitFor(() => expect(toasts.value[0]?.tone).toBe('danger'));
   });
 
+  it('moves focus to the next card when its own is snoozed away', () => {
+    const card = (pr: PullRequest) => (
+      <li class="pr-card">
+        <button type="button" class="pr-card__toggle">
+          {pr.title}
+        </button>
+        <PrMenu pr={pr} now={Date.now()} />
+      </li>
+    );
+    render(
+      <ul class="pr-list">
+        {card(buildPullRequest({ number: 1, title: 'First' }))}
+        {card(buildPullRequest({ number: 2, title: 'Second' }))}
+      </ul>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for First' }));
+    fireEvent.click(item('Snooze for 1 hour'));
+    expect(document.activeElement?.textContent).toBe('Second');
+  });
+
   it('snoozes and mutes locally, and offers the reverse', async () => {
     open();
     fireEvent.click(item('Snooze for 1 hour'));

@@ -160,6 +160,8 @@ describe('mergeStackUpTo', () => {
     const options = { method: 'merge', queue: false } as const;
     const blip = setup(accepted(), bad(), jsonResponse({ status: 'merged' }));
     await expect(mergeStackUpTo(blip.client, top, RUN, options, wait)).resolves.toBe('merged');
+    const limited = setup(accepted(), jsonResponse({ message: 'Slow down' }, { status: 429 }));
+    await expect(mergeStackUpTo(limited.client, top, RUN, options, wait)).resolves.toBe('pending');
     // Down for good: Prowl cannot tell how it ended, which is not "failed".
     const down = setup(accepted(), ...Array.from({ length: 40 }, bad));
     await expect(mergeStackUpTo(down.client, top, RUN, options, wait)).resolves.toBe('pending');

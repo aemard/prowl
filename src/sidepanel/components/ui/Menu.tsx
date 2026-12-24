@@ -124,7 +124,9 @@ function useMenuPlacement(state: ReturnType<typeof useMenuState>, align: 'start'
     };
     const follow = (event: Event) => {
       const menu = menuRef.current;
-      if (!menu || menu.contains(event.target as Node | null) || !triggerRef.current) return;
+      if (!menu || !triggerRef.current) return;
+      // The target of a resize is the window, not a node.
+      if (event.target instanceof Node && menu.contains(event.target)) return;
       if (!place(menu, triggerRef.current, align)) hide(false);
     };
     const dismiss = () => hide(false);

@@ -10,9 +10,7 @@ Every release ships its zip, an SBOM and a provenance attestation, and rebuilds 
 
 1. **OAuth App client id** (`PROWL_GITHUB_CLIENT_ID` repository variable): release builds offer
    "Continue with GitHub" only with it; without it they support token sign-in.
-2. **Edge Add-ons** (optional): create the product and the Publish API credentials, then the
-   `edge-add-ons` environment ([setup](chrome-web-store.md#microsoft-edge-add-ons)).
-3. **Dependabot alerts and security updates** on (Settings, Advanced Security): the weekly
+2. **Dependabot alerts and security updates** on (Settings, Advanced Security): the weekly
    version updates do not cover an advisory published against a lockfile that has not changed.
 
 ## Roadmap
@@ -24,7 +22,7 @@ Done since 1.5.0 (next release): merge queues
 (add, position, remove); GitHub stacks as one list item with "Merge K of N"; review
 conversations (reply, resolve); deployments of the head commit; optional on-device AI
 (summaries, failing-check explanations); fast updates (notifications check every minute,
-catch-up on open, CI watch); the quiet-hours digest; and publishing releases to Edge Add-ons.
+catch-up on open, CI watch); and the quiet-hours digest.
 
 1. Verify against live GitHub what the mock cannot, the newest first: GitHub stacks
    (`stackEntry` and the asynchronous `merge-async` API, both recent; a refused `stackEntry`
@@ -37,6 +35,8 @@ catch-up on open, CI watch); the quiet-hours digest; and publishing releases to 
    prompt for the device flow, CI visibility with fine-grained tokens, and the wording of the
    SAML errors and of `GitHub-Authentication-Token-Expiration` that Prowl reads.
 2. GitHub Enterprise Server support (custom API/web origins as optional host permissions).
+3. Publishing to Microsoft Edge Add-ons, once Chrome is where it should be: the same package runs
+   there. A first version of the release job is in the commits of pull request #86.
 
 The extension supports English, Japanese, Simplified and Traditional Chinese, French, German
 and Spanish. Choose a language in Settings → Display → Language, or follow Chrome.

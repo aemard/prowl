@@ -271,7 +271,7 @@
     "message": "直到週一"
   },
   "pullRequests": {
-    "message": "提取要求"
+    "message": "拉取請求"
   },
   "settings": {
     "message": "設定"
@@ -2667,7 +2667,7 @@
     }
   },
   "aiTooLong": {
-    "message": "即使縮短，這個提取要求對裝置端 AI 來說仍然太長。"
+    "message": "即使縮短，這個拉取請求對裝置端 AI 來說仍然太長。"
   },
   "aiSummarizeAgain": {
     "message": "重新摘要"
@@ -2792,7 +2792,7 @@
     "message": "、"
   },
   "stackMergeLater": {
-    "message": "位於堆疊 #$P1$：當它及其下方的所有提取要求都就緒後，從堆疊合併。",
+    "message": "位於堆疊 #$P1$：當它及其下方的所有拉取請求都就緒後，從堆疊合併。",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2814,7 +2814,7 @@
     }
   },
   "stackQueueOne": {
-    "message": "將 $P1$ 個提取要求加入合併佇列",
+    "message": "將 $P1$ 個拉取請求加入合併佇列",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2822,7 +2822,7 @@
     }
   },
   "stackQueueOther": {
-    "message": "將 $P1$ 個提取要求加入合併佇列",
+    "message": "將 $P1$ 個拉取請求加入合併佇列",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2830,7 +2830,7 @@
     }
   },
   "stackChangedSinceOpened": {
-    "message": "開啟後堆疊已變更。請檢查上面的提取要求，然後再次確認。"
+    "message": "開啟後堆疊已變更。請檢查上面的拉取請求，然後再次確認。"
   },
   "stackMergeChecking": {
     "message": "正在檢查 $P1$ 的合併方式…",
@@ -2876,7 +2876,7 @@
     "message": "GitHub 未確認對話已解決。"
   },
   "moreConversationsOnGitHub": {
-    "message": "此提取要求的對話多於 Prowl 讀取的數量；未解決的對話可能只在 GitHub 上。"
+    "message": "此拉取請求的對話多於 Prowl 讀取的數量；未解決的對話可能只在 GitHub 上。"
   },
   "aiNeedsClick": {
     "message": "Chrome 只會在點擊後立即下載裝置端模型。請再次點擊以下載。"
@@ -2967,7 +2967,7 @@
     "message": "PR 無活動多久後摺疊"
   },
   "foldInactiveHint": {
-    "message": "它們仍在各自的分區中計數，摺疊在末尾；有任何活動就會回到清單。等你處理的 PR 永遠不會摺疊。"
+    "message": "它們仍在各自的區段中計數，摺疊在末尾；有任何活動就會回到清單。等你處理的 PR 永遠不會摺疊。"
   },
   "notificationsAndBadge": {
     "message": "通知和徽章"
@@ -3322,6 +3322,24 @@
   "mergeClosedNewCommits": {
     "message": "$P1$ 有新提交：請檢查後再合併",
     "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ 已有變化：請檢查後再合併",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "$P1$ 上的對話已消失，你的回覆未傳送。",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
     "placeholders": {
       "p1": {
         "content": "$1"
