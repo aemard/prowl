@@ -7,7 +7,7 @@
 import { activityKey } from '../activity';
 import { type PrLocalState, type PullRequest, STORAGE_KEYS } from '../model';
 import { isDateString, isRecord, toMillis } from './guards';
-import { getItem, subscribe, type Unsubscribe, updateItem } from './storage';
+import { getItem, updateItem } from './storage';
 
 export function emptyPrLocal(): PrLocalState {
   return { snoozed: {}, muted: {}, seen: {} };
@@ -173,13 +173,28 @@ export function pruneExpired(
   };
 }
 
+/** How long a PR that left every search stays "seen": then coming back is news. */
+const SEEN_KEPT_MS = 30 * 24 * 3_600_000;
+
+/**
+ * Drops what was seen of PRs neither `listed` nor updated for 30 days, so the record does not grow
+ * with every PR ever reviewed. Mutes and snoozes are the user's choices: they stay.
+ */
+export function forgetOldSeen(
+  state: PrLocalState,
+  now: number,
+  listed: Record<string, unknown>,
+): PrLocalState {
+  const kept = (id: string) =>
+    Object.hasOwn(listed, id) || Date.parse(state.seen[id] ?? '') > now - SEEN_KEPT_MS;
+  const seen = filterRecord(state.seen, kept);
+  const seenFacts = state.seenFacts && filterRecord(state.seenFacts, kept);
+  if (seen === state.seen && seenFacts === state.seenFacts) return state;
+  return { ...state, seen, ...(seenFacts ? { seenFacts } : {}) };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Storage
-
-/** The stored local PR state, normalized (empty when nothing is stored yet). */
-export async function loadPrLocal(): Promise<PrLocalState> {
-  return normalizePrLocal(await getItem(STORAGE_KEYS.prLocal));
-}
 
 /** Drop observed PR content at a session boundary, retaining the user's local choices. */
 export async function forgetSeenFacts(): Promise<void> {
@@ -198,9 +213,4 @@ export async function updatePrLocal(
   update: (current: PrLocalState) => PrLocalState,
 ): Promise<PrLocalState> {
   return updateItem(STORAGE_KEYS.prLocal, (stored) => update(normalizePrLocal(stored)));
-}
-
-/** Calls `listener` with the normalized state whenever it changes in any context. */
-export function subscribePrLocal(listener: (state: PrLocalState) => void): Unsubscribe {
-  return subscribe(STORAGE_KEYS.prLocal, (value) => listener(normalizePrLocal(value)));
 }

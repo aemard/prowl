@@ -1,0 +1,86 @@
+/* Settings → Display → Card size: Compact. A collapsed card keeps two lines: its title beside the
+   controls, then its number, last activity and chips. An open card shows every row, as ever, and
+   the description screen readers get says every fact at either size. */
+:root[data-density="compact"] .pr-list {
+  gap: var(--space-1-5);
+}
+
+:root[data-density="compact"] .pr-card__summary:not(:has(.pr-card__toggle[aria-expanded="true"])) {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) calc(var(--space-3) + var(--space-0-5));
+
+  /* The head's parts join the card's two lines, in the order of `order`. */
+  .pr-card__head {
+    display: contents;
+  }
+
+  /* The head positioned the unseen dot: center it on the first line instead. */
+  .pr-card__dot {
+    top: calc(var(--space-2) + var(--leading-lg) / 2 - var(--space-1-5) / 2);
+    right: auto;
+    left: var(--space-1);
+  }
+
+  .pr-card__title {
+    /* Too wide for anything but the avatar and the two controls beside it: they fill the line. */
+    flex: 1 1 0;
+    align-self: center;
+    min-width: calc(100% - 100px);
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .pr-card__menu,
+  .pr-card__toggle {
+    order: 1;
+  }
+
+  .pr-card__where,
+  .pr-card__flag,
+  .pr-card__updated,
+  .pr-card__activity {
+    order: 2;
+  }
+
+  .pr-card__where {
+    flex: 0 1 auto;
+    max-width: 40%;
+    font-size: var(--text-sm);
+    color: var(--color-fg-muted);
+  }
+
+  /* The chips flow after the number and the time, each whole on the next line when short of room.
+     Their color and icon are enough here, without the fill. */
+  .pr-card__chips {
+    display: contents;
+  }
+
+  .pr-card__chips .ui-badge {
+    order: 3;
+    padding: 0;
+    background: none;
+  }
+
+  .pr-card__updated {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .pr-card__updated svg {
+    display: none;
+  }
+
+  .pr-card__age,
+  .pr-card__meta {
+    display: none;
+  }
+}
+
+/* A stack member's position mark, level with the shorter card's first line. */
+:root[data-density="compact"]
+  .stack-item__list
+  > .pr-card:has(.pr-card__toggle[aria-expanded="false"])::before {
+  top: 7px;
+}

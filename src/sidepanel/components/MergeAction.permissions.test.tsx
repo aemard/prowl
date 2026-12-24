@@ -28,6 +28,16 @@ it.each(['mergeable', 'mergeStateStatus', 'reviewDecision'] as const)(
   },
 );
 
+it('offers no "Merge without waiting" on conflicts, which no bypass merges', () => {
+  const conflicts = { mergeable: 'conflicting', mergeStateStatus: 'dirty' } as const;
+  const { container } = show({ ...conflicts, viewerCanMergeAsAdmin: true });
+  expect(container.textContent).toBe('');
+  show({ ...conflicts, viewerCanMergeAsAdmin: true, autoMergeAllowed: true });
+  expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+    'Enable auto-merge',
+  ]);
+});
+
 it('offers only auto-merge to a blocked viewer who cannot bypass', () => {
   show({ mergeStateStatus: 'blocked', autoMergeAllowed: true });
   fireEvent.click(screen.getByRole('button', { name: 'Enable auto-merge acme/widgets#1' }));

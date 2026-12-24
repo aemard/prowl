@@ -4,7 +4,7 @@
  * white to near black, titles and names that are too long for the panel, and one authored PR
  * with no commit for 34 days and two Dependabot PRs, all visible. Dates are relative to now.
  */
-import { headCommit, prNode as node, reviewNode } from '../../fixtures/github';
+import { headCommit, prNode as node, requestedReviewer, reviewNode } from '../../fixtures/github';
 import { MOCK_ORIGIN } from '../mock-github/server';
 
 type NodeOverrides = Parameters<typeof node>[0];
@@ -16,7 +16,8 @@ function prNode(overrides: NodeOverrides) {
 }
 
 const HOUR = 3_600_000;
-const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
+/** `hours` before now: the list folds a PR with no activity for 30 days, so fixtures stay recent. */
+export const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
 
 /** A round avatar with the login's initial, as a data URL (the E2E has no network). */
 function avatar(login: string, fill: string): string {
@@ -163,6 +164,13 @@ export const authored = [
   }),
 ];
 
+/** A review asked of the viewer, as `user-review-requested:@me` finds it. */
+const askedOfViewer = { reviewRequests: { nodes: [requestedReviewer('octocat')] } };
+
+/**
+ * Review requests as GitHub has them, each asking octocat: two new ones,
+ * and one where octocat asked for changes and carol pushed and asked again.
+ */
 export const reviewRequested = [
   prNode({
     repository: 'acme/web',
@@ -172,6 +180,7 @@ export const reviewRequested = [
     createdAt: ago(24),
     updatedAt: ago(0.3),
     commits: headCommit({ SUCCESS: 9 }, {}, ago(0.4)),
+    ...askedOfViewer,
     labels: labels(['feature', '0e8a16']),
   }),
   prNode({
@@ -182,6 +191,7 @@ export const reviewRequested = [
     createdAt: ago(2 * 24),
     updatedAt: ago(5),
     commits: headCommit({ FAILURE: 1, SUCCESS: 7 }, {}, ago(6)),
+    ...askedOfViewer,
     labels: labels(['bug', 'd73a4a']),
     reviewThreads: threads(1),
     totalCommentsCount: 5,
@@ -192,8 +202,13 @@ export const reviewRequested = [
     title: 'Document the new webhook retry policy',
     author: by('carol'),
     createdAt: ago(3 * 24),
-    updatedAt: ago(2 * 24),
-    commits: headCommit(null, {}, ago(3 * 24)),
+    updatedAt: ago(20),
+    commits: headCommit(null, {}, ago(20)),
+    ...askedOfViewer,
+    reviewDecision: 'CHANGES_REQUESTED',
+    latestReviews: {
+      nodes: [reviewNode('octocat', 'CHANGES_REQUESTED', ago(2 * 24), 'c'.repeat(40))],
+    },
   }),
 ];
 
@@ -223,7 +238,8 @@ export const assigned = [
     mergeStateStatus: 'CLEAN',
     labels: labels(['dependencies', '0366d6']),
   }),
-  // Both Dependabot PRs remain visible, including one with no commit for 41 days.
+  // Bots are never set aside by kind; the one with no activity for 41 days waits in the
+  // section's "No activity for 30 days" fold.
   prNode({
     repository: 'acme/web',
     number: 2493,
@@ -249,7 +265,7 @@ export const assigned = [
 /** The nodes a `ProwlSearch` query for `query` returns, by the section qualifier. */
 export function nodesFor(query: unknown) {
   const text = String(query);
-  if (text.includes('author:@me')) return authored;
+  if (text.includes(' author:@me')) return authored;
   if (text.includes('review-requested:@me')) return reviewRequested;
   if (text.includes('mentions:@me')) return mentioned;
   if (text.includes('assignee:@me')) return assigned;

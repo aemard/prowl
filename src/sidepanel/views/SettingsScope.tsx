@@ -230,15 +230,14 @@ function SectionSwitch({ section, onEdit }: { section: Section; onEdit: () => vo
   );
 }
 
-/** Which pull requests Prowl follows: preset and custom sections, and the repository filters. */
-export function ScopeSettings() {
-  const { sections, repoInclude, repoExclude } = settings.value;
+/** The tabs of the list: preset and custom sections, each on or off. */
+export function SectionsSettings() {
+  const { sections } = settings.value;
   // `null` = a new section, a section = editing it, `undefined` = closed.
   const [editing, setEditing] = useState<Section | null>();
 
   return (
-    <SettingsGroup title={t('sections')} description={t('chooseWhichPullRequestsProwlFollows')}>
-      <h4 class="settings-subtitle">{t('sections')}</h4>
+    <SettingsGroup description={t('chooseWhichPullRequestsProwlFollows')}>
       <ul class="settings-list">
         {sections.map((section) => (
           <SectionSwitch key={section.id} section={section} onEdit={() => setEditing(section)} />
@@ -248,23 +247,34 @@ export function ScopeSettings() {
         {t('addCustomSection')}
       </Button>
 
-      <h4 class="settings-subtitle">{t('repositories')}</h4>
-      <RepoFilter
-        name={t('include')}
-        hint={t('onlyFollowPullRequestsInTheseLeaveEmptyTo')}
-        patterns={repoInclude}
-        onChange={(update) => changeRepos('repoInclude', update)}
-      />
-      <RepoFilter
-        name={t('exclude')}
-        hint={t('excludePullRequestsInTheseEvenWhenTheyMatchAn')}
-        patterns={repoExclude}
-        onChange={(update) => changeRepos('repoExclude', update)}
-      />
-
       {editing !== undefined && (
         <CustomSectionDialog section={editing} onClose={() => setEditing(undefined)} />
       )}
     </SettingsGroup>
+  );
+}
+
+/** Which repositories the sections search: only these, never those. */
+export function RepositoriesSettings() {
+  const { repoInclude, repoExclude } = settings.value;
+  return (
+    <>
+      <SettingsGroup>
+        <RepoFilter
+          name={t('include')}
+          hint={t('onlyFollowPullRequestsInTheseLeaveEmptyTo')}
+          patterns={repoInclude}
+          onChange={(update) => changeRepos('repoInclude', update)}
+        />
+      </SettingsGroup>
+      <SettingsGroup>
+        <RepoFilter
+          name={t('exclude')}
+          hint={t('excludePullRequestsInTheseEvenWhenTheyMatchAn')}
+          patterns={repoExclude}
+          onChange={(update) => changeRepos('repoExclude', update)}
+        />
+      </SettingsGroup>
+    </>
   );
 }

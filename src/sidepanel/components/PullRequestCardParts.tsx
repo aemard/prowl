@@ -1,4 +1,5 @@
 import { countMessage, formatNumber, t, uiLocale } from '../../lib/i18n';
+import { sameLogin } from '../../lib/login';
 import { formatRelativeTime } from '../../lib/time/relative';
 import { formatSnoozeEnd } from '../../lib/time/snooze';
 import { toggleExpanded } from '../state/prDetail';
@@ -20,13 +21,14 @@ import {
   GitPullRequestDraftIcon,
   GitPullRequestIcon,
   PeopleIcon,
+  PulseIcon,
   SyncIcon,
   XIcon,
 } from './icons';
 import type { IconComponent } from './icons/Icon';
 import { PrMenu } from './PrMenu';
 import type { PullRequestCardProps } from './PullRequestCard';
-import type { pullRequestStatuses, StatusIcon } from './prStatus';
+import { inactiveFor, type pullRequestStatuses, type StatusIcon } from './prStatus';
 import { Avatar } from './ui/Avatar';
 import { Badge } from './ui/Badge';
 import { IconButton } from './ui/IconButton';
@@ -44,32 +46,51 @@ const STATUS_ICONS: Record<StatusIcon, IconComponent> = {
 
 type CardHeadProps = Pick<
   PullRequestCardProps,
-  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen'
+  'pr' | 'now' | 'muted' | 'snoozedUntil' | 'grouped' | 'activity' | 'unseen' | 'news' | 'inactive'
 > & { expanded: boolean; detailId: string };
 type Statuses = ReturnType<typeof pullRequestStatuses>;
-/** Labels shown on a card; the rest collapse into "+N". */
-const MAX_LABELS = 3;
 
+/** Who opened `pr`, in words, when it is not the viewer. */
+function othersLogin(pr: PullRequestCardProps['pr']): string | null {
+  const author = pr.author?.login;
+  return author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
+}
+
+/** One row: unseen dot (its tooltip says what changed; the chips already show it), avatar, repo#number and age, last activity, flags, menu, chevron. */
 export function CardHead({
   pr,
   activity,
   now,
   muted,
   snoozedUntil,
+  inactive,
   grouped,
   unseen,
+  news = [],
   expanded,
   detailId,
 }: CardHeadProps) {
   return (
     <span class="pr-card__head">
-      {unseen && <span class="pr-card__dot" title={t('unseenChanges')} />}
+      {unseen && (
+        <span
+          class="pr-card__dot"
+          title={
+            news.length > 0
+              ? t('newSinceLastLook', news.join(t('listSeparator')))
+              : t('unseenChanges')
+          }
+        />
+      )}
       <Avatar src={pr.author?.avatarUrl} title={pr.author?.login} />
-      <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>
-        {!grouped && <span class="pr-card__repo-name">{pr.repo.nameWithOwner}</span>}
-        <span class="pr-card__number">#{pr.number}</span>
+      <span class="pr-card__where">
+        <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>
+          {!grouped && <span class="pr-card__repo-name">{pr.repo.nameWithOwner}</span>}
+          <span class="pr-card__number">#{pr.number}</span>
+        </span>
+        <CardAge pr={pr} now={now} inactive={inactive} />
       </span>
-      <CardUpdate pr={pr} now={now} activity={activity} />
+      <CardUpdate pr={pr} now={now} activity={activity} inactive={inactive} />
       <CardFlags muted={muted} snoozedUntil={snoozedUntil} now={now} />
       <PrMenu pr={pr} now={now} />
       <IconButton
@@ -108,7 +129,13 @@ const ACTIVITY = {
   },
 };
 
-function CardUpdate({ pr, now, activity }: Pick<CardHeadProps, 'pr' | 'now' | 'activity'>) {
+/** What is happening to the card, else its last activity (which an inactive card already says). */
+function CardUpdate({
+  pr,
+  now,
+  activity,
+  inactive,
+}: Pick<CardHeadProps, 'pr' | 'now' | 'activity' | 'inactive'>) {
   if (activity && activity !== 'fade') {
     const { Icon, label } = ACTIVITY[activity];
     return (
@@ -118,12 +145,14 @@ function CardUpdate({ pr, now, activity }: Pick<CardHeadProps, 'pr' | 'now' | 'a
       </span>
     );
   }
+  if (inactive) return null;
   return (
     <time
       class="pr-card__updated"
       dateTime={pr.updatedAt}
       title={t('lastActivity', new Date(pr.updatedAt).toLocaleString(uiLocale()))}
     >
+      <PulseIcon size={12} />
       {formatRelativeTime(pr.updatedAt, now)}
     </time>
   );
@@ -194,7 +223,7 @@ function StatusBadges({ statuses }: { statuses: Statuses }) {
       {statuses.map(({ id, tone, icon, label, detail }) => {
         const Icon = STATUS_ICONS[icon];
         return (
-          <Badge key={id} tone={tone} variant="plain" icon={<Icon size={12} />} title={detail}>
+          <Badge key={id} tone={tone} icon={<Icon size={12} />} title={detail}>
             {label}
           </Badge>
         );
@@ -203,43 +232,28 @@ function StatusBadges({ statuses }: { statuses: Statuses }) {
   );
 }
 
-export function CardMeta({ pr, now }: Pick<PullRequestCardProps, 'pr' | 'now'>) {
+/**
+ * "Opened 9 d ago by alice" (the avatar alone is a 16 px picture with a tooltip; no name on
+ * your own), or in the inactive fold "No activity for 40 days" (`inactiveFor`). Short of room,
+ * "by alice" goes first, then the whole age: never cut mid-word (`.pr-card__age`).
+ */
+function CardAge({ pr, now, inactive }: Pick<PullRequestCardProps, 'pr' | 'now' | 'inactive'>) {
+  const by = othersLogin(pr);
+  const date = inactive ? pr.updatedAt : pr.createdAt;
+  const full = new Date(date).toLocaleString(uiLocale());
   return (
-    <span class="pr-card__meta">
-      <CardLabels pr={pr} />
-      <CardFooter pr={pr} now={now} />
+    <span class="pr-card__age" title={by && !inactive ? t('openedBy', by) : undefined}>
+      <time dateTime={date} title={inactive ? t('lastActivity', full) : t('opened', full)}>
+        {inactive ? inactiveFor(pr, now) : t('opened', formatRelativeTime(pr.createdAt, now))}
+      </time>
+      {by && !inactive && <span class="pr-card__by">{t('by2', by)}</span>}
     </span>
   );
 }
 
-function CardLabels({ pr }: Pick<PullRequestCardProps, 'pr'>) {
-  const labels = pr.labels.slice(0, MAX_LABELS);
-  const hidden = pr.labels.slice(MAX_LABELS);
-  return (
-    <>
-      {pr.labels.length > 0 && (
-        <span class="pr-card__labels">
-          {labels.map(({ name, color }) => (
-            <span class="pr-label" key={name} title={name} style={{ '--label-color': `#${color}` }}>
-              {name}
-            </span>
-          ))}
-          {hidden.length > 0 && (
-            <span class="pr-label pr-label--more" title={hidden.map((l) => l.name).join(', ')}>
-              +{formatNumber(hidden.length)}
-            </span>
-          )}
-        </span>
-      )}
-    </>
-  );
-}
-
-function CardFooter({ pr, now }: Pick<PullRequestCardProps, 'pr' | 'now'>) {
-  // Who opened it, in words: the avatar alone is a 16 px picture with a tooltip. Not for your own.
-  const author = pr.author?.login;
-  const by =
-    author && author.toLowerCase() !== auth.value?.viewer.login.toLowerCase() ? author : null;
+/** Comment and unresolved conversation counts, at the end of the labels' row. */
+export function CardStats({ pr }: Pick<PullRequestCardProps, 'pr'>) {
+  if (pr.commentCount === 0 && pr.unresolvedThreads === 0) return null;
   return (
     <span class="pr-card__foot">
       {pr.commentCount > 0 && (
@@ -257,18 +271,15 @@ function CardFooter({ pr, now }: Pick<PullRequestCardProps, 'pr' | 'now'>) {
           title={countMessage(pr.unresolvedThreads, 'unresolvedCountOne', 'unresolvedCountOther')}
         >
           <CommentDiscussionIcon size={12} />
-          {t('unresolved2', pr.unresolvedThreads)}
+          {t(
+            'unresolved2',
+            // More threads than the 100 read: the count is a lower bound.
+            pr.incomplete?.includes('conversations')
+              ? `${formatNumber(pr.unresolvedThreads)}+`
+              : formatNumber(pr.unresolvedThreads),
+          )}
         </span>
       )}
-      <span class="pr-card__age" title={by ? t('openedBy', by) : undefined}>
-        <time
-          dateTime={pr.createdAt}
-          title={t('opened', new Date(pr.createdAt).toLocaleString(uiLocale()))}
-        >
-          {t('opened', formatRelativeTime(pr.createdAt, now))}
-        </time>
-        {by && t('by2', by)}
-      </span>
     </span>
   );
 }

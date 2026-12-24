@@ -2,11 +2,17 @@ import type { Page } from '@playwright/test';
 import { prNode, searchResponse, viewerNode } from '../fixtures/github';
 import { rateLimitHeaders } from '../fixtures/http';
 import { expect, saveScreenshot, test } from './fixtures';
+import { ago } from './helpers/listData';
 import { MOCK_ORIGIN, type MockGitHub, type MockResponse } from './mock-github/server';
 
 const TOKEN = 'ghp_E2eNewClassicTokenValue0123456789abcdefABCD';
 const pullRequest = {
-  ...prNode({ repository: 'acme/web', number: 12, title: 'Cache the repository list' }),
+  ...prNode({
+    repository: 'acme/web',
+    number: 12,
+    title: 'Cache the repository list',
+    updatedAt: ago(2),
+  }),
   url: `${MOCK_ORIGIN}/acme/web/pull/12`,
 };
 
@@ -55,6 +61,8 @@ test('a rejected token: banner with a way back in, the list stays readable', asy
 }) => {
   const panel = await openPanel();
   await expect(card(panel)).toBeVisible();
+  // Settle the poll that opening the panel may start: an explicit poll joins one in flight.
+  await poll();
   await expect(panel.getByRole('alert')).toHaveCount(0);
 
   failWith({ status: 401, body: { message: 'Bad credentials' } });
@@ -84,7 +92,7 @@ test('a rejected token: banner with a way back in, the list stays readable', asy
   // Re-authenticating keeps the settings and the snapshot, and the banner goes with the problem.
   await serviceWorker.evaluate(() => chrome.storage.local.set({ settings: { maxPerSection: 30 } }));
   failWith(null);
-  await panel.getByRole('button', { name: 'Sign in again' }).click();
+  await panel.getByRole('link', { name: 'Sign in again' }).click();
   await expect(panel.getByRole('heading', { name: 'See your pull requests here' })).toBeVisible();
   await expect(panel.getByRole('alert')).toHaveCount(0);
   await panel.getByRole('button', { name: 'Use a personal access token' }).click();
@@ -114,7 +122,7 @@ test('a rejected token before the first list loads says so instead of a skeleton
   const panel = await openPanel();
   await expect(panel.getByRole('alert')).toContainText('token was revoked or expired');
   await expect(panel.getByRole('heading', { name: 'Could not load pull requests' })).toBeVisible();
-  await expect(panel.getByRole('button', { name: 'Sign in again' })).toBeVisible();
+  await expect(panel.getByRole('link', { name: 'Sign in again' })).toBeVisible();
 });
 
 test('rate limited: banner with the reset time, no retry, the list stays readable', async ({
@@ -124,6 +132,8 @@ test('rate limited: banner with the reset time, no retry, the list stays readabl
 }) => {
   const panel = await openPanel();
   await expect(card(panel)).toBeVisible();
+  // Settle the poll that opening the panel may start: an explicit poll joins one in flight.
+  await poll();
 
   const reset = Math.floor(Date.now() / 1000) + 25 * 60;
   failWith({
@@ -142,7 +152,7 @@ test('rate limited: banner with the reset time, no retry, the list stays readabl
   await saveScreenshot(panel, 'banner-rate-limit');
 });
 
-test('a GitHub error: banner with its message, and Retry now recovers', async ({
+test('a GitHub error: banner in plain words, and Retry now recovers', async ({
   github,
   openPanel,
   poll,
@@ -150,13 +160,20 @@ test('a GitHub error: banner with its message, and Retry now recovers', async ({
 }) => {
   const panel = await openPanel();
   await expect(card(panel)).toBeVisible();
+  // Settle the poll that opening the panel may start: an explicit poll joins one in flight.
+  await poll();
 
   failWith({ status: 502, body: { message: 'Bad gateway' } });
   await poll();
 
   const status = panel.getByRole('status').filter({ hasText: 'GitHub error' });
   await expect(status).toContainText(/GitHub error — retrying in [34] min/);
-  await expect(status).toContainText('Bad gateway');
+  // Plain words and the status, which list is shown; GitHub's raw message stays in the tooltip.
+  const plain = status.getByText(
+    'GitHub had a problem (HTTP 502). Retry now, or wait for the next try.',
+  );
+  await expect(plain).toHaveAttribute('title', 'Bad gateway');
+  await expect(panel.getByText(/^Showing the list updated /)).toBeVisible();
   await expect(card(panel)).toBeVisible();
   await expectNoA11yViolations(panel);
 
@@ -176,6 +193,8 @@ test('offline: banner counts down to the retry, the list stays readable', async 
 }) => {
   const panel = await openPanel();
   await expect(card(panel)).toBeVisible();
+  // Settle the poll that opening the panel may start: an explicit poll joins one in flight.
+  await poll();
 
   // Stopping the mock closes its port: the next request is refused, as with no connection.
   await github.stop();
@@ -187,7 +206,8 @@ test('offline: banner counts down to the retry, the list stays readable', async 
 
   const status = panel.getByRole('status').filter({ hasText: 'Could not reach GitHub' });
   await expect(status).toContainText(/Could not reach GitHub — retrying in [34] min/);
-  await expect(status).toContainText('Could not reach GitHub.');
+  await expect(status).toContainText('Check your connection, or retry now.');
+  await expect(status).not.toContainText('Could not reach GitHub.');
   await expect(card(panel)).toBeVisible();
   await expectNoA11yViolations(panel);
 
@@ -220,7 +240,7 @@ test('data that stopped updating without an error is marked with its age', async
 
   const status = panel.getByRole('status').filter({ hasText: 'out of date' });
   await expect(status).toBeVisible();
-  await expect(panel.getByText('Last updated 3 h ago.')).toBeVisible();
+  await expect(panel.getByText('Showing the list updated 3 h ago.')).toBeVisible();
   await expect(card(panel)).toBeVisible();
   await expectNoA11yViolations(panel);
 

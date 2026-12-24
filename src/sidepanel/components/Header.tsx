@@ -3,35 +3,55 @@ import { env } from '../../lib/env';
 import { t, uiLocale } from '../../lib/i18n';
 import { formatRelativeTime } from '../../lib/time/relative';
 import { openGitHubUrl } from '../openUrl';
-import { navigate, route } from '../state/router';
+import { route, routeHref } from '../state/router';
 import { requestRefresh } from '../state/shortcuts';
-import { auth, listRefreshing, snapshot } from '../state/store';
+import { auth, listRefreshing, settings, snapshot } from '../state/store';
 import {
-  ArrowLeftIcon,
+  AlertIcon,
   GearIcon,
   InfoIcon,
   LinkExternalIcon,
   SignOutIcon,
   SyncIcon,
+  XIcon,
 } from './icons';
 import { ProwlMark } from './icons/ProwlMark';
 import { shortcutsOpen } from './Shortcuts';
 import { SignOutDialog } from './SignOutDialog';
-import { IconButton } from './ui/IconButton';
+import { useStatusBanner } from './StatusBanner';
+import { IconButton, IconLink } from './ui/IconButton';
 import { Menu } from './ui/Menu';
 import { useNow } from './useNow';
 import './Header.css';
+
+/**
+ * The status banner's title as a small mark beside the list's age: the banner scrolls away with
+ * the page, the header does not. The banner is what assistive tech announces.
+ */
+function ProblemMark() {
+  const banner = useStatusBanner();
+  if (!banner) return null;
+  return (
+    <span class="header__problem" data-tone={banner.tone} title={banner.title}>
+      <AlertIcon size={12} />
+    </span>
+  );
+}
 
 function UpdatedAt() {
   useNow(15_000);
   const fetchedAt = snapshot.value?.fetchedAt;
   if (!fetchedAt) {
     return (
-      <p class="header__updated">{listRefreshing.value ? t('updating') : t('notUpdatedYet')}</p>
+      <p class="header__updated">
+        <ProblemMark />
+        {listRefreshing.value ? t('updating') : t('notUpdatedYet')}
+      </p>
     );
   }
   return (
     <p class="header__updated">
+      <ProblemMark />
       <time dateTime={fetchedAt} title={new Date(fetchedAt).toLocaleString(uiLocale())}>
         {t('listUpdated2', formatRelativeTime(fetchedAt))}
       </time>
@@ -54,15 +74,21 @@ export function Header() {
       </div>
       {viewer && (
         <div class="header__actions">
-          <IconButton label={t('refresh')} loading={listRefreshing.value} onClick={requestRefresh}>
+          <IconButton
+            label={t('refresh')}
+            // Only the list listens for it.
+            shortcut={!inSettings && settings.value.singleKeyShortcuts ? 'r' : undefined}
+            loading={listRefreshing.value}
+            onClick={requestRefresh}
+          >
             <SyncIcon />
           </IconButton>
-          <IconButton
+          <IconLink
             label={inSettings ? t('backToPullRequests') : t('settings')}
-            onClick={() => navigate(inSettings ? 'list' : 'settings')}
+            href={routeHref(inSettings ? 'list' : 'settings')}
           >
-            {inSettings ? <ArrowLeftIcon /> : <GearIcon />}
-          </IconButton>
+            {inSettings ? <XIcon /> : <GearIcon />}
+          </IconLink>
           <Menu
             align="end"
             items={[
@@ -76,7 +102,7 @@ export function Header() {
               {
                 id: 'shortcuts',
                 label: t('keyboardShortcuts'),
-                hint: '?',
+                shortcut: '?',
                 icon: <InfoIcon />,
                 onSelect: () => {
                   shortcutsOpen.value = true;

@@ -35,9 +35,6 @@ it('serves ProwlSearch, ProwlNodes and, by default, ProwlMergeState over HTTP', 
     repoExclude: [],
     maxPerSection: 50,
     unfollowedTeams: [],
-    hideDrafts: false,
-    hideBots: false,
-    hideStaleAfterDays: 0,
   };
 
   const first = await fetchPullRequests(client, {
@@ -47,7 +44,7 @@ it('serves ProwlSearch, ProwlNodes and, by default, ProwlMergeState over HTTP', 
   const second = await fetchPullRequests(
     client,
     { ...settings, sections: [] },
-    { pullRequests: { [merged.id]: mapPullRequest(merged) } },
+    { previous: { pullRequests: { [merged.id]: mapPullRequest(merged) } } },
   );
 
   expect(first.sections).toEqual({ authored: [open.id] });

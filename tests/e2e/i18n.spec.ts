@@ -1,21 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { Page } from '@playwright/test';
+import { searchResponse } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
-import { MOCK_ORIGIN } from './mock-github/server';
-
-async function captureLocalizedSettings(page: Page, locale: string) {
-  if (process.env.PROWL_SCREENSHOTS !== '1' || locale !== 'ja') return;
-  // Show the shipped host, as the existing English settings screenshot does.
-  await page.evaluate((mock) => {
-    for (const name of document.querySelectorAll('.settings-permissions__name'))
-      if (name.textContent === mock) name.textContent = 'api.github.com';
-    (document.activeElement as HTMLElement | null)?.blur();
-    window.scrollTo(0, 0);
-  }, new URL(MOCK_ORIGIN).host);
-  await page.emulateMedia({ colorScheme: 'light' });
-  await saveScreenshot(page, 'settings-ja', { fullPage: true });
-}
 
 for (const locale of ['ja', 'zh-CN', 'zh-TW', 'fr', 'de', 'es', 'it']) {
   test.describe(`Chrome language ${locale}`, () => {
@@ -25,7 +11,9 @@ for (const locale of ['ja', 'zh-CN', 'zh-TW', 'fr', 'de', 'es', 'it']) {
       openPanel,
       signIn,
       expectNoA11yViolations,
+      github,
     }) => {
+      github.onGraphQL('ProwlSearch', (variables) => searchResponse([], variables));
       const code = locale === 'it' ? 'en' : locale.replace('-', '_');
       const messages: Record<string, { message: string }> = JSON.parse(
         readFileSync(
@@ -59,19 +47,22 @@ for (const locale of ['ja', 'zh-CN', 'zh-TW', 'fr', 'de', 'es', 'it']) {
       await expect(
         settings.getByRole('heading', { name: messages.settings?.message, exact: true }),
       ).toBeVisible();
-      await settings.locator('.settings__nav a').first().click();
-      await expect(
-        settings.getByRole('heading', { level: 3, name: messages.sections?.message, exact: true }),
-      ).toBeFocused();
       for (const theme of ['light', 'dark'] as const) {
         await settings.emulateMedia({ colorScheme: theme });
         await expectNoA11yViolations(settings);
       }
-      await captureLocalizedSettings(settings, locale);
+      if (locale === 'ja') {
+        await settings.emulateMedia({ colorScheme: 'light' });
+        await saveScreenshot(settings, 'settings-ja');
+      }
       await settings.setViewportSize({ width: 320, height: 760 });
       expect(
         await settings.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
+      await settings.getByRole('navigation').getByRole('link').first().click();
+      await expect(
+        settings.getByRole('heading', { level: 2, name: messages.sections?.message, exact: true }),
+      ).toBeFocused();
     });
   });
 }

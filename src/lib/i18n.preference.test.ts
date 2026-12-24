@@ -9,7 +9,8 @@ import type { Language } from './model';
 import { loadLanguage } from './storage/language';
 import { emptyPrLocal } from './storage/prLocal';
 import { defaultSettings } from './storage/settings';
-import { formatRelativeTime } from './time/relative';
+import { everyNotification } from './storage/settings.test-support';
+import { formatDuration, formatRelativeTime } from './time/relative';
 
 const catalog = (code: string) =>
   readFileSync(resolve(import.meta.dirname, `../../public/_locales/${code}/messages.json`), 'utf8');
@@ -45,6 +46,10 @@ describe('manual language preference', () => {
     await setLanguage('de');
     expect(formatNumber(5000)).toBe('5.000');
     expect(formatRelativeTime(0, 180_000)).toBe('vor 3 Min.');
+    expect(formatDuration(86_400_000)).toBe('1 Tag');
+    expect(formatDuration(3 * 86_400_000)).toBe('3 Tage');
+    await setLanguage('fr');
+    expect(formatDuration(40 * 86_400_000, 'short')).toMatch(/^40\sj$/);
     await setLanguage('ja');
     expect(countMessage(1, 'pullCountOne', 'pullCountOther')).toBe('1 件の PR');
     expect(countMessage(2, 'pullCountOne', 'pullCountOther')).toBe('2 件の PR');
@@ -103,6 +108,29 @@ describe('manual language preference', () => {
     expect(t('settings')).toBe('Paramètres');
   });
 
+  it('keeps speaking the previous language until the new catalog is read', async () => {
+    fakeChrome().__state.locale = 'ja';
+    await setLanguage('fr');
+    let finish: (response: Response) => void = () => {};
+    vi.mocked(fetch).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const loading = setLanguage('de');
+    // Neither Chrome's Japanese nor the bundled English in between.
+    expect(t('settings')).toBe('Paramètres');
+    expect(uiLocale()).toBe('fr');
+    finish(new Response(catalog('de')));
+    await loading;
+    expect(t('settings')).toBe('Einstellungen');
+    expect(uiLocale()).toBe('de');
+    // Back to automatic: Chrome's catalog is there at once.
+    void setLanguage('system');
+    expect(t('settings')).toBe(JSON.parse(catalog('ja')).settings.message);
+  });
+
   it('restores a persisted choice after startup and repairs invalid values', async () => {
     await chrome.storage.local.set({ settings: { ...defaultSettings(), language: 'fr' } });
     expect(await loadLanguage()).toBe('fr');
@@ -115,11 +143,7 @@ describe('manual language preference', () => {
   it('translates notification text and buttons even when the worker modules were imported first', async () => {
     await setLanguage('ja');
     const event = prEvent({ type: 'ci_failed' });
-    await notifyEvents(
-      [event],
-      { ...defaultSettings().notifications, enabled: true },
-      emptyPrLocal(),
-    );
+    await notifyEvents([event], everyNotification(), emptyPrLocal());
     expect(fakeChrome().__state.notifications.get(event.id)?.options).toMatchObject({
       title: t('ciFailed'),
       buttons: [{ title: t('open') }, { title: t('snooze1H') }],

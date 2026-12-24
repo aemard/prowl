@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { headCommit, prNode, viewerNode } from '../../../tests/fixtures/github';
+import { headCommit, prNode, requestedReviewer, viewerNode } from '../../../tests/fixtures/github';
+import { fakeChrome } from '../../test/chrome';
 import { activityKey } from '../activity';
 import { mapPullRequest } from '../github/mapPullRequest';
 import type { BadgeMode, PrLocalState, PullRequest, Snapshot } from '../model';
 import { emptyPrLocal, markSeen, mute, snooze } from '../storage/prLocal';
-import { DEFAULT_SETTINGS } from '../storage/settings';
 import { BADGE_TITLE, computeBadge, NO_BADGE } from './computeBadge';
 
 const NOW = Date.parse('2026-10-06T12:00:00Z');
@@ -21,6 +21,15 @@ const conflicting = (number: number) => quiet(number, { mergeable: 'CONFLICTING'
 const ready = (number: number) =>
   quiet(number, { mergeStateStatus: 'CLEAN', reviewDecision: 'APPROVED' });
 
+// Fixture PRs are the viewer's own (octocat); these are someone else's.
+const theirs = (number: number, overrides: Node = {}) =>
+  quiet(number, {
+    author: { __typename: 'User', login: 'bob', avatarUrl: 'a' },
+    ...overrides,
+  });
+const asked = (number: number) =>
+  theirs(number, { reviewRequests: { nodes: [requestedReviewer(viewerNode().login)] } });
+
 function snapshot(prs: PullRequest[], sections = { authored: prs.map(({ id }) => id) }): Snapshot {
   return {
     fetchedAt: '2026-10-06T11:59:00Z',
@@ -31,7 +40,7 @@ function snapshot(prs: PullRequest[], sections = { authored: prs.map(({ id }) =>
 }
 
 const badge = (prs: PullRequest[], mode: BadgeMode = 'attention', local = emptyPrLocal()) =>
-  computeBadge(snapshot(prs), local, mode, DEFAULT_SETTINGS, NOW);
+  computeBadge(snapshot(prs), local, mode, NOW);
 
 it('counts old PRs while honoring snooze', () => {
   const pr = failing(1);
@@ -54,7 +63,7 @@ describe('computeBadge: attention', () => {
     expect(view).toEqual({
       text: '4',
       title:
-        'Prowl: 4 pull requests needing attention (1 CI failing, 1 changes requested, 1 conflicts, 1 ready to merge)',
+        'Prowl: 4 pull requests needing attention (1 with failing CI, 1 with changes requested, 1 with conflicts, 1 ready to merge)',
       danger: true,
     });
   });
@@ -67,7 +76,7 @@ describe('computeBadge: attention', () => {
     expect(badge([both, ready(2)])).toMatchObject({
       text: '2',
       title:
-        'Prowl: 2 pull requests needing attention (1 CI failing, 1 changes requested, 1 ready to merge)',
+        'Prowl: 2 pull requests needing attention (1 with failing CI, 1 with changes requested, 1 ready to merge)',
     });
   });
 
@@ -77,10 +86,37 @@ describe('computeBadge: attention', () => {
     expect(badge([failing(1)]).danger).toBe(true);
   });
 
+  it.each([
+    // Only optional checks fail (`unstable`): ready to merge, not red.
+    ['UNSTABLE', { text: '1', danger: false }],
+    ['BLOCKED', { text: '1', danger: true }],
+  ] as const)('reads failing checks under %s', (status, view) => {
+    const pr = quiet(1, {
+      commits: headCommit({ FAILURE: 1, SUCCESS: 1 }),
+      mergeStateStatus: status,
+      reviewDecision: 'APPROVED',
+    });
+    expect(badge([pr])).toMatchObject(view);
+  });
+
   it('says "1 pull request" in the singular', () => {
     expect(badge([ready(1)]).title).toBe(
       'Prowl: 1 pull request needing attention (1 ready to merge)',
     );
+  });
+
+  it('leaves out a ready PR that the merge queue or auto-merge merges on its own', () => {
+    const queued = quiet(1, {
+      mergeStateStatus: 'CLEAN',
+      reviewDecision: 'APPROVED',
+      isInMergeQueue: true,
+    });
+    const auto = quiet(2, {
+      mergeStateStatus: 'CLEAN',
+      reviewDecision: 'APPROVED',
+      autoMergeRequest: { mergeMethod: 'SQUASH', enabledBy: null },
+    });
+    expect(badge([queued, auto])).toEqual(NO_BADGE);
   });
 
   it('shows nothing when nothing needs attention', () => {
@@ -102,13 +138,7 @@ describe('computeBadge: attention', () => {
       PullRequest,
     ];
     const sections = { authored: [a.id, b.id], assigned: [b.id], custom: ['PR_gone'] };
-    const view = computeBadge(
-      snapshot([a, b, c], sections),
-      emptyPrLocal(),
-      'attention',
-      DEFAULT_SETTINGS,
-      NOW,
-    );
+    const view = computeBadge(snapshot([a, b, c], sections), emptyPrLocal(), 'attention', NOW);
     expect(view.text).toBe('2');
   });
 
@@ -117,9 +147,7 @@ describe('computeBadge: attention', () => {
     let local: PrLocalState = snooze(emptyPrLocal(), a.id, NOW + HOUR);
     local = mute(local, b.id);
     expect(badge([a, b], 'attention', local).text).toBe('1');
-    expect(
-      computeBadge(snapshot([a, b]), local, 'attention', DEFAULT_SETTINGS, NOW + 2 * HOUR).text,
-    ).toBe('2');
+    expect(computeBadge(snapshot([a, b]), local, 'attention', NOW + 2 * HOUR).text).toBe('2');
   });
 
   it('counts PRs regardless of commit age', () => {
@@ -127,30 +155,23 @@ describe('computeBadge: attention', () => {
     const [old, recent] = [stale, failing(2)] as [PullRequest, PullRequest];
     expect(badge([old, recent])).toMatchObject({
       text: '2',
-      title: 'Prowl: 2 pull requests needing attention (2 CI failing)',
+      title: 'Prowl: 2 pull requests needing attention (2 with failing CI)',
     });
     expect(badge([old], 'unseen').text).toBe('1');
-    const never = { ...DEFAULT_SETTINGS, hideStaleAfterDays: 0 };
-    expect(
-      computeBadge(snapshot([old, recent]), emptyPrLocal(), 'attention', never, NOW).text,
-    ).toBe('2');
+    expect(computeBadge(snapshot([old, recent]), emptyPrLocal(), 'attention', NOW).text).toBe('2');
   });
 
-  it('counts drafts and bots despite legacy hiding settings', () => {
-    const draft = quiet(1, { isDraft: true, commits: headCommit({ FAILURE: 1 }) });
-    const bot = quiet(2, {
-      author: { __typename: 'Bot', login: 'dependabot', avatarUrl: 'a' },
-      commits: headCommit({ FAILURE: 1 }),
+  it('counts reviews asked of you, and nothing else on the pull requests of others', () => {
+    const broken = theirs(1, { commits: headCommit({ FAILURE: 1 }), mergeable: 'CONFLICTING' });
+    expect(badge([broken])).toEqual(NO_BADGE);
+    const prs = [asked(2), asked(3), ready(4), broken];
+    expect(badge(prs)).toEqual({
+      text: '3',
+      title: 'Prowl: 3 pull requests needing attention (2 reviews requested, 1 ready to merge)',
+      danger: false,
     });
-    const prs = [draft, bot, failing(3)];
-    const count = (hide: Partial<typeof DEFAULT_SETTINGS>, mode: BadgeMode = 'attention') =>
-      computeBadge(snapshot(prs), emptyPrLocal(), mode, { ...DEFAULT_SETTINGS, ...hide }, NOW).text;
-
-    expect(count({})).toBe('3');
-    expect(count({ hideDrafts: true })).toBe('3');
-    expect(count({ hideBots: true })).toBe('3');
-    expect(count({ hideDrafts: true, hideBots: true })).toBe('3');
-    expect(count({ hideDrafts: true, hideBots: true }, 'unseen')).toBe('3');
+    fakeChrome().__state.locale = 'fr';
+    expect(badge(prs).title).toContain('(2 revues demandées, 1 prête à fusionner)');
   });
 
   it('shows 99+ above 99', () => {
@@ -195,8 +216,6 @@ describe('computeBadge: unseen', () => {
 describe('computeBadge: off and signed out', () => {
   it('shows nothing', () => {
     expect(badge([failing(1)], 'off')).toEqual(NO_BADGE);
-    expect(computeBadge(undefined, emptyPrLocal(), 'attention', DEFAULT_SETTINGS, NOW)).toEqual(
-      NO_BADGE,
-    );
+    expect(computeBadge(undefined, emptyPrLocal(), 'attention', NOW)).toEqual(NO_BADGE);
   });
 });

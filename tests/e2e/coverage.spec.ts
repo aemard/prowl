@@ -28,7 +28,9 @@ for (const count of [50, 51]) {
       await expect(coverage).toContainText('50 loaded ·');
       await expect(coverage.getByRole('link', { name: 'View on GitHub' })).toBeVisible();
       await panel.getByRole('searchbox').fill('unloaded-result');
-      await expect(panel.getByText(/This search only covers the loaded PRs/)).toBeVisible();
+      await expect(
+        panel.getByText(/This search only covers the loaded pull requests/),
+      ).toBeVisible();
     }
     await expectNoA11yViolations(panel);
   });

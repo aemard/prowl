@@ -29,19 +29,16 @@ const opts = (extra = {}) => settings({ sections: [teamSection], ...extra });
 describe('team search', () => {
   it('isolates Team fields from shared searches', () => {
     expect(SEARCH_QUERY).not.toContain('... on Team');
-    expect(TEAM_SEARCH_QUERY).toContain('... on Team { slug organization { login } }');
+    expect(TEAM_SEARCH_QUERY.split('... on Team { slug organization { login } }')).toHaveLength(2);
   });
 
   it('uses one query for more than ten teams, with repository filters', async () => {
     const keys = Array.from({ length: 15 }, (_, i) => `acme/t${i}`);
     const pr = requested(1, keys[14] ?? '');
     const { client, queries } = setup({ ProwlSearch: bySearch({ '@me': [pr] }) });
-    const result = await fetchPullRequests(
-      client,
-      opts({ repoExclude: ['acme/old'] }),
-      null,
-      discovered(...keys),
-    );
+    const result = await fetchPullRequests(client, opts({ repoExclude: ['acme/old'] }), {
+      teams: discovered(...keys),
+    });
     expect(queries().map(({ query }) => query)).toEqual([
       'is:pr is:open team-review-requested-user:@me archived:false -repo:acme/old sort:updated-desc',
     ]);
@@ -66,8 +63,7 @@ describe('team search', () => {
         maxPerSection: 2,
         unfollowedTeams: ['acme/off'],
       }),
-      null,
-      discovered('acme/off', 'acme/on'),
+      { teams: discovered('acme/off', 'acme/on') },
     );
     expect(result.sections.authored).toEqual([off.id]);
     expect(result.sections.team_review_requested).toEqual([mixed.id, on.id]);
@@ -107,12 +103,9 @@ describe('team search', () => {
         ? null
         : { ...discovered('acme/off'), incomplete: kind === 'incomplete membership' };
     const { client } = setup({ ProwlSearch: bySearch({ '@me': [pr] }) });
-    const result = await fetchPullRequests(
-      client,
-      opts({ unfollowedTeams: ['acme/off'] }),
-      null,
-      membership,
-    );
+    const result = await fetchPullRequests(client, opts({ unfollowedTeams: ['acme/off'] }), {
+      teams: membership,
+    });
     expect(result.sections.team_review_requested).toEqual([pr.id]);
     if (kind !== 'truncated') expect(result.teamRequests).toEqual({});
   });
@@ -126,12 +119,9 @@ describe('team search', () => {
           ? jsonResponse({ message: 'Resource not accessible' }, { status: 403 })
           : searchResponse([pr], v),
     });
-    const result = await fetchPullRequests(
-      client,
-      opts({ unfollowedTeams: ['acme/off'] }),
-      null,
-      discovered('acme/off'),
-    );
+    const result = await fetchPullRequests(client, opts({ unfollowedTeams: ['acme/off'] }), {
+      teams: discovered('acme/off'),
+    });
     expect(attempts).toBe(2);
     expect(result.sections.team_review_requested).toEqual([pr.id]);
     expect(result.teamRequests).toEqual({});
@@ -147,15 +137,13 @@ describe('team search', () => {
       },
       ProwlNodes: () => ({ nodes: [null], rateLimit: null }),
     });
-    const result = await fetchPullRequests(
-      client,
-      opts({ unfollowedTeams: ['acme/off'] }),
-      {
+    const result = await fetchPullRequests(client, opts({ unfollowedTeams: ['acme/off'] }), {
+      previous: {
         pullRequests: { [off.id]: mapped(off) },
         sections: { team_review_requested: [off.id] },
       },
-      discovered('acme/off'),
-    );
+      teams: discovered('acme/off'),
+    });
     expect(result.sections.team_review_requested).toEqual([]);
     expect(result.sectionCoverage?.team_review_requested?.stale).toBe(true);
   });
@@ -165,12 +153,10 @@ describe('team search', () => {
     const before = snapshot([mapped(off)]);
     before.sections = { team_review_requested: [off.id] };
     const { client, calls } = setup({ ProwlSearch: bySearch({ '@me': [off] }) });
-    const result = await fetchPullRequests(
-      client,
-      opts({ unfollowedTeams: ['acme/off'] }),
-      before,
-      discovered('acme/off'),
-    );
+    const result = await fetchPullRequests(client, opts({ unfollowedTeams: ['acme/off'] }), {
+      previous: before,
+      teams: discovered('acme/off'),
+    });
     expect(result.sections.team_review_requested).toEqual([]);
     expect(result.pullRequests).toEqual({});
     expect(calls.some(({ operation }) => operation === 'ProwlNodes')).toBe(false);
@@ -184,8 +170,7 @@ describe('team search', () => {
     const result = await fetchPullRequests(
       client,
       opts({ maxPerSection: 1, unfollowedTeams: ['acme/off'] }),
-      null,
-      discovered('acme/off', 'acme/on'),
+      { teams: discovered('acme/off', 'acme/on') },
     );
     expect(queries()).toHaveLength(3);
     expect(result.sections.team_review_requested).toEqual([on.id]);
@@ -195,9 +180,11 @@ describe('team search', () => {
   it('searches despite discovery errors and keeps unidentified results', async () => {
     const pr = requested(1, 'acme/off');
     const { client, queries } = setup({ ProwlSearch: bySearch({ '@me': [pr] }) });
-    const result = await fetchPullRequests(client, opts({ unfollowedTeams: ['acme/off'] }), null, {
-      ...discovered('acme/off'),
-      error: { kind: 'server', message: 'Discovery failed' },
+    const result = await fetchPullRequests(client, opts({ unfollowedTeams: ['acme/off'] }), {
+      teams: {
+        ...discovered('acme/off'),
+        error: { kind: 'server', message: 'Discovery failed' },
+      },
     });
     expect(queries()).toHaveLength(1);
     expect(result.sections.team_review_requested).toEqual([pr.id]);
@@ -208,15 +195,27 @@ describe('team search', () => {
   it('preserves cached membership and section errors when team search fails', async () => {
     const pr = requested(1, 'acme/off');
     const { client } = setup({
-      ProwlSearch: () => jsonResponse({ message: 'No access' }, { status: 403 }),
+      // Another section loads: the poll passes with the team section in error.
+      ProwlSearch: ({ query }) =>
+        String(query).includes('team-review-requested')
+          ? jsonResponse({ message: 'No access' }, { status: 403 })
+          : searchResponse([]),
     });
     const result = await fetchPullRequests(
       client,
-      opts(),
-      { pullRequests: { [pr.id]: mapped(pr) }, sections: { team_review_requested: [pr.id] } },
-      { teams: [], error: { kind: 'server', message: 'Discovery failed' } },
+      opts({ sections: [teamSection, section('authored')] }),
+      {
+        previous: {
+          pullRequests: { [pr.id]: mapped(pr) },
+          sections: { team_review_requested: [pr.id] },
+          teamRequests: { [pr.id]: ['acme/off'] },
+        },
+        teams: { teams: [], error: { kind: 'server', message: 'Discovery failed' } },
+      },
     );
     expect(result.sections.team_review_requested).toEqual([pr.id]);
+    // Still the team's review: the card names the teams asked.
+    expect(result.teamRequests).toEqual({ [pr.id]: ['acme/off'] });
     expect(result.sectionErrors.team_review_requested).toContain('No access');
     expect(result.sectionCoverage?.team_review_requested?.stale).toBe(true);
   });
@@ -227,8 +226,7 @@ describe('team search', () => {
     const result = await fetchPullRequests(
       client,
       opts({ maxPerSection: 1, unfollowedTeams: ['acme/off'] }),
-      null,
-      discovered('acme/off'),
+      { teams: discovered('acme/off') },
     );
     expect(result.sections.team_review_requested).toEqual([]);
     expect(result.sectionCoverage?.team_review_requested?.hasMore).toBe(true);

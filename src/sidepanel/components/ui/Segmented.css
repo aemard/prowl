@@ -1,0 +1,48 @@
+/* Label and choices share a line; choices too long for it wrap under the label. */
+.ui-segmented-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.ui-segmented {
+  display: flex;
+  padding: var(--space-0-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-active);
+}
+
+.ui-segmented__option {
+  position: relative;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-fg-muted);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ui-segmented__option:hover {
+  color: var(--color-fg);
+}
+
+.ui-segmented__option:has(:checked) {
+  background: var(--color-raised);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-fg);
+}
+
+.ui-segmented__option:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+@media (forced-colors: active) {
+  .ui-segmented__option:has(:checked) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

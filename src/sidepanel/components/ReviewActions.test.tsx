@@ -5,8 +5,10 @@ import type { PullRequest } from '../../lib/model';
 import { fakeChrome } from '../../test/chrome';
 import { buildAuth, buildPullRequest } from '../../test/panel';
 import { pendingActions } from '../state/prActions';
+import { writing } from '../state/reviewDrafts';
 import { auth } from '../state/store';
 import { ReviewActions } from './ReviewActions';
+import { ReviewDialog } from './ReviewDialog';
 import { toasts } from './ui/Toast';
 
 const pr = buildPullRequest();
@@ -35,10 +37,15 @@ function stubGitHub(answer: (sent: Sent) => Response | Promise<Response>) {
 }
 
 const show = (overrides: Partial<PullRequest> = {}) =>
-  render(<ReviewActions pr={{ ...pr, ...overrides }} />);
+  render(
+    <>
+      <ReviewActions pr={{ ...pr, ...overrides }} />
+      <ReviewDialog />
+    </>,
+  );
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const toastTexts = () => toasts.value.map(({ message, tone }) => `${tone}: ${message}`);
-const poll = { type: 'poll', force: true, afterCurrent: true };
+const poll = { type: 'poll', reason: 'change' };
 
 beforeEach(() => {
   auth.value = buildAuth('octocat');
@@ -46,6 +53,7 @@ beforeEach(() => {
 
 afterEach(() => {
   auth.value = undefined;
+  writing.value = undefined;
   pendingActions.value = {};
   toasts.value = [];
   vi.unstubAllGlobals();

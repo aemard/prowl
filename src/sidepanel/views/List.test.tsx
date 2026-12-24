@@ -12,8 +12,8 @@ describe('states without pull requests', () => {
     withSections([]);
     render(<ListView />);
     expect(screen.getByRole('heading', { name: 'No sections turned on' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
-    expect(location.hash).toBe('#/settings');
+    fireEvent.click(screen.getByRole('link', { name: 'Open settings' }));
+    expect(location.hash).toBe('#/settings/sections');
   });
 
   it('shows a skeleton while the first poll runs', () => {
@@ -46,7 +46,7 @@ describe('states without pull requests', () => {
   it('explains an empty section for its kind, without a filter box', () => {
     snapshot.value = buildSnapshotOf({ authored: [] });
     render(<ListView />);
-    expect(screen.getByRole('heading', { name: 'No pull requests' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nothing to do' })).toBeTruthy();
     expect(screen.getByText('Pull requests you open will show up here.')).toBeTruthy();
     expect(screen.queryByRole('searchbox')).toBeNull();
   });
@@ -134,7 +134,7 @@ describe('a snapshot with a PR missing', () => {
     snapshot.value = snap;
     render(<ListView />);
     expect(titles()).toEqual([]);
-    expect(screen.getByRole('heading', { name: 'No pull requests' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nothing to do' })).toBeTruthy();
   });
 });
 

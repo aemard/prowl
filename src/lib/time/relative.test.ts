@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRelativeTime } from './relative';
+import { formatDuration, formatRelativeTime } from './relative';
 
 const NOW = Date.parse('2026-10-06T12:00:00Z');
 const MIN = 60_000;
@@ -31,5 +31,18 @@ describe('formatRelativeTime', () => {
   it('never shows a negative or NaN age', () => {
     expect(formatRelativeTime(new Date(NOW + 10 * MIN), NOW)).toBe('just now');
     expect(formatRelativeTime('not a date', NOW)).toBe('just now');
+  });
+});
+
+describe('formatDuration', () => {
+  it.each([
+    [0, '1 minute'],
+    [2 * MIN + 30_000, '2 minutes'],
+    [HOUR, '1 hour'],
+    [DAY - MIN, '23 hours'],
+    [DAY, '1 day'],
+    [40 * DAY + 5 * HOUR, '40 days'],
+  ])('%d ms reads "%s"', (elapsed, expected) => {
+    expect(formatDuration(elapsed)).toBe(expected);
   });
 });

@@ -1,0 +1,52 @@
+# Checks every week that Prowl's GraphQL operations still validate against GitHub's live schema,
+# not only the pinned copy that CI uses (tests/fixtures/github-schema.graphql). The run fails only
+# when GitHub changed what Prowl relies on: an operation no longer validates, uses a deprecated
+# field (GitHub announces removals by deprecating), or selects a field whose type, arguments or
+# enum values differ from the pinned copy. Any other change (descriptions change most weeks) only
+# writes a step summary that the pin is out of date: refresh it with `pnpm schema:update` in a
+# pull request (docs/decisions.md). Read-only: it opens nothing and holds no secret.
+name: GitHub schema
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    name: Operations against the live schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Download the live schema
+        run: |
+          cp tests/fixtures/github-schema.graphql "$RUNNER_TEMP/pinned.graphql"
+          pnpm schema:update
+
+      - name: Validate the operations and the fields they select
+        env:
+          PROWL_PINNED_SCHEMA: ${{ runner.temp }}/pinned.graphql
+        run: pnpm exec vitest run tests/unit/githubSchema.test.ts
+
+      - name: Report a stale pinned schema
+        run: |
+          if ! git diff --quiet -- tests/fixtures/github-schema.graphql; then
+            echo "The pinned GitHub schema is out of date (nothing Prowl selects changed): run \`pnpm schema:update\` in a pull request." >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -7,8 +7,8 @@ import { group, open, saved, toggle } from './Settings.test-support';
 describe('SettingsView', () => {
   describe('appearance', () => {
     it('offers automatic selection and all seven languages, and saves the choice', async () => {
-      await open();
-      const field = group('List').getByLabelText('Language') as HTMLSelectElement;
+      await open('display');
+      const field = group('Display').getByLabelText('Language') as HTMLSelectElement;
       expect(field.value).toBe('system');
       expect([...field.options].map(({ value, textContent }) => [value, textContent])).toEqual([
         ['system', 'Match Chrome’s language'],
@@ -26,30 +26,46 @@ describe('SettingsView', () => {
       await waitFor(async () => expect((await saved()).language).toBe('system'));
     });
 
-    it('saves theme, sort order and badge mode', async () => {
-      await open();
-      const appearance = group('List');
+    it('saves theme and sort order', async () => {
+      await open('display');
+      const appearance = group('Display');
       fireEvent.change(appearance.getByLabelText('Theme'), { target: { value: 'dark' } });
       fireEvent.change(appearance.getByLabelText('Sort pull requests by'), {
         target: { value: 'repo' },
       });
-      fireEvent.change(appearance.getByLabelText('Toolbar badge'), { target: { value: 'unseen' } });
       await waitFor(async () =>
-        expect(await saved()).toMatchObject({ theme: 'dark', sort: 'repo', badge: 'unseen' }),
+        expect(await saved()).toMatchObject({ theme: 'dark', sort: 'repo' }),
       );
-      await waitFor(() =>
-        expect(appearance.getByText(/changes you have not looked at/)).toBeTruthy(),
-      );
+    });
+
+    it('folds inactive pull requests after 30 days by default, and saves another span', async () => {
+      await open('display');
+      const field = group('Display').getByLabelText(
+        'Fold pull requests with no activity for',
+      ) as HTMLSelectElement;
+      expect(field.value).toBe('30');
+      expect([...field.options].map(({ value, textContent }) => [value, textContent])).toEqual([
+        ['0', 'Off'],
+        ['14', '14 days'],
+        ['30', '30 days'],
+        ['60', '60 days'],
+        ['90', '90 days'],
+      ]);
+      expect(group('Display').getByText(/Pull requests waiting on you never fold/)).toBeTruthy();
+      fireEvent.change(field, { target: { value: '0' } });
+      await waitFor(async () => expect((await saved()).foldInactiveAfterDays).toBe(0));
+      fireEvent.change(field, { target: { value: '90' } });
+      await waitFor(async () => expect((await saved()).foldInactiveAfterDays).toBe(90));
     });
 
     it('has no automatic hiding controls', async () => {
-      await open();
-      expect(group('List').queryByLabelText(/Hide/)).toBeNull();
+      await open('display');
+      expect(group('Display').queryByLabelText(/Hide/)).toBeNull();
     });
 
     it('groups by repository with its own switch, apart from the sort order', async () => {
-      await open({ groupByRepo: false });
-      const appearance = group('List');
+      await open('display', { groupByRepo: false });
+      const appearance = group('Display');
       const grouping = toggle('Group pull requests by repository', appearance);
       expect(grouping.getAttribute('aria-checked')).toBe('false');
       expect(grouping.getAttribute('aria-describedby')).toBeTruthy();
@@ -67,44 +83,20 @@ describe('SettingsView', () => {
     });
 
     it('offers every value the settings know', async () => {
-      await open();
+      await open('display');
       const options = (label: string) =>
-        [...(group('List').getByLabelText(label) as HTMLSelectElement).options].map((o) => o.value);
+        [...(screen.getByLabelText(label) as HTMLSelectElement).options].map((o) => o.value);
       expect(options('Theme')).toEqual(['system', 'light', 'dark']);
       expect(options('Sort pull requests by')).toEqual(['updated', 'created', 'repo']);
+      cleanup();
+      await open('notifications');
       expect(options('Toolbar badge')).toEqual(['attention', 'unseen', 'off']);
-    });
-  });
-
-  describe('section links', () => {
-    it('list every group and move focus to the one chosen, leaving the route alone', async () => {
-      await open();
-      const nav = within(screen.getByRole('navigation', { name: 'Settings sections' }));
-      const links = nav.getAllByRole('link');
-      expect(links.map((link) => link.textContent)).toEqual([
-        'Sections',
-        'Refresh',
-        'Notifications',
-        'List',
-        'Account',
-        'Privacy and permissions',
-      ]);
-      // Every link has its group.
-      for (const link of links) {
-        expect(document.querySelector(link.getAttribute('href') ?? '-')).toBeTruthy();
-      }
-      const hash = location.hash;
-      fireEvent.click(nav.getByRole('link', { name: 'Privacy and permissions' }));
-      expect(document.activeElement).toBe(
-        screen.getByRole('heading', { level: 3, name: 'Privacy and permissions' }),
-      );
-      expect(location.hash).toBe(hash);
     });
   });
 
   describe('account', () => {
     it('shows who is signed in, the kind of token and its scopes', async () => {
-      await open({}, { ...buildAuth(), scopes: ['repo', 'read:org'] });
+      await open('account', {}, { ...buildAuth(), scopes: ['repo', 'read:org'] });
       const account = group('Account');
       expect(account.getByText('octocat')).toBeTruthy();
       expect(account.getByText('Classic personal access token')).toBeTruthy();
@@ -113,29 +105,29 @@ describe('SettingsView', () => {
     });
 
     it('explains the missing scopes of a fine-grained token', async () => {
-      await open({}, { ...buildAuth(), tokenType: 'fine_grained', scopes: [] });
+      await open('account', {}, { ...buildAuth(), tokenType: 'fine_grained', scopes: [] });
       expect(group('Account').getByText('Fine-grained personal access token')).toBeTruthy();
       expect(group('Account').getByText(/per-repository permissions/)).toBeTruthy();
     });
 
     it('says when the token expires, when GitHub told', async () => {
-      await open({}, { ...buildAuth(), expiresAt: null });
+      await open('account', {}, { ...buildAuth(), expiresAt: null });
       expect(group('Account').getByText('Expires')).toBeTruthy();
       expect(group('Account').getByText('Never')).toBeTruthy();
     });
 
     it('leaves the expiry out for a sign-in that predates it', async () => {
-      await open();
+      await open('account');
       expect(group('Account').queryByText('Expires')).toBeNull();
     });
 
     it('names the other kinds of token', async () => {
-      await open({}, { ...buildAuth(), tokenType: 'oauth', scopes: [] });
+      await open('account', {}, { ...buildAuth(), tokenType: 'oauth', scopes: [] });
       expect(group('Account').getByText('OAuth token (signed in with GitHub)')).toBeTruthy();
     });
 
     it('signs out after a confirmation and forgets the account', async () => {
-      await open();
+      await open('account');
       await chrome.storage.local.set({ snapshot: buildSnapshot(), pollState: buildPollState() });
       const send = vi.spyOn(fakeChrome().runtime, 'sendMessage');
       fireEvent.click(group('Account').getByRole('button', { name: 'Sign out' }));
@@ -156,11 +148,8 @@ describe('SettingsView', () => {
 
   describe('privacy and permissions', () => {
     it('promises that Prowl cannot see the pages, and lists what Chrome lets it do', async () => {
-      await open();
+      await open('privacy');
       const privacy = group('Privacy and permissions');
-      const disclosure = privacy.getByText('What Prowl can access').closest('details');
-      expect(disclosure?.open).toBe(false);
-      fireEvent.click(privacy.getByText('What Prowl can access'));
       expect(
         privacy.getByText(
           'Prowl cannot see or change the pages you visit: it has no access to your tabs or their content.',
@@ -182,7 +171,7 @@ describe('SettingsView', () => {
     });
 
     it('opens the privacy policy on GitHub', async () => {
-      await open();
+      await open('privacy');
       fireEvent.click(
         group('Privacy and permissions').getByRole('link', { name: /privacy policy/ }),
       );
@@ -192,7 +181,7 @@ describe('SettingsView', () => {
     });
 
     it('lists github.com only while it is granted, and follows Chrome as it changes', async () => {
-      await open();
+      await open('privacy');
       const privacy = group('Privacy and permissions');
       await waitFor(() => expect(names(privacy)).toHaveLength(5));
 
@@ -212,7 +201,7 @@ describe('SettingsView', () => {
     });
 
     it('shows a permission it does not know by name instead of hiding it', async () => {
-      await open();
+      await open('privacy');
       const privacy = group('Privacy and permissions');
       await waitFor(() => expect(names(privacy)).toHaveLength(5));
       vi.spyOn(fakeChrome().permissions, 'getAll').mockResolvedValue({
@@ -227,7 +216,7 @@ describe('SettingsView', () => {
     });
 
     it('stops listening to Chrome when the screen closes', async () => {
-      await open();
+      await open('privacy');
       const { onAdded, onRemoved } = fakeChrome().permissions;
       expect([onAdded.hasListeners(), onRemoved.hasListeners()]).toEqual([true, true]);
       cleanup();
@@ -235,33 +224,24 @@ describe('SettingsView', () => {
     });
   });
 
-  describe('about', () => {
-    it('says when no shortcut opens Prowl', async () => {
-      fakeChrome().__state.commands[0] = { name: 'open-panel', shortcut: '' };
-      await open();
-      await waitFor(() =>
-        expect(group('Account').getByText(/No keyboard shortcut opens Prowl yet/)).toBeTruthy(),
-      );
+  describe('keyboard shortcuts', () => {
+    it('turns single-key shortcuts off and on (WCAG 2.1.4), on by default', async () => {
+      await open('shortcuts');
+      const shortcuts = toggle('Single-key shortcuts');
+      expect(shortcuts.getAttribute('aria-checked')).toBe('true');
+      fireEvent.click(shortcuts);
+      await waitFor(async () => expect(await saved()).toMatchObject({ singleKeyShortcuts: false }));
     });
 
-    it('shows the version and opens the documentation, privacy and source on GitHub', async () => {
-      await open();
-      const about = group('Account');
-      expect(about.getByText('Version 0.0.0-test')).toBeTruthy();
-      await waitFor(() => expect(about.getByText('Ctrl+Shift+P')).toBeTruthy());
-
-      const links = about.getAllByRole('link');
-      expect(links.map((link) => link.textContent)).toEqual([
-        'Documentation',
-        'Privacy',
-        'Source code',
-      ]);
-      for (const link of links) fireEvent.click(link);
-      expect(fakeChrome().__state.createdTabs).toEqual([
-        { url: 'https://github.com/aemard/prowl#readme' },
-        { url: 'https://github.com/aemard/prowl/blob/main/docs/privacy.md' },
-        { url: 'https://github.com/aemard/prowl' },
-      ]);
+    it('lists every key with what it does, the one that opens Prowl only when Chrome has one', async () => {
+      await open('shortcuts');
+      expect(await screen.findByText('Alt+P')).toBeTruthy();
+      expect(screen.getByText('Refresh now')).toBeTruthy();
+      cleanup();
+      fakeChrome().__state.commands[0] = { name: '_execute_action', shortcut: '' };
+      await open('shortcuts');
+      expect(screen.getByText('Refresh now')).toBeTruthy();
+      expect(screen.queryByText('Open or close Prowl, from any page')).toBeNull();
     });
   });
 });

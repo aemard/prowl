@@ -2,9 +2,14 @@ import type { Worker } from '@playwright/test';
 import type { Settings } from '../../src/lib/model';
 import { headCommit, prNode, searchResponse } from '../fixtures/github';
 import { expect, test } from './fixtures';
-import { nodesFor } from './helpers/listData';
+import { ago, nodesFor } from './helpers/listData';
 
-const BUG = prNode({ number: 7, title: 'Fix flaky login test', repository: 'acme/web' });
+const BUG = prNode({
+  number: 7,
+  title: 'Fix flaky login test',
+  repository: 'acme/web',
+  updatedAt: ago(1),
+});
 
 /** The scripts the panel sent to GitHub as search queries, oldest first. */
 const searches = (github: Parameters<Parameters<typeof test>[2]>[0]['github']) =>
@@ -34,20 +39,50 @@ test.beforeEach(async ({ context, github, signIn, poll }) => {
   for (const page of context.pages()) if (page.url().includes('/sidepanel/')) await page.close();
 });
 
-test('shows the six settings groups in order', async ({ openPanel }) => {
+test('the home names every page and what it is set to; a page opens and closes from the keyboard', async ({
+  openPanel,
+}) => {
   const panel = await openPanel('#/settings');
-  await expect(panel.getByRole('heading', { level: 3 })).toHaveText([
-    'Sections',
-    'Refresh',
-    'Notifications',
-    'List',
-    'Account',
-    'Privacy and permissions',
+  const rows = panel.getByRole('navigation', { name: 'Settings' }).getByRole('link');
+  await expect(rows).toHaveText([
+    /^Sections/,
+    /^Repositories/,
+    /^Notifications and badge/,
+    /^Display/,
+    /^Keyboard shortcuts/,
+    /^Refresh/,
+    /^On-device AI in Chrome/,
+    /^Privacy and permissions/,
+    /^octocat/,
   ]);
-  await expect(panel.getByLabel('Pull requests per section')).toBeVisible();
-  // Refresh options are always shown, without a disclosure.
-  await expect(panel.getByLabel('Refresh every (minutes)')).toBeVisible();
-  await expect(panel.getByRole('switch', { name: 'CI fails' })).toHaveCount(0);
+  // One screen, even in a short panel: nothing to scroll for.
+  await panel.setViewportSize({ width: 360, height: 700 });
+  expect(await panel.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(
+    true,
+  );
+
+  const refresh = rows.filter({ hasText: 'Refresh' });
+  await expect(refresh).toContainText('Every 2 min');
+  await refresh.focus();
+  await panel.keyboard.press('Enter');
+  await expect(panel.getByRole('heading', { level: 2, name: 'Refresh' })).toBeFocused();
+  await panel.getByLabel('Refresh every (minutes)').fill('5');
+  await panel.getByRole('link', { name: 'Back to settings' }).click();
+  await expect(refresh).toBeFocused();
+  await expect(refresh).toContainText('Every 5 min');
+
+  // Chrome's own Back works too, and neither way back leaves the page just closed behind it.
+  const home = panel.getByRole('heading', { level: 2, name: 'Settings' });
+  await refresh.click();
+  await panel.goBack();
+  await expect(home).toBeVisible();
+  await refresh.click();
+  await expect(panel.getByRole('heading', { level: 2, name: 'Refresh' })).toBeFocused();
+  await panel.keyboard.press('Escape');
+  await expect(refresh).toBeFocused();
+  expect(await panel.evaluate(() => window.navigation.currentEntry?.index)).toBe(
+    await panel.evaluate(() => window.navigation.entries().length - 2),
+  );
 });
 
 test.describe('scope', () => {
@@ -55,7 +90,7 @@ test.describe('scope', () => {
     openPanel,
     github,
   }) => {
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/sections');
     const section = panel.getByRole('switch', { name: 'Review requested' });
     await expect(section).toHaveAttribute('aria-checked', 'false');
     await section.click();
@@ -64,7 +99,7 @@ test.describe('scope', () => {
     await expect
       .poll(() => searches(github).some((query) => query.includes('review-requested:@me')))
       .toBe(true);
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(panel.getByRole('tab', { name: /^Review/ })).toHaveText('Review3');
   });
 
@@ -72,7 +107,7 @@ test.describe('scope', () => {
     openPanel,
     github,
   }) => {
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/sections');
     await panel.getByRole('button', { name: 'Add custom section' }).click();
     const dialog = panel.getByRole('dialog', { name: 'Add custom section' });
     await dialog.getByRole('button', { name: 'Save' }).click();
@@ -94,12 +129,13 @@ test.describe('scope', () => {
     await expect
       .poll(() => searches(github).some((query) => query.includes('label:bug')))
       .toBe(true);
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(panel.getByRole('tab', { name: /Bugs/ })).toHaveText('Bugs1');
     await panel.getByRole('tab', { name: /Bugs/ }).click();
     await expect(panel.locator('.pr-card')).toContainText('Fix flaky login test');
 
-    await panel.getByRole('button', { name: 'Settings' }).click();
+    await panel.getByRole('link', { name: 'Settings' }).click();
+    await panel.getByRole('link', { name: /^Sections/ }).click();
     await panel.getByRole('button', { name: 'Edit Bugs' }).click();
     await panel.getByLabel('Name').fill('Flaky tests');
     await panel.getByRole('button', { name: 'Save' }).click();
@@ -116,7 +152,7 @@ test.describe('scope', () => {
     serviceWorker,
     github,
   }) => {
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/repositories');
     const include = panel.getByRole('group', { name: 'Include' });
     const field = include.getByLabel('Include repository');
     await field.fill('acme/web/extra');
@@ -163,7 +199,7 @@ test.describe('refresh', () => {
     serviceWorker,
   }) => {
     expect(await pollPeriod(serviceWorker)).toBe(2);
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/refresh');
     const interval = panel.getByLabel('Refresh every (minutes)');
     await expect(interval).toHaveValue('2');
     await expect(interval).toBeVisible();
@@ -191,7 +227,7 @@ test.describe('refresh', () => {
     serviceWorker,
     github,
   }) => {
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/refresh');
     await panel.getByLabel('Pull requests per section').fill('20');
     await expect.poll(async () => (await savedSettings(serviceWorker))?.maxPerSection).toBe(20);
     await expect
@@ -208,7 +244,7 @@ test.describe('refresh', () => {
 
 test.describe('notifications', () => {
   test('a test notification appears with the Prowl icon', async ({ openPanel, serviceWorker }) => {
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/notifications');
     await panel.getByRole('switch', { name: 'Desktop notifications' }).click();
     await panel.getByRole('button', { name: 'Send test notification' }).click();
     await expect(panel.getByText('Test notification sent.')).toBeVisible();
@@ -221,10 +257,10 @@ test.describe('notifications', () => {
     github.onGraphQL('ProwlSearch', (variables) =>
       searchResponse([prNode({ number: 1, commits: headCommit(checks) })], variables),
     );
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/notifications');
     await panel.getByRole('switch', { name: 'Desktop notifications' }).click();
     const poll = () =>
-      panel.evaluate(() => chrome.runtime.sendMessage({ type: 'poll', force: true }));
+      panel.evaluate(() => chrome.runtime.sendMessage({ type: 'poll', reason: 'user' }));
     await poll();
 
     const ciFails = panel.getByRole('switch', { name: 'CI fails' });
@@ -243,17 +279,22 @@ test.describe('notifications', () => {
     await expect(panel.getByRole('switch', { name: 'CI passes' })).toHaveCount(0);
     await expect(panel.getByRole('button', { name: 'Send test notification' })).toHaveCount(0);
     await master.click();
-    await expect(panel.getByRole('switch', { name: 'CI passes' })).toBeEnabled();
     await expect(ciFails).toHaveAttribute('aria-checked', 'false');
+    // Events that ask nothing of the user are off by default, under the collapsed "More events".
+    const ciPasses = panel.getByRole('switch', { name: 'CI passes' });
+    await expect(ciPasses).toBeHidden();
+    await panel.getByText('More events').click();
+    await expect(ciPasses).toBeVisible();
+    await expect(ciPasses).toHaveAttribute('aria-checked', 'false');
   });
 
   test('quiet hours can cross midnight', async ({ openPanel, serviceWorker }) => {
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/notifications');
     await panel.getByRole('switch', { name: 'Desktop notifications' }).click();
     const from = panel.getByLabel('From');
-    await expect(from).toBeDisabled();
+    await expect(from).toHaveCount(0);
     await panel.getByRole('switch', { name: 'Quiet hours' }).click();
-    await expect(from).toBeEnabled();
+    await expect(from).toBeVisible();
     await expect(panel.getByText(/crosses midnight/)).toBeVisible();
 
     await from.fill('23:30');

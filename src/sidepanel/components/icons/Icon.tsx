@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import './Icon.css';
 
-export type IconSize = 12 | 16 | 20 | 24;
+type IconSize = 12 | 16 | 20 | 24;
 
 export interface IconProps {
   /** Rendered size in px (default 16). Paths are drawn on a 16 px grid. */

@@ -46,6 +46,7 @@ describe('normalizeSettings sections', () => {
       { id: 'authored', kind: 'authored', label: 'Created by me', enabled: false },
       { id: 'assigned', kind: 'assigned', label: 'Assigned to me', enabled: false },
       ...presets().slice(1, 4),
+      ...presets().slice(5),
     ]);
   });
 

@@ -24,18 +24,6 @@
     "message": "Chrome sync did not take your settings. They stay on this device.",
     "description": "Extension text: Chrome sync did not take your settings. They stay on this device."
   },
-  "ciFailing": {
-    "message": "CI failing",
-    "description": "Extension text: CI failing"
-  },
-  "changesRequested": {
-    "message": "changes requested",
-    "description": "Extension text: changes requested"
-  },
-  "readyToMerge": {
-    "message": "ready to merge",
-    "description": "Extension text: ready to merge"
-  },
   "withUnseenChanges": {
     "message": "$P1$: $P2$ with unseen changes",
     "description": "Extension text: $1: $2 with unseen changes",
@@ -230,10 +218,6 @@
         "content": "$1"
       }
     }
-  },
-  "bot": {
-    "message": "Bot",
-    "description": "Extension text: Bot"
   },
   "someone": {
     "message": "Someone",
@@ -431,18 +415,6 @@
     "message": "Converted to draft:",
     "description": "Extension text: Converted to draft:"
   },
-  "of": {
-    "message": "$P1$ of $P2$",
-    "description": "Extension text: $1 of $2",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "updateWithARebase": {
     "message": "Update with a rebase",
     "description": "Extension text: Update with a rebase"
@@ -470,18 +442,6 @@
   "autoMergeIsOnFor": {
     "message": "Auto-merge is on for",
     "description": "Extension text: Auto-merge is on for"
-  },
-  "message2": {
-    "message": "$P1$ $P2$",
-    "description": "Extension text: $1 $2",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "autoMergeIsOffFor": {
     "message": "Auto-merge is off for",
@@ -514,14 +474,6 @@
         "content": "$2"
       }
     }
-  },
-  "commitTitleOptional": {
-    "message": "Commit title (optional)",
-    "description": "Extension text: Commit title (optional)"
-  },
-  "emptyUsesGithubSDefault": {
-    "message": "Empty uses GitHub's default.",
-    "description": "Extension text: Empty uses GitHub's default."
   },
   "enterAWholeNumberFromTo": {
     "message": "Enter a whole number from $P1$ to $P2$.",
@@ -623,7 +575,7 @@
   },
   "lastActivity": {
     "message": "Last activity $P1$",
-    "description": "Extension text: Last activity $1",
+    "description": "Extension text: Last activity $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -747,10 +699,6 @@
   "noReviewsYet": {
     "message": "No reviews yet.",
     "description": "Extension text: No reviews yet."
-  },
-  "actions": {
-    "message": "Actions",
-    "description": "Extension text: Actions"
   },
   "tryAgain": {
     "message": "Try again",
@@ -945,15 +893,6 @@
   "retry": {
     "message": "Retry",
     "description": "Extension text: Retry"
-  },
-  "lastUpdated": {
-    "message": "Last updated $P1$.",
-    "description": "Extension text: Last updated $1.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "retryingInMin": {
     "message": "retrying in $P1$ min",
@@ -1473,10 +1412,6 @@
     "message": "Pull requests per section",
     "description": "Extension text: Pull requests per section"
   },
-  "appearance": {
-    "message": "Appearance",
-    "description": "Extension text: Appearance"
-  },
   "theme": {
     "message": "Theme",
     "description": "Extension text: Theme"
@@ -1513,14 +1448,6 @@
     "message": "Privacy",
     "description": "Extension text: Privacy"
   },
-  "about": {
-    "message": "About",
-    "description": "Extension text: About"
-  },
-  "settingsSections": {
-    "message": "Settings sections",
-    "description": "Extension text: Settings sections"
-  },
   "documentation": {
     "message": "Documentation",
     "description": "Extension text: Documentation"
@@ -1552,14 +1479,6 @@
   "version": {
     "message": "Version",
     "description": "Extension text: Version"
-  },
-  "noKeyboardShortcutOpensProwlYet": {
-    "message": "No keyboard shortcut opens Prowl yet.",
-    "description": "Extension text: No keyboard shortcut opens Prowl yet."
-  },
-  "changeItAtChromeExtensionsShortcuts": {
-    "message": "Change it at chrome://extensions/shortcuts.",
-    "description": "Extension text: Change it at chrome://extensions/shortcuts."
   },
   "pullRequestsYouOpened": {
     "message": "Pull requests you opened",
@@ -1602,8 +1521,8 @@
     "description": "Extension text: New comment"
   },
   "countsPullRequestsThatNeedYouFailingCiChanges": {
-    "message": "Counts pull requests that need you: failing CI, changes requested, conflicts or ready to merge.",
-    "description": "Extension text: Counts pull requests that need you: failing CI, changes requested, conflicts or ready to merge."
+    "message": "Counts reviews asked of you, and your own pull requests with failing CI, requested changes, conflicts or ready to merge.",
+    "description": "Settings: what the Needs attention badge counts"
   },
   "countsPullRequestsWithChangesYouHaveNotLooked": {
     "message": "Counts pull requests with changes you have not looked at yet.",
@@ -1713,10 +1632,6 @@
   "desktopNotifications": {
     "message": "Desktop notifications",
     "description": "Extension text: Desktop notifications"
-  },
-  "showANotificationWhenAPullRequestChanges": {
-    "message": "Show a notification when a pull request changes.",
-    "description": "Extension text: Show a notification when a pull request changes."
   },
   "notifyMeWhen": {
     "message": "Notify me when",
@@ -1864,15 +1779,6 @@
       }
     }
   },
-  "openWithShortcut": {
-    "message": "Open Prowl from the keyboard with $P1$.",
-    "description": "Extension text: Open Prowl from the keyboard with $1.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "codeCountdown": {
     "message": "Code expires in $P1$",
     "description": "Extension text: Code expires in $1",
@@ -1912,14 +1818,9 @@
       }
     }
   },
-  "notReadyReasons": {
-    "message": "Not ready: $P1$.",
-    "description": "Extension text: Not ready: $1.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "notReady": {
+    "message": "Not ready:",
+    "description": "Merge dialog: heading of the list of what still blocks the merge."
   },
   "andMore": {
     "message": " and $P1$ more",
@@ -1976,8 +1877,8 @@
     }
   },
   "unresolvedCountOne": {
-    "message": "$P1$ unresolved thread",
-    "description": "Extension text: $1 unresolved thread",
+    "message": "$P1$ unresolved conversation",
+    "description": "Extension text: $1 unresolved conversation",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1985,8 +1886,8 @@
     }
   },
   "unresolvedCountOther": {
-    "message": "$P1$ unresolved threads",
-    "description": "Extension text: $1 unresolved threads",
+    "message": "$P1$ unresolved conversations",
+    "description": "Extension text: $1 unresolved conversations",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2095,10 +1996,6 @@
       }
     }
   },
-  "conflictsLower": {
-    "message": "conflicts",
-    "description": "Extension text: conflicts"
-  },
   "include": {
     "message": "Include",
     "description": "Extension text: Include"
@@ -2134,10 +2031,6 @@
   "extensionDescription": {
     "message": "Open source GitHub pull request manager for Chrome. Track CI, reviews and merge status in your side panel. No tracking.",
     "description": "Extension text: Open source GitHub pull request manager for Chrome. Track CI, reviews and merge status in your side panel. No tracking."
-  },
-  "openProwl": {
-    "message": "Open Prowl",
-    "description": "Extension text: Open Prowl"
   },
   "searchOperatorsHelp": {
     "message": "AND, OR and NOT only work between search words, not between qualifiers: GitHub rejects \"author:a OR author:b\". Use one section per qualifier instead.",
@@ -2253,18 +2146,6 @@
     "placeholders": {
       "p1": {
         "content": "$1"
-      }
-    }
-  },
-  "actionReference": {
-    "message": "$P1$: $P2$",
-    "description": "Extension text: $1: $2",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
@@ -2477,10 +2358,6 @@
   "detailsOnGitHub": {
     "message": "Details on GitHub",
     "description": "Extension text: Details on GitHub"
-  },
-  "autoMergeOnMergesWhenReady": {
-    "message": "Auto-merge on, merges when ready",
-    "description": "Extension text: Auto-merge on, merges when ready"
   },
   "listUpdated2": {
     "message": "List updated $P1$",
@@ -2741,7 +2618,7 @@
     }
   },
   "nothingInLoadedMatches": {
-    "message": "Nothing in “$P1$” matches “$P2$”. This search only covers the loaded PRs.",
+    "message": "Nothing in “$P1$” matches “$P2$”. This search only covers the loaded pull requests.",
     "description": "Empty filter result when the section has more pull requests on GitHub.",
     "placeholders": {
       "p1": {
@@ -2844,5 +2721,1149 @@
   "noFailedCheckRunsToReRunHere": {
     "message": "No failed check runs to re-run here. Re-run other checks on GitHub or at the service that reported them.",
     "description": "Error when only commit statuses or non-rerunnable suites failed."
+  },
+  "quietDigestOne": {
+    "message": "During quiet hours: $P1$ update",
+    "description": "Extension text: During quiet hours: $P1$ update",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "quietDigestOther": {
+    "message": "During quiet hours: $P1$ updates",
+    "description": "Extension text: During quiet hours: $P1$ updates",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "localAiLabel": {
+    "message": "On-device AI in Chrome",
+    "description": "Extension text: On-device AI in Chrome"
+  },
+  "localAiDescription": {
+    "message": "Summarize pull requests and explain failing checks with Gemini Nano, which Chrome runs on this device. Nothing is sent to any server.",
+    "description": "Extension text: Summarize pull requests and explain failing checks with Gemini Nano, which Chrome runs on this device. Nothing is sent to any server."
+  },
+  "localAiAvailable": {
+    "message": "Ready on this device.",
+    "description": "Extension text: Ready on this device."
+  },
+  "localAiDownloadable": {
+    "message": "Chrome needs to download its model once (several GB).",
+    "description": "Extension text: Chrome needs to download its model once (several GB)."
+  },
+  "localAiDownloading": {
+    "message": "Chrome is downloading its model.",
+    "description": "Extension text: Chrome is downloading its model."
+  },
+  "localAiUnavailable": {
+    "message": "Not available in this browser or on this device: it needs a recent desktop Chrome with enough memory and free disk space.",
+    "description": "Extension text: Not available in this browser or on this device: it needs a recent desktop Chrome with enough memory and free disk space."
+  },
+  "localAiDownload": {
+    "message": "Download the model",
+    "description": "Extension text: Download the model"
+  },
+  "localAiProgress": {
+    "message": "Downloading the model: $P1$%",
+    "description": "Extension text: Downloading the model: $P1$%",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiSummarize": {
+    "message": "Summarize",
+    "description": "Extension text: Summarize"
+  },
+  "aiExplainFailure": {
+    "message": "Explain the failure",
+    "description": "Extension text: Explain the failure"
+  },
+  "aiWorking": {
+    "message": "Thinking on your device",
+    "description": "Extension text: Thinking on your device"
+  },
+  "aiGeneratedNote": {
+    "message": "Generated on your device by Chrome’s built-in AI. It can be wrong.",
+    "description": "Extension text: Generated on your device by Chrome’s built-in AI. It can be wrong."
+  },
+  "aiFailed": {
+    "message": "The on-device AI could not answer: $P1$",
+    "description": "Extension text: The on-device AI could not answer: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiSummaryHeading": {
+    "message": "Summary",
+    "description": "Extension text: Summary"
+  },
+  "aiExplanationHeading": {
+    "message": "Why the checks fail",
+    "description": "Extension text: Why the checks fail"
+  },
+  "aiNothingToExplain": {
+    "message": "The failing checks reported no details to explain. Open them on GitHub.",
+    "description": "Extension text: The failing checks reported no details to explain. Open them on GitHub."
+  },
+  "aiAssistant": {
+    "message": "On-device AI",
+    "description": "Extension text: On-device AI"
+  },
+  "conversations": {
+    "message": "Conversations",
+    "description": "Extension text: Conversations"
+  },
+  "showConversationsOne": {
+    "message": "Show $P1$ conversation",
+    "description": "Extension text: Show $P1$ conversation",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "showConversationsOther": {
+    "message": "Show $P1$ conversations",
+    "description": "Extension text: Show $P1$ conversations",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noOpenConversations": {
+    "message": "No open conversations.",
+    "description": "Extension text: No open conversations."
+  },
+  "outdated": {
+    "message": "Outdated",
+    "description": "Extension text: Outdated"
+  },
+  "replyOn": {
+    "message": "Reply on $P1$",
+    "description": "Extension text: Reply on $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyAction": {
+    "message": "Reply",
+    "description": "Extension text: Reply"
+  },
+  "resolveAction": {
+    "message": "Resolve",
+    "description": "Extension text: Resolve"
+  },
+  "replied": {
+    "message": "Replied",
+    "description": "Extension text: Replied"
+  },
+  "resolved": {
+    "message": "Resolved",
+    "description": "Extension text: Resolved"
+  },
+  "viewInTheDiff": {
+    "message": "View in the diff",
+    "description": "Extension text: View in the diff"
+  },
+  "couldNotLoadConversations": {
+    "message": "Could not load the conversations: $P1$",
+    "description": "Extension text: Could not load the conversations: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutSnooze": {
+    "message": "Snooze the focused pull request for 1 hour",
+    "description": "Extension text: Snooze the focused pull request for 1 hour"
+  },
+  "snoozedForAnHour": {
+    "message": "Snoozed for 1 hour: $P1$",
+    "description": "Extension text: Snoozed for 1 hour: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "addToMergeQueue": {
+    "message": "Add to merge queue",
+    "description": "Extension text: Add to merge queue"
+  },
+  "removeFromMergeQueue": {
+    "message": "Remove from merge queue",
+    "description": "Extension text: Remove from merge queue"
+  },
+  "addToMergeQueueDescription": {
+    "message": "GitHub merges $P1$ into $P2$ once the queue reaches it and its checks pass.",
+    "description": "Extension text: GitHub merges $P1$ into $P2$ once the queue reaches it and its checks pass.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inMergeQueue": {
+    "message": "In the merge queue: position $P1$",
+    "description": "Extension text: In the merge queue: position $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inMergeQueueEta": {
+    "message": "In the merge queue: position $P1$, about $P2$ min",
+    "description": "Extension text: In the merge queue: position $P1$, about $P2$ min",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "addedToMergeQueue": {
+    "message": "Added to the merge queue",
+    "description": "Extension text: Added to the merge queue"
+  },
+  "removedFromMergeQueue": {
+    "message": "Removed from the merge queue",
+    "description": "Extension text: Removed from the merge queue"
+  },
+  "deployments": {
+    "message": "Deployments",
+    "description": "Extension text: Deployments"
+  },
+  "deployed": {
+    "message": "Deployed",
+    "description": "Extension text: Deployed"
+  },
+  "deploying": {
+    "message": "Deploying",
+    "description": "Extension text: Deploying"
+  },
+  "deployFailed": {
+    "message": "Failed",
+    "description": "Extension text: Failed"
+  },
+  "stackHeading": {
+    "message": "$P1$ · stack #$P2$ · $P3$ into $P4$",
+    "description": "Extension text: $P1$ · stack #$P2$ · $P3$ into $P4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "stackShow": {
+    "message": "Show the pull requests of stack #$P1$",
+    "description": "Extension text: Show the pull requests of stack #$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackHide": {
+    "message": "Hide the pull requests of stack #$P1$",
+    "description": "Extension text: Hide the pull requests of stack #$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackBar": {
+    "message": "Stack #$P1$, bottom to top: $P2$",
+    "description": "Extension text: Stack #$P1$, bottom to top: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackCanMergeAll": {
+    "message": "The whole stack can merge now",
+    "description": "Extension text: The whole stack can merge now"
+  },
+  "stackMergeSome": {
+    "message": "Merge $P1$ of $P2$",
+    "description": "Extension text: Merge $P1$ of $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAll": {
+    "message": "Merge the whole stack",
+    "description": "Extension text: Merge the whole stack"
+  },
+  "stackMergeOne": {
+    "message": "Merge $P1$ pull request",
+    "description": "Extension text: Merge $P1$ pull request",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeOther": {
+    "message": "Merge $P1$ pull requests",
+    "description": "Extension text: Merge $P1$ pull requests",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeDescription": {
+    "message": "The bottom of stack #$P1$ in $P2$, into $P3$, in this order. All of them merge, or none.",
+    "description": "Extension text: The bottom of stack #$P1$ in $P2$, into $P3$, in this order. All of them merge, or none.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "stackMerged": {
+    "message": "Merged",
+    "description": "Extension text: Merged"
+  },
+  "stackStillMerging": {
+    "message": "GitHub is still merging",
+    "description": "Extension text: GitHub is still merging"
+  },
+  "stackMissing": {
+    "message": "$P1$ more in this stack are not in your sections.",
+    "description": "Extension text: $P1$ more in this stack are not in your sections.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackBase": {
+    "message": "$P1$ · base of the stack",
+    "description": "Extension text: $P1$ · base of the stack",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackPosition": {
+    "message": "$P1$ of $P2$ in stack #$P3$",
+    "description": "Extension text: $P1$ of $P2$ in stack #$P3$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "stackMissingOne": {
+    "message": "$P1$ more in this stack is not in your sections.",
+    "description": "Extension text: $P1$ more in this stack is not in your sections.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "commitTitle": {
+    "message": "Commit title",
+    "description": "Extension text: Commit title"
+  },
+  "mergeWhenReady": {
+    "message": "Merge when ready",
+    "description": "Extension text: Merge when ready"
+  },
+  "mergeWhenReadyDescription": {
+    "message": "GitHub adds $P1$ to the merge queue of $P2$ once its checks and reviews pass.",
+    "description": "Extension text: GitHub adds $P1$ to the merge queue of $P2$ once its checks and reviews pass.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "aiTooLong": {
+    "message": "This pull request is too long for the on-device AI, even shortened.",
+    "description": "Extension text: This pull request is too long for the on-device AI, even shortened."
+  },
+  "aiSummarizeAgain": {
+    "message": "Summarize again",
+    "description": "Extension text: Summarize again"
+  },
+  "aiExplainAgain": {
+    "message": "Explain again",
+    "description": "Extension text: Explain again"
+  },
+  "stackElsewhereOne": {
+    "message": "$P1$ more in this stack is not shown here: another section or the filter has it.",
+    "description": "Extension text: $P1$ more in this stack is not shown here: another section or the filter has it.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackElsewhere": {
+    "message": "$P1$ more in this stack are not shown here: another section or the filter has them.",
+    "description": "Extension text: $P1$ more in this stack are not shown here: another section or the filter has them.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "singleKeyShortcutsLabel": {
+    "message": "Single-key shortcuts",
+    "description": "Extension text: Single-key shortcuts"
+  },
+  "singleKeyShortcutsDescription": {
+    "message": "Turn off if you use speech input or press keys by accident; the arrows, Enter, Space and Esc still work.",
+    "description": "Under the switch for single-key shortcuts"
+  },
+  "singleKeyShortcutsOff": {
+    "message": "Single-key shortcuts are off. Turn them on in Settings → Keyboard shortcuts.",
+    "description": "In the shortcuts dialog when they are off"
+  },
+  "reviewRequestedEventDescription": {
+    "message": "When your review is asked for, also on a pull request new to the list",
+    "description": "Extension text: When your review is asked for, also on a pull request new to the list"
+  },
+  "badgeReviewRequestedOne": {
+    "message": "$P1$ review requested",
+    "description": "Extension text: $P1$ review requested",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReviewRequestedOther": {
+    "message": "$P1$ reviews requested",
+    "description": "Extension text: $P1$ reviews requested",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeCiFailedOne": {
+    "message": "$P1$ with failing CI",
+    "description": "Extension text: $P1$ with failing CI",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeCiFailedOther": {
+    "message": "$P1$ with failing CI",
+    "description": "Extension text: $P1$ with failing CI",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeChangesRequestedOne": {
+    "message": "$P1$ with changes requested",
+    "description": "Extension text: $P1$ with changes requested",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeChangesRequestedOther": {
+    "message": "$P1$ with changes requested",
+    "description": "Extension text: $P1$ with changes requested",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeConflictsOne": {
+    "message": "$P1$ with conflicts",
+    "description": "Extension text: $P1$ with conflicts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeConflictsOther": {
+    "message": "$P1$ with conflicts",
+    "description": "Extension text: $P1$ with conflicts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReadyToMergeOne": {
+    "message": "$P1$ ready to merge",
+    "description": "Extension text: $P1$ ready to merge",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReadyToMergeOther": {
+    "message": "$P1$ ready to merge",
+    "description": "Extension text: $P1$ ready to merge",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inMergeQueueShort": {
+    "message": "In merge queue",
+    "description": "Extension text: In merge queue"
+  },
+  "listSeparator": {
+    "message": ", ",
+    "description": "Extension text: , "
+  },
+  "stackMergeLater": {
+    "message": "In stack #$P1$: it merges from the stack once it and every pull request below it are ready.",
+    "description": "Extension text: In stack #$P1$: it merges from the stack once it and every pull request below it are ready.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeUpTo": {
+    "message": "Merge up to here",
+    "description": "Extension text: Merge up to here"
+  },
+  "stackMergeUpToAria": {
+    "message": "Merge stack #$P2$ up to $P1$",
+    "description": "Extension text: Merge stack #$P2$ up to $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackQueueOne": {
+    "message": "Add $P1$ pull request to the merge queue",
+    "description": "Extension text: Add $P1$ pull request to the merge queue",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackQueueOther": {
+    "message": "Add $P1$ pull requests to the merge queue",
+    "description": "Extension text: Add $P1$ pull requests to the merge queue",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackChangedSinceOpened": {
+    "message": "The stack changed since this opened. Check the pull requests above, then confirm again.",
+    "description": "Extension text: The stack changed since this opened. Check the pull requests above, then confirm again."
+  },
+  "stackMergeChecking": {
+    "message": "Checking how $P1$ merges…",
+    "description": "Extension text: Checking how $P1$ merges…",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeUnknown": {
+    "message": "Prowl cannot merge this stack into $P1$ from here.",
+    "description": "Extension text: Prowl cannot merge this stack into $P1$ from here.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeQueued": {
+    "message": "$P1$ merges through a merge queue: they join it in this order.",
+    "description": "Extension text: $P1$ merges through a merge queue: they join it in this order.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendReplyOn": {
+    "message": "Send reply on $P1$",
+    "description": "Extension text: Send reply on $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resolveConversationOn": {
+    "message": "Resolve conversation on $P1$",
+    "description": "Extension text: Resolve conversation on $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "githubDidNotConfirmTheResolve": {
+    "message": "GitHub did not confirm that the conversation is resolved.",
+    "description": "Extension text: GitHub did not confirm that the conversation is resolved."
+  },
+  "moreConversationsOnGitHub": {
+    "message": "This pull request has more conversations than Prowl reads; open ones may be only on GitHub.",
+    "description": "Extension text: This pull request has more conversations than Prowl reads; open ones may be only on GitHub."
+  },
+  "aiNeedsClick": {
+    "message": "Chrome downloads the on-device model only right after a click. Click again to download it.",
+    "description": "Extension text: Chrome downloads the on-device model only right after a click. Click again to download it."
+  },
+  "checksFailingOptional": {
+    "message": "Only optional checks failing: $P1$",
+    "description": "Extension text: Only optional checks failing: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "readyAwaitsMaintainer": {
+    "message": "Ready to merge; someone with write access has to merge it",
+    "description": "Extension text: Ready to merge; someone with write access has to merge it"
+  },
+  "forPr": {
+    "message": "$P1$ $P2$",
+    "description": "Accessible name of a button that acts on one pull request: the action ($1, such as 'Merge' or 'Turn off auto-merge'), then the pull request ($2, such as acme/web#12).",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "prDone": {
+    "message": "$P1$ $P2$",
+    "description": "Toast once GitHub confirmed an action: what happened ($1, such as 'Merged'), then the pull request ($2, such as acme/web#12).",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAccepted": {
+    "message": "GitHub accepted the merge of $P1$; its outcome will show here",
+    "description": "Toast once GitHub accepted a stack merge it runs in the background; $1 is the pull request, such as acme/web#12. A second toast tells how it ended.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeOnceSent": {
+    "message": "Close (available once sent)",
+    "description": "Extension text: Close (available once sent)"
+  },
+  "noActivityFor": {
+    "message": "No activity for $P1$",
+    "description": "Extension text: No activity for $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActivityForCount": {
+    "message": "No activity for $P1$ ($P2$)",
+    "description": "Extension text: No activity for $P1$ ($P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inactivePullRequests": {
+    "message": "$P1$ pull requests with no activity for $P2$",
+    "description": "Extension text: $P1$ pull requests with no activity for $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noActivityInLoaded": {
+    "message": "No activity in the loaded pull requests for $P1$.",
+    "description": "Extension text: No activity in the loaded pull requests for $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "foldInactiveLabel": {
+    "message": "Fold pull requests with no activity for",
+    "description": "Extension text: Fold pull requests with no activity for"
+  },
+  "foldInactiveHint": {
+    "message": "They stay in their section, counted, in a fold at the end; any activity brings them back. Pull requests waiting on you never fold.",
+    "description": "Extension text: They stay in their section, counted, in a fold at the end; any activity brings them back. Pull requests waiting on you never fold."
+  },
+  "notificationsAndBadge": {
+    "message": "Notifications and badge",
+    "description": "Extension text: Notifications and badge"
+  },
+  "moreEvents": {
+    "message": "More events",
+    "description": "Extension text: More events"
+  },
+  "stackCountChecksPendingOne": {
+    "message": "$P1$ with CI running",
+    "description": "Extension text: $P1$ with CI running",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountChecksPendingOther": {
+    "message": "$P1$ with CI running",
+    "description": "Extension text: $P1$ with CI running",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOne": {
+    "message": "$P1$ with review required",
+    "description": "Extension text: $P1$ with review required",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOther": {
+    "message": "$P1$ with review required",
+    "description": "Extension text: $P1$ with review required",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOne": {
+    "message": "$P1$ not ready to merge",
+    "description": "Extension text: $P1$ not ready to merge",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOther": {
+    "message": "$P1$ not ready to merge",
+    "description": "Extension text: $P1$ not ready to merge",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOne": {
+    "message": "$P1$ draft",
+    "description": "Extension text: $P1$ draft",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOther": {
+    "message": "$P1$ drafts",
+    "description": "Extension text: $P1$ drafts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerListAge": {
+    "message": "Showing the list updated $P1$.",
+    "description": "Extension text: Showing the list updated $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerCheckConnection": {
+    "message": "Check your connection, or retry now.",
+    "description": "Extension text: Check your connection, or retry now."
+  },
+  "bannerGithubTrouble": {
+    "message": "GitHub had a problem (HTTP $P1$). Retry now, or wait for the next try.",
+    "description": "Extension text: GitHub had a problem (HTTP $P1$). Retry now, or wait for the next try.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerForbidden": {
+    "message": "GitHub refused a search: the token may not reach a repository or organization.",
+    "description": "Extension text: GitHub refused a search: the token may not reach a repository or organization."
+  },
+  "bannerNotFound": {
+    "message": "GitHub found no repository or organization that a section searches. Check your sections.",
+    "description": "Extension text: GitHub found no repository or organization that a section searches. Check your sections."
+  },
+  "bannerRequestRefused": {
+    "message": "GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try.",
+    "description": "Extension text: GitHub could not answer one of Prowl’s requests. Retry now, or wait for the next try."
+  },
+  "notifyOfferTitle": {
+    "message": "Notify me when a pull request needs me?",
+    "description": "Offer to turn on notifications"
+  },
+  "notifyOfferText": {
+    "message": "A desktop notification when a review is asked of you, your CI fails, changes are requested or a pull request is ready to merge. You can change this in Settings.",
+    "description": "Offer to turn on notifications: what they tell"
+  },
+  "notNow": {
+    "message": "Not now",
+    "description": "Extension text: Not now"
+  },
+  "notificationsTurnedOn": {
+    "message": "Notifications on. Choose the events in Settings.",
+    "description": "Extension text: Notifications on. Choose the events in Settings."
+  },
+  "desktopNotificationsHint": {
+    "message": "Show a notification for the events you choose. By default: a review asked of you, failing CI, requested changes and ready to merge.",
+    "description": "Settings: under the desktop notifications switch"
+  },
+  "enableNotifications": {
+    "message": "Enable",
+    "description": "Extension text: Enable"
+  },
+  "display": {
+    "message": "Display",
+    "description": "Settings page: theme, language, order of the list"
+  },
+  "everyRepo": {
+    "message": "Every repository",
+    "description": "Settings home, under Repositories: no filter is set"
+  },
+  "excludedCount": {
+    "message": "$P1$ excluded",
+    "description": "Settings home, under Repositories: how many are excluded",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "backToSettings": {
+    "message": "Back to settings",
+    "description": "Button beside the title of a settings page"
+  },
+  "settingsSyncOn": {
+    "message": "Sync on",
+    "description": "Settings home: settings sync is on"
+  },
+  "settingsSyncOff": {
+    "message": "Sync off",
+    "description": "Settings home: settings sync is off"
+  },
+  "settingOn": {
+    "message": "On",
+    "description": "State of a setting, on the settings home: it is on"
+  },
+  "newCommits": {
+    "message": "New commits",
+    "description": "Pull request card: commits were pushed since the user last saw it"
+  },
+  "newSinceLastLook": {
+    "message": "New since you last looked: $P1$",
+    "description": "Tooltip and screen-reader text; $P1$ lists what changed, such as \"alice approved, CI failed\"",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "When someone asks you for a review, it will show up here. Reviews asked of your teams have their own section, off for now.",
+    "description": "Empty Review section while the Team reviews section is off"
+  },
+  "conversationsMustBeResolved": {
+    "message": "The base branch requires every conversation to be resolved",
+    "description": "Tooltip of the Required badge beside an open card's conversations"
+  },
+  "densityLabel": {
+    "message": "Card size",
+    "description": "Settings, Display: label of the select for how much room each pull request takes"
+  },
+  "densityComfortable": {
+    "message": "Comfortable",
+    "description": "Card size option: every row of the card shows"
+  },
+  "densityCompact": {
+    "message": "Compact",
+    "description": "Card size option: two lines per card"
+  },
+  "densityHint": {
+    "message": "Compact fits more pull requests: labels, comments and age show once a card is open.",
+    "description": "Hint under the card size select"
+  },
+  "onYourPullRequests": {
+    "message": "On your own pull requests",
+    "description": "Under a notification event that is only told for the viewer's own pull requests"
+  },
+  "opensInANewTab": {
+    "message": "Opens in a new tab",
+    "description": "Described to screen readers on links to GitHub"
+  },
+  "openOrCloseProwl": {
+    "message": "Open or close Prowl, from any page",
+    "description": "What the toolbar icon key does, in the list of shortcuts"
+  },
+  "shortcutsIntro": {
+    "message": "Press these keys in Prowl’s list. They do nothing while you type in a field.",
+    "description": "Above the list of shortcuts in Settings"
+  },
+  "changeTheKeyThatOpensProwl": {
+    "message": "Choose the key that opens Prowl at chrome://extensions/shortcuts.",
+    "description": "Under the list of shortcuts in Settings; keep the address"
+  },
+  "nothingToDo": {
+    "message": "Nothing to do",
+    "description": "Title of an empty section, under a picture of the cat"
+  },
+  "themeSystem": {
+    "message": "System",
+    "description": "Theme choice, short: follow the system"
+  },
+  "allSettings": {
+    "message": "All settings",
+    "description": "Heading above the list of settings pages"
+  },
+  "sectionsOnOne": {
+    "message": "1 shown",
+    "description": "Settings home: number of sections shown, one"
+  },
+  "sectionsOnOther": {
+    "message": "$P1$ shown",
+    "description": "Settings home: number of sections shown. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "eventsOnOne": {
+    "message": "1 event",
+    "description": "Settings home: number of events that notify, one"
+  },
+  "eventsOnOther": {
+    "message": "$P1$ events",
+    "description": "Settings home: number of events that notify. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyMinutes": {
+    "message": "Every $P1$ min",
+    "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCanMergeOne": {
+    "message": "The bottom one can merge now",
+    "description": "Stack card: one pull request can merge"
+  },
+  "stackCanMergeOther": {
+    "message": "Bottom $P1$ can merge now",
+    "description": "Stack card: several can merge. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackAndMoreOne": {
+    "message": ", and 1 more",
+    "description": "After the title of the first pull request of a stack: one more"
+  },
+  "stackAndMoreOther": {
+    "message": ", and $P1$ more",
+    "description": "After the title of the first pull request of a stack. $1 is how many more",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOne": {
+    "message": "The one above stays open. GitHub rebases it onto $P1$.",
+    "description": "Stack merge dialog: one stays open. $1 is a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOther": {
+    "message": "The $P1$ above stay open. GitHub rebases them onto $P2$.",
+    "description": "Stack merge dialog: several stay open. $1 is how many, $2 a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAriaOne": {
+    "message": "Merge the ready pull request at the bottom of stack #$P1$",
+    "description": "Name of Merge on a stack with one ready pull request. $1 is the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeAriaOther": {
+    "message": "Merge the $P1$ ready pull requests at the bottom of stack #$P2$",
+    "description": "Name of Merge on a stack. $1 is how many are ready, $2 the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "earlierCommentsOne": {
+    "message": "1 earlier comment on GitHub",
+    "description": "Between the first and last comments of a conversation: one left out"
+  },
+  "earlierCommentsOther": {
+    "message": "$P1$ earlier comments on GitHub",
+    "description": "Between the first and last comments of a conversation. $1 is how many are left out",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedNewCommits": {
+    "message": "New commits on $P1$: check them, then merge again",
+    "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ changed meanwhile: check it, then merge again",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "The conversation on $P1$ is gone. Your reply was not sent.",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

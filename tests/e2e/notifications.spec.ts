@@ -1,13 +1,13 @@
 import type { Worker } from '@playwright/test';
 import type { CheckState } from '../../src/lib/model';
 import {
+  authoredSearch,
   closedNode,
   headCommit,
   nodesResponse,
   prId,
   prNode,
   reviewNode,
-  searchResponse,
 } from '../fixtures/github';
 import { expect, test } from './fixtures';
 
@@ -27,11 +27,11 @@ const shown = (worker: Worker) =>
 function serve(github: Parameters<Parameters<typeof test>[2]>[0]['github'], count = 1) {
   const state = { checks: 'pending' as CheckState };
   github.onGraphQL('ProwlSearch', (variables) =>
-    searchResponse(
+    authoredSearch(
+      variables,
       Array.from({ length: count }, (_, i) =>
         prNode({ number: i + 1, commits: headCommit(CHECKS[state.checks]) }),
       ),
-      variables,
     ),
   );
   return state;
@@ -189,7 +189,11 @@ test('every kind of change by someone else notifies with its own event', async (
         (one = {
           ...one,
           totalCommentsCount: 1,
-          comments: { nodes: [{ createdAt: '2026-10-06T09:00:00Z', author: { login: 'dave' } }] },
+          comments: {
+            nodes: [
+              { createdAt: '2026-10-06T09:00:00Z', author: { __typename: 'User', login: 'dave' } },
+            ],
+          },
         }),
     ),
   ).toEqual(['comment_new']);
@@ -216,12 +220,13 @@ async function serveNotifiableChanges(
   readOne: () => Fields,
   open: Set<number>,
 ) {
+  // Only "Created by me" finds them: a merge or a close drops them out of the first search.
   github.onGraphQL('ProwlSearch', (variables) =>
-    searchResponse(
+    authoredSearch(
+      variables,
       [prNode(readOne()), prNode({ number: 2 }), prNode({ number: 3 })].filter((pr) =>
         open.has(pr.number),
       ),
-      variables,
     ),
   );
   github.onGraphQL('ProwlNodes', (variables) =>

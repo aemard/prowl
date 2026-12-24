@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ComponentChildren } from 'preact';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentChildren } from 'preact';
 import { busyGuard } from './Button';
 import { cx } from './cx';
 import { Spinner } from './Spinner';
@@ -21,7 +21,35 @@ export interface IconButtonProps extends NativeButtonProps {
   /** Toggle buttons: sets `aria-pressed`. */
   pressed?: boolean;
   loading?: boolean;
+  /** The key that does the same from anywhere in the list, shown in the tooltip. */
+  shortcut?: string;
   class?: string;
+}
+
+/** An icon that leads to another page of the panel: a link, so it is announced and opens as one. */
+export function IconLink({
+  href,
+  label,
+  children,
+  ...rest
+}: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'label'> & {
+  href: string;
+  label: string;
+  children: ComponentChildren;
+}) {
+  return (
+    <a
+      {...rest}
+      href={href}
+      class="ui-icon-button"
+      data-variant="ghost"
+      data-size="md"
+      aria-label={label}
+      title={label}
+    >
+      {children}
+    </a>
+  );
 }
 
 export function IconButton({
@@ -31,6 +59,7 @@ export function IconButton({
   size = 'md',
   pressed,
   loading = false,
+  shortcut,
   class: className,
   type = 'button',
   onClick,
@@ -44,7 +73,8 @@ export function IconButton({
       data-variant={variant}
       data-size={size}
       aria-label={label}
-      title={label}
+      title={shortcut ? `${label} (${shortcut})` : label}
+      aria-keyshortcuts={shortcut}
       aria-pressed={pressed}
       aria-busy={loading || undefined}
       aria-disabled={loading || rest['aria-disabled'] || undefined}

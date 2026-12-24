@@ -2,6 +2,24 @@
 import { env } from '../../lib/env';
 import { countMessage, t, uiLocale } from '../../lib/i18n';
 import type { AuthState, BadgeMode, PrEventType, QuietHours, SectionKind } from '../../lib/model';
+import type { SettingsPage } from '../state/router';
+
+/** Where Prowl's code and docs live. Opened through `openGitHubUrl`, so on the GitHub origin. */
+export const REPO_URL = `${env.webUrl}/aemard/prowl`;
+/** The permission table of the privacy policy. */
+export const PRIVACY_URL = `${REPO_URL}/blob/main/docs/privacy.md`;
+
+export const PAGE_TITLES: Record<SettingsPage, string> = {
+  sections: t('sections'),
+  repositories: t('repositories'),
+  notifications: t('notificationsAndBadge'),
+  display: t('display'),
+  shortcuts: t('keyboardShortcuts'),
+  refresh: t('refresh'),
+  ai: t('localAiLabel'),
+  account: t('account2'),
+  privacy: t('privacyAndPermissions'),
+};
 
 export const PRESET_DESCRIPTIONS: Record<Exclude<SectionKind, 'custom'>, string> = {
   authored: t('pullRequestsYouOpened'),
@@ -12,15 +30,19 @@ export const PRESET_DESCRIPTIONS: Record<Exclude<SectionKind, 'custom'>, string>
 };
 
 export const EVENT_LABELS: Record<PrEventType, { label: string; description?: string }> = {
-  ci_failed: { label: t('ciFails') },
+  ci_failed: { label: t('ciFails'), description: t('onYourPullRequests') },
   ci_passed: { label: t('ciPasses'), description: t('afterItFailedBefore') },
   review_new: { label: t('newReview'), description: t('aReviewThatOnlyLeavesComments') },
   approved: { label: t('approved2') },
-  changes_requested: { label: t('changesRequested2') },
+  changes_requested: { label: t('changesRequested2'), description: t('onYourPullRequests') },
   comment_new: { label: t('newComment') },
-  ready_to_merge: { label: t('readyToMerge2') },
+  ready_to_merge: { label: t('readyToMerge2'), description: t('onYourPullRequests') },
   merged: { label: t('merged') },
   closed: { label: t('closed') },
+  review_requested: {
+    label: t('reviewRequested'),
+    description: t('reviewRequestedEventDescription'),
+  },
 };
 
 export const BADGE_HINTS: Record<BadgeMode, string> = {
@@ -73,7 +95,7 @@ const NAMED_PERMISSIONS: Record<string, { title: string; detail: string }> = {
   notifications: { title: t('notifications'), detail: t('tellYouWhenAPullRequestChanges') },
 };
 
-export interface PermissionRow {
+interface PermissionRow {
   title: string;
   detail: string;
 }

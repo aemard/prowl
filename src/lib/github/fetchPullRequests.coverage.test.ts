@@ -10,6 +10,7 @@ import { graphqlError, graphqlRateLimit, jsonResponse } from '../../../tests/fix
 import type { PullRequest } from '../model';
 import { fetchPullRequests } from './fetchPullRequests';
 import { bySearch, mapped, section, settings, setup } from './fetchPullRequests.test-support';
+import { sectionScopes } from './search';
 
 describe('bounded and partial section coverage', () => {
   it.each([49, 50, 51])('reports extra results only when GitHub has more (%s)', async (count) => {
@@ -53,8 +54,10 @@ describe('bounded and partial section coverage', () => {
           : searchResponse(nodes, variables),
     });
     const result = await fetchPullRequests(client, settings(), {
-      pullRequests: { [old.id]: mapped(old) },
-      sections: { authored: [old.id] },
+      previous: {
+        pullRequests: { [old.id]: mapped(old) },
+        sections: { authored: [old.id] },
+      },
     });
     expect(result.sections.authored).toHaveLength(26);
     expect(result.sections.authored).toContain(old.id);
@@ -98,7 +101,7 @@ describe('bounded and partial section coverage', () => {
     const result = await fetchPullRequests(
       client,
       settings({ sections: [section('authored'), section('mentioned')] }),
-      { pullRequests: { [old.id]: mapped(old) }, sections: { mentioned: [old.id] } },
+      { previous: { pullRequests: { [old.id]: mapped(old) }, sections: { mentioned: [old.id] } } },
     );
     expect(result.sections).toEqual({ authored: [fresh.id], mentioned: [fresh.id] });
     expect(result.pullRequests[fresh.id]?.title).toBe('Fresh');
@@ -115,8 +118,10 @@ describe('bounded and partial section coverage', () => {
       ProwlNodes: ({ ids }) => nodesResponse(ids, [closedNode(gone.id, { state: 'CLOSED' })]),
     });
     const result = await fetchPullRequests(client, settings(), {
-      pullRequests: { [gone.id]: mapped(gone) },
-      sections: { authored: [gone.id] },
+      previous: {
+        pullRequests: { [gone.id]: mapped(gone) },
+        sections: { authored: [gone.id] },
+      },
     });
     expect(result.sections.authored).toEqual([kept.id]);
     expect(result.pullRequests[gone.id]?.state).toBe('closed');
@@ -140,7 +145,7 @@ describe('bounded and partial section coverage', () => {
     const result = await fetchPullRequests(
       client,
       settings({ sections: [section('custom', { query: 'is:merged' })] }),
-      { pullRequests: { [cached.id]: cached }, sections: { custom: [cached.id] } },
+      { previous: { pullRequests: { [cached.id]: cached }, sections: { custom: [cached.id] } } },
     );
     expect(result.sections.custom).toEqual([loaded.id, cached.id]);
     expect(result.sectionErrors.custom).toBe('GitHub did not provide a usable next-page cursor.');
@@ -162,6 +167,8 @@ describe('bounded and partial section coverage', () => {
               sections: { authored: [mine.id], mentioned: [cached.id] },
               pending: ['mentioned'],
               cards: [mine.id, cached.id],
+              // The cached section keeps the scope it was searched with.
+              scopes: { authored: scopes.authored, mentioned: 'searched before' },
             },
           ]);
           return searchResponse([], variables);
@@ -170,21 +177,25 @@ describe('bounded and partial section coverage', () => {
       },
       ProwlNodes: ({ ids }) => nodesResponse(ids, [closedNode(cached.id, { state: 'OPEN' })]),
     });
-    const result = await fetchPullRequests(
-      client,
-      settings({ sections: [section('authored'), section('mentioned')] }),
-      { pullRequests: { [cached.id]: mapped(cached) }, sections: { mentioned: [cached.id] } },
-      null,
-      undefined,
-      async ({ sections, sectionsPending, pullRequests }) => {
+    const scope = settings({ sections: [section('authored'), section('mentioned')] });
+    const scopes = sectionScopes(scope);
+    const result = await fetchPullRequests(client, scope, {
+      previous: {
+        pullRequests: { [cached.id]: mapped(cached) },
+        sections: { mentioned: [cached.id] },
+        sectionScopes: { mentioned: 'searched before' },
+      },
+      onProgress: async ({ sections, sectionsPending, pullRequests, sectionScopes }) => {
         publications.push({
           sections: { ...sections },
           pending: sectionsPending && [...sectionsPending],
           cards: Object.keys(pullRequests),
+          scopes: { ...sectionScopes },
         });
       },
-    );
+    });
     expect(result.sections).toEqual({ authored: [mine.id], mentioned: [] });
+    expect(result.sectionScopes).toEqual(scopes);
     expect(result.sectionsPending).toBeUndefined();
   });
 });

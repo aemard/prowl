@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PullRequest } from '../../lib/model';
-import { loadPrLocal } from '../../lib/storage/prLocal';
+import { normalizePrLocal } from '../../lib/storage/prLocal';
+import { getItem } from '../../lib/storage/storage';
 import { fakeChrome } from '../../test/chrome';
 import { buildAuth, buildPullRequest } from '../../test/panel';
 import { auth, prLocal } from '../state/store';
@@ -37,9 +38,10 @@ describe('PrMenu', () => {
   it('lists local actions, and the GitHub ones the viewer may run', () => {
     open({ checks: { ...base.checks, state: 'failure', failed: 1 } });
     expect(labels().map((l) => l.replace(/feature\/widgets$/, ''))).toEqual([
-      'Open in GitHub',
+      // The key that does the same follows, for the eye only.
+      'Open in GitHubo',
       'Copy branch name',
-      'Snooze for 1 hour',
+      'Snooze for 1 hours',
       'Snooze for 4 hours',
       'Snooze until tomorrow',
       'Snooze until Monday',
@@ -80,27 +82,51 @@ describe('PrMenu', () => {
     await waitFor(() => expect(toasts.value[0]?.tone).toBe('danger'));
   });
 
+  it('moves focus to the next card when its own is snoozed away', () => {
+    const card = (pr: PullRequest) => (
+      <li class="pr-card">
+        <button type="button" class="pr-card__toggle">
+          {pr.title}
+        </button>
+        <PrMenu pr={pr} now={Date.now()} />
+      </li>
+    );
+    render(
+      <ul class="pr-list">
+        {card(buildPullRequest({ number: 1, title: 'First' }))}
+        {card(buildPullRequest({ number: 2, title: 'Second' }))}
+      </ul>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for First' }));
+    fireEvent.click(item('Snooze for 1 hour'));
+    expect(document.activeElement?.textContent).toBe('Second');
+  });
+
   it('snoozes and mutes locally, and offers the reverse', async () => {
     open();
     fireEvent.click(item('Snooze for 1 hour'));
     await waitFor(async () =>
-      expect(Object.keys((await loadPrLocal()).snoozed)).toEqual([base.id]),
+      expect(Object.keys(normalizePrLocal(await getItem('prLocal')).snoozed)).toEqual([base.id]),
     );
     expect(toasts.value[0]?.message).toMatch(/^Snoozed /);
     fireEvent.click(screen.getByRole('button', { name: /^More actions for / }));
     fireEvent.click(item('Mute notifications'));
-    await waitFor(async () => expect((await loadPrLocal()).muted).toEqual({ [base.id]: true }));
+    await waitFor(async () =>
+      expect(normalizePrLocal(await getItem('prLocal')).muted).toEqual({ [base.id]: true }),
+    );
 
-    prLocal.value = await loadPrLocal();
+    prLocal.value = normalizePrLocal(await getItem('prLocal'));
     document.body.innerHTML = '';
     open();
     expect(labels()).toContain('Unsnooze');
     expect(labels()).toContain('Unmute notifications');
     fireEvent.click(item('Unsnooze'));
-    await waitFor(async () => expect((await loadPrLocal()).snoozed).toEqual({}));
+    await waitFor(async () =>
+      expect(normalizePrLocal(await getItem('prLocal')).snoozed).toEqual({}),
+    );
     fireEvent.click(screen.getByRole('button', { name: /^More actions for / }));
     fireEvent.click(item('Unmute notifications'));
-    await waitFor(async () => expect((await loadPrLocal()).muted).toEqual({}));
+    await waitFor(async () => expect(normalizePrLocal(await getItem('prLocal')).muted).toEqual({}));
   });
 
   it('hides re-run and draft for read-only viewers of others’ PRs', () => {

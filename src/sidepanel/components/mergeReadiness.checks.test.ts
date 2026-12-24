@@ -17,7 +17,9 @@ it.each(['clean', 'has_hooks', 'blocked'] as const)(
       checksTotal: 1,
     });
     for (const evidence of [undefined, buildDetail(), detail]) {
-      expect(mergeReadiness(pr, evidence)).toEqual([{ tone: 'danger', text: '1 check failed' }]);
+      expect(mergeReadiness(pr, evidence)).toMatchObject([
+        { tone: 'danger', text: '1 check failed' },
+      ]);
     }
   },
 );
@@ -31,8 +33,7 @@ it.each([false, null] as const)('mutes a failure only with optional evidence (%s
     ...failing,
     mergeStateStatus: required === false ? 'clean' : 'unstable',
   } as PullRequest;
-  expect(mergeReadiness(pr, detail)).toEqual([
-    { tone: 'success', text: 'Ready to merge' },
+  expect(mergeReadiness(pr, detail)).toMatchObject([
     { tone: 'neutral', text: '1 optional check failed' },
   ]);
 });
@@ -50,7 +51,7 @@ it.each(['mergeable', 'mergeStateStatus', 'reviewDecision'] as const)(
 it.each(['dirty', 'blocked', 'draft'] as const)(
   'gives an unexplained %s verdict a fallback',
   (mergeStateStatus) => {
-    expect(mergeReadiness(buildPullRequest({ mergeStateStatus }))).toEqual([
+    expect(mergeReadiness(buildPullRequest({ mergeStateStatus }))).toMatchObject([
       { tone: 'attention', text: 'Blocked by branch rules', link: 'Details on GitHub' },
     ]);
   },
@@ -59,5 +60,5 @@ it.each(['dirty', 'blocked', 'draft'] as const)(
 it('does not require conversations when branch requirements have not loaded', () => {
   expect(
     mergeReadiness(buildPullRequest({ mergeStateStatus: 'clean', unresolvedThreads: 2 })),
-  ).toEqual([{ tone: 'success', text: 'Ready to merge' }]);
+  ).toEqual([]);
 });

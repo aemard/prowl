@@ -4,6 +4,7 @@ import type { AuthState, Section, Settings, TeamsState } from '../../lib/model';
 import { defaultSettings, normalizeSettings } from '../../lib/storage/settings';
 import { buildAuth } from '../../test/panel';
 import { ToastRegion, toasts } from '../components/ui/Toast';
+import { navigate, type SettingsPage } from '../state/router';
 import { auth, hydrateStore } from '../state/store';
 import { SettingsView } from './Settings';
 
@@ -17,8 +18,9 @@ afterEach(() => {
   location.hash = '';
 });
 
-/** Stores `settings` (and the account), loads the panel's store from it and renders the screen. */
+/** Stores `settings` (and the account), loads the panel's store from it and renders `page`. */
 export async function open(
+  page?: SettingsPage,
   settings: Partial<Settings> = {},
   account: AuthState | null = buildAuth(),
   stored: Record<string, unknown> = {},
@@ -31,6 +33,7 @@ export async function open(
   await act(async () => {
     stop = await hydrateStore();
   });
+  navigate('settings', page);
   render(
     <>
       <SettingsView />
@@ -42,8 +45,11 @@ export async function open(
 export const saved = async () =>
   normalizeSettings((await chrome.storage.local.get('settings')).settings);
 
+/** The settings screen, on the page called `title`. */
 export const group = (title: string) =>
-  within(screen.getByRole('heading', { level: 3, name: title }).closest('section') as HTMLElement);
+  within(
+    screen.getByRole('heading', { level: 2, name: title }).closest('.settings') as HTMLElement,
+  );
 
 export const toggle = (name: string, scope: Pick<typeof screen, 'getByRole'> = screen) =>
   scope.getByRole('switch', { name });

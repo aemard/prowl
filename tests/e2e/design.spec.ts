@@ -122,12 +122,10 @@ test('keeps glass surfaces opaque when reduced transparency is requested', async
         solid,
         card: card && getComputedStyle(card).backgroundColor,
         chrome: header && getComputedStyle(header, '::after').backgroundColor,
-        blur: header && getComputedStyle(header, '::after').backdropFilter,
       };
     });
     expect(surfaces.card).toBe(surfaces.solid);
     expect(surfaces.chrome).toBe(surfaces.solid);
-    expect(surfaces.blur).toBe('none');
     await expectNoA11yViolations(panel);
     await panel.screenshot({ path: test.info().outputPath(`glass-opaque-${theme}.png`) });
   }

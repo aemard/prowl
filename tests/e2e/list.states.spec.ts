@@ -1,7 +1,7 @@
 import type { Section } from '../../src/lib/model';
 import { defaultSettings } from '../../src/lib/storage/settings';
 import { searchResponse } from '../fixtures/github';
-import { expect, test } from './fixtures';
+import { expect, saveScreenshot, test } from './fixtures';
 import { allSections, tabNames } from './helpers/listAssertions';
 import { nodesFor } from './helpers/listData';
 
@@ -45,17 +45,18 @@ test.describe('other states', () => {
     await signIn();
     await poll();
     const panel = await openPanel();
-    await expect(panel.getByRole('heading', { name: 'No pull requests' })).toBeVisible();
+    await expect(panel.getByRole('heading', { name: 'Nothing to do' })).toBeVisible();
     await expect(panel.getByText('Pull requests you open will show up here.')).toBeVisible();
     await expect(panel.getByRole('tablist')).toHaveCount(0);
     await expectNoA11yViolations(panel);
+    await saveScreenshot(panel, 'list-empty');
 
     const off = defaultSettings().sections.map((section) => ({ ...section, enabled: false }));
     await seedStorage({ settings: { groupByRepo: false, sections: off } });
     await expect(panel.getByRole('heading', { name: 'No sections turned on' })).toBeVisible();
     await expectNoA11yViolations(panel);
-    await panel.getByRole('button', { name: 'Open settings' }).click();
-    await expect(panel.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await panel.getByRole('link', { name: 'Open settings' }).click();
+    await expect(panel.getByRole('heading', { name: 'Sections' })).toBeVisible();
   });
 
   test('shows why a section failed to load next to the ones that did', async ({
@@ -83,11 +84,11 @@ test.describe('other states', () => {
     await poll();
 
     const panel = await openPanel();
-    // Review requested is on by default and is appended when the stored list omits it.
+    // Review requested is on by default and is appended when the list omits it.
     expect(await tabNames(panel)).toEqual(['Mine8', 'StaleCould not load', 'Review3']);
     await panel.getByRole('tab', { name: /Stale/ }).click();
     await expect(panel.getByText(/Could not load “Stale”/)).toBeVisible();
-    await expect(panel.getByRole('heading', { name: 'No pull requests' })).toHaveCount(0);
+    await expect(panel.getByRole('heading', { name: 'Nothing to do' })).toHaveCount(0);
     await expectNoA11yViolations(panel);
   });
 });

@@ -19,15 +19,6 @@
   "chromeSyncDidNotTakeYourSettingsTheyStay": {
     "message": "Chrome 同步未能儲存設定。設定仍保留在此裝置上。"
   },
-  "ciFailing": {
-    "message": "CI 失敗"
-  },
-  "changesRequested": {
-    "message": "已要求變更"
-  },
-  "readyToMerge": {
-    "message": "可合併"
-  },
   "withUnseenChanges": {
     "message": "$P1$：$P2$ 有未檢視的變更",
     "placeholders": {
@@ -190,9 +181,6 @@
       }
     }
   },
-  "bot": {
-    "message": "機器人"
-  },
   "someone": {
     "message": "有人"
   },
@@ -283,7 +271,7 @@
     "message": "直到週一"
   },
   "pullRequests": {
-    "message": "提取要求"
+    "message": "拉取請求"
   },
   "settings": {
     "message": "設定"
@@ -350,17 +338,6 @@
   "convertedToDraft": {
     "message": "已轉換為草稿："
   },
-  "of": {
-    "message": "$P1$：$P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "updateWithARebase": {
     "message": "透過重訂基底更新"
   },
@@ -381,17 +358,6 @@
   },
   "autoMergeIsOnFor": {
     "message": "已啟用自動合併："
-  },
-  "message2": {
-    "message": "$P1$ $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "autoMergeIsOffFor": {
     "message": "已停用自動合併："
@@ -420,12 +386,6 @@
         "content": "$2"
       }
     }
-  },
-  "commitTitleOptional": {
-    "message": "提交標題（選填）"
-  },
-  "emptyUsesGithubSDefault": {
-    "message": "留空則使用 GitHub 預設值。"
   },
   "enterAWholeNumberFromTo": {
     "message": "請輸入 $P1$ 到 $P2$ 之間的整數。",
@@ -511,7 +471,7 @@
     "message": "未檢視的變更"
   },
   "lastActivity": {
-    "message": "最近活動 $P1$",
+    "message": "最後活動：$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -613,9 +573,6 @@
   },
   "noReviewsYet": {
     "message": "尚無審查。"
-  },
-  "actions": {
-    "message": "操作"
   },
   "tryAgain": {
     "message": "重試"
@@ -777,14 +734,6 @@
   },
   "retry": {
     "message": "重試"
-  },
-  "lastUpdated": {
-    "message": "上次重新整理 $P1$。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "retryingInMin": {
     "message": "$P1$ 分鐘後重試",
@@ -1203,9 +1152,6 @@
   "pullRequestsPerSection": {
     "message": "每個區段的 PR 數"
   },
-  "appearance": {
-    "message": "外觀"
-  },
   "theme": {
     "message": "佈景主題"
   },
@@ -1233,12 +1179,6 @@
   "privacy": {
     "message": "隱私"
   },
-  "about": {
-    "message": "關於"
-  },
-  "settingsSections": {
-    "message": "設定區段"
-  },
   "documentation": {
     "message": "文件"
   },
@@ -1262,12 +1202,6 @@
   },
   "version": {
     "message": "版本"
-  },
-  "noKeyboardShortcutOpensProwlYet": {
-    "message": "尚未設定開啟 Prowl 的鍵盤快捷鍵。"
-  },
-  "changeItAtChromeExtensionsShortcuts": {
-    "message": "可在 chrome://extensions/shortcuts 中變更。"
   },
   "pullRequestsYouOpened": {
     "message": "你建立的 PR"
@@ -1300,7 +1234,8 @@
     "message": "新留言"
   },
   "countsPullRequestsThatNeedYouFailingCiChanges": {
-    "message": "統計需要關注的 PR：CI 失敗、已要求變更、衝突或可合併。"
+    "message": "統計請你審查的 PR，以及你自己的 CI 失敗、被要求修改、有衝突或可合併的 PR。",
+    "description": "Settings: what the Needs attention badge counts"
   },
   "countsPullRequestsWithChangesYouHaveNotLooked": {
     "message": "統計包含你尚未檢視的變更的 PR。"
@@ -1384,9 +1319,6 @@
   },
   "desktopNotifications": {
     "message": "桌面通知"
-  },
-  "showANotificationWhenAPullRequestChanges": {
-    "message": "PR 有變更時顯示通知。"
   },
   "notifyMeWhen": {
     "message": "通知我的時機"
@@ -1502,14 +1434,6 @@
       }
     }
   },
-  "openWithShortcut": {
-    "message": "使用快捷鍵 $P1$ 開啟 Prowl。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "codeCountdown": {
     "message": "代碼將在 $P1$ 後過期",
     "placeholders": {
@@ -1545,13 +1469,8 @@
       }
     }
   },
-  "notReadyReasons": {
-    "message": "尚未就緒：$P1$。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "notReady": {
+    "message": "尚未就緒："
   },
   "andMore": {
     "message": "，另有 $P1$ 項",
@@ -1602,7 +1521,7 @@
     }
   },
   "unresolvedCountOne": {
-    "message": "$P1$ 個未解決的討論",
+    "message": "$P1$ 個未解決的對話",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1610,7 +1529,7 @@
     }
   },
   "unresolvedCountOther": {
-    "message": "$P1$ 個未解決的討論",
+    "message": "$P1$ 個未解決的對話",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1708,9 +1627,6 @@
       }
     }
   },
-  "conflictsLower": {
-    "message": "衝突"
-  },
   "include": {
     "message": "包含"
   },
@@ -1737,9 +1653,6 @@
   },
   "extensionDescription": {
     "message": "適用於 Chrome 的開源 GitHub PR 管理工具。在側邊面板追蹤 CI、審查和合併狀態。無追蹤。"
-  },
-  "openProwl": {
-    "message": "開啟 Prowl"
   },
   "searchOperatorsHelp": {
     "message": "AND、OR 和 NOT 只能用於搜尋詞之間，不能用於限定詞之間：GitHub 會拒絕「author:a OR author:b」。請為每個限定詞建立獨立區段。"
@@ -1836,17 +1749,6 @@
     "placeholders": {
       "p1": {
         "content": "$1"
-      }
-    }
-  },
-  "actionReference": {
-    "message": "$P1$：$P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
@@ -2051,10 +1953,6 @@
   "detailsOnGitHub": {
     "message": "在 GitHub 上檢視詳細資訊",
     "description": "Extension text: Details on GitHub"
-  },
-  "autoMergeOnMergesWhenReady": {
-    "message": "已啟用自動合併，就緒後合併",
-    "description": "Extension text: Auto-merge on, merges when ready"
   },
   "listUpdated2": {
     "message": "清單已更新 $P1$",
@@ -2417,5 +2315,1022 @@
   },
   "noFailedCheckRunsToReRunHere": {
     "message": "這裡沒有可重新執行的失敗檢查。請在 GitHub 或回報這些檢查的服務上重新執行其他檢查。"
+  },
+  "quietDigestOne": {
+    "message": "勿擾時段內：$P1$ 則更新",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "quietDigestOther": {
+    "message": "勿擾時段內：$P1$ 則更新",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "localAiLabel": {
+    "message": "Chrome 裝置端 AI"
+  },
+  "localAiDescription": {
+    "message": "使用 Chrome 在此裝置上執行的 Gemini Nano 摘要拉取請求並說明失敗的檢查。不會傳送任何內容到伺服器。"
+  },
+  "localAiAvailable": {
+    "message": "已可在此裝置上使用。"
+  },
+  "localAiDownloadable": {
+    "message": "Chrome 需要下載一次模型（數 GB）。"
+  },
+  "localAiDownloading": {
+    "message": "Chrome 正在下載模型。"
+  },
+  "localAiUnavailable": {
+    "message": "此瀏覽器或裝置無法使用：需要較新的桌面版 Chrome，並有足夠的記憶體與磁碟空間。"
+  },
+  "localAiDownload": {
+    "message": "下載模型"
+  },
+  "localAiProgress": {
+    "message": "正在下載模型：$P1$%",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiSummarize": {
+    "message": "摘要"
+  },
+  "aiExplainFailure": {
+    "message": "說明失敗原因"
+  },
+  "aiWorking": {
+    "message": "正在你的裝置上處理"
+  },
+  "aiGeneratedNote": {
+    "message": "由 Chrome 內建 AI 在你的裝置上產生，可能有誤。"
+  },
+  "aiFailed": {
+    "message": "裝置端 AI 無法回答：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiSummaryHeading": {
+    "message": "摘要"
+  },
+  "aiExplanationHeading": {
+    "message": "檢查失敗的原因"
+  },
+  "aiNothingToExplain": {
+    "message": "失敗的檢查沒有可說明的詳細資料，請在 GitHub 上查看。"
+  },
+  "aiAssistant": {
+    "message": "裝置端 AI"
+  },
+  "conversations": {
+    "message": "對話"
+  },
+  "showConversationsOne": {
+    "message": "顯示 $P1$ 個對話",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "showConversationsOther": {
+    "message": "顯示 $P1$ 個對話",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noOpenConversations": {
+    "message": "沒有未解決的對話。"
+  },
+  "outdated": {
+    "message": "已過時"
+  },
+  "replyOn": {
+    "message": "回覆 $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyAction": {
+    "message": "回覆"
+  },
+  "resolveAction": {
+    "message": "標記為已解決"
+  },
+  "replied": {
+    "message": "已回覆"
+  },
+  "resolved": {
+    "message": "已解決"
+  },
+  "viewInTheDiff": {
+    "message": "在差異中檢視"
+  },
+  "couldNotLoadConversations": {
+    "message": "無法載入對話：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutSnooze": {
+    "message": "將選取的拉取請求暫停提醒 1 小時"
+  },
+  "snoozedForAnHour": {
+    "message": "已暫停提醒 1 小時：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "addToMergeQueue": {
+    "message": "加入合併佇列"
+  },
+  "removeFromMergeQueue": {
+    "message": "移出合併佇列"
+  },
+  "addToMergeQueueDescription": {
+    "message": "輪到它且檢查通過後，GitHub 會將 $P1$ 合併到 $P2$。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inMergeQueue": {
+    "message": "在合併佇列中：第 $P1$ 位",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inMergeQueueEta": {
+    "message": "在合併佇列中：第 $P1$ 位，約 $P2$ 分鐘",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "addedToMergeQueue": {
+    "message": "已加入合併佇列"
+  },
+  "removedFromMergeQueue": {
+    "message": "已移出合併佇列"
+  },
+  "deployments": {
+    "message": "部署"
+  },
+  "deployed": {
+    "message": "已部署"
+  },
+  "deploying": {
+    "message": "部署中"
+  },
+  "deployFailed": {
+    "message": "失敗"
+  },
+  "stackHeading": {
+    "message": "$P1$ · 堆疊 #$P2$ · $P3$，合併到 $P4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "stackShow": {
+    "message": "顯示堆疊 #$P1$ 的拉取請求",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackHide": {
+    "message": "隱藏堆疊 #$P1$ 的拉取請求",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackBar": {
+    "message": "堆疊 #$P1$，由下到上：$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackCanMergeAll": {
+    "message": "整個堆疊現在可以合併"
+  },
+  "stackMergeSome": {
+    "message": "合併 $P2$ 個中的 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAll": {
+    "message": "合併整個堆疊"
+  },
+  "stackMergeOne": {
+    "message": "合併 $P1$ 個拉取請求",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeOther": {
+    "message": "合併 $P1$ 個拉取請求",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeDescription": {
+    "message": "$P2$ 中堆疊 #$P1$ 的底部，依此順序合併到 $P3$。要麼全部合併，要麼都不合併。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "stackMerged": {
+    "message": "已合併"
+  },
+  "stackStillMerging": {
+    "message": "GitHub 仍在合併"
+  },
+  "stackMissing": {
+    "message": "此堆疊另有 $P1$ 個不在你的區段中。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackBase": {
+    "message": "$P1$ · 堆疊基礎分支",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackPosition": {
+    "message": "堆疊 #$P3$ 中第 $P1$ / $P2$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "stackMissingOne": {
+    "message": "此堆疊另有 $P1$ 個不在你的區段中。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "commitTitle": {
+    "message": "提交標題"
+  },
+  "mergeWhenReady": {
+    "message": "就緒後合併"
+  },
+  "mergeWhenReadyDescription": {
+    "message": "檢查與審查通過後，GitHub 會將 $P1$ 加入 $P2$ 的合併佇列。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "aiTooLong": {
+    "message": "即使縮短，這個拉取請求對裝置端 AI 來說仍然太長。"
+  },
+  "aiSummarizeAgain": {
+    "message": "重新摘要"
+  },
+  "aiExplainAgain": {
+    "message": "重新解釋"
+  },
+  "stackElsewhereOne": {
+    "message": "此堆疊另有 $P1$ 個未在此顯示：在其他區段中，或被篩選隱藏。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackElsewhere": {
+    "message": "此堆疊另有 $P1$ 個未在此顯示：在其他區段中，或被篩選隱藏。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "singleKeyShortcutsLabel": {
+    "message": "單鍵快速鍵"
+  },
+  "singleKeyShortcutsDescription": {
+    "message": "如果使用語音輸入或容易誤按，請關閉；方向鍵、Enter、空白鍵和 Esc 仍然有效。",
+    "description": "Under the switch for single-key shortcuts"
+  },
+  "singleKeyShortcutsOff": {
+    "message": "單鍵快速鍵已關閉。可在「設定 → 鍵盤快捷鍵」中開啟。",
+    "description": "In the shortcuts dialog when they are off"
+  },
+  "reviewRequestedEventDescription": {
+    "message": "要求你審查時，包括清單中新出現的拉取請求"
+  },
+  "badgeReviewRequestedOne": {
+    "message": "審查請求 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReviewRequestedOther": {
+    "message": "審查請求 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeCiFailedOne": {
+    "message": "CI 失敗 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeCiFailedOther": {
+    "message": "CI 失敗 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeChangesRequestedOne": {
+    "message": "被要求變更 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeChangesRequestedOther": {
+    "message": "被要求變更 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeConflictsOne": {
+    "message": "存在衝突 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeConflictsOther": {
+    "message": "存在衝突 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReadyToMergeOne": {
+    "message": "可合併 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReadyToMergeOther": {
+    "message": "可合併 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inMergeQueueShort": {
+    "message": "在合併佇列中"
+  },
+  "listSeparator": {
+    "message": "、"
+  },
+  "stackMergeLater": {
+    "message": "位於堆疊 #$P1$：當它及其下方的所有拉取請求都就緒後，從堆疊合併。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeUpTo": {
+    "message": "合併到此處"
+  },
+  "stackMergeUpToAria": {
+    "message": "將堆疊 #$P2$ 合併到 $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackQueueOne": {
+    "message": "將 $P1$ 個拉取請求加入合併佇列",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackQueueOther": {
+    "message": "將 $P1$ 個拉取請求加入合併佇列",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackChangedSinceOpened": {
+    "message": "開啟後堆疊已變更。請檢查上面的拉取請求，然後再次確認。"
+  },
+  "stackMergeChecking": {
+    "message": "正在檢查 $P1$ 的合併方式…",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeUnknown": {
+    "message": "Prowl 無法從這裡將此堆疊合併到 $P1$。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeQueued": {
+    "message": "$P1$ 透過合併佇列合併：它們按此順序加入佇列。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendReplyOn": {
+    "message": "傳送對 $P1$ 的回覆",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resolveConversationOn": {
+    "message": "解決 $P1$ 上的對話",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "githubDidNotConfirmTheResolve": {
+    "message": "GitHub 未確認對話已解決。"
+  },
+  "moreConversationsOnGitHub": {
+    "message": "此拉取請求的對話多於 Prowl 讀取的數量；未解決的對話可能只在 GitHub 上。"
+  },
+  "aiNeedsClick": {
+    "message": "Chrome 只會在點擊後立即下載裝置端模型。請再次點擊以下載。"
+  },
+  "checksFailingOptional": {
+    "message": "僅選用檢查失敗：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "readyAwaitsMaintainer": {
+    "message": "可以合併；需要有寫入權限的人來合併"
+  },
+  "forPr": {
+    "message": "$P1$：$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "prDone": {
+    "message": "$P1$ $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAccepted": {
+    "message": "GitHub 已接受 $P1$ 的合併，結果將顯示在這裡",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeOnceSent": {
+    "message": "關閉（傳送完成後可用）"
+  },
+  "noActivityFor": {
+    "message": "$P1$無活動",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActivityForCount": {
+    "message": "$P1$無活動（$P2$）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inactivePullRequests": {
+    "message": "$P1$ 中$P2$無活動的 PR",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noActivityInLoaded": {
+    "message": "已載入的 PR 均已$P1$無活動。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "foldInactiveLabel": {
+    "message": "PR 無活動多久後摺疊"
+  },
+  "foldInactiveHint": {
+    "message": "它們仍在各自的區段中計數，摺疊在末尾；有任何活動就會回到清單。等你處理的 PR 永遠不會摺疊。"
+  },
+  "notificationsAndBadge": {
+    "message": "通知和徽章"
+  },
+  "moreEvents": {
+    "message": "更多事件"
+  },
+  "stackCountChecksPendingOne": {
+    "message": "CI 執行中 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountChecksPendingOther": {
+    "message": "CI 執行中 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOne": {
+    "message": "需要審查 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOther": {
+    "message": "需要審查 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOne": {
+    "message": "尚不可合併 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOther": {
+    "message": "尚不可合併 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOne": {
+    "message": "草稿 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOther": {
+    "message": "草稿 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerListAge": {
+    "message": "顯示的是 $P1$更新的清單。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerCheckConnection": {
+    "message": "請檢查網路連線，或立即重試。"
+  },
+  "bannerGithubTrouble": {
+    "message": "GitHub 發生問題（HTTP $P1$）。請立即重試，或等待下一次嘗試。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerForbidden": {
+    "message": "GitHub 拒絕了一次搜尋：權杖可能無權存取某個儲存庫或組織。"
+  },
+  "bannerNotFound": {
+    "message": "GitHub 找不到某個區段搜尋的儲存庫或組織。請檢查你的區段。"
+  },
+  "bannerRequestRefused": {
+    "message": "GitHub 無法回應 Prowl 的一個請求。請立即重試，或等待下一次嘗試。"
+  },
+  "notifyOfferTitle": {
+    "message": "PR 需要我處理時通知我？",
+    "description": "Offer to turn on notifications"
+  },
+  "notifyOfferText": {
+    "message": "當有人請你審查、你的 CI 失敗、被要求修改或 PR 可合併時，顯示桌面通知。可在設定中變更。",
+    "description": "Offer to turn on notifications: what they tell"
+  },
+  "notNow": {
+    "message": "暫不"
+  },
+  "notificationsTurnedOn": {
+    "message": "通知已開啟。可在設定中選擇事件。"
+  },
+  "desktopNotificationsHint": {
+    "message": "為所選事件顯示通知。預設：請你審查、CI 失敗、被要求修改和可合併。",
+    "description": "Settings: under the desktop notifications switch"
+  },
+  "enableNotifications": {
+    "message": "啟用"
+  },
+  "display": {
+    "message": "顯示",
+    "description": "Settings page: theme, language, order of the list"
+  },
+  "everyRepo": {
+    "message": "所有儲存庫",
+    "description": "Settings home, under Repositories: no filter is set"
+  },
+  "excludedCount": {
+    "message": "已排除 $P1$ 個",
+    "description": "Settings home, under Repositories: how many are excluded",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "backToSettings": {
+    "message": "返回設定",
+    "description": "Button beside the title of a settings page"
+  },
+  "settingsSyncOn": {
+    "message": "同步已開啟",
+    "description": "Settings home: settings sync is on"
+  },
+  "settingsSyncOff": {
+    "message": "同步已關閉",
+    "description": "Settings home: settings sync is off"
+  },
+  "settingOn": {
+    "message": "開啟",
+    "description": "State of a setting, on the settings home: it is on"
+  },
+  "newCommits": {
+    "message": "新提交",
+    "description": "Pull request card: commits were pushed since the user last saw it"
+  },
+  "newSinceLastLook": {
+    "message": "自上次查看以來的變化：$P1$",
+    "description": "Tooltip and screen-reader text; $P1$ lists what changed, such as \"alice approved, CI failed\"",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "請求你審查的 PR 將顯示在這裡。請求你團隊的審查有獨立的區段，目前已關閉。",
+    "description": "Empty Review section while the Team reviews section is off"
+  },
+  "conversationsMustBeResolved": {
+    "message": "基礎分支要求解決所有對話",
+    "description": "Tooltip of the Required badge beside an open card's conversations"
+  },
+  "densityLabel": {
+    "message": "卡片大小",
+    "description": "Settings, Display: label of the select for how much room each pull request takes"
+  },
+  "densityComfortable": {
+    "message": "寬鬆",
+    "description": "Card size option: every row of the card shows"
+  },
+  "densityCompact": {
+    "message": "緊湊",
+    "description": "Card size option: two lines per card"
+  },
+  "densityHint": {
+    "message": "緊湊模式可顯示更多拉取請求：標籤、留言數和建立時間在展開卡片後顯示。",
+    "description": "Hint under the card size select"
+  },
+  "onYourPullRequests": {
+    "message": "僅限你自己的拉取請求",
+    "description": "Under a notification event that is only told for the viewer's own pull requests"
+  },
+  "opensInANewTab": {
+    "message": "在新分頁中開啟",
+    "description": "Described to screen readers on links to GitHub"
+  },
+  "openOrCloseProwl": {
+    "message": "在任何頁面開啟或關閉 Prowl",
+    "description": "What the toolbar icon key does, in the list of shortcuts"
+  },
+  "shortcutsIntro": {
+    "message": "在 Prowl 的清單中按這些鍵。在輸入欄位中輸入時不會作用。",
+    "description": "Above the list of shortcuts in Settings"
+  },
+  "changeTheKeyThatOpensProwl": {
+    "message": "可在 chrome://extensions/shortcuts 選擇開啟 Prowl 的按鍵。",
+    "description": "Under the list of shortcuts in Settings; keep the address"
+  },
+  "nothingToDo": {
+    "message": "沒有要做的事",
+    "description": "Title of an empty section, under a picture of the cat"
+  },
+  "themeSystem": {
+    "message": "系統",
+    "description": "Theme choice, short: follow the system"
+  },
+  "allSettings": {
+    "message": "所有設定",
+    "description": "Heading above the list of settings pages"
+  },
+  "sectionsOnOne": {
+    "message": "顯示 1 個",
+    "description": "Settings home: number of sections shown, one"
+  },
+  "sectionsOnOther": {
+    "message": "顯示 $P1$ 個",
+    "description": "Settings home: number of sections shown. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "eventsOnOne": {
+    "message": "1 種事件",
+    "description": "Settings home: number of events that notify, one"
+  },
+  "eventsOnOther": {
+    "message": "$P1$ 種事件",
+    "description": "Settings home: number of events that notify. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyMinutes": {
+    "message": "每 $P1$ 分鐘",
+    "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCanMergeOne": {
+    "message": "底部 1 個現在可以合併",
+    "description": "Stack card: one pull request can merge"
+  },
+  "stackCanMergeOther": {
+    "message": "底部 $P1$ 個現在可以合併",
+    "description": "Stack card: several can merge. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackAndMoreOne": {
+    "message": " 等 1 個",
+    "description": "After the title of the first pull request of a stack: one more"
+  },
+  "stackAndMoreOther": {
+    "message": " 等 $P1$ 個",
+    "description": "After the title of the first pull request of a stack. $1 is how many more",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOne": {
+    "message": "上方的 1 個保持開啟，GitHub 會將它重定基底到 $P1$。",
+    "description": "Stack merge dialog: one stays open. $1 is a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOther": {
+    "message": "上方的 $P1$ 個保持開啟，GitHub 會將它們重定基底到 $P2$。",
+    "description": "Stack merge dialog: several stay open. $1 is how many, $2 a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAriaOne": {
+    "message": "合併堆疊 #$P1$ 底部已就緒的 1 個拉取請求",
+    "description": "Name of Merge on a stack with one ready pull request. $1 is the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeAriaOther": {
+    "message": "合併堆疊 #$P2$ 底部已就緒的 $P1$ 個拉取請求",
+    "description": "Name of Merge on a stack. $1 is how many are ready, $2 the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "earlierCommentsOne": {
+    "message": "GitHub 上還有 1 則較早的留言",
+    "description": "Between the first and last comments of a conversation: one left out"
+  },
+  "earlierCommentsOther": {
+    "message": "GitHub 上還有 $P1$ 則較早的留言",
+    "description": "Between the first and last comments of a conversation. $1 is how many are left out",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedNewCommits": {
+    "message": "$P1$ 有新提交：請檢查後再合併",
+    "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ 已有變化：請檢查後再合併",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "$P1$ 上的對話已消失，你的回覆未傳送。",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

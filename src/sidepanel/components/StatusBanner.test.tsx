@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildAuth, buildPollState, buildSnapshot } from '../../test/panel';
-import { route } from '../state/router';
 import { auth, pollState, snapshot } from '../state/store';
 import { StatusBanner } from './StatusBanner';
 
@@ -37,8 +36,9 @@ describe('StatusBanner', () => {
     render(<StatusBanner />);
     expect(screen.getByRole('status').textContent).toContain('Your GitHub token expires in 3 days');
     expect(screen.queryByRole('alert')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Renew token' }));
-    expect(route.value).toBe('onboarding');
+    expect(screen.getByRole('link', { name: 'Renew token' }).getAttribute('href')).toBe(
+      '#/onboarding',
+    );
   });
 
   it('lets a poll problem speak before the expiry', () => {
@@ -56,17 +56,17 @@ describe('StatusBanner', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('announces a rejected token as an alert and opens the sign-in screen from its button', () => {
+  it('announces a rejected token as an alert and links to the sign-in screen', () => {
     failWith('unauthorized');
     render(<StatusBanner />);
     expect(screen.getByRole('alert').textContent).toContain(
       'Your GitHub token was revoked or expired',
     );
-    expect(screen.getByText('Last updated 14 min ago.')).toBeTruthy();
+    expect(screen.getByText('Showing the list updated 14 min ago.')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
-    expect(location.hash).toBe('#/onboarding');
-    expect(route.value).toBe('onboarding');
+    expect(screen.getByRole('link', { name: 'Sign in again' }).getAttribute('href')).toBe(
+      '#/onboarding',
+    );
   });
 
   it('keeps the other problems polite and retries with a forced poll', () => {
@@ -76,12 +76,15 @@ describe('StatusBanner', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     const status = screen.getByRole('status');
     expect(status.textContent).toContain('Could not reach GitHub — retrying in 3 min');
-    expect(status.textContent).toContain('Could not reach GitHub.');
+    // What to do follows, never the title again.
+    expect(status.textContent).toContain('Check your connection, or retry now.');
+    expect(status.textContent?.match(/Could not reach GitHub/g)).toHaveLength(1);
     // The age is outside the live region: it ticks and must not be announced each time.
-    expect(status.textContent).not.toContain('Last updated');
+    expect(status.textContent).not.toContain('Showing the list');
+    expect(screen.getByText('Showing the list updated 14 min ago.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(send).toHaveBeenCalledWith({ type: 'poll', force: true });
+    expect(send).toHaveBeenCalledWith({ type: 'poll', reason: 'user' });
   });
 
   it('shows a busy retry while a poll runs and counts down as time passes', () => {
@@ -93,7 +96,7 @@ describe('StatusBanner', () => {
       vi.advanceTimersByTime(60_000);
     });
     expect(screen.getByText('GitHub error — retrying in 2 min')).toBeTruthy();
-    expect(screen.getByText('Last updated 15 min ago.')).toBeTruthy();
+    expect(screen.getByText('Showing the list updated 15 min ago.')).toBeTruthy();
   });
 
   it('goes away when the next poll succeeds', () => {

@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { STORAGE_KEYS } from '../../lib/model';
-import { setItem } from '../../lib/storage/storage';
+import { updateItem } from '../../lib/storage/storage';
 import { GitHubLink } from '../components/GitHubLink';
 import { LinkExternalIcon } from '../components/icons';
 import { Switch } from '../components/ui/Switch';
 import { sync } from '../state/store';
-import { PRIVACY_URL } from './SettingsAccount';
 import { SettingsGroup } from './SettingsGroup';
-import { describePermissions } from './SettingsModel';
+import { describePermissions, PRIVACY_URL } from './SettingsModel';
 
 /** The promise the manifest lock (tests/unit/siteAccess.test.ts) keeps. */
 const NO_SITE_ACCESS = t('prowlCannotSeeOrChangeThePagesYouVisit');
@@ -38,21 +37,25 @@ function useGrantedPermissions() {
 export function PrivacySettings() {
   const granted = useGrantedPermissions();
   return (
-    <SettingsGroup title={t('privacyAndPermissions')}>
-      <p class="settings-promise">{NO_SITE_ACCESS}</p>
-      <Switch
-        label={t('syncSettingsWithYourChromeProfile')}
-        description={t('yourSettingsFollowYouToChromeOnYourOther')}
-        checked={sync.value?.enabled === true}
-        onChange={(on) => void setItem(STORAGE_KEYS.sync, { enabled: on, error: null })}
-      />
-      {sync.value?.enabled && sync.value.error && (
-        <p class="settings-note" role="status">
-          {sync.value.error}
-        </p>
-      )}
-      <details>
-        <summary>{t('whatProwlCanAccess')}</summary>
+    <>
+      <SettingsGroup>
+        <Switch
+          label={t('syncSettingsWithYourChromeProfile')}
+          description={t('yourSettingsFollowYouToChromeOnYourOther')}
+          checked={sync.value?.enabled === true}
+          onChange={(on) =>
+            // Keeps the device id, so this device still knows its own synced copy.
+            void updateItem(STORAGE_KEYS.sync, (state) => ({ ...state, enabled: on, error: null }))
+          }
+        />
+        {sync.value?.enabled && sync.value.error && (
+          <p class="settings-note" role="status">
+            {sync.value.error}
+          </p>
+        )}
+      </SettingsGroup>
+      <SettingsGroup title={t('whatProwlCanAccess')}>
+        <p class="settings-promise">{NO_SITE_ACCESS}</p>
         {granted && (
           <ul class="settings-permissions" aria-label={t('whatProwlMayDo')}>
             {describePermissions(granted).map(({ title, detail }) => (
@@ -63,11 +66,11 @@ export function PrivacySettings() {
             ))}
           </ul>
         )}
-      </details>
-      <GitHubLink class="settings-link" href={PRIVACY_URL}>
-        {t('readThePrivacyPolicy')}
-        <LinkExternalIcon size={12} />
-      </GitHubLink>
-    </SettingsGroup>
+        <GitHubLink class="settings-link" href={PRIVACY_URL}>
+          {t('readThePrivacyPolicy')}
+          <LinkExternalIcon size={12} />
+        </GitHubLink>
+      </SettingsGroup>
+    </>
   );
 }

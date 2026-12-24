@@ -19,15 +19,6 @@
   "chromeSyncDidNotTakeYourSettingsTheyStay": {
     "message": "Chrome Sync no ha guardado tus ajustes. Se conservan en este dispositivo."
   },
-  "ciFailing": {
-    "message": "CI fallida"
-  },
-  "changesRequested": {
-    "message": "cambios solicitados"
-  },
-  "readyToMerge": {
-    "message": "lista para fusionar"
-  },
   "withUnseenChanges": {
     "message": "$P1$: $P2$ con cambios sin ver",
     "placeholders": {
@@ -190,9 +181,6 @@
       }
     }
   },
-  "bot": {
-    "message": "Bot"
-  },
   "someone": {
     "message": "Alguien"
   },
@@ -350,17 +338,6 @@
   "convertedToDraft": {
     "message": "Convertida en borrador:"
   },
-  "of": {
-    "message": "$P1$ de $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "updateWithARebase": {
     "message": "Actualizar con rebase"
   },
@@ -381,17 +358,6 @@
   },
   "autoMergeIsOnFor": {
     "message": "Fusión automática activada para"
-  },
-  "message2": {
-    "message": "$P1$ $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "autoMergeIsOffFor": {
     "message": "Fusión automática desactivada para"
@@ -420,12 +386,6 @@
         "content": "$2"
       }
     }
-  },
-  "commitTitleOptional": {
-    "message": "Título del commit (opcional)"
-  },
-  "emptyUsesGithubSDefault": {
-    "message": "Vacío usa el valor predeterminado de GitHub."
   },
   "enterAWholeNumberFromTo": {
     "message": "Introduce un entero entre $P1$ y $P2$.",
@@ -511,7 +471,7 @@
     "message": "Cambios sin ver"
   },
   "lastActivity": {
-    "message": "Última actividad $P1$",
+    "message": "Última actividad: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -613,9 +573,6 @@
   },
   "noReviewsYet": {
     "message": "Aún no hay revisiones."
-  },
-  "actions": {
-    "message": "Acciones"
   },
   "tryAgain": {
     "message": "Reintentar"
@@ -777,14 +734,6 @@
   },
   "retry": {
     "message": "Reintentar"
-  },
-  "lastUpdated": {
-    "message": "Última actualización $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "retryingInMin": {
     "message": "reintentando en $P1$ min",
@@ -981,7 +930,7 @@
     "message": "Descartar"
   },
   "failed3": {
-    "message": "Error en $P1$: $P2$",
+    "message": "Error en «$P1$»: $P2$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1203,9 +1152,6 @@
   "pullRequestsPerSection": {
     "message": "PR por sección"
   },
-  "appearance": {
-    "message": "Apariencia"
-  },
   "theme": {
     "message": "Tema"
   },
@@ -1233,12 +1179,6 @@
   "privacy": {
     "message": "Privacidad"
   },
-  "about": {
-    "message": "Acerca de"
-  },
-  "settingsSections": {
-    "message": "Secciones de ajustes"
-  },
   "documentation": {
     "message": "Documentación"
   },
@@ -1262,12 +1202,6 @@
   },
   "version": {
     "message": "Versión"
-  },
-  "noKeyboardShortcutOpensProwlYet": {
-    "message": "Aún no hay atajo de teclado para abrir Prowl."
-  },
-  "changeItAtChromeExtensionsShortcuts": {
-    "message": "Cámbialo en chrome://extensions/shortcuts."
   },
   "pullRequestsYouOpened": {
     "message": "PR que has abierto"
@@ -1300,7 +1234,8 @@
     "message": "Nuevo comentario"
   },
   "countsPullRequestsThatNeedYouFailingCiChanges": {
-    "message": "Cuenta las PR que requieren atención: CI fallida, cambios solicitados, conflictos o listas para fusionar."
+    "message": "Cuenta las revisiones que te piden y tus PR con CI fallida, cambios solicitados, conflictos o listas para fusionar.",
+    "description": "Settings: what the Needs attention badge counts"
   },
   "countsPullRequestsWithChangesYouHaveNotLooked": {
     "message": "Cuenta las PR con cambios que aún no has visto."
@@ -1384,9 +1319,6 @@
   },
   "desktopNotifications": {
     "message": "Notificaciones de escritorio"
-  },
-  "showANotificationWhenAPullRequestChanges": {
-    "message": "Mostrar una notificación cuando cambie una PR."
   },
   "notifyMeWhen": {
     "message": "Notificarme cuando"
@@ -1502,14 +1434,6 @@
       }
     }
   },
-  "openWithShortcut": {
-    "message": "Abre Prowl con el atajo $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "codeCountdown": {
     "message": "El código caduca en $P1$",
     "placeholders": {
@@ -1545,13 +1469,8 @@
       }
     }
   },
-  "notReadyReasons": {
-    "message": "No está lista: $P1$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "notReady": {
+    "message": "No está lista:"
   },
   "andMore": {
     "message": " y $P1$ más",
@@ -1602,7 +1521,7 @@
     }
   },
   "unresolvedCountOne": {
-    "message": "$P1$ hilo sin resolver",
+    "message": "$P1$ conversación sin resolver",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1610,7 +1529,7 @@
     }
   },
   "unresolvedCountOther": {
-    "message": "$P1$ hilos sin resolver",
+    "message": "$P1$ conversaciones sin resolver",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1708,9 +1627,6 @@
       }
     }
   },
-  "conflictsLower": {
-    "message": "conflictos"
-  },
   "include": {
     "message": "Incluir"
   },
@@ -1737,9 +1653,6 @@
   },
   "extensionDescription": {
     "message": "Gestor de PR de GitHub de código abierto para Chrome. Sigue CI, revisiones y fusiones en el panel lateral. Sin rastreo."
-  },
-  "openProwl": {
-    "message": "Abrir Prowl"
   },
   "searchOperatorsHelp": {
     "message": "AND, OR y NOT solo funcionan entre palabras, no entre calificadores: GitHub rechaza «author:a OR author:b». Usa una sección por calificador."
@@ -1836,17 +1749,6 @@
     "placeholders": {
       "p1": {
         "content": "$1"
-      }
-    }
-  },
-  "actionReference": {
-    "message": "$P1$: $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
@@ -2051,10 +1953,6 @@
   "detailsOnGitHub": {
     "message": "Detalles en GitHub",
     "description": "Extension text: Details on GitHub"
-  },
-  "autoMergeOnMergesWhenReady": {
-    "message": "Fusión automática activada, se fusionará cuando esté lista",
-    "description": "Extension text: Auto-merge on, merges when ready"
   },
   "listUpdated2": {
     "message": "Lista actualizada $P1$",
@@ -2315,7 +2213,7 @@
     }
   },
   "nothingInLoadedMatches": {
-    "message": "Nada en «$P1$» coincide con «$P2$». Esta búsqueda solo incluye las PR cargadas.",
+    "message": "Nada en «$P1$» coincide con «$P2$». Esta búsqueda solo incluye las pull requests cargadas.",
     "description": "Empty filter result when the section has more pull requests on GitHub.",
     "placeholders": {
       "p1": {
@@ -2417,5 +2315,1022 @@
   },
   "noFailedCheckRunsToReRunHere": {
     "message": "No hay ejecuciones de comprobaciones fallidas que volver a ejecutar aquí. Vuelve a ejecutar las demás comprobaciones en GitHub o en el servicio que las informó."
+  },
+  "quietDigestOne": {
+    "message": "Durante el horario de silencio: $P1$ novedad",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "quietDigestOther": {
+    "message": "Durante el horario de silencio: $P1$ novedades",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "localAiLabel": {
+    "message": "IA de Chrome en el dispositivo"
+  },
+  "localAiDescription": {
+    "message": "Resume pull requests y explica las comprobaciones fallidas con Gemini Nano, que Chrome ejecuta en este dispositivo. No se envía nada a ningún servidor."
+  },
+  "localAiAvailable": {
+    "message": "Lista en este dispositivo."
+  },
+  "localAiDownloadable": {
+    "message": "Chrome debe descargar su modelo una vez (varios GB)."
+  },
+  "localAiDownloading": {
+    "message": "Chrome está descargando su modelo."
+  },
+  "localAiUnavailable": {
+    "message": "No disponible en este navegador o dispositivo: necesita un Chrome de escritorio reciente con suficiente memoria y espacio libre en disco."
+  },
+  "localAiDownload": {
+    "message": "Descargar el modelo"
+  },
+  "localAiProgress": {
+    "message": "Descargando el modelo: $P1$ %",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiSummarize": {
+    "message": "Resumir"
+  },
+  "aiExplainFailure": {
+    "message": "Explicar el fallo"
+  },
+  "aiWorking": {
+    "message": "Pensando en tu dispositivo"
+  },
+  "aiGeneratedNote": {
+    "message": "Generado en tu dispositivo por la IA integrada de Chrome. Puede equivocarse."
+  },
+  "aiFailed": {
+    "message": "La IA del dispositivo no pudo responder: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiSummaryHeading": {
+    "message": "Resumen"
+  },
+  "aiExplanationHeading": {
+    "message": "Por qué fallan las comprobaciones"
+  },
+  "aiNothingToExplain": {
+    "message": "Las comprobaciones fallidas no dieron detalles que explicar. Ábrelas en GitHub."
+  },
+  "aiAssistant": {
+    "message": "IA en el dispositivo"
+  },
+  "conversations": {
+    "message": "Conversaciones"
+  },
+  "showConversationsOne": {
+    "message": "Mostrar $P1$ conversación",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "showConversationsOther": {
+    "message": "Mostrar $P1$ conversaciones",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noOpenConversations": {
+    "message": "No hay conversaciones abiertas."
+  },
+  "outdated": {
+    "message": "Obsoleta"
+  },
+  "replyOn": {
+    "message": "Responder en $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyAction": {
+    "message": "Responder"
+  },
+  "resolveAction": {
+    "message": "Resolver"
+  },
+  "replied": {
+    "message": "Respondido"
+  },
+  "resolved": {
+    "message": "Resuelta"
+  },
+  "viewInTheDiff": {
+    "message": "Ver en el diff"
+  },
+  "couldNotLoadConversations": {
+    "message": "No se pudieron cargar las conversaciones: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutSnooze": {
+    "message": "Posponer la pull request seleccionada 1 hora"
+  },
+  "snoozedForAnHour": {
+    "message": "Pospuesta 1 hora: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "addToMergeQueue": {
+    "message": "Añadir a la cola de fusión"
+  },
+  "removeFromMergeQueue": {
+    "message": "Quitar de la cola de fusión"
+  },
+  "addToMergeQueueDescription": {
+    "message": "GitHub fusiona $P1$ en $P2$ cuando la cola llegue a ella y sus comprobaciones pasen.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inMergeQueue": {
+    "message": "En la cola de fusión: posición $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inMergeQueueEta": {
+    "message": "En la cola de fusión: posición $P1$, unos $P2$ min",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "addedToMergeQueue": {
+    "message": "Añadida a la cola de fusión"
+  },
+  "removedFromMergeQueue": {
+    "message": "Quitada de la cola de fusión"
+  },
+  "deployments": {
+    "message": "Despliegues"
+  },
+  "deployed": {
+    "message": "Desplegado"
+  },
+  "deploying": {
+    "message": "Desplegando"
+  },
+  "deployFailed": {
+    "message": "Fallido"
+  },
+  "stackHeading": {
+    "message": "$P1$ · pila #$P2$ · $P3$ hacia $P4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "stackShow": {
+    "message": "Mostrar las pull requests de la pila #$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackHide": {
+    "message": "Ocultar las pull requests de la pila #$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackBar": {
+    "message": "Pila #$P1$, de abajo arriba: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackCanMergeAll": {
+    "message": "Toda la pila puede fusionarse ya"
+  },
+  "stackMergeSome": {
+    "message": "Fusionar $P1$ de $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAll": {
+    "message": "Fusionar toda la pila"
+  },
+  "stackMergeOne": {
+    "message": "Fusionar $P1$ pull request",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeOther": {
+    "message": "Fusionar $P1$ pull requests",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeDescription": {
+    "message": "La parte de abajo de la pila #$P1$ en $P2$, hacia $P3$, en este orden. Se fusionan todas o ninguna.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "stackMerged": {
+    "message": "Fusionadas"
+  },
+  "stackStillMerging": {
+    "message": "GitHub sigue fusionando"
+  },
+  "stackMissing": {
+    "message": "$P1$ más de esta pila no están en tus secciones.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackBase": {
+    "message": "$P1$ · base de la pila",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackPosition": {
+    "message": "$P1$ de $P2$ en la pila #$P3$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "stackMissingOne": {
+    "message": "$P1$ más de esta pila no está en tus secciones.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "commitTitle": {
+    "message": "Título del commit"
+  },
+  "mergeWhenReady": {
+    "message": "Fusionar cuando esté lista"
+  },
+  "mergeWhenReadyDescription": {
+    "message": "GitHub añade $P1$ a la cola de fusión de $P2$ en cuanto pasen sus comprobaciones y revisiones.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "aiTooLong": {
+    "message": "Esta pull request es demasiado larga para la IA del dispositivo, incluso acortada."
+  },
+  "aiSummarizeAgain": {
+    "message": "Resumir de nuevo"
+  },
+  "aiExplainAgain": {
+    "message": "Explicar de nuevo"
+  },
+  "stackElsewhereOne": {
+    "message": "$P1$ más de esta pila no se muestra aquí: está en otra sección o la oculta el filtro.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackElsewhere": {
+    "message": "$P1$ más de esta pila no se muestran aquí: están en otra sección o las oculta el filtro.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "singleKeyShortcutsLabel": {
+    "message": "Atajos de una sola tecla"
+  },
+  "singleKeyShortcutsDescription": {
+    "message": "Desactívalos si usas la entrada por voz o pulsas teclas sin querer; las flechas, Intro, Espacio y Esc siguen funcionando.",
+    "description": "Under the switch for single-key shortcuts"
+  },
+  "singleKeyShortcutsOff": {
+    "message": "Los atajos de una sola tecla están desactivados. Actívalos en Ajustes → Atajos de teclado.",
+    "description": "In the shortcuts dialog when they are off"
+  },
+  "reviewRequestedEventDescription": {
+    "message": "Cuando se solicita tu revisión, también en una pull request nueva en la lista"
+  },
+  "badgeReviewRequestedOne": {
+    "message": "$P1$ revisión solicitada",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReviewRequestedOther": {
+    "message": "$P1$ revisiones solicitadas",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeCiFailedOne": {
+    "message": "$P1$ con CI fallida",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeCiFailedOther": {
+    "message": "$P1$ con CI fallida",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeChangesRequestedOne": {
+    "message": "$P1$ con cambios solicitados",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeChangesRequestedOther": {
+    "message": "$P1$ con cambios solicitados",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeConflictsOne": {
+    "message": "$P1$ con conflictos",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeConflictsOther": {
+    "message": "$P1$ con conflictos",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReadyToMergeOne": {
+    "message": "$P1$ lista para fusionar",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badgeReadyToMergeOther": {
+    "message": "$P1$ listas para fusionar",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inMergeQueueShort": {
+    "message": "En la cola de fusión"
+  },
+  "listSeparator": {
+    "message": ", "
+  },
+  "stackMergeLater": {
+    "message": "En la pila #$P1$: se fusiona desde la pila cuando ella y todas las pull requests de debajo estén listas.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeUpTo": {
+    "message": "Fusionar hasta aquí"
+  },
+  "stackMergeUpToAria": {
+    "message": "Fusionar la pila #$P2$ hasta $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackQueueOne": {
+    "message": "Añadir $P1$ pull request a la cola de fusión",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackQueueOther": {
+    "message": "Añadir $P1$ pull requests a la cola de fusión",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackChangedSinceOpened": {
+    "message": "La pila cambió desde que se abrió. Revisa las pull requests de arriba y confirma de nuevo."
+  },
+  "stackMergeChecking": {
+    "message": "Comprobando cómo se fusiona en $P1$…",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeUnknown": {
+    "message": "Prowl no puede fusionar esta pila en $P1$ desde aquí.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeQueued": {
+    "message": "$P1$ se fusiona mediante una cola de fusión: entran en ella en este orden.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendReplyOn": {
+    "message": "Enviar respuesta en $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resolveConversationOn": {
+    "message": "Resolver la conversación en $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "githubDidNotConfirmTheResolve": {
+    "message": "GitHub no confirmó que la conversación esté resuelta."
+  },
+  "moreConversationsOnGitHub": {
+    "message": "Esta pull request tiene más conversaciones de las que Prowl lee; puede haber abiertas solo en GitHub."
+  },
+  "aiNeedsClick": {
+    "message": "Chrome solo descarga el modelo en el dispositivo justo después de un clic. Haz clic de nuevo para descargarlo."
+  },
+  "checksFailingOptional": {
+    "message": "Solo fallan comprobaciones opcionales: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "readyAwaitsMaintainer": {
+    "message": "Lista para fusionar; alguien con acceso de escritura debe fusionarla"
+  },
+  "forPr": {
+    "message": "$P1$ $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "prDone": {
+    "message": "$P1$ $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAccepted": {
+    "message": "GitHub aceptó la fusión de $P1$; su resultado aparecerá aquí",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeOnceSent": {
+    "message": "Cerrar (disponible cuando se haya enviado)"
+  },
+  "noActivityFor": {
+    "message": "Sin actividad desde hace $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActivityForCount": {
+    "message": "Sin actividad desde hace $P1$ ($P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "inactivePullRequests": {
+    "message": "PR sin actividad desde hace $P2$: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noActivityInLoaded": {
+    "message": "Sin actividad en las PR cargadas desde hace $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "foldInactiveLabel": {
+    "message": "Plegar las PR sin actividad desde hace"
+  },
+  "foldInactiveHint": {
+    "message": "Siguen en su sección, contadas, plegadas al final; cualquier actividad las devuelve. Las PR que esperan tu acción nunca se pliegan."
+  },
+  "notificationsAndBadge": {
+    "message": "Notificaciones e insignia"
+  },
+  "moreEvents": {
+    "message": "Más eventos"
+  },
+  "stackCountChecksPendingOne": {
+    "message": "$P1$ con CI en curso",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountChecksPendingOther": {
+    "message": "$P1$ con CI en curso",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOne": {
+    "message": "$P1$ con revisión requerida",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountReviewRequiredOther": {
+    "message": "$P1$ con revisión requerida",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOne": {
+    "message": "$P1$ aún no lista para fusionar",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountNotReadyOther": {
+    "message": "$P1$ aún no listas para fusionar",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOne": {
+    "message": "$P1$ borrador",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCountDraftOther": {
+    "message": "$P1$ borradores",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerListAge": {
+    "message": "Se muestra la lista actualizada $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerCheckConnection": {
+    "message": "Comprueba tu conexión o vuelve a intentarlo ahora."
+  },
+  "bannerGithubTrouble": {
+    "message": "GitHub tuvo un problema (HTTP $P1$). Vuelve a intentarlo ahora o espera al próximo intento.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "bannerForbidden": {
+    "message": "GitHub rechazó una búsqueda: puede que el token no tenga acceso a un repositorio u organización."
+  },
+  "bannerNotFound": {
+    "message": "GitHub no encuentra un repositorio u organización que busca una sección. Revisa tus secciones."
+  },
+  "bannerRequestRefused": {
+    "message": "GitHub no pudo responder a una solicitud de Prowl. Vuelve a intentarlo ahora o espera al próximo intento."
+  },
+  "notifyOfferTitle": {
+    "message": "¿Avisarme cuando una PR me necesite?",
+    "description": "Offer to turn on notifications"
+  },
+  "notifyOfferText": {
+    "message": "Una notificación de escritorio cuando te pidan una revisión, falle tu CI, se soliciten cambios o una PR esté lista para fusionar. Puedes cambiarlo en Ajustes.",
+    "description": "Offer to turn on notifications: what they tell"
+  },
+  "notNow": {
+    "message": "Ahora no"
+  },
+  "notificationsTurnedOn": {
+    "message": "Notificaciones activadas. Elige los eventos en Ajustes."
+  },
+  "desktopNotificationsHint": {
+    "message": "Mostrar una notificación para los eventos que elijas. Por defecto: revisión solicitada, CI fallida, cambios solicitados y lista para fusionar.",
+    "description": "Settings: under the desktop notifications switch"
+  },
+  "enableNotifications": {
+    "message": "Activar"
+  },
+  "display": {
+    "message": "Visualización",
+    "description": "Settings page: theme, language, order of the list"
+  },
+  "everyRepo": {
+    "message": "Todos los repositorios",
+    "description": "Settings home, under Repositories: no filter is set"
+  },
+  "excludedCount": {
+    "message": "Excluidos: $P1$",
+    "description": "Settings home, under Repositories: how many are excluded",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "backToSettings": {
+    "message": "Volver a los ajustes",
+    "description": "Button beside the title of a settings page"
+  },
+  "settingsSyncOn": {
+    "message": "Sinc. activada",
+    "description": "Settings home: settings sync is on"
+  },
+  "settingsSyncOff": {
+    "message": "Sinc. desactivada",
+    "description": "Settings home: settings sync is off"
+  },
+  "settingOn": {
+    "message": "Activado",
+    "description": "State of a setting, on the settings home: it is on"
+  },
+  "newCommits": {
+    "message": "Commits nuevos",
+    "description": "Pull request card: commits were pushed since the user last saw it"
+  },
+  "newSinceLastLook": {
+    "message": "Novedades desde tu última visita: $P1$",
+    "description": "Tooltip and screen-reader text; $P1$ lists what changed, such as \"alice approved, CI failed\"",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewEmptyTeamsOff": {
+    "message": "Aquí aparecerán las revisiones que te pidan. Las que se piden a tus equipos tienen su propia sección, por ahora desactivada.",
+    "description": "Empty Review section while the Team reviews section is off"
+  },
+  "conversationsMustBeResolved": {
+    "message": "La rama base exige resolver todas las conversaciones",
+    "description": "Tooltip of the Required badge beside an open card's conversations"
+  },
+  "densityLabel": {
+    "message": "Tamaño de las tarjetas",
+    "description": "Settings, Display: label of the select for how much room each pull request takes"
+  },
+  "densityComfortable": {
+    "message": "Cómodo",
+    "description": "Card size option: every row of the card shows"
+  },
+  "densityCompact": {
+    "message": "Compacto",
+    "description": "Card size option: two lines per card"
+  },
+  "densityHint": {
+    "message": "Compacto muestra más pull requests: etiquetas, comentarios y antigüedad aparecen al abrir la tarjeta.",
+    "description": "Hint under the card size select"
+  },
+  "onYourPullRequests": {
+    "message": "En tus propias pull requests",
+    "description": "Under a notification event that is only told for the viewer's own pull requests"
+  },
+  "opensInANewTab": {
+    "message": "Se abre en una pestaña nueva",
+    "description": "Described to screen readers on links to GitHub"
+  },
+  "openOrCloseProwl": {
+    "message": "Abrir o cerrar Prowl desde cualquier página",
+    "description": "What the toolbar icon key does, in the list of shortcuts"
+  },
+  "shortcutsIntro": {
+    "message": "Pulsa estas teclas en la lista de Prowl. No hacen nada mientras escribes en un campo.",
+    "description": "Above the list of shortcuts in Settings"
+  },
+  "changeTheKeyThatOpensProwl": {
+    "message": "Elige la tecla que abre Prowl en chrome://extensions/shortcuts.",
+    "description": "Under the list of shortcuts in Settings; keep the address"
+  },
+  "nothingToDo": {
+    "message": "Nada que hacer",
+    "description": "Title of an empty section, under a picture of the cat"
+  },
+  "themeSystem": {
+    "message": "Sistema",
+    "description": "Theme choice, short: follow the system"
+  },
+  "allSettings": {
+    "message": "Todos los ajustes",
+    "description": "Heading above the list of settings pages"
+  },
+  "sectionsOnOne": {
+    "message": "1 visible",
+    "description": "Settings home: number of sections shown, one"
+  },
+  "sectionsOnOther": {
+    "message": "$P1$ visibles",
+    "description": "Settings home: number of sections shown. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "eventsOnOne": {
+    "message": "1 evento",
+    "description": "Settings home: number of events that notify, one"
+  },
+  "eventsOnOther": {
+    "message": "$P1$ eventos",
+    "description": "Settings home: number of events that notify. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyMinutes": {
+    "message": "Cada $P1$ min",
+    "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCanMergeOne": {
+    "message": "La de abajo ya puede fusionarse",
+    "description": "Stack card: one pull request can merge"
+  },
+  "stackCanMergeOther": {
+    "message": "Las $P1$ de abajo ya pueden fusionarse",
+    "description": "Stack card: several can merge. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackAndMoreOne": {
+    "message": ", y 1 más",
+    "description": "After the title of the first pull request of a stack: one more"
+  },
+  "stackAndMoreOther": {
+    "message": ", y $P1$ más",
+    "description": "After the title of the first pull request of a stack. $1 is how many more",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOne": {
+    "message": "La de arriba sigue abierta. GitHub la rebasa sobre $P1$.",
+    "description": "Stack merge dialog: one stays open. $1 is a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOther": {
+    "message": "Las $P1$ de arriba siguen abiertas. GitHub las rebasa sobre $P2$.",
+    "description": "Stack merge dialog: several stay open. $1 is how many, $2 a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAriaOne": {
+    "message": "Fusionar la pull request lista al fondo de la pila #$P1$",
+    "description": "Name of Merge on a stack with one ready pull request. $1 is the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeAriaOther": {
+    "message": "Fusionar las $P1$ pull requests listas al fondo de la pila #$P2$",
+    "description": "Name of Merge on a stack. $1 is how many are ready, $2 the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "earlierCommentsOne": {
+    "message": "1 comentario anterior en GitHub",
+    "description": "Between the first and last comments of a conversation: one left out"
+  },
+  "earlierCommentsOther": {
+    "message": "$P1$ comentarios anteriores en GitHub",
+    "description": "Between the first and last comments of a conversation. $1 is how many are left out",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedNewCommits": {
+    "message": "Nuevos commits en $P1$: revísalos antes de fusionar",
+    "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedChanged": {
+    "message": "$P1$ ha cambiado mientras tanto: revísala antes de fusionar",
+    "description": "Toast when a change closes the merge dialog. $1 is a pull request like acme/web#12",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyNotSent": {
+    "message": "La conversación en $P1$ ya no está. Tu respuesta no se envió.",
+    "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

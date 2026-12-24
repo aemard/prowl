@@ -48,6 +48,8 @@
   position: relative;
   width: 28px;
   height: 16px;
+  /* Forced colors drop backgrounds but draw borders: these outline the track and fill the thumb. */
+  outline: 1px solid transparent;
   border-radius: var(--radius-full);
   background: var(--color-border-control);
   transition: background-color var(--duration-fast) var(--ease-standard);
@@ -68,6 +70,7 @@
   left: 2px;
   width: 12px;
   height: 12px;
+  border: 6px solid transparent;
   border-radius: var(--radius-full);
   background: var(--color-fg-on-solid);
   box-shadow: var(--shadow-sm);

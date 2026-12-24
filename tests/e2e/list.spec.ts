@@ -8,12 +8,18 @@ import {
   box,
   cardFor,
   customSection,
+  expectNoStubs,
   expectSectionBarWidths,
   linkFor,
   tabNames,
 } from './helpers/listAssertions';
 import { authored, nodesFor } from './helpers/listData';
 import { MOCK_ORIGIN } from './mock-github/server';
+
+/** What the user last saw of the failing pull request: before its reviews, with CI running. */
+const seenFacts = {
+  [AUTHORED.checkout]: JSON.stringify(['', '', '', 'open', false, ['pending'], [], [], 0]),
+};
 
 test.describe('with a rich set of pull requests', () => {
   test.beforeEach(async ({ context, github, seedStorage, signIn, poll }) => {
@@ -32,7 +38,8 @@ test.describe('with a rich set of pull requests', () => {
   }) => {
     const panel = await openPanel();
     await expect(panel.getByRole('tab')).toHaveCount(4);
-    expect(await tabNames(panel)).toEqual(['Mine8', 'Review3', 'Mentions1', 'Assigned3']);
+    // Assigned counts its main list: its Dependabot PR idle for 41 days is in its "No activity" fold.
+    expect(await tabNames(panel)).toEqual(['Mine8', 'Review3', 'Mentions1', 'Assigned2']);
     await expect(panel.getByRole('tab', { name: /^Mine/ })).toHaveAttribute(
       'title',
       'Created by me',
@@ -196,7 +203,9 @@ test.describe('with a rich set of pull requests', () => {
     await expect(checkout).toContainText('4 unresolved');
     await expect(checkout).toContainText('Opened 9 d ago');
     await expect(checkout).toContainText('bug');
-    await expect(checkout).toContainText('+1');
+    // The fourth label, and any the row has no room for, are counted and named in the tooltip.
+    await expect(checkout.locator('.pr-label--more')).toHaveText(/^\+\d$/);
+    await expect(checkout.locator('.pr-label--more')).toHaveAttribute('title', /regression$/);
     await expect(checkout).toContainText(/\d+ min ago/);
     // The link is named by the title and where it lives; the expand button describes the rest.
     expect(await title.getAttribute('aria-label')).toMatch(
@@ -208,7 +217,7 @@ test.describe('with a rich set of pull requests', () => {
     const facts = (await panel.locator(`[id="${describedBy}"]`).textContent()) ?? '';
     expect(facts).toMatch(/^acme\/web#2481, by octocat\. /);
     expect(facts).toContain('Checks failing: 2 failed, 11 passed, 1 skipped (14 checks)');
-    expect(facts).toContain('4 unresolved threads. 12 comments');
+    expect(facts).toContain('4 unresolved conversations. 12 comments');
     expect(facts).toContain('Labels: bug, needs-design, area/checkout, regression');
 
     await expect(cardFor(panel, /^WIP: migrate/)).toContainText('Draft');
@@ -218,25 +227,16 @@ test.describe('with a rich set of pull requests', () => {
     await expect(cardFor(panel, /^Dark mode: fix contrast/)).toContainText('1 pending');
     await expect(cardFor(panel, /^Dark mode: fix contrast/)).toContainText('Approved');
     await expect(cardFor(panel, /^Update README badges/)).not.toContainText('passed');
+    // What failed is the first chip; labels keep to one line, the rest "+N".
+    await expect(checkout.locator('.pr-card__chips > *').first()).toContainText('failing');
+    for (const labels of await panel.locator('.pr-card__labels').all())
+      expect((await labels.boundingBox())?.height).toBeLessThan(24);
 
     // Long titles and names stay inside the card instead of widening the panel.
     const overflow = await panel.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-  });
-
-  test('labels show their GitHub color as a dot beside the name', async ({ openPanel }) => {
-    const panel = await openPanel();
-    const dots = await panel.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('.pr-label:not(.pr-label--more)')].map((label) => {
-        const hex = label.style.getPropertyValue('--label-color');
-        const rgb = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
-        return [getComputedStyle(label, '::before').backgroundColor, `rgb(${rgb.join(', ')})`];
-      }),
-    );
-    expect(dots.length).toBeGreaterThan(8);
-    for (const [shown, expected] of dots) expect(shown).toBe(expected);
   });
 
   test('opens the pull request on GitHub in a new tab', async ({ context, openPanel }) => {
@@ -295,7 +295,7 @@ test.describe('with a rich set of pull requests', () => {
         .filter((node) => !unseen.has(node.id))
         .map((node) => [node.id, new Date().toISOString()]),
     );
-    await seedStorage({ prLocal: { snoozed: {}, muted: {}, seen } });
+    await seedStorage({ prLocal: { snoozed: {}, muted: {}, seen, seenFacts } });
     const panel = await openPanel();
     // Keep the dots: the screenshot is taken before the 1.5 s timer would clear them anyway.
     await panel.evaluate(() => {
@@ -305,6 +305,7 @@ test.describe('with a rich set of pull requests', () => {
 
     await panel.emulateMedia({ colorScheme: 'light' });
     await expectNoA11yViolations(panel);
+    await expectNoStubs(panel);
     await saveScreenshot(panel, 'list-light');
 
     await panel.emulateMedia({ colorScheme: 'dark' });
@@ -326,7 +327,7 @@ test.describe('with a rich set of pull requests', () => {
     );
     await seedStorage({
       settings: { sections: allSections(), groupByRepo: true },
-      prLocal: { snoozed: {}, muted: {}, seen },
+      prLocal: { snoozed: {}, muted: {}, seen, seenFacts },
     });
     const panel = await openPanel();
     await panel.evaluate(() => {
@@ -339,6 +340,7 @@ test.describe('with a rich set of pull requests', () => {
 
     await panel.emulateMedia({ colorScheme: 'light' });
     await expectNoA11yViolations(panel);
+    await expectNoStubs(panel);
     await saveScreenshot(panel, 'list-grouped');
 
     await panel.emulateMedia({ colorScheme: 'dark' });

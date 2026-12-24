@@ -84,8 +84,12 @@ it('repairs malformed or excessive stored view context', () => {
       login: 'Octocat',
       activeSectionId: '../bad',
       foldedGroups: ['a\nb', 'a\nb', 5, 'x'.repeat(300)],
+      notifyOfferDismissed: 'yes',
     }),
   ).toEqual({ login: 'octocat', foldedGroups: ['a\nb'] });
+  expect(
+    normalizePanelState({ login: 'octocat', foldedGroups: [], notifyOfferDismissed: true }),
+  ).toMatchObject({ notifyOfferDismissed: true });
   // A Managed User's login has an underscore: it must not make the context unreadable.
   expect(normalizePanelState({ login: 'Octocat_Acme', foldedGroups: [] })?.login).toBe(
     'octocat_acme',

@@ -1,14 +1,17 @@
 import { useEffect, useId, useRef } from 'preact/hooks';
-import { t } from '../../lib/i18n';
+import { formatNumber, t } from '../../lib/i18n';
 import type { PullRequest } from '../../lib/model';
+import { stackState } from '../../lib/stacks';
 import type { ActivityKind } from '../state/prActivity';
 import { collapse, expandedIds, toggleExpanded } from '../state/prDetail';
 import { pollState } from '../state/store';
+import { CardLabels } from './CardLabels';
 import { GitHubLink } from './GitHubLink';
 import { lazy } from './lazy';
-import { CardChips, CardHead, CardMeta } from './PullRequestCardParts';
+import { CardChips, CardHead, CardStats } from './PullRequestCardParts';
 import { describePullRequest, pullRequestStatuses } from './prStatus';
 import './PullRequestCard.css';
+import './PullRequestCardCompact.css';
 import './PullRequestCardMotion.css';
 
 /** The expanded part (checks, reviewers, actions, dialogs) loads with the first expand. */
@@ -23,10 +26,14 @@ export interface PullRequestCardProps {
   pr: PullRequest;
   /** Changed since the user last saw it. */
   unseen: boolean;
+  /** What changed since then, in words (`newsSince`). */
+  news?: string[];
   /** `Date.now()` from the list's ticker, so relative times stay current. */
   now: number;
   /** Notifications are off for this PR (local only). */
   muted?: boolean;
+  /** In its section's "No activity" fold: the card says for how long instead of when it opened. */
+  inactive?: boolean;
   /** ISO time the snooze ends, when the PR is snoozed. */
   snoozedUntil?: string | null;
   /** The card sits under its repository's header, so its own row shows only `#number`. */
@@ -78,8 +85,10 @@ export function PullRequestCard({
   pr,
   activity,
   unseen,
+  news = [],
   now,
   muted,
+  inactive = false,
   snoozedUntil,
   grouped,
   teams,
@@ -96,6 +105,8 @@ export function PullRequestCard({
     <li
       class="pr-card"
       ref={card}
+      data-stack-position={pr.stack?.position}
+      data-state={pr.stack ? stackState(pr) : undefined}
       data-activity={activity}
       inert={activity !== undefined && activity !== 'new'}
     >
@@ -103,11 +114,13 @@ export function PullRequestCard({
         <div class="pr-card__summary" data-pr-id={pr.id} data-unseen={unseen ? 'true' : undefined}>
           <CardHead
             unseen={unseen}
+            news={news}
             pr={pr}
             activity={activity}
             now={now}
             muted={muted}
             snoozedUntil={snoozedUntil}
+            inactive={inactive}
             grouped={grouped}
             expanded={expanded}
             detailId={detailId}
@@ -126,11 +139,17 @@ export function PullRequestCard({
             teams={teams}
             teamRequest={teamRequest}
           />
-          <CardMeta pr={pr} now={now} />
+          <span class="pr-card__meta">
+            <CardLabels labels={pr.labels} />
+            <CardStats pr={pr} />
+          </span>
           <span id={`${detailId}-facts`} hidden>
-            {describePullRequest(pr, statuses, unseen, now)}
+            {describePullRequest(pr, statuses, unseen, now, inactive)}
+            {news.length > 0 && `. ${t('newSinceLastLook', news.join(t('listSeparator')))}`}
             {refreshingMerge && t('updatingMergeStatus2')}
             {teamRequest && `. ${teamRequest}`}
+            {pr.stack &&
+              `. ${t('stackPosition', formatNumber(pr.stack.position), formatNumber(pr.stack.size), formatNumber(pr.stack.number))}`}
           </span>
         </div>
         {expanded && <PullRequestDetails pr={pr} id={detailId} />}

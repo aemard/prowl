@@ -1,16 +1,15 @@
 import type { Page } from '@playwright/test';
-import type { Settings } from '../../src/lib/model';
-import { defaultSettings } from '../../src/lib/storage/settings';
 import { prNode, searchResponse } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
 import { nodesFor } from './helpers/listData';
+import { busySettings } from './helpers/settingsData';
 import { MOCK_ORIGIN } from './mock-github/server';
 
 const BUG = prNode({ number: 7, title: 'Fix flaky login test', repository: 'acme/web' });
 
-/** The `section` of the settings screen under the heading `title`. */
+/** The settings screen, on the page called `title`. */
 const group = (panel: Page, title: string) =>
-  panel.locator('section', { has: panel.getByRole('heading', { level: 3, name: title }) });
+  panel.locator('.settings', { has: panel.getByRole('heading', { level: 2, name: title }) });
 
 test.beforeEach(async ({ context, github, signIn, poll }) => {
   github.onGraphQL('ProwlSearch', (variables) =>
@@ -27,7 +26,7 @@ test.beforeEach(async ({ context, github, signIn, poll }) => {
 
 test.describe('appearance', () => {
   test('theme applies at once, and survives a reload', async ({ openPanel }) => {
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/display');
     await panel.getByLabel('Theme').selectOption('dark');
     await expect(panel.locator('html')).toHaveAttribute('data-theme', 'dark');
     await panel.reload();
@@ -37,10 +36,40 @@ test.describe('appearance', () => {
     await expect(panel.locator('html')).not.toHaveAttribute('data-theme');
   });
 
+  test('compact cards show more pull requests, and open in full', async ({
+    openPanel,
+    expectNoA11yViolations,
+  }) => {
+    const panel = await openPanel();
+    const card = panel.locator('.pr-card', { hasText: 'Refactor checkout flow' });
+    const height = async () => (await card.boundingBox())?.height ?? 0;
+    await expect(card).toBeVisible();
+    const comfortable = await height();
+    await panel.goto(panel.url().replace(/#.*|$/, '#/settings/display'));
+    await panel.getByLabel('Card size').selectOption('compact');
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
+    await expect(card).toBeVisible();
+    const compact = await height();
+    expect(compact).toBeLessThan(comfortable * 0.6);
+    await expect(card.getByText('needs-design', { exact: true })).toBeHidden();
+    await expect(card.locator('.ui-badge', { hasText: 'failing' })).toBeVisible();
+    await expectNoA11yViolations(panel);
+    await saveScreenshot(panel, 'list-compact');
+
+    // Opening its menu changes nothing; opening the card brings every row back.
+    await card.getByRole('button', { name: /^More actions/ }).click();
+    expect(await height()).toBe(compact);
+    await panel.keyboard.press('Escape');
+    await card.getByRole('button', { name: /^Details for/ }).click();
+    await expect(card.getByText('needs-design', { exact: true })).toBeVisible();
+    await panel.setViewportSize({ width: 320, height: 760 });
+    await expectNoA11yViolations(panel);
+  });
+
   test('sort order applies to the list', async ({ openPanel }) => {
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/display');
     await panel.getByLabel('Sort pull requests by').selectOption('repo');
-    await panel.getByRole('button', { name: 'Back to pull requests' }).click();
+    await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     const repos = await panel.locator('.pr-card').first().textContent();
     expect(repos).toContain('acme/api');
   });
@@ -48,7 +77,7 @@ test.describe('appearance', () => {
   test('the toolbar badge follows the mode', async ({ openPanel, serviceWorker }) => {
     const badge = () => serviceWorker.evaluate(() => chrome.action.getBadgeText({}));
     await expect.poll(badge).not.toBe('');
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/notifications');
     await panel.getByLabel('Toolbar badge').selectOption('off');
     await expect.poll(badge).toBe('');
     await expect(panel.getByText('The toolbar icon shows no number.')).toBeVisible();
@@ -64,7 +93,7 @@ test.describe('account and about', () => {
     signIn,
   }) => {
     await signIn({ scopes: ['repo', 'read:org'] });
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/account');
     const account = group(panel, 'Account');
     await expect(account).toContainText('octocat');
     await expect(account).toContainText('Classic personal access token');
@@ -96,17 +125,17 @@ test.describe('account and about', () => {
   }) => {
     const panel = await openPanel('#/settings');
     const version = await serviceWorker.evaluate(() => chrome.runtime.getManifest().version);
-    await expect(group(panel, 'Account')).toContainText(`Version ${version}`);
-    // Chrome knows the open-panel command. Whether it binds the suggested key depends on how the
-    // extension was installed (an unpacked test load gets none), so About says either way.
+    const about = panel.getByRole('main').locator('footer');
+    await expect(about).toContainText(`Version ${version}`);
+    // Chrome knows one command, the toolbar icon's own. Whether it binds the suggested key depends on how the
+    // extension was installed (an unpacked test load gets none).
     const commands = await serviceWorker.evaluate(() => chrome.commands.getAll());
-    expect(commands.map(({ name, description }) => ({ name, description }))).toContainEqual({
-      name: 'open-panel',
-      description: 'Open Prowl',
-    });
-    await expect(group(panel, 'Account')).toContainText(
-      'Change it at chrome://extensions/shortcuts',
+    expect(commands.map(({ name }) => name)).toEqual(['_execute_action']);
+    const shortcuts = await openPanel('#/settings/shortcuts');
+    await expect(group(shortcuts, 'Keyboard shortcuts')).toContainText(
+      'at chrome://extensions/shortcuts',
     );
+    await shortcuts.close();
 
     for (const [name, path] of [
       ['Documentation', '/aemard/prowl#readme'],
@@ -114,7 +143,7 @@ test.describe('account and about', () => {
       ['Source code', '/aemard/prowl'],
     ] as const) {
       const opened = context.waitForEvent('page');
-      await group(panel, 'Account').getByRole('link', { name }).click();
+      await about.getByRole('link', { name }).click();
       const page = await opened;
       expect(page.url()).toBe(`${MOCK_ORIGIN}${path}`);
       await page.close();
@@ -129,17 +158,13 @@ test.describe('privacy and permissions', () => {
     serviceWorker,
     expectNoA11yViolations,
   }) => {
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/privacy');
     const privacy = group(panel, 'Privacy and permissions');
     await expect(privacy).toContainText(
       'Prowl cannot see or change the pages you visit: it has no access to your tabs or their content.',
     );
 
-    const disclosure = privacy.locator('details');
-    await expect(disclosure).not.toHaveAttribute('open');
     await expectNoA11yViolations(panel);
-    await privacy.getByText('What Prowl can access', { exact: true }).click();
-    await expect(disclosure).toHaveAttribute('open', '');
 
     // The rows are what Chrome reports for the loaded extension, not a copy of the docs.
     const granted = await serviceWorker.evaluate(() => chrome.permissions.getAll());
@@ -167,37 +192,60 @@ test.describe('privacy and permissions', () => {
     expect(page.url()).toBe(`${MOCK_ORIGIN}/aemard/prowl/blob/main/docs/privacy.md`);
     await page.close();
   });
+
+  test('syncs settings through Chrome sync, and never pulls its own copy back', async ({
+    openPanel,
+    serviceWorker,
+  }) => {
+    const panel = await openPanel('#/settings/privacy');
+    await panel.getByRole('switch', { name: 'Sync settings with your Chrome profile' }).click();
+    await panel.getByRole('link', { name: 'Back to settings' }).click();
+    await panel.getByRole('link', { name: /^Display/ }).click();
+    const sort = panel.getByLabel('Sort pull requests by');
+    await sort.selectOption('repo');
+    const shared = () =>
+      serviceWorker.evaluate(async () => {
+        const { settings } = await chrome.storage.sync.get<{ settings: Record<string, unknown> }>(
+          'settings',
+        );
+        const { sync } = await chrome.storage.local.get<{ sync: { deviceId?: string } }>('sync');
+        return { sort: settings?.sort, own: settings?.writer === sync?.deviceId };
+      });
+    await expect.poll(shared).toEqual({ sort: 'repo', own: true });
+
+    // Another device's change is adopted.
+    const write = (sort: string, writer?: string) =>
+      serviceWorker.evaluate(
+        async ([sort, writer]) => {
+          const { settings } = await chrome.storage.sync.get<{ settings: object }>('settings');
+          const { sync } = await chrome.storage.local.get<{ sync: { deviceId?: string } }>('sync');
+          await chrome.storage.sync.set({
+            settings: { ...settings, sort, writer: writer ?? sync.deviceId },
+          });
+        },
+        [sort, writer] as const,
+      );
+    await write('created', 'another-device');
+    await expect(sort).toHaveValue('created');
+    await expect.poll(shared).toEqual({ sort: 'created', own: false });
+    // A stale copy this device wrote itself is not: what is stored here stays.
+    await write('updated');
+    await panel.waitForTimeout(300);
+    await expect(sort).toHaveValue('created');
+  });
 });
 
 test.describe('look', () => {
   /** A fully used screen: custom section, filters, quiet hours, a token with scopes. */
-  const busy: Partial<Settings> = {
-    ...defaultSettings(),
-    sections: [
-      ...defaultSettings().sections.map((section) => ({
-        ...section,
-        enabled: section.id !== 'assigned',
-      })),
-      { id: 'custom-1', kind: 'custom', label: 'Bugs', enabled: true, query: 'label:bug' },
-    ],
-    repoInclude: ['acme', 'octo/docs'],
-    repoExclude: ['northwind-engineering/internal-platform-services-monorepo'],
-    notifications: {
-      ...defaultSettings().notifications,
-      events: { ...defaultSettings().notifications.events, ci_passed: false },
-      quietHours: { enabled: true, start: '22:00', end: '08:00' },
-    },
-  };
-
   test('is accessible in light and dark, and fits the panel', async ({
     openPanel,
     seedStorage,
     signIn,
     expectNoA11yViolations,
   }) => {
-    await seedStorage({ settings: busy });
+    await seedStorage({ settings: busySettings });
     await signIn({ scopes: ['repo', 'read:org'] });
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/sections');
     await expect(panel.getByRole('switch', { name: 'Bugs' })).toBeVisible();
 
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -218,22 +266,16 @@ test.describe('look', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test('screenshot', async ({ openPanel, seedStorage, signIn }) => {
-    await seedStorage({ settings: busy });
+  test('screenshots', async ({ openPanel, seedStorage, signIn }) => {
+    await seedStorage({ settings: busySettings });
     await signIn({ scopes: ['repo', 'read:org'] });
     const panel = await openPanel('#/settings');
     await panel.emulateMedia({ colorScheme: 'light' });
-    await expect(panel.getByRole('switch', { name: 'Bugs' })).toBeVisible();
-    // The e2e build talks to the mock server; the image shows the host the shipped build has.
-    await expect(panel.locator('.settings-permissions__name').last()).toHaveText(
-      new URL(MOCK_ORIGIN).host,
-    );
-    await panel.evaluate((mock) => {
-      for (const name of document.querySelectorAll('.settings-permissions__name'))
-        if (name.textContent === mock) name.textContent = 'api.github.com';
-    }, new URL(MOCK_ORIGIN).host);
-    await saveScreenshot(panel, 'settings', { fullPage: true });
-    await panel.emulateMedia({ colorScheme: 'dark' });
-    await panel.screenshot({ path: test.info().outputPath('settings-dark.png'), fullPage: true });
+    await expect(panel.getByRole('link', { name: /^Sections/ })).toContainText('5 shown');
+    await saveScreenshot(panel, 'settings');
+    await panel.getByRole('link', { name: /^Display/ }).click();
+    await expect(panel.getByLabel('Theme')).toBeVisible();
+    await panel.getByRole('heading', { level: 2 }).blur();
+    await saveScreenshot(panel, 'settings-display');
   });
 });

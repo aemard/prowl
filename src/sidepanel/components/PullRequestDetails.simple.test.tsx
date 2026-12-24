@@ -13,7 +13,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('announces checking once, retains other blockers, then offers GitHub when still unknown', async () => {
+it('announces checking once, without repeating the chips, then offers GitHub when still unknown', async () => {
   auth.value = buildAuth();
   stubDetailFetch(() => new Promise(() => {}));
   // Other messages may follow the refresh request; finishing answers every pending one.
@@ -36,8 +36,9 @@ it('announces checking once, retains other blockers, then offers GitHub when sti
   render(<PullRequestDetails pr={pr} id="detail" />);
   const status = within(screen.getByRole('list', { name: 'Merge status' }));
   expect(status.getByRole('status').textContent).toBe('Checking merge status…');
-  expect(status.getByText('Draft')).toBeTruthy();
-  expect(status.getByText('Changes requested')).toBeTruthy();
+  // The card's chips say these.
+  expect(status.queryByText('Draft')).toBeNull();
+  expect(status.queryByText('Changes requested')).toBeNull();
   expect(screen.queryByRole('button', { name: /^Merge / })).toBeNull();
   await waitFor(() =>
     expect(send).toHaveBeenCalledWith({
@@ -66,6 +67,9 @@ it('orders maintenance before review and auto-merge controls, and omits unknown 
   });
   render(<PullRequestDetails pr={pr} id="detail" />);
   const actions = within(screen.getByRole('group', { name: 'Actions for #1' }));
+  // Merge controls wait for the detail: it says whether a merge queue applies.
+  expect(actions.queryByRole('button', { name: /auto-merge/ })).toBeNull();
+  await waitFor(() => expect(details.value[pr.id]?.loading).toBe(false));
   expect(actions.getAllByRole('button').map((button) => button.textContent)).toEqual([
     'Re-run failed',
     'Update branch',
@@ -74,7 +78,6 @@ it('orders maintenance before review and auto-merge controls, and omits unknown 
     'Comment',
     'Enable auto-merge',
   ]);
-  await waitFor(() => expect(details.value[pr.id]?.loading).toBe(false));
   expect(screen.queryByText('Requirement unknown')).toBeNull();
   expect(screen.queryByText('Merge', { selector: '.pr-detail__label' })).toBeNull();
   expect(screen.queryByText('Actions', { selector: '.pr-detail__label' })).toBeNull();

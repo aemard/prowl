@@ -9,6 +9,8 @@ export interface EmptyStateProps {
   description?: ComponentChildren;
   /** Decorative icon (24 px). */
   icon?: ComponentChildren;
+  /** A picture instead of the icon, hidden from assistive tech by itself. */
+  art?: ComponentChildren;
   /** Usually one Button. */
   action?: ComponentChildren;
   /** Heading level that fits the surrounding outline (default 2). */
@@ -20,6 +22,7 @@ export function EmptyState({
   title,
   description,
   icon,
+  art,
   action,
   headingLevel = 2,
   class: className,
@@ -27,6 +30,7 @@ export function EmptyState({
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
     <div class={cx('ui-empty', className)}>
+      {art}
       {icon && (
         <div class="ui-empty__icon" aria-hidden="true">
           {icon}

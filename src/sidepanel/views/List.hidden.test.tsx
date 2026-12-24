@@ -36,7 +36,7 @@ describe('snoozed and muted pull requests', () => {
     };
     render(<ListView />);
     expect(screen.queryByRole('heading', { name: 'No matches' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'No pull requests' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Nothing to do' })).toBeNull();
     expect(
       screen.getByRole('heading', { name: 'All loaded pull requests are snoozed' }),
     ).toBeTruthy();

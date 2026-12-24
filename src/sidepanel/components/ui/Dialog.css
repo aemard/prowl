@@ -4,7 +4,7 @@
   margin: auto;
   padding: 0;
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-card);
   background: var(--color-surface);
   color: var(--color-fg);
   box-shadow: var(--shadow-lg);
@@ -62,6 +62,18 @@
   min-height: 0;
   overflow: auto;
   overflow-wrap: anywhere;
+}
+
+.ui-dialog__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-danger-fg);
+}
+
+.ui-dialog__error > svg {
+  flex: none;
+  margin-top: 2px;
 }
 
 .ui-dialog__footer {

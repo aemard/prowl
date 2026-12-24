@@ -125,7 +125,7 @@ describe('DeviceFlow', () => {
     await begin();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Open GitHub' }));
+      fireEvent.click(screen.getByRole('link', { name: 'Open GitHub' }));
     });
 
     expect(fakeChrome().__state.createdTabs).toHaveLength(2);
@@ -181,7 +181,7 @@ describe('DeviceFlow', () => {
       scopes: ['repo', 'read:org'],
       viewer: viewerNode(),
     });
-    expect(send).toHaveBeenCalledWith({ type: 'poll', force: true, afterCurrent: true });
+    expect(send).toHaveBeenCalledWith({ type: 'poll', reason: 'change' });
     expect(toasts.value).toEqual([]);
     expect(urls(fetch).filter((url) => url.endsWith('/access_token'))).toHaveLength(2);
   });

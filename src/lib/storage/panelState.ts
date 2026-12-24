@@ -21,5 +21,6 @@ export function normalizePanelState(raw: unknown): PanelState | undefined {
           ),
         ].slice(0, 1000)
       : [],
+    ...(raw.notifyOfferDismissed === true ? { notifyOfferDismissed: true as const } : {}),
   };
 }

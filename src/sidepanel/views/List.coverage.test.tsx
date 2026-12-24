@@ -6,7 +6,7 @@ import { filterQuery, ListView } from './List';
 import { withSections } from './List.test-support';
 
 it('keeps proven coverage visible even when all loaded cards are hidden', () => {
-  withSections(['authored'], { hideDrafts: true });
+  withSections(['authored']);
   const draft = buildPullRequest({ isDraft: true });
   snapshot.value = buildSnapshotOf(
     { authored: [draft] },
@@ -32,7 +32,7 @@ describe('a section still being searched', () => {
     snapshot.value = pending();
     render(<ListView />);
     expect(screen.getByRole('status').textContent).toContain('Searching');
-    expect(screen.queryByRole('heading', { name: 'No pull requests' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Nothing to do' })).toBeNull();
   });
 
   it('forgets the marker a failed or interrupted poll left in the snapshot', () => {
@@ -41,7 +41,7 @@ describe('a section still being searched', () => {
     snapshot.value = pending();
     render(<ListView />);
     expect(screen.queryByRole('status')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'No pull requests' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nothing to do' })).toBeTruthy();
   });
 });
 
@@ -77,7 +77,7 @@ it('qualifies a local search with no matches when other GitHub results exist', (
   );
   filterQuery.value = 'no-such-pull-request';
   render(<ListView />);
-  expect(screen.getByText(/This search only covers the loaded PRs/)).toBeTruthy();
+  expect(screen.getByText(/This search only covers the loaded pull requests/)).toBeTruthy();
 });
 
 it('says so for a section the running poll has not loaded yet, unless it failed', () => {

@@ -114,7 +114,7 @@ describe('PullRequestCard', () => {
     for (const fact of [
       'Checks failing',
       'Changes requested',
-      '2 unresolved threads',
+      '2 unresolved conversations',
       '4 comments',
     ])
       expect(description).toContain(fact);
@@ -153,6 +153,11 @@ describe('PullRequestCard', () => {
     expect(screen.getByTitle('Fix the flaky test').textContent).toBe('Fix the flaky test');
   });
 
+  it('shows a lower bound when GitHub has more conversations than were read', () => {
+    renderCard({ unresolvedThreads: 100, incomplete: ['conversations'] });
+    expect(screen.getByText('100+ unresolved')).toBeTruthy();
+  });
+
   it('names no author on your own pull requests', () => {
     renderCard({
       author: {
@@ -162,6 +167,20 @@ describe('PullRequestCard', () => {
       },
     });
     expect(screen.getByText(/^Opened /).parentElement?.textContent).not.toMatch(/ by /);
+  });
+
+  it("shows someone else's avatar and name", () => {
+    renderCard();
+    expect(screen.getByTitle('alice').getAttribute('src')).toBeTruthy();
+    expect(screen.getByTitle('Opened by alice').textContent).toBe('Opened 5 d ago by alice');
+  });
+
+  it('keeps three labels and folds the rest into "+N", naming them all', () => {
+    const names = ['bug', 'needs-design', 'area/checkout', 'regression', 'p1'];
+    renderCard({ labels: names.map((name) => ({ name, color: 'd73a4a' })) });
+    for (const name of names.slice(0, 3)) expect(screen.getByTitle(name).textContent).toBe(name);
+    expect(screen.getByTitle('regression, p1').textContent).toBe('+2');
+    expect(toggleOf().description).toContain(`Labels: ${names.join(', ')}`);
   });
 
   it('marks unseen changes with a dot and in the description', () => {
@@ -214,9 +233,9 @@ describe('PullRequestCard', () => {
   });
 
   it('never links outside GitHub', () => {
-    const link = renderCard({ url: 'https://evil.example/acme/widgets/pull/42' });
-    expect(link.getAttribute('href')).toBeNull();
-    fireEvent.click(link);
+    renderCard({ url: 'https://evil.example/acme/widgets/pull/42' });
+    expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.click(screen.getByText('Fix the flaky test'));
     expect(fakeChrome().__state.createdTabs).toEqual([]);
   });
 
@@ -302,11 +321,15 @@ describe('expanding', () => {
   });
 
   it('leaves Escape to a dialog opened from the details: closing it keeps the card open', async () => {
-    renderCard();
+    renderCard({
+      mergeStateStatus: 'clean',
+      reviewDecision: 'approved',
+      allowedMergeMethods: ['merge'],
+    });
     fireEvent.click(toggleOf().button);
-    fireEvent.click(await screen.findByRole('button', { name: 'Comment on acme/widgets#42' }));
-    const dialog = screen.getByRole('dialog', { name: 'Comment' });
-    fireEvent.keyDown(within(dialog).getByRole('textbox'), { key: 'Escape' });
+    fireEvent.click(await screen.findByRole('button', { name: /^Merge acme/ }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.keyDown(within(dialog).getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
     act(() => {
       dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
     });

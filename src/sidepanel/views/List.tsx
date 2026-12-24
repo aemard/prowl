@@ -3,16 +3,18 @@ import { useId, useRef } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { sectionLabel } from '../../lib/sectionLabel';
 import { AlertIcon, InboxIcon, SearchIcon } from '../components/icons';
+import { NotifyOffer } from '../components/NotifyOffer';
 import { panelId, SectionTabs } from '../components/SectionTabs';
 import { StatusBanner } from '../components/StatusBanner';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { useKeepFocus } from '../components/ui/focus';
 import { Skeleton } from '../components/ui/Skeleton';
 import { TextField } from '../components/ui/TextField';
 import { selectSection } from '../state/listContext';
-import { navigate } from '../state/router';
+import { settingsHref } from '../state/router';
 import { pollState } from '../state/store';
-import { KINDS, SectionContent } from './ListSections';
+import { SectionContent } from './ListSections';
 import {
   filterQuery,
   type LoadedListData,
@@ -20,6 +22,7 @@ import {
   useListData,
   useListVisibility,
 } from './ListState';
+import { KINDS } from './sectionKinds';
 import './List.css';
 
 export {
@@ -62,7 +65,7 @@ function NoSections() {
         icon={<InboxIcon size={24} />}
         title={t('noSectionsTurnedOn')}
         description={t('chooseWhichPullRequestsProwlFollowsInSettings')}
-        action={<Button onClick={() => navigate('settings')}>{t('openSettings')}</Button>}
+        action={<ButtonLink href={settingsHref('sections')}>{t('openSettings')}</ButtonLink>}
       />
     </>
   );
@@ -135,7 +138,7 @@ function LoadedList({
 }) {
   const tabs = sectionTabs(data);
   const anyPullRequests = data.enabled.some(
-    (section) => pullRequestsOf(data.snap, section.id).length > 0,
+    (section) => pullRequestsOf(data.snap, section).length > 0,
   );
   // A lone section has no tabs. The panel is named by the section's full name rather than by its
   // tab, which is not there when the section is under "More".
@@ -145,6 +148,7 @@ function LoadedList({
     <div class="list">
       {anyPullRequests && <QuickFilter input={filterInput} />}
       <StatusBanner />
+      <NotifyOffer />
       {/* Fixed at the bottom of the panel, but before the list in the DOM: the tabs come before the
           panel they control, and the keyboard reaches them without going through every card. */}
       {tabs.length > 1 && (
@@ -171,6 +175,7 @@ function ListBody() {
   const panel = useRef<HTMLDivElement>(null);
   const filterInput = useRef<HTMLElement>(null);
   useListVisibility(panel, data);
+  useKeepFocus(panel);
   if (!data.selected) return <NoSections />;
   if (!data.snap) return <LoadingList />;
   return (

@@ -31,21 +31,16 @@ describe('fetchPullRequests', () => {
       const progress: number[] = [];
       const pendingBatches: string[][] = [];
       let priority: string[] = [];
-      await fetchPullRequests(
-        client,
-        settings(),
-        null,
-        null,
-        undefined,
-        async (result, pending) => {
+      await fetchPullRequests(client, settings(), {
+        onProgress: async (result, pending) => {
           pendingBatches.push(pending);
           progress.push(Object.keys(result.mergeStateAt).length);
           expect(Object.keys(result.pullRequests)).toHaveLength(25);
           if (progress.length === 1) expect(merge(calls)).toEqual([]);
           if (progress.length === 1) priority = [prId(25)];
         },
-        () => priority,
-      );
+        priorityIds: () => priority,
+      });
       expect(progress).toEqual([0, 10, 20]);
       expect(pendingBatches.map((ids) => ids.length)).toEqual([10, 10, 0]);
       expect(pendingBatches[1]?.[0]).toBe(prId(25));
@@ -59,7 +54,7 @@ describe('fetchPullRequests', () => {
       expect(merge(calls).flat()).toHaveLength(20);
       expect(Object.keys(first.pullRequests)).toHaveLength(35);
       calls.length = 0;
-      const next = await fetchPullRequests(client, settings(), first);
+      const next = await fetchPullRequests(client, settings(), { previous: first });
       expect(merge(calls).flat()).toEqual(nodes.slice(20).map(({ id }) => id));
       expect(Object.keys(next.mergeStateAt)).toHaveLength(35);
     });
@@ -73,17 +68,17 @@ describe('fetchPullRequests', () => {
         ),
       };
       const { client, calls } = setup({ ProwlSearch: bySearch({ 'author:@me': nodes }) });
-      const first = await fetchPullRequests(client, settings(), previous);
+      const first = await fetchPullRequests(client, settings(), { previous });
       expect(first.pullRequests[prId(21)]).toEqual(previous.pullRequests[prId(21)]);
       expect(first.mergeStateAt[prId(21)]).toBe(previous.mergeStateAt[prId(21)]);
       expect(first.mergeStateDue).toEqual([prId(21)]);
       calls.length = 0;
-      const next = await fetchPullRequests(client, settings(), first);
+      const next = await fetchPullRequests(client, settings(), { previous: first });
       expect(merge(calls).flat()).toEqual([prId(21)]);
       expect(next.mergeStateDue).toBeUndefined();
     });
 
-    it('drops the facts and the date of a PR whose search facts changed, read or not', async () => {
+    it('keeps the facts of a PR whose title changed, without their date, until it is read', async () => {
       const nodes = Array.from({ length: 21 }, (_, i) => prNode({ number: i + 1 }));
       const previous = {
         pullRequests: Object.fromEntries(
@@ -92,8 +87,9 @@ describe('fetchPullRequests', () => {
         mergeStateAt: Object.fromEntries(nodes.map((node) => [node.id, new Date().toISOString()])),
       };
       const { client } = setup({ ProwlSearch: bySearch({ 'author:@me': nodes }) });
-      const first = await fetchPullRequests(client, settings(), previous);
-      expect(first.pullRequests[prId(21)]?.mergeStateStatus).toBe('unknown');
+      const first = await fetchPullRequests(client, settings(), { previous });
+      // A title cannot move GitHub's verdict: a ready PR stays ready while its read is pending.
+      expect(first.pullRequests[prId(21)]?.mergeStateStatus).toBe('blocked');
       expect(first.mergeStateAt[prId(21)]).toBeUndefined();
       expect(first.mergeStateDue).toEqual([prId(21)]);
     });
@@ -117,7 +113,7 @@ describe('fetchPullRequests', () => {
         muted: {},
         seen: {},
       };
-      const next = await fetchPullRequests(client, prefs, previous, null, local);
+      const next = await fetchPullRequests(client, prefs, { previous, local });
       expect(merge(calls).flat()).toEqual(
         nodes
           .filter((_, i) => i !== 10)
@@ -158,7 +154,7 @@ describe('fetchPullRequests', () => {
         },
       };
       const { client, calls } = setup({ ProwlSearch: bySearch({ 'author:@me': nodes }) });
-      const result = await fetchPullRequests(client, settings(), previous);
+      const result = await fetchPullRequests(client, settings(), { previous });
       expect(merge(calls)).toEqual([[prId(4), prId(2), prId(3)]]);
       expect(result.pullRequests[prId(1)]?.mergeStateStatus).toBe('behind');
       expect(result.mergeStateAt[prId(1)]).toBe(previous.mergeStateAt[prId(1)]);
@@ -176,9 +172,24 @@ describe('fetchPullRequests', () => {
         ProwlSearch: bySearch({ 'author:@me': [node] }),
         ProwlMergeState: () => jsonResponse({ message: 'Bad gateway' }, { status: 504 }),
       });
-      const result = await fetchPullRequests(client, settings(), previous);
+      const result = await fetchPullRequests(client, settings(), { previous });
       expect(result.pullRequests[node.id]?.mergeStateStatus).toBe('behind');
       expect(result.mergeStateAt).toEqual({});
+    });
+
+    it('keeps the facts of a ready PR GitHub is still computing for the same head', async () => {
+      const node = prNode({ number: 1, mergeable: 'UNKNOWN', mergeStateStatus: 'UNKNOWN' });
+      const ready = { ...mapped(node), mergeable: 'mergeable', mergeStateStatus: 'clean' } as const;
+      const { client } = setup({ ProwlSearch: bySearch({ 'author:@me': [node] }) });
+      const result = await fetchPullRequests(client, settings(), {
+        previous: {
+          pullRequests: { [node.id]: { ...ready, title: 'Before a comment' } },
+          mergeStateAt: {},
+        },
+      });
+      expect(result.pullRequests[node.id]).toMatchObject({ mergeStateStatus: 'clean' });
+      expect(result.mergeStateAt[node.id]).toBeUndefined();
+      expect(result.mergeStateDue).toEqual([node.id]);
     });
 
     it('fails the poll on a rejected token', async () => {
@@ -211,7 +222,7 @@ describe('partial merge reads', () => {
           ],
         }),
     });
-    const result = await fetchPullRequests(client, settings(), previous);
+    const result = await fetchPullRequests(client, settings(), { previous });
     expect(result.pullRequests[read.id]).toMatchObject({
       reviewDecision: 'unknown',
       mergeStateStatus: 'unknown',
@@ -222,5 +233,43 @@ describe('partial merge reads', () => {
     expect(result.sectionErrors.authored).toContain('Some merge requirements could not be read');
     expect(result.sectionErrors.authored).toContain('nodes.0.reviewDecision');
     expect(result.sectionCoverage?.authored?.partial).toBe(true);
+  });
+
+  it('doubts only the nodes an error names, and keeps the batch-mates it read', async () => {
+    const [doubted, read] = [
+      prNode({ number: 1 }),
+      prNode({ number: 2, mergeStateStatus: 'CLEAN' }),
+    ];
+    const { client } = setup({
+      ProwlSearch: bySearch({ 'author:@me': [doubted, read] }),
+      ProwlMergeState: ({ ids }) =>
+        jsonResponse({
+          data: mergeStateResponse(ids, [{ ...doubted, reviewDecision: null }, read]),
+          errors: [
+            graphqlError('FORBIDDEN', 'Cannot read reviews', ['nodes', 0, 'reviewDecision']),
+          ],
+        }),
+    });
+    const result = await fetchPullRequests(client, settings());
+    expect(result.pullRequests[doubted.id]?.reviewDecision).toBe('unknown');
+    expect(result.pullRequests[read.id]).toMatchObject({ mergeStateStatus: 'clean' });
+    expect(Object.keys(result.mergeStateAt)).toEqual([read.id]);
+    expect(result.mergeStateDue).toEqual([doubted.id]);
+    expect(result.sectionErrors.authored).toContain('nodes.0.reviewDecision');
+  });
+
+  it('doubts the whole batch when an error names no node', async () => {
+    const nodes = [prNode({ number: 1 }), prNode({ number: 2 })];
+    const { client } = setup({
+      ProwlSearch: bySearch({ 'author:@me': nodes }),
+      ProwlMergeState: ({ ids }) =>
+        jsonResponse({
+          data: mergeStateResponse(ids, nodes),
+          errors: [graphqlError('FORBIDDEN', 'Something went wrong')],
+        }),
+    });
+    const result = await fetchPullRequests(client, settings());
+    expect(result.mergeStateAt).toEqual({});
+    expect(result.pullRequests[nodes[1]?.id ?? '']?.mergeStateStatus).toBe('unknown');
   });
 });

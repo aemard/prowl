@@ -34,11 +34,9 @@ describe('fetchPullRequests', () => {
             graphqlRateLimit({ remaining: 4000 }),
           ),
       });
-      const result = await fetchPullRequests(
-        client,
-        settings({ repoExclude: ['acme/legacy'] }),
+      const result = await fetchPullRequests(client, settings({ repoExclude: ['acme/legacy'] }), {
         previous,
-      );
+      });
 
       expect(calls.find(({ operation }) => operation === 'ProwlNodes')).toEqual({
         operation: 'ProwlNodes',
@@ -64,7 +62,9 @@ describe('fetchPullRequests', () => {
           }),
       });
       const result = await fetchPullRequests(client, settings(), {
-        pullRequests: { [deleted.id]: deleted, [closed.id]: closed },
+        previous: {
+          pullRequests: { [deleted.id]: deleted, [closed.id]: closed },
+        },
       });
       expect(Object.keys(result.pullRequests)).toEqual([closed.id]);
       // A deleted PR is no reason to warn about the section.
@@ -78,7 +78,9 @@ describe('fetchPullRequests', () => {
         ProwlNodes: ({ ids }) => nodesResponse(ids, []),
       });
       await fetchPullRequests(client, settings(), {
-        pullRequests: Object.fromEntries(many.map((pr) => [pr.id, pr])),
+        previous: {
+          pullRequests: Object.fromEntries(many.map((pr) => [pr.id, pr])),
+        },
       });
       const batches = calls.filter((c) => c.operation === 'ProwlNodes');
       expect(batches.map(({ variables }) => (variables.ids as string[]).length)).toEqual([100, 50]);
@@ -87,7 +89,9 @@ describe('fetchPullRequests', () => {
     it('sends nothing when no section is enabled and nothing left', async () => {
       const { client, calls } = setup({});
       const result = await fetchPullRequests(client, settings({ sections: [] }), {
-        pullRequests: { [done.id]: done },
+        previous: {
+          pullRequests: { [done.id]: done },
+        },
       });
       expect(calls).toEqual([]);
       expect(result).toEqual({
@@ -96,6 +100,7 @@ describe('fetchPullRequests', () => {
         sectionErrors: {},
         teamRequests: {},
         mergeStateAt: {},
+        sectionScopes: {},
         rateLimit: null,
       });
     });

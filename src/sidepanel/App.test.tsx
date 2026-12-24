@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/preact';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { t } from '../lib/i18n';
 import { fakeChrome } from '../test/chrome';
@@ -15,6 +15,7 @@ describe('App', () => {
     stop = undefined;
     location.hash = '';
     delete document.documentElement.dataset.theme;
+    delete document.documentElement.dataset.density;
   });
 
   async function open(stored: Record<string, unknown> = {}) {
@@ -52,7 +53,10 @@ describe('App', () => {
 
   it('lands signed-out users on onboarding', async () => {
     await open();
-    expect(screen.getByRole('heading', { name: 'See your pull requests here' })).toBeTruthy();
+    // Onboarding is its own chunk, loaded on first use.
+    expect(
+      await screen.findByRole('heading', { name: 'See your pull requests here' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
   });
 
@@ -68,9 +72,9 @@ describe('App', () => {
     expect(document.body.contains(document.activeElement)).toBe(true);
     expect(document.activeElement).toBe(document.body);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
     const settings = await screen.findByRole('main', { name: 'Settings' });
-    expect(document.activeElement).toBe(settings);
+    await waitFor(() => expect(document.activeElement).toBe(settings));
     // The landmark is renamed at once; wait for the lazy view too, or its import can outlive the
     // test environment (EnvironmentTeardownError under coverage).
     await screen.findByRole('heading', { name: 'Settings', level: 2 });
@@ -100,6 +104,13 @@ describe('App', () => {
     expect(theme()).toBeUndefined();
   });
 
+  it('puts the card size on the page, and follows a change', async () => {
+    await open();
+    expect(document.documentElement.dataset.density).toBe('comfortable');
+    await act(() => chrome.storage.local.set({ settings: { density: 'compact' } }));
+    expect(document.documentElement.dataset.density).toBe('compact');
+  });
+
   it('shows a banner above the list without hiding it, and not on the sign-in screen', async () => {
     const pr = buildPullRequest({ number: 7, title: 'Still readable' });
     await open({
@@ -112,7 +123,7 @@ describe('App', () => {
     expect(screen.getByRole('alert').textContent).toContain('token was revoked or expired');
     expect(screen.getByRole('link', { name: /Still readable/ })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Sign in again' }));
     expect(await screen.findByRole('main', { name: 'Sign in' })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -134,7 +145,7 @@ describe('App', () => {
     await open({ auth: buildAuth(), snapshot: buildSnapshotOf({ authored: prs }) });
     act(() => navigate('list'));
     expect(screen.getByRole('main', { name: t('pullRequests') })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: new RegExp(t('mine')) })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: new RegExp(t('mine')) }));
     const labels = [...document.querySelectorAll<HTMLElement>('.pr-label:not(.pr-label--more)')];
     expect(labels).toHaveLength(12);
     expect(labels.map((label) => label.style.getPropertyValue('--label-color'))).toEqual(

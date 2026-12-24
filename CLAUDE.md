@@ -3,8 +3,9 @@
 Prowl is a client-only MV3 Chrome extension: a side panel that tracks your GitHub pull
 requests, notifies on changes and lets you act on them. No backend, no telemetry.
 
-Read `docs/architecture.md` (module map, data flow, contracts) and `docs/decisions.md`
-before changing anything structural. `src/lib/model.ts` is the shared contract.
+Read `docs/architecture.md` (module map, data flow, invariants; it links the reference pages for
+contracts, GitHub calls and the worker) and `docs/decisions.md` before changing anything
+structural. `src/lib/model.ts` is the shared contract.
 
 ## Commands
 

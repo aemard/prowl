@@ -3,15 +3,17 @@
  * merge) and the sentence a screen reader gets for the whole card. Pure, so it is table-tested;
  * `PullRequestCard` only picks an icon per `StatusIcon` and renders.
  */
-import { isReadyToMerge } from '../../lib/diff/diffSnapshots';
+
 import { countMessage, t } from '../../lib/i18n';
+import { failingChecksBlock, isReadyToMerge } from '../../lib/mergeEligibility';
 import type { CheckSummary, MergeMethod, PullRequest } from '../../lib/model';
-import { formatRelativeTime } from '../../lib/time/relative';
+import { changesRequested } from '../../lib/needsYou';
+import { formatDuration, formatRelativeTime } from '../../lib/time/relative';
 import type { Tone } from './ui/cx';
 
 export type StatusIcon = 'draft' | 'check' | 'x' | 'dot' | 'diff' | 'eye' | 'alert' | 'merge';
 
-export interface Status {
+interface Status {
   id: 'draft' | 'ci' | 'review' | 'merge';
   tone: Tone;
   icon: StatusIcon;
@@ -22,7 +24,7 @@ export interface Status {
 }
 
 /** How GitHub names each merge method in its merge box. */
-export const MERGE_METHOD_NAMES: Record<MergeMethod, string> = {
+const MERGE_METHOD_NAMES: Record<MergeMethod, string> = {
   get merge() {
     return t('mergeCommit');
   },
@@ -34,8 +36,11 @@ export const MERGE_METHOD_NAMES: Record<MergeMethod, string> = {
   },
 };
 
-/** CI rollup chip, or null when the commit has no checks. */
-export function ciStatus(checks: CheckSummary): Status | null {
+/**
+ * CI rollup chip, or null when the commit has no checks. A failure that does not `block` (only
+ * optional checks fail, `failingChecksBlock`) is neutral, not red.
+ */
+export function ciStatus(checks: CheckSummary, block = true): Status | null {
   const { failed, pending, passed, neutral, total } = checks;
   const counts = [
     failed && countMessage(failed, 'failed2One', 'failed2'),
@@ -50,10 +55,10 @@ export function ciStatus(checks: CheckSummary): Status | null {
     case 'failure':
       return {
         id: 'ci',
-        tone: 'danger',
+        tone: block ? 'danger' : 'neutral',
         icon: 'x',
         label: countMessage(failed, 'failingOne', 'failing'),
-        detail: t('checksFailing', of),
+        detail: t(block ? 'checksFailing' : 'checksFailingOptional', of),
       };
     case 'pending':
       return {
@@ -77,7 +82,7 @@ export function ciStatus(checks: CheckSummary): Status | null {
 }
 
 function reviewStatus(pr: PullRequest): Status | null {
-  switch (pr.reviewDecision) {
+  switch (changesRequested(pr) ? 'changes_requested' : pr.reviewDecision) {
     case 'approved':
       return {
         id: 'review',
@@ -110,53 +115,66 @@ function reviewStatus(pr: PullRequest): Status | null {
   }
 }
 
-/** Chips in reading order: Draft, CI, review, then conflicts or ready to merge. */
+const mergeChip = (label: string, detail: string, tone: Tone = 'neutral'): Status => ({
+  id: 'merge',
+  tone,
+  icon: 'merge',
+  label,
+  detail,
+});
+
+/** Conflicts, who merges it (the merge queue, auto-merge), or ready to merge; else nothing. */
+function mergeStatus(pr: PullRequest, ready: boolean): Status | null {
+  if (pr.mergeable === 'conflicting')
+    return { ...mergeChip(t('conflicts'), t('hasMergeConflicts'), 'warning'), icon: 'alert' };
+  if (pr.state !== 'open') return null;
+  if (pr.inMergeQueue) return mergeChip(t('inMergeQueueShort'), t('inMergeQueueShort'));
+  if (pr.autoMerge) {
+    const method = MERGE_METHOD_NAMES[pr.autoMerge.method];
+    const by = pr.autoMerge.enabledBy;
+    return mergeChip(
+      t('autoMerge'),
+      by ? t('autoMergeBy', method, by) : t('autoMergeMethod', method),
+    );
+  }
+  if (!ready) return null;
+  // Ready, but not the viewer's to merge: the chip says who merges it.
+  const detail = pr.viewerCanMerge ? t('readyToMerge2') : t('readyAwaitsMaintainer');
+  return mergeChip(t('readyToMerge2'), detail, 'success');
+}
+
+/**
+ * Chips in reading order: Draft, CI, review, then the merge chip. One chip per fact, and none for
+ * a fact another says: "Ready to merge" already says approved and passing.
+ */
 export function pullRequestStatuses(pr: PullRequest): Status[] {
   const ready = isReadyToMerge(pr);
+  const ci = ciStatus(pr.checks, failingChecksBlock(pr));
   const chips: (Status | null)[] = [
     pr.isDraft
       ? { id: 'draft', tone: 'neutral', icon: 'draft', label: t('draft'), detail: t('draft') }
       : null,
-    ciStatus(pr.checks),
-    // "Ready to merge" already says approved.
+    ready && ci?.tone === 'success' ? null : ci,
     ready && pr.reviewDecision === 'approved' ? null : reviewStatus(pr),
-    pr.mergeable === 'conflicting'
-      ? {
-          id: 'merge',
-          tone: 'warning',
-          icon: 'alert',
-          label: t('conflicts'),
-          detail: t('hasMergeConflicts'),
-        }
-      : pr.autoMerge && pr.state === 'open'
-        ? {
-            id: 'merge',
-            tone: 'accent',
-            icon: 'merge',
-            label: t('autoMerge'),
-            detail: pr.autoMerge.enabledBy
-              ? t('autoMergeBy', MERGE_METHOD_NAMES[pr.autoMerge.method], pr.autoMerge.enabledBy)
-              : t('autoMergeMethod', MERGE_METHOD_NAMES[pr.autoMerge.method]),
-          }
-        : ready
-          ? {
-              id: 'merge',
-              tone: 'success',
-              icon: 'merge',
-              label: t('readyToMerge2'),
-              detail: t('readyToMerge2'),
-            }
-          : null,
+    mergeStatus(pr, ready),
   ];
-  return chips.filter((chip): chip is Status => chip !== null);
+  return chips.filter((chip) => chip !== null);
 }
 
-/** One sentence per fact, for the card's accessible description (its name is the title). */
+/** "No activity for 40 days", for a card in its section's inactive fold. */
+export const inactiveFor = (pr: Pick<PullRequest, 'updatedAt'>, now: number) =>
+  t('noActivityFor', formatDuration(now - Date.parse(pr.updatedAt), 'short'));
+
+/**
+ * One sentence per fact, for the card's accessible description (its name is the title). A card
+ * in the inactive fold says for how long instead of when it was opened, as it shows.
+ */
 export function describePullRequest(
   pr: PullRequest,
   statuses: Status[],
   unseen: boolean,
   now: number,
+  inactive = false,
 ): string {
   const by = pr.author ? t('authorBy', pr.author.login) : '';
   const facts = [
@@ -166,7 +184,7 @@ export function describePullRequest(
     pr.commentCount > 0 && countMessage(pr.commentCount, 'commentCountOne', 'commentCountOther'),
     pr.labels.length > 0 && t('labels', pr.labels.map((label) => label.name).join(', ')),
     t('updated2', formatRelativeTime(pr.updatedAt, now)),
-    t('opened', formatRelativeTime(pr.createdAt, now)),
+    inactive ? inactiveFor(pr, now) : t('opened', formatRelativeTime(pr.createdAt, now)),
     unseen && t('unseenChanges'),
   ].filter(Boolean);
   return `${pr.repo.nameWithOwner}#${pr.number}${by}. ${facts.join('. ')}`;

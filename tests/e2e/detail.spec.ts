@@ -9,6 +9,7 @@ import {
 } from '../fixtures/github';
 import { expect, saveScreenshot, test } from './fixtures';
 import { mockDetail } from './helpers/detailData';
+import { expectNoStubs } from './helpers/listAssertions';
 import { nodesFor } from './helpers/listData';
 import { MOCK_ORIGIN } from './mock-github/server';
 
@@ -51,11 +52,11 @@ test.describe('expanding a card', () => {
     expect(github.requestsFor(DETAIL)).toHaveLength(1);
     expect(github.requestsFor(DETAIL)[0]?.body).toMatchObject({ variables: { id: CHECKOUT } });
 
-    expect(await texts(checkout.getByRole('list', { name: 'Merge status' }))).toEqual([
-      'Changes requested by alice',
-      '1 required check failed',
-      '4 conversations to resolve',
-    ]);
+    // Chips, checks, reviewers and conversations say every blocker: no list repeats them.
+    await expect(checkout.getByRole('list', { name: 'Merge status' })).toHaveCount(0);
+    await expect(checkout.getByTitle(/requires every conversation to be resolved/)).toHaveText(
+      'Required',
+    );
     // What failed is in view, first, with its link; what passed is folded away.
     expect(await texts(checks)).toEqual(['buildRequiredFailed', 'e2e (chromium)Failed']);
     const folded = checkout.locator('details');
@@ -84,13 +85,14 @@ test.describe('expanding a card', () => {
     await expectNoA11yViolations(panel);
     await checkout.scrollIntoViewIfNeeded();
     await panel.emulateMedia({ colorScheme: 'light' });
+    await expectNoStubs(panel);
     await saveScreenshot(panel, 'detail');
     await panel.emulateMedia({ colorScheme: 'dark' });
     await expectNoA11yViolations(panel);
     await panel.screenshot({ path: test.info().outputPath('detail-dark.png') });
   });
 
-  test('says "1 approval needed" and "Conflicts with main", or "Ready to merge"', async ({
+  test('says "1 approval needed" and "Conflicts with main", and nothing the chips say', async ({
     openPanel,
   }) => {
     const panel = await openPanel();
@@ -109,9 +111,9 @@ test.describe('expanding a card', () => {
     const ready = card(panel, /^Add rate limiting/);
     await toggle(ready).click();
     await expect(ready.getByRole('list', { name: 'Reviewers' })).toBeVisible();
-    expect(await texts(ready.getByRole('list', { name: 'Merge status' }))).toEqual([
-      'Ready to merge',
-    ]);
+    // Its chip says it is ready ("Ready to merge"), and Merge is the first thing under it.
+    await expect(ready.getByRole('list', { name: 'Merge status' })).toHaveCount(0);
+    await expect(ready.locator('.pr-detail button').first()).toHaveText('Merge');
     // The two stay open side by side.
     await expect(panel.locator('.pr-detail')).toHaveCount(2);
   });
@@ -132,7 +134,7 @@ test.describe('expanding a card', () => {
 
     // A poll that changes nothing the detail depends on: still open, nothing refetched.
     const refresh = () =>
-      panel.evaluate(() => chrome.runtime.sendMessage({ type: 'poll', force: true }));
+      panel.evaluate(() => chrome.runtime.sendMessage({ type: 'poll', reason: 'user' }));
     await refresh();
     await expect(panel.locator('.pr-card__summary').first()).toBeVisible();
     await expect(toggle(checkout)).toHaveAttribute('aria-expanded', 'true');
@@ -179,7 +181,9 @@ test.describe('expanding a card', () => {
     await panel.keyboard.press('Tab');
     await expect(checkout.getByRole('link', { name: /^Refactor checkout flow/ })).toBeFocused();
     await panel.keyboard.press('Tab');
-    await expect(checkout.getByRole('button', { name: /^Re-run failed checks of / })).toBeFocused();
+    await expect(
+      checkout.getByRole('button', { name: /^Re-run failed checks acme/ }),
+    ).toBeFocused();
     await panel.keyboard.press('Tab');
     await expect(checkout.getByRole('button', { name: /^Comment on / })).toBeFocused();
     await panel.keyboard.press('Tab');
@@ -209,8 +213,8 @@ test.describe('expanding a card', () => {
     const checkout = card(panel, /^Refactor checkout flow/);
     await toggle(checkout).click();
     await expect(checkout.getByRole('alert')).toContainText('GitHub is having a bad day');
-    // The merge facts from the list are there regardless.
-    await expect(checkout.getByRole('list', { name: 'Merge status' })).toBeVisible();
+    // The actions are there regardless.
+    await expect(checkout.getByRole('button', { name: 'Comment' })).toBeVisible();
     await expectNoA11yViolations(panel);
 
     mockDetail(github);

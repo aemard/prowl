@@ -6,9 +6,9 @@ import { Button } from './Button';
 import { IconButton } from './IconButton';
 import './Toast.css';
 
-export type ToastTone = 'info' | 'success' | 'danger';
+type ToastTone = 'info' | 'success' | 'danger';
 
-export interface ToastOptions {
+interface ToastOptions {
   /** One short sentence: "Approved #42", "Merge failed: base branch was modified". */
   message: string;
   /** Sets the icon and accent color (default `info`). */

@@ -14,6 +14,7 @@ describe('notificationContent', () => {
     ['ready_to_merge', null, 'Ready to merge'],
     ['merged', 'hubot', 'Merged by hubot'],
     ['closed', 'hubot', 'Closed by hubot'],
+    ['review_requested', null, 'Review requested'],
   ] satisfies [PrEventType, string | null, string][])('titles %s by %s', (type, actor, title) => {
     expect(notificationContent(prEvent({ type, actor })).title).toBe(title);
   });

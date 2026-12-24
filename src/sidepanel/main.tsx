@@ -1,5 +1,6 @@
 import { render } from 'preact';
-import { messageLocale } from '../lib/i18n';
+import english from '../../public/_locales/en/messages.json' with { type: 'json' };
+import { bundleEnglish, messageLocale } from '../lib/i18n';
 import { loadLanguage } from '../lib/storage/language';
 import { subscribeSettings } from '../lib/storage/settings';
 // Keep the list and its styles in the initial module graph, before the page finishes loading.
@@ -25,6 +26,8 @@ async function start(root: HTMLElement) {
   render(<App />, root);
 }
 
+// The worker bundles no catalog: only the panel shows English before any catalog is read.
+bundleEnglish(english);
 const root = document.getElementById('app');
 if (root) {
   document.documentElement.lang = messageLocale();

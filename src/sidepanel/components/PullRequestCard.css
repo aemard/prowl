@@ -1,6 +1,20 @@
+/* A glass card; its layout and activity motion are in PullRequestCardMotion.css. */
 .pr-card {
+  border: var(--border-width) solid var(--glass-edge);
+  border-radius: var(--radius-glass-card);
+  background: var(--glass-card);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-rim);
   list-style: none;
-  border-bottom: var(--border-width) solid var(--color-border-subtle);
+}
+
+/* Keyboard focus in a card's summary (j / k land on its small chevron) rings the whole card, so
+   the focused pull request is plain to see; the control keeps its own ring inside. Not for focus
+   in the expanded details, whose controls and dialogs ring themselves. */
+.pr-card:has(.pr-card__summary :focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
 /* The whole summary is a click target for expanding (the chevron button does the same for the
@@ -9,14 +23,15 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1-5);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  padding: calc(var(--space-3) + var(--space-0-5));
+  border-radius: inherit;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .pr-card__summary:hover {
-  background: var(--color-bg-hover);
+  background: color-mix(in srgb, var(--color-accent-bg) 22%, transparent);
 }
 
 /* Unseen changes: a dot in the left gutter (the toggle's description says it too). */
@@ -30,6 +45,13 @@
   background: var(--color-accent-solid);
 }
 
+@media (forced-colors: active) {
+  .pr-card__dot {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
 .pr-card__head {
   position: relative;
   display: flex;
@@ -41,11 +63,48 @@
   color: var(--color-fg-muted);
 }
 
-/* The repository name gives way first; the number always stays. */
-.pr-card__repo {
+/* Where the PR lives and how old it is, in the room left by the controls: the age gives way
+   first (its author, then all of it), then the repository name; the number always stays. */
+.pr-card__where {
   display: flex;
   flex: 1;
+  align-items: center;
   min-width: 0;
+}
+
+.pr-card__repo {
+  display: flex;
+  flex: none;
+  max-width: 100%;
+}
+
+/* The age's parts wrap onto a second line that is never shown: short of room, "by alice" drops
+   out whole, then the age itself (after the empty `::before`, so even the first part can wrap),
+   instead of being cut mid-word. The tooltips and the card's description still say it. */
+.pr-card__age {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: var(--leading-sm);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pr-card__age::before {
+  content: "";
+  /* A full line tall even when alone on it, so what wraps lands below the row. */
+  height: var(--leading-sm);
+}
+
+.pr-card__age > time::before {
+  content: "·" / "";
+  margin-inline: var(--space-1);
+}
+
+/* Its leading space (" by alice") separates it from the age. */
+.pr-card__by {
+  white-space: pre;
 }
 
 .pr-card__repo-name {
@@ -64,6 +123,9 @@
 }
 
 .pr-card__updated {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -76,13 +138,22 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--color-fg);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.1px;
   overflow-wrap: anywhere;
   text-decoration: none;
   text-wrap: pretty;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+
+/* Expanded, the whole title: its tooltip is out of the keyboard's reach. */
+.pr-card__summary:has(.pr-card__toggle[aria-expanded="true"]) .pr-card__title {
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
 }
 
 .pr-card__title[href]:hover {
@@ -95,37 +166,61 @@
   margin: calc(var(--space-1) * -1) calc(var(--space-1-5) * -1) calc(var(--space-1) * -1) 0;
 }
 
-.pr-card__chips,
-.pr-card__labels {
+/* What is going on, on its own row: filled chips in each fact's hue. */
+.pr-card__chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
   min-width: 0;
 }
 
-.pr-card__chips {
-  gap: var(--space-0-5) var(--space-3);
+/* Neutral chips (draft, merge queue, auto-merge) state a fact in plain ink, no hue. */
+.pr-card__chips .ui-badge[data-tone="neutral"] {
+  --badge-fg: var(--color-fg);
 }
 
-/* Labels and counts share a line when they fit; otherwise the counts wrap below. */
+.pr-card__chips .ui-badge {
+  height: auto;
+  padding: var(--space-0-5) var(--space-1-5);
+  border-radius: var(--radius-md);
+  background: var(--badge-bg);
+}
+
+/* Labels and counts share a line when they fit, else the counts wrap below. A card with neither
+   has no such row. */
 .pr-card__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1-5) var(--space-3);
+  min-width: 0;
 }
 
+.pr-card__meta:empty {
+  display: none;
+}
+
+/* Labels keep to one line: past the first three, or the ones the row has no room for, they
+   collapse into "+N"; the last one shown may shrink with an ellipsis (its tooltip and the card's
+   description name it whole). They take the rest of the row when they fit
+   beside the counts, else a row of their own. */
 .pr-card__labels {
+  display: flex;
+  flex: 1000 1 auto;
+  gap: var(--space-1);
+  min-width: 0;
   max-width: 100%;
+  overflow: hidden;
 }
 
 /* GitHub label: its name in muted text after a dot of its own color. The name carries the
    meaning, so the user-chosen color needs no contrast; a faint ring keeps pale dots visible. */
 .pr-label {
-  max-width: 100%;
+  flex: 0 0 auto;
+  max-width: 12em;
   padding: 0 var(--space-1-5);
   overflow: hidden;
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--glass-edge);
   border-radius: var(--radius-full);
   color: var(--color-fg-muted);
   font-size: var(--text-sm);
@@ -134,7 +229,23 @@
   white-space: nowrap;
 }
 
+/* Labels keep their name up to 12em; only the last one shown gives way to the row, down to 4em
+   (`MIN_LABEL_EM`). One that would get less joins the "+N" instead (`CardLabels`): it stays laid
+   out, unseen, so its width is known. */
+.pr-label:nth-last-child(1 of :not(.pr-label--more, [data-overflow])) {
+  flex-shrink: 1;
+  min-width: 4em;
+  max-width: 100%;
+}
+
+.pr-label[data-overflow] {
+  position: absolute;
+  visibility: hidden;
+}
+
 .pr-label:not(.pr-label--more)::before {
+  /* Its color is its content, in forced colors too. */
+  forced-color-adjust: none;
   content: "";
   display: inline-block;
   width: var(--space-1-5);
@@ -148,9 +259,9 @@
 
 .pr-card__foot {
   display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
   align-items: center;
+  margin-left: auto;
   gap: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
@@ -164,14 +275,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.pr-card__age {
-  margin-left: auto;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .pr-card__flag {
   display: inline-flex;
   align-items: center;
@@ -179,38 +282,4 @@
   color: var(--color-fg-muted);
   font-size: var(--text-xs);
   white-space: nowrap;
-}
-
-.pr-card {
-  border: var(--border-width) solid var(--glass-edge);
-  border-radius: 21px;
-  background: var(--glass-card);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 1px 0 var(--glass-rim);
-}
-.pr-card__summary {
-  padding: calc(var(--space-3) + var(--space-0-5));
-  gap: var(--space-2);
-  border-radius: inherit;
-}
-.pr-card__summary:hover {
-  background: color-mix(in srgb, var(--color-accent-bg) 22%, transparent);
-}
-.pr-card__title {
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: var(--weight-semibold);
-  letter-spacing: -0.1px;
-}
-.pr-card__chips {
-  gap: var(--space-1);
-}
-.pr-card__chips .ui-badge {
-  background: var(--badge-bg);
-  padding: var(--space-0-5) var(--space-1-5);
-  border-radius: var(--radius-md);
-}
-.pr-label {
-  border-color: var(--glass-edge);
 }

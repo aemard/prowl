@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
+          # No dependency cache: other branches can write one, and this build is what deploys.
 
       # The site shares src/styles/tokens.css, src/assets/logo.png and docs/screenshots with the
       # extension, so those files are in the checkout; only the site's dependencies are installed.

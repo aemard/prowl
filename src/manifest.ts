@@ -1,10 +1,9 @@
 import pkg from '../package.json' with { type: 'json' };
-import { OPEN_PANEL_COMMAND } from './lib/model.ts';
 
 export type BuildMode = 'production' | 'development' | 'e2e';
 
 /** Port of the end-to-end mock GitHub server. Override with PROWL_E2E_PORT to run suites side by side. */
-export const E2E_PORT = Number(process.env.PROWL_E2E_PORT ?? 4010);
+const E2E_PORT = Number(process.env.PROWL_E2E_PORT ?? 4010);
 
 /** Origin used by the end-to-end mock GitHub server. Only allowed in `e2e` builds. */
 export const E2E_ORIGIN = `http://127.0.0.1:${E2E_PORT}`;
@@ -51,11 +50,11 @@ export function createManifest(mode: BuildMode): chrome.runtime.ManifestV3 {
     side_panel: {
       default_path: 'sidepanel/index.html',
     },
-    // A keyboard shortcut, handled in src/background/register.ts. Adds no permission.
+    // A key for the toolbar icon's own command, which Chrome lists for every extension with an
+    // icon: a command of our own would be a second entry doing the same. Adds no permission.
     commands: {
-      [OPEN_PANEL_COMMAND]: {
-        suggested_key: { default: 'Ctrl+Shift+P', mac: 'Command+Shift+P' },
-        description: '__MSG_openProwl__',
+      _execute_action: {
+        suggested_key: { default: 'Alt+P', mac: 'Command+Shift+P' },
       },
     },
     background: {

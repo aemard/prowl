@@ -15,6 +15,16 @@ const checks = (overrides: Partial<CheckSummary>): CheckSummary => ({
 });
 
 describe('ciStatus', () => {
+  it('is neutral, not red, when only optional checks fail', () => {
+    const failing = checks({ state: 'failure', total: 2, failed: 1, passed: 1 });
+    expect(ciStatus(failing, false)).toMatchObject({
+      tone: 'neutral',
+      label: '1 failing',
+      detail: 'Only optional checks failing: 1 failed, 1 passed (2 checks)',
+    });
+    expect(ciStatus(failing)?.tone).toBe('danger');
+  });
+
   it.each([
     [
       checks({ state: 'failure', total: 8, failed: 2, pending: 1, passed: 5 }),
@@ -69,21 +79,76 @@ describe('pullRequestStatuses', () => {
     ]);
   });
 
+  it('shows an optional failure on a ready PR as neutral beside Ready to merge', () => {
+    const pr = buildPullRequest({
+      checks: checks({ state: 'failure', total: 2, failed: 1, passed: 1 }),
+      reviewDecision: 'approved',
+      mergeStateStatus: 'unstable',
+    });
+    expect(pullRequestStatuses(pr)).toMatchObject([
+      { id: 'ci', tone: 'neutral', label: '1 failing' },
+      { id: 'merge', tone: 'success', label: 'Ready to merge', detail: 'Ready to merge' },
+    ]);
+  });
+
+  it('says who merges a ready PR the viewer may not merge', () => {
+    const pr = buildPullRequest({
+      reviewDecision: 'approved',
+      mergeStateStatus: 'clean',
+      viewerCanMerge: false,
+    });
+    expect(pullRequestStatuses(pr)).toMatchObject([
+      {
+        id: 'merge',
+        label: 'Ready to merge',
+        detail: 'Ready to merge; someone with write access has to merge it',
+      },
+    ]);
+  });
+
   it('asks for a review unless the PR is a draft', () => {
     const pr = buildPullRequest({ reviewDecision: 'review_required' });
     expect(labels(pr)).toEqual(['Review required']);
     expect(labels({ ...pr, isDraft: true })).toEqual(['Draft']);
   });
 
-  it('folds "approved" into "ready to merge", and keeps it when something blocks the merge', () => {
+  it('says a reviewer asks for changes where GitHub requires no review', () => {
+    const asked = {
+      id: 'R1',
+      author: 'hubot',
+      isBot: false,
+      state: 'changes_requested',
+      submittedAt: '2026-10-06T11:00:00.000Z',
+    } as const;
+    const pr = buildPullRequest({ reviewDecision: 'none', reviews: [asked] });
+    expect(labels(pr)).toEqual(['Changes requested']);
+    expect(labels({ ...pr, reviews: [{ ...asked, state: 'commented' }] })).toEqual([]);
+  });
+
+  it('says a queued PR as queued', () => {
+    const queued = buildPullRequest({
+      reviewDecision: 'approved',
+      mergeStateStatus: 'clean',
+      inMergeQueue: true,
+    });
+    expect(labels(queued)).toEqual(['In merge queue']);
+  });
+
+  it('folds "approved" and passing checks into "ready to merge", and keeps them when something blocks the merge', () => {
     const passing = checks({ state: 'success', total: 2, passed: 2 });
     const ready = buildPullRequest({
       reviewDecision: 'approved',
       checks: passing,
       mergeStateStatus: 'clean',
     });
-    expect(labels(ready)).toEqual(['2 passed', 'Ready to merge']);
-    expect(labels({ ...ready, reviewDecision: 'none' })).toEqual(['2 passed', 'Ready to merge']);
+    expect(labels(ready)).toEqual(['Ready to merge']);
+    expect(labels({ ...ready, reviewDecision: 'none' })).toEqual(['Ready to merge']);
+    // Optional checks failing: the merge goes ahead, and the failure is news worth a chip.
+    const optional = checks({ state: 'failure', total: 2, failed: 1, passed: 1 });
+    expect(labels({ ...ready, checks: optional, mergeStateStatus: 'unstable' })).toEqual([
+      '1 failing',
+      'Ready to merge',
+    ]);
 
     const waiting = {
       ...ready,
@@ -116,7 +181,7 @@ describe('describePullRequest', () => {
     });
     expect(describePullRequest(pr, pullRequestStatuses(pr), true, NOW)).toBe(
       'acme/widgets#42, by bob. Checks failing: 1 failed, 2 passed (3 checks). ' +
-        '2 unresolved threads. 1 comment. Labels: bug, ui. Updated 5 min ago. Opened 3 d ago. Unseen changes',
+        '2 unresolved conversations. 1 comment. Labels: bug, ui. Updated 5 min ago. Opened 3 d ago. Unseen changes',
     );
   });
 

@@ -35,14 +35,14 @@ test('applies a scope change made while the current search is blocked', async ({
   await serviceWorker.evaluate(() => {
     Object.assign(globalThis, { trailingRequested: false });
     chrome.runtime.onMessage.addListener((message) => {
-      if (message.type === 'poll' && message.afterCurrent)
+      if (message.type === 'poll' && message.reason === 'change')
         Object.assign(globalThis, { trailingRequested: true });
     });
   });
   const refreshing = poll();
   try {
     await expect.poll(() => github.requestsFor('ProwlSearch').length).toBe(1);
-    const panel = await openPanel('#/settings');
+    const panel = await openPanel('#/settings/sections');
     await panel.getByRole('switch', { name: 'Review requested', exact: true }).click();
     await expect(
       panel.getByRole('switch', { name: 'Review requested', exact: true }),

@@ -20,15 +20,10 @@ it('reserves merge reads for old PRs despite continuous visible priority hints',
     ),
   };
   const { client, calls } = setup({ ProwlSearch: bySearch({ 'author:@me': nodes }) });
-  const result = await fetchPullRequests(
-    client,
-    settings(),
+  const result = await fetchPullRequests(client, settings(), {
     previous,
-    null,
-    undefined,
-    undefined,
-    () => nodes.slice(0, 20).map(({ id }) => id),
-  );
+    priorityIds: () => nodes.slice(0, 20).map(({ id }) => id),
+  });
   const reads = calls
     .filter(({ operation }) => operation === 'ProwlMergeState')
     .flatMap(({ variables }) => variables.ids);
@@ -67,19 +62,15 @@ it('invalidates cached readiness on changed same-head evidence, even when enrich
     ProwlMergeState: () => jsonResponse({ message: 'Bad gateway' }, { status: 502 }),
   });
   const published: Array<PullRequest | undefined> = [];
-  const result = await fetchPullRequests(
-    client,
-    settings(),
-    {
+  const result = await fetchPullRequests(client, settings(), {
+    previous: {
       pullRequests: { [old.id]: mapped(old) },
       mergeStateAt: { [old.id]: new Date().toISOString() },
     },
-    null,
-    undefined,
-    async (snapshot) => {
+    onProgress: async (snapshot) => {
       published.push(snapshot.pullRequests[old.id]);
     },
-  );
+  });
   for (const pr of [...published, result.pullRequests[old.id]]) {
     expect(pr?.mergeStateStatus).toBe('unknown');
     expect(pr?.reviewDecision).toBe('unknown');
@@ -101,8 +92,10 @@ it('never lets an errored section fallback overwrite a newer PR from another sec
     client,
     settings({ sections: [section('authored'), section('review_requested')] }),
     {
-      pullRequests: { [old.id]: mapped(old) },
-      sections: { authored: [old.id], review_requested: [old.id] },
+      previous: {
+        pullRequests: { [old.id]: mapped(old) },
+        sections: { authored: [old.id], review_requested: [old.id] },
+      },
     },
   );
   expect(result.sections.review_requested).toContain(old.id);

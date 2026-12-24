@@ -70,12 +70,8 @@ describe('PullRequestDetails', () => {
     const { container } = show();
 
     // Before the answer: the merge facts from the list, a status for assistive tech, no lists.
-    expect(rows('Merge status')).toEqual([
-      'Review required',
-      'Conflicts with main · Resolve on GitHub',
-      '1 check failed',
-      '1 check running',
-    ]);
+    // What the chips and the lists below say is not repeated.
+    expect(rows('Merge status')).toEqual(['Conflicts with main · Resolve on GitHub']);
     expect(screen.getByRole('status').textContent).toBe('Loading checks and reviewers');
     expect(screen.queryByRole('list', { name: 'Checks' })).toBeNull();
 
@@ -84,8 +80,10 @@ describe('PullRequestDetails', () => {
     expect(rows('Merge status')).toEqual([
       '1 approval needed',
       'Conflicts with main · Resolve on GitHub',
-      '1 required check failed',
     ]);
+    // The actions come first.
+    const actions = screen.getByRole('group', { name: /^Actions for/ });
+    expect(container.querySelector('.pr-detail')?.firstElementChild).toBe(actions);
     // Failed first, then pending; what passed folds away, each state with a word, not color alone.
     expect(rows('Checks')).toEqual(['buildRequiredFailed', 'e2ePending']);
     const folded = container.querySelector('details');
@@ -118,7 +116,9 @@ describe('PullRequestDetails', () => {
     expect(screen.getByRole('link', { name: 'View changes on GitHub' }).getAttribute('href')).toBe(
       'https://github.com/acme/widgets/pull/1/files',
     );
-    expect(screen.getByText('ci/jenkins').getAttribute('href')).toBeNull();
+    // Off GitHub: inert text, like a deployment's URL, not a link that opens nothing.
+    expect(screen.queryByRole('link', { name: 'ci/jenkins' })).toBeNull();
+    expect(screen.getByText('ci/jenkins').closest('a')).toBeNull();
     expect(screen.getByText('nolink').closest('a')).toBeNull();
 
     expect(fireEvent.click(link)).toBe(false);
@@ -190,7 +190,7 @@ describe('PullRequestDetails', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Server error');
     // The merge facts and no skeleton stay: nothing more to wait for.
-    expect(rows('Merge status')[0]).toBe('Review required');
+    expect(rows('Merge status')).toEqual(['Conflicts with main · Resolve on GitHub']);
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.queryByText('Checks')).toBeNull();
 

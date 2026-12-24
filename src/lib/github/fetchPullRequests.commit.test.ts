@@ -19,16 +19,12 @@ describe('merge facts across commits', () => {
       ProwlSearch: bySearch({ 'author:@me': [fresh] }),
       ProwlMergeState: () => jsonResponse({ message: 'Bad gateway' }, { status: 502 }),
     });
-    const result = await fetchPullRequests(
-      client,
-      settings(),
+    const result = await fetchPullRequests(client, settings(), {
       previous,
-      null,
-      undefined,
-      async (snapshot) => {
+      onProgress: async (snapshot) => {
         published.push(snapshot.pullRequests[old.id]);
       },
-    );
+    });
     expect(published.length).toBeGreaterThan(0);
     for (const pr of [...published, result.pullRequests[old.id]]) {
       expect(pr?.headSha).toBe(fresh.headRefOid);
@@ -48,7 +44,9 @@ describe('merge facts across commits', () => {
     const fresh = old.map((pr) => ({ ...pr, headRefOid: 'b'.repeat(40) }));
     const { client } = setup({ ProwlSearch: bySearch({ 'author:@me': fresh }) });
     const result = await fetchPullRequests(client, settings(), {
-      pullRequests: Object.fromEntries(old.map((pr) => [pr.id, mapped(pr)])),
+      previous: {
+        pullRequests: Object.fromEntries(old.map((pr) => [pr.id, mapped(pr)])),
+      },
     });
     expect(result.pullRequests[prId(21)]).toMatchObject({
       mergeStateStatus: 'unknown',
@@ -73,8 +71,10 @@ describe('merge facts across commits', () => {
         },
       });
       const result = await fetchPullRequests(client, settings(), {
-        pullRequests: { [node.id]: mapped(node) },
-        mergeStateAt: { [node.id]: new Date(Date.now() - 20 * 60_000).toISOString() },
+        previous: {
+          pullRequests: { [node.id]: mapped(node) },
+          mergeStateAt: { [node.id]: new Date(Date.now() - 20 * 60_000).toISOString() },
+        },
       });
       expect(result.mergeStateDue).toContain(node.id);
       expect(result.pullRequests[node.id]?.mergeStateStatus).toBe('unknown');

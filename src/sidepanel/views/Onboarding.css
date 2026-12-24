@@ -11,9 +11,9 @@
 }
 
 .onboarding__unavailable {
-  padding: var(--space-3);
+  padding: var(--space-4);
   border: var(--border-width) dashed var(--color-border-control);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-card);
   color: var(--color-fg-muted);
   text-wrap: pretty;
 }
@@ -25,6 +25,7 @@
 }
 
 .onboarding__tokens {
+  margin-top: var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -35,9 +36,9 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-3);
+  padding: var(--space-4);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-card);
   background: var(--color-surface);
   color: var(--color-fg-muted);
   text-wrap: pretty;
@@ -62,10 +63,4 @@
   align-items: center;
   gap: var(--space-1);
   font-weight: var(--weight-medium);
-}
-
-/* The About group of Settings, as a footer inside the screen's own padding. */
-.onboarding .settings-group {
-  padding: var(--space-4) 0 0;
-  border-top: var(--border-width) solid var(--color-border-subtle);
 }

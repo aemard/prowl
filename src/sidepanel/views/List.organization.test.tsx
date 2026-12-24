@@ -159,7 +159,7 @@ describe('grouped by repository', () => {
   });
 
   it('keeps snoozed PRs in a list of their own, flat, with the repository on each card', () => {
-    const old = inRepo(6, 'acme/web', '2026-09-01T00:00:00.000Z', {
+    const old = inRepo(6, 'acme/web', '2026-10-01T00:00:00.000Z', {
       lastCommitAt: '2026-09-01T00:00:00.000Z',
     });
     const snoozed = inRepo(7, 'acme/api', '2026-10-06T08:00:00.000Z');

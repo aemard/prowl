@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPrLocal, snooze } from '../../lib/storage/prLocal';
-import { DEFAULT_SETTINGS } from '../../lib/storage/settings';
 import { buildPullRequest } from '../../test/panel';
-import { filterPullRequests, groupByRepo, sortPullRequests, splitSection } from './ListModel';
+import { filterPullRequests, groupByRepo, sortPullRequests } from './ListModel';
 
 const prs = [
   buildPullRequest({
@@ -101,44 +99,5 @@ describe('sortPullRequests', () => {
     const copy = [...prs];
     sortPullRequests(copy, 'created');
     expect(copy).toEqual(prs);
-  });
-});
-
-const NOW = Date.parse('2026-10-27T12:00:00.000Z');
-const recent = buildPullRequest({ number: 1, lastCommitAt: '2026-10-20T00:00:00.000Z' });
-const stale = buildPullRequest({ number: 2, lastCommitAt: '2026-09-20T00:00:00.000Z' });
-const staleSnoozed = buildPullRequest({ number: 3, lastCommitAt: '2026-09-01T00:00:00.000Z' });
-const snoozed = buildPullRequest({ number: 4, lastCommitAt: '2026-10-26T00:00:00.000Z' });
-const local = [staleSnoozed, snoozed].reduce(
-  (state, pr) => snooze(state, pr.id, NOW + 3_600_000),
-  emptyPrLocal(),
-);
-const all = [stale, recent, staleSnoozed, snoozed];
-
-describe('splitSection', () => {
-  it('sets aside only snoozed PRs and preserves order', () => {
-    expect(splitSection(all, local, DEFAULT_SETTINGS, NOW)).toEqual({
-      shown: [stale, recent],
-      snoozed: [staleSnoozed, snoozed],
-    });
-    expect(splitSection(all, local, DEFAULT_SETTINGS, NOW + 7_200_000)).toEqual({
-      shown: all,
-      snoozed: [],
-    });
-  });
-  it('ignores legacy hiding settings for drafts and bots', () => {
-    const pr = buildPullRequest({
-      isDraft: true,
-      author: { login: 'bot', avatarUrl: '', isBot: true },
-      lastCommitAt: '2020-01-01T00:00:00Z',
-    });
-    expect(
-      splitSection(
-        [pr],
-        emptyPrLocal(),
-        { ...DEFAULT_SETTINGS, hideDrafts: true, hideBots: true, hideStaleAfterDays: 20 },
-        NOW,
-      ).shown,
-    ).toEqual([pr]);
   });
 });

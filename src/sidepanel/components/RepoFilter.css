@@ -32,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  min-height: var(--control-sm);
+  min-height: calc(var(--control-sm) + 2 * var(--border-width));
   padding-left: var(--space-2);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-full);
@@ -50,7 +50,6 @@
 
 /* The button is as tall as the chip, so its hover shape follows the chip's outline. */
 .repo-chip .repo-chip__remove {
-  height: calc(var(--control-sm) - 2 * var(--border-width));
   border-radius: var(--radius-full);
 }
 

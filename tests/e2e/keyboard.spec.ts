@@ -31,6 +31,10 @@ test('drives the list from the keyboard', async ({ context, github, openPanel })
   await expect(toggles(panel).nth(2)).toBeFocused();
   await panel.keyboard.press('k');
   await expect(toggles(panel).nth(1)).toBeFocused();
+  // The whole focused card is ringed, not only its small chevron; the others are not.
+  const cards = panel.locator('.pr-list .pr-card');
+  await expect(cards.nth(1)).toHaveCSS('outline-style', 'solid');
+  await expect(cards.nth(0)).toHaveCSS('outline-style', 'none');
 
   // Enter expands the focused card; Escape folds it back.
   await panel.keyboard.press('Enter');
@@ -77,6 +81,11 @@ test('lists the shortcuts, and every screen is accessible in both themes', async
   await panel.keyboard.press('?');
   const dialog = panel.getByRole('dialog', { name: 'Keyboard shortcuts' });
   await expect(dialog).toContainText('Open the focused pull request on GitHub');
+  // Every key sits on one line, whatever its length ("Enter", "Space", "Esc").
+  for (const key of await dialog.locator('kbd').all()) {
+    const { height } = (await key.boundingBox()) ?? { height: 0 };
+    expect(height).toBeLessThan(24);
+  }
 
   for (const scheme of ['light', 'dark'] as const) {
     await panel.emulateMedia({ colorScheme: scheme });
@@ -91,7 +100,7 @@ test('lists the shortcuts, and every screen is accessible in both themes', async
     await panel.emulateMedia({ colorScheme: scheme });
     await expectNoA11yViolations(panel);
   }
-  await panel.getByRole('banner').getByRole('button', { name: 'Settings' }).click();
+  await panel.getByRole('banner').getByRole('link', { name: 'Settings' }).click();
   await expect(panel.getByRole('heading', { name: 'Settings', level: 2 })).toBeVisible();
   for (const scheme of ['light', 'dark'] as const) {
     await panel.emulateMedia({ colorScheme: scheme });

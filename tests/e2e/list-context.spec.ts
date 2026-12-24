@@ -115,18 +115,20 @@ test('a changed check becomes unseen without changing the PR activity date', asy
 }) => {
   const pr = prNode({ title: 'Observe checks', url: `${MOCK_ORIGIN}/acme/widgets/pull/1` });
   github.onGraphQL('ProwlSearch', (variables) => searchResponse([pr], variables));
-  await seedStorage({ settings: { ...defaultSettings(), hideStaleAfterDays: 0 } });
+  await seedStorage({ settings: defaultSettings() });
   await signIn();
   await poll();
   const panel = await openPanel();
+  await panel.getByRole('tab', { name: /^Mine/ }).click();
   const card = panel.locator('.pr-card__summary');
   await expect(card).toBeVisible();
   await expect(card).not.toHaveAttribute('data-unseen', 'true', { timeout: 6000 });
   github.onGraphQL('ProwlSearch', (variables) =>
     searchResponse([{ ...pr, commits: headCommit({ FAILURE: 1 }) }], variables),
   );
-  await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'poll', force: true }));
+  await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'poll', reason: 'user' }));
   await expect(card).toHaveAttribute('data-unseen', 'true');
-  await expect(card.locator('time').first()).toHaveAttribute('datetime', pr.updatedAt);
+  await expect(card.locator('.pr-card__dot')).toHaveAttribute('title', /CI failed$/);
+  await expect(card.locator('.pr-card__updated')).toHaveAttribute('datetime', pr.updatedAt);
   await expectNoA11yViolations(panel);
 });

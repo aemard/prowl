@@ -4,7 +4,7 @@ import { CheckIcon } from '../icons';
 import { cx } from './cx';
 import './Menu.css';
 
-export interface MenuItem {
+interface MenuItem {
   id: string;
   label: string;
   onSelect: () => void;
@@ -12,6 +12,8 @@ export interface MenuItem {
   icon?: ComponentChildren;
   /** Muted trailing text, e.g. "Tomorrow 9:00". */
   hint?: string;
+  /** The key that does the same without the menu. */
+  shortcut?: string;
   disabled?: boolean;
   /** Destructive item (red text). */
   danger?: boolean;
@@ -122,7 +124,9 @@ function useMenuPlacement(state: ReturnType<typeof useMenuState>, align: 'start'
     };
     const follow = (event: Event) => {
       const menu = menuRef.current;
-      if (!menu || menu.contains(event.target as Node | null) || !triggerRef.current) return;
+      if (!menu || !triggerRef.current) return;
+      // The target of a resize is the window, not a node.
+      if (event.target instanceof Node && menu.contains(event.target)) return;
       if (!place(menu, triggerRef.current, align)) hide(false);
     };
     const dismiss = () => hide(false);
@@ -199,6 +203,7 @@ function menuEntry(item: MenuEntry, index: number, state: ReturnType<typeof useM
     tabIndex: -1,
     'data-index': index,
     'aria-disabled': item.disabled || undefined,
+    'aria-keyshortcuts': item.shortcut,
     class: cx('ui-menu__item', item.danger && 'ui-menu__item--danger'),
     onClick: () => state.select(item),
     onPointerMove: () => !item.disabled && index !== state.active && state.setActive(index),
@@ -211,6 +216,11 @@ function menuEntry(item: MenuEntry, index: number, state: ReturnType<typeof useM
       {item.icon && <span class="ui-menu__icon">{item.icon}</span>}
       <span class="ui-menu__label">{item.label}</span>
       {item.hint && <span class="ui-menu__hint">{item.hint}</span>}
+      {item.shortcut && (
+        <span aria-hidden="true">
+          <kbd>{item.shortcut}</kbd>
+        </span>
+      )}
     </>
   );
   return item.checked === undefined ? (

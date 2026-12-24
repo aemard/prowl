@@ -47,6 +47,20 @@ describe('Header', () => {
     expect(screen.getByText('List updated 3 min ago')).toBeTruthy();
   });
 
+  it('marks a problem beside the age, as the banner scrolls away', () => {
+    signIn();
+    snapshot.value = buildSnapshot(new Date(NOW).toISOString());
+    pollState.value = buildPollState();
+    const { container } = render(<Header />);
+    expect(container.querySelector('.header__problem')).toBeNull();
+    act(() => {
+      pollState.value = buildPollState({
+        lastError: { kind: 'unauthorized', message: 'Bad credentials' },
+      });
+    });
+    expect(container.querySelector('.header__problem')?.getAttribute('data-tone')).toBe('danger');
+  });
+
   it('says so before the first fetch and while one is running', () => {
     signIn();
     render(<Header />);
@@ -81,7 +95,7 @@ describe('Header', () => {
     render(<Header />);
     const refresh = screen.getByRole('button', { name: 'Refresh' });
     fireEvent.click(refresh);
-    expect(send).toHaveBeenCalledWith({ type: 'poll', force: true });
+    expect(send).toHaveBeenCalledWith({ type: 'poll', reason: 'user' });
     expect(refresh.getAttribute('aria-busy')).toBeNull();
 
     act(() => {
@@ -97,16 +111,14 @@ describe('Header', () => {
     expect(refresh.getAttribute('aria-busy')).toBeNull();
   });
 
-  it('toggles between the list and settings', () => {
+  it('toggles between the list and settings', async () => {
     signIn();
     render(<Header />);
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
     expect(location.hash).toBe('#/settings');
-    expect(screen.getByRole('button', { name: 'Back to pull requests' })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Back to pull requests' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Back to pull requests' }));
     expect(location.hash).toBe('#/');
-    expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Settings' })).toBeTruthy();
   });
 
   it('opens the viewer profile from the account menu', () => {
@@ -121,7 +133,7 @@ describe('Header', () => {
     signIn();
     render(<Header />);
     await act(() => navigate('settings'));
-    expect(screen.getByRole('button', { name: 'Back to pull requests' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Back to pull requests' })).toBeTruthy();
   });
 
   const openConfirmation = () => {

@@ -1,13 +1,17 @@
 /*
  * Prowl design tokens. The only place raw colors are allowed.
  * The panel follows the system theme by default: light, or dark when the system prefers dark.
- * `data-theme` on <html> forces one (Settings > Theme). The two dark blocks in tokens.css must stay
+ * `data-theme` on <html> forces one (Settings > Display). The two dark blocks in tokens.css must stay
  * identical (tokens.test.ts checks it, and checks every text/background pair against WCAG AA).
  * Neutrals carry a trace of the logo's ink; the accent is the logo's mint. See docs/design.md.
  */
 
 /* Theme-independent tokens */
 :root {
+  /* The mascot keeps the logo's own colors in both themes. */
+  --cat-fur: #fdfbf5;
+  --cat-ink: #14201f;
+
   --color-brand-mint: #a8dacd;
   --color-brand-ink: #1e1e24;
   --color-brand-surface: color-mix(in srgb, var(--color-brand-mint) 22%, var(--color-bg));
@@ -49,16 +53,39 @@
   /* Sizes */
   --control-sm: 24px;
   --control-md: 28px;
-  --glass-blur: blur(22px) saturate(1.15);
   --icon-sm: 12px;
   --icon-md: 16px;
   --icon-lg: 20px;
 
   /* Radius */
+  --radius-xs: 3px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
   --radius-full: 9999px;
+  /* Glass surfaces are rounder: the filter field, cards (also stack rows and bar items), the
+     header island and the section bar */
+  --radius-glass-field: 15px;
+  --radius-glass-card: 21px;
+  --radius-glass-island: 23px;
+  --radius-glass-bar: 26px;
+
+  /* Glass chrome geometry (Header.css, List.css, SectionTabs.css). The header island's lower
+     edge is its 8 px sticky offset, top hairline, 12 px padding and two lines (69 px); the quick
+     filter sticks there. The section bar is 48 px items in 6 px of padding and a hairline. The
+     other insets are how far content keeps clear of the chrome, a few px of air included: the
+     header and filter (bottom at 116 px) and the bar (top 74 px above the panel's bottom). */
+  --chrome-header-inset: calc(
+    var(--space-2) +
+    var(--border-width) +
+    2 *
+    var(--space-3) +
+    var(--leading-lg) +
+    var(--leading-sm)
+  );
+  --chrome-filter-inset: 123px;
+  --chrome-bar-height: calc(var(--space-12) + 2 * (var(--space-1-5) + var(--border-width)));
+  --chrome-bar-inset: 87px;
 
   /* Borders */
   --border-width: 1px;
@@ -70,6 +97,11 @@
   --duration-normal: 180ms;
   --duration-spin: 800ms;
   --duration-shimmer: 1400ms;
+  /* Card activity (PullRequestCardMotion.css): longer, to show where a card came from or went.
+     Their animations switch off under reduced motion rather than collapse. */
+  --duration-card-mark: 500ms;
+  --duration-card-arrive: 700ms;
+  --duration-card-activity: 1100ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -106,6 +138,8 @@
   --color-bg-hover: var(--gray-3);
   --color-bg-active: var(--gray-4);
   --color-surface: #ffffff;
+  /* The chosen segment of a control: lighter than its track in both themes. */
+  --color-raised: var(--color-surface);
   --color-border-subtle: var(--gray-4);
   --color-border: var(--gray-6);
   --color-border-control: var(--gray-8);
@@ -159,7 +193,6 @@
 
   --glass-canvas: #f3f6f4;
   --glass-card: rgba(255, 255, 255, 0.8);
-  --glass-chrome: rgba(255, 255, 255, 0.8);
   --glass-solid: #f8fcfa;
   --glass-edge: rgba(88, 119, 103, 0.15);
   --glass-rim: rgba(255, 255, 255, 0.64);
