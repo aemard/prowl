@@ -116,7 +116,7 @@ it('gates store jobs on repository variables and passes environment secrets by n
       }
     }
   }
-  expect([...gates].sort()).toEqual(['CWS_ITEM_ID', 'EDGE_PRODUCT_ID']);
+  expect([...gates].sort()).toEqual(['CWS_ITEM_ID']);
   const sections = guide.split(/^#{2,3} /m);
   for (const name of gates) {
     const section = sections.find((text) => text.includes(`| \`${name}\` |`)) ?? '';
