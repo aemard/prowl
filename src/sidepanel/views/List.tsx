@@ -8,6 +8,7 @@ import { panelId, SectionTabs } from '../components/SectionTabs';
 import { StatusBanner } from '../components/StatusBanner';
 import { ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { useKeepFocus } from '../components/ui/focus';
 import { Skeleton } from '../components/ui/Skeleton';
 import { TextField } from '../components/ui/TextField';
 import { selectSection } from '../state/listContext';
@@ -174,6 +175,7 @@ function ListBody() {
   const panel = useRef<HTMLDivElement>(null);
   const filterInput = useRef<HTMLElement>(null);
   useListVisibility(panel, data);
+  useKeepFocus(panel);
   if (!data.selected) return <NoSections />;
   if (!data.snap) return <LoadingList />;
   return (

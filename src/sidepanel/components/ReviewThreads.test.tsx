@@ -149,7 +149,11 @@ describe('ReviewThreads', () => {
     view.unmount();
     expect(toasts.value).toEqual([]);
     const again = render(<ReviewThreads pr={pr} id="d" />);
-    snapshot.value = buildSnapshotOf({ mine: [] });
+    // Closed elsewhere: in no section, but still known for one poll.
+    snapshot.value = buildSnapshotOf(
+      { mine: [] },
+      { pullRequests: { [pr.id]: { ...pr, state: 'closed' } } },
+    );
     again.unmount();
     expect(toasts.value.at(-1)?.message).toMatch(/Your reply was not sent/);
     toasts.value.at(-1)?.action?.onClick();

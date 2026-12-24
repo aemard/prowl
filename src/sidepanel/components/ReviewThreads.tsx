@@ -2,7 +2,7 @@ import { Fragment, type RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { replyToThread, resolveThread } from '../../lib/github/threads';
 import { countMessage, t } from '../../lib/i18n';
-import type { PullRequest, ReviewThread } from '../../lib/model';
+import { listedPullRequests, type PullRequest, type ReviewThread } from '../../lib/model';
 import { pendingActions, runPrAction } from '../state/prActions';
 import { reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
 import { loadThreads, reviewThreads, threadsStale } from '../state/reviewThreads';
@@ -127,9 +127,11 @@ function useUnsentReply(pr: PullRequest, thread: ReviewThread) {
   useEffect(
     () => () => {
       const text = reviewDrafts.peek()[pr.id]?.[`reply:${thread.id}`]?.trim();
-      const prs = snapshot.peek()?.pullRequests;
+      const snap = snapshot.peek();
       const threads = reviewThreads.peek()[pr.id]?.threads;
-      const here = !prs || (prs[pr.id] && threads?.some(({ id }) => id === thread.id));
+      // Listed, not only known: a merged or closed PR stays in the snapshot for one more poll.
+      const listed = !snap || listedPullRequests(snap).some(({ id }) => id === pr.id);
+      const here = listed && threads?.some(({ id }) => id === thread.id);
       if (!text || here) return;
       showToast({
         message: t('replyNotSent', placeOf(thread)),
