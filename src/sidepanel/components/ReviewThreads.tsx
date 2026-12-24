@@ -1,7 +1,7 @@
 import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { replyToThread, resolveThread } from '../../lib/github/threads';
-import { countMessage, formatNumber, t } from '../../lib/i18n';
+import { countMessage, t } from '../../lib/i18n';
 import type { PullRequest, ReviewThread } from '../../lib/model';
 import { pendingActions, runPrAction } from '../state/prActions';
 import { reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
@@ -44,7 +44,9 @@ function Comments({ thread }: { thread: ReviewThread }) {
           </li>
           {/* Between the opening comment and the latest ones. */}
           {index === 0 && earlier > 0 && (
-            <li class="review-thread__earlier">{t('earlierComments', formatNumber(earlier))}</li>
+            <li class="review-thread__earlier">
+              {countMessage(earlier, 'earlierCommentsOne', 'earlierCommentsOther')}
+            </li>
           )}
         </Fragment>
       ))}
@@ -161,7 +163,8 @@ function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
             {t('replyAction')}
           </Button>
         )}
-        {thread.canResolve && (
+        {/* A resolved conversation leaves the list, and would take the reply being written along. */}
+        {thread.canResolve && !(writing && reply.trim()) && (
           <Button
             size="sm"
             aria-label={t('resolveConversationOn', where)}

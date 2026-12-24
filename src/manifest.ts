@@ -54,7 +54,7 @@ export function createManifest(mode: BuildMode): chrome.runtime.ManifestV3 {
     // icon: a command of our own would be a second entry doing the same. Adds no permission.
     commands: {
       _execute_action: {
-        suggested_key: { default: 'Ctrl+Shift+P', mac: 'Command+Shift+P' },
+        suggested_key: { default: 'Alt+P', mac: 'Command+Shift+P' },
       },
     },
     background: {

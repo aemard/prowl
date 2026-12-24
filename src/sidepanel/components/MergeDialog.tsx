@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { StackChangedError } from '../../lib/github/stackMerge';
 import { formatNumber, t } from '../../lib/i18n';
 import { isReadyToMerge } from '../../lib/mergeEligibility';
@@ -7,6 +7,7 @@ import { sendToBackground } from '../state/background';
 import { loadDetail, mergeDetailOf } from '../state/loadDetail';
 import { pendingActions, prRef, runPrAction } from '../state/prActions';
 import { detailKey } from '../state/prDetail';
+import { snapshot } from '../state/store';
 import { GitHubLink } from './GitHubLink';
 import { AlertIcon } from './icons';
 import { mergeReadiness } from './mergeReadiness';
@@ -116,6 +117,24 @@ function useMergeDialog({ target, placement, onClose }: MergeDialogProps) {
   return { detail, failed, plan, pending, error, close, send, setPicked, titleOf, setTitle };
 }
 
+/**
+ * New commits take a lone PR's dialog away with its detail (`MergeAction` waits for the new
+ * head's): says so, rather than let the dialog vanish.
+ */
+function useNewCommitsNotice(pr: PullRequest) {
+  const shown = useRef(pr);
+  shown.current = pr;
+  useEffect(
+    () => () => {
+      const { id, headSha } = shown.current;
+      const now = snapshot.peek()?.pullRequests[id];
+      if (now?.state === 'open' && now.headSha !== headSha)
+        showToast({ message: t('mergeClosedNewCommits', prRef(now)) });
+    },
+    [],
+  );
+}
+
 type MergeDialogState = ReturnType<typeof useMergeDialog>;
 
 /**
@@ -127,6 +146,7 @@ type MergeDialogState = ReturnType<typeof useMergeDialog>;
  */
 export function MergeDialog(props: MergeDialogProps) {
   const state = useMergeDialog(props);
+  useNewCommitsNotice(props.target.pr);
   const { pr, stack } = props.target;
   return (
     <Dialog
@@ -227,7 +247,9 @@ function StackRun({
       </ol>
       {members.length < open && (
         <p class="merge-dialog__rest">
-          {t('stackMergeRest', formatNumber(open - members.length), base(pr))}
+          {open - members.length === 1
+            ? t('stackMergeRestOne', base(pr))
+            : t('stackMergeRestOther', formatNumber(open - members.length), base(pr))}
         </p>
       )}
       {!detail && !failed ? (

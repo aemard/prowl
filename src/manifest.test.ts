@@ -18,7 +18,7 @@ describe('createManifest', () => {
   it('gives a key to the toolbar icon, and adds no command of its own', () => {
     expect(createManifest('production').commands).toEqual({
       _execute_action: {
-        suggested_key: { default: 'Ctrl+Shift+P', mac: 'Command+Shift+P' },
+        suggested_key: { default: 'Alt+P', mac: 'Command+Shift+P' },
       },
     });
   });

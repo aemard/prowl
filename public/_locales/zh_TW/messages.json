@@ -2418,14 +2418,6 @@
   "outdated": {
     "message": "已過時"
   },
-  "earlierComments": {
-    "message": "GitHub 上還有 $P1$ 則較早的留言",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "replyOn": {
     "message": "回覆 $P1$",
     "placeholders": {
@@ -2566,14 +2558,6 @@
       }
     }
   },
-  "stackCanMerge": {
-    "message": "底部 $P1$ 個現在可以合併",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackCanMergeAll": {
     "message": "整個堆疊現在可以合併"
   },
@@ -2590,17 +2574,6 @@
   },
   "stackMergeAll": {
     "message": "合併整個堆疊"
-  },
-  "stackMergeAria": {
-    "message": "合併堆疊 #$P2$ 底部已就緒的 $P1$ 個拉取請求",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "stackMergeOne": {
     "message": "合併 $P1$ 個拉取請求",
@@ -2629,17 +2602,6 @@
       },
       "p3": {
         "content": "$3"
-      }
-    }
-  },
-  "stackMergeRest": {
-    "message": "上方的 $P1$ 個保持開啟，GitHub 會將它們重定基底到 $P2$。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
@@ -2712,14 +2674,6 @@
   },
   "aiExplainAgain": {
     "message": "重新解釋"
-  },
-  "stackAndMore": {
-    "message": " 等 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "stackElsewhereOne": {
     "message": "此堆疊另有 $P1$ 個未在此顯示：在其他區段中，或被篩選隱藏。",
@@ -3265,6 +3219,96 @@
   "everyMinutes": {
     "message": "每 $P1$ 分鐘",
     "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCanMergeOne": {
+    "message": "底部 1 個現在可以合併",
+    "description": "Stack card: one pull request can merge"
+  },
+  "stackCanMergeOther": {
+    "message": "底部 $P1$ 個現在可以合併",
+    "description": "Stack card: several can merge. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackAndMoreOne": {
+    "message": " 等 1 個",
+    "description": "After the title of the first pull request of a stack: one more"
+  },
+  "stackAndMoreOther": {
+    "message": " 等 $P1$ 個",
+    "description": "After the title of the first pull request of a stack. $1 is how many more",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOne": {
+    "message": "上方的 1 個保持開啟，GitHub 會將它重定基底到 $P1$。",
+    "description": "Stack merge dialog: one stays open. $1 is a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOther": {
+    "message": "上方的 $P1$ 個保持開啟，GitHub 會將它們重定基底到 $P2$。",
+    "description": "Stack merge dialog: several stay open. $1 is how many, $2 a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAriaOne": {
+    "message": "合併堆疊 #$P1$ 底部已就緒的 1 個拉取請求",
+    "description": "Name of Merge on a stack with one ready pull request. $1 is the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeAriaOther": {
+    "message": "合併堆疊 #$P2$ 底部已就緒的 $P1$ 個拉取請求",
+    "description": "Name of Merge on a stack. $1 is how many are ready, $2 the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "earlierCommentsOne": {
+    "message": "GitHub 上還有 1 則較早的留言",
+    "description": "Between the first and last comments of a conversation: one left out"
+  },
+  "earlierCommentsOther": {
+    "message": "GitHub 上還有 $P1$ 則較早的留言",
+    "description": "Between the first and last comments of a conversation. $1 is how many are left out",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedNewCommits": {
+    "message": "$P1$ 有新提交：請檢查後再合併",
+    "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
     "placeholders": {
       "p1": {
         "content": "$1"

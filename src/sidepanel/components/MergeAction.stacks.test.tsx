@@ -46,7 +46,7 @@ describe('a stacked pull request', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['1acme/widgets#11 Part 1', '2acme/widgets#12 Part 2']);
-    expect(dialog.textContent).toContain('The 1 above stay open');
+    expect(dialog.textContent).toContain('The one above stays open');
   });
 
   it('says it merges from the stack while a pull request below it is not ready', () => {

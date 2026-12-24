@@ -153,6 +153,18 @@ describe('mergeStackUpTo', () => {
     expect(sent()[0]?.[2]).toEqual({ sha: 'abc', merge_action: 'merge_queue' });
   });
 
+  it('keeps following when a status read fails: GitHub is still merging', async () => {
+    const accepted = () =>
+      jsonResponse({ status: 'pending', details: { uuid: 'u' } }, { status: 202 });
+    const bad = () => jsonResponse({ message: 'Bad gateway' }, { status: 502 });
+    const options = { method: 'merge', queue: false } as const;
+    const blip = setup(accepted(), bad(), jsonResponse({ status: 'merged' }));
+    await expect(mergeStackUpTo(blip.client, top, RUN, options, wait)).resolves.toBe('merged');
+    // Down for good: Prowl cannot tell how it ended, which is not "failed".
+    const down = setup(accepted(), ...Array.from({ length: 40 }, bad));
+    await expect(mergeStackUpTo(down.client, top, RUN, options, wait)).resolves.toBe('pending');
+  });
+
   it("throws GitHub's reason when the merge fails, and gives up waiting after a minute", async () => {
     const failed = setup(
       jsonResponse({ status: 'pending', details: { uuid: 'u' } }, { status: 202 }),

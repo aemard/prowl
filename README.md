@@ -100,7 +100,7 @@ Details: [sign-in guide](docs/auth.md).
   repository allows and GitHub's own commit title), turn auto-merge on or off, update a branch
   that is behind, re-run failed checks, ready for review / convert to draft, snooze, mute, open
   in GitHub, copy branch name.
-- **Everywhere you work**: Ctrl+Shift+P (⌘⇧P on Mac) opens the panel (change it at
+- **Everywhere you work**: Alt+P (⌘⇧P on Mac) opens the panel (change it at
   chrome://extensions/shortcuts). Turn on settings sync to find your settings in Chrome on your
   other computers; the token and your local PR state never leave the device.
 - **Polite polling**: every 2 minutes by default (2 minutes minimum), rate-limit aware, with

@@ -228,7 +228,7 @@ export function createFakeChrome() {
   const createdTabs: chrome.tabs.CreateProperties[] = [];
   /** What `commands.getAll` answers; tests may change a shortcut. */
   const commands: chrome.commands.Command[] = [
-    { name: '_execute_action', description: '', shortcut: 'Ctrl+Shift+P' },
+    { name: '_execute_action', description: '', shortcut: 'Alt+P' },
   ];
   const grantedOrigins = new Set<string>();
   const state = {

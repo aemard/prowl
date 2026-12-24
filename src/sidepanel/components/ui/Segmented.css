@@ -17,8 +17,6 @@
 .ui-segmented__option {
   position: relative;
   padding: var(--space-0-5) var(--space-2);
-  /* Forced colors drop backgrounds but draw borders: this one outlines the choice made. */
-  border: var(--border-width) solid transparent;
   border-radius: var(--radius-md);
   color: var(--color-fg-muted);
   font-weight: var(--weight-medium);
@@ -43,6 +41,8 @@
 
 @media (forced-colors: active) {
   .ui-segmented__option:has(:checked) {
-    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 }

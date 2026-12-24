@@ -52,9 +52,9 @@ describe('settings home', () => {
   });
 
   it('names the key that opens Prowl on the shortcuts row', async () => {
-    fakeChrome().__state.commands[0] = { name: '_execute_action', shortcut: 'Ctrl+Shift+P' };
+    fakeChrome().__state.commands[0] = { name: '_execute_action', shortcut: 'Alt+P' };
     await open();
-    await waitFor(() => expect(summary('Keyboard shortcuts')).toBe('Ctrl+Shift+P'));
+    await waitFor(() => expect(summary('Keyboard shortcuts')).toBe('Alt+P'));
   });
 
   it('follows the settings as they change', async () => {

@@ -2418,14 +2418,6 @@
   "outdated": {
     "message": "Veraltet"
   },
-  "earlierComments": {
-    "message": "$P1$ frühere Kommentare auf GitHub",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "replyOn": {
     "message": "Antworten zu $P1$",
     "placeholders": {
@@ -2566,14 +2558,6 @@
       }
     }
   },
-  "stackCanMerge": {
-    "message": "Die unteren $P1$ können jetzt gemergt werden",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackCanMergeAll": {
     "message": "Der ganze Stack kann jetzt gemergt werden"
   },
@@ -2590,17 +2574,6 @@
   },
   "stackMergeAll": {
     "message": "Ganzen Stack mergen"
-  },
-  "stackMergeAria": {
-    "message": "Die $P1$ bereiten Pull Requests unten in Stack #$P2$ mergen",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "stackMergeOne": {
     "message": "$P1$ Pull Request mergen",
@@ -2629,17 +2602,6 @@
       },
       "p3": {
         "content": "$3"
-      }
-    }
-  },
-  "stackMergeRest": {
-    "message": "Die $P1$ darüber bleiben offen. GitHub rebased sie auf $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
@@ -2694,7 +2656,7 @@
     "message": "Mergen, sobald bereit"
   },
   "mergeWhenReadyDescription": {
-    "message": "GitHub reiht $P1$ in die Merge-Queue von $P2$ ein, sobald Checks und Reviews bestanden sind.",
+    "message": "GitHub reiht $P1$ in die Merge-Warteschlange von $P2$ ein, sobald Checks und Reviews bestanden sind.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2712,14 +2674,6 @@
   },
   "aiExplainAgain": {
     "message": "Neu erklären"
-  },
-  "stackAndMore": {
-    "message": " und $P1$ weitere",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "stackElsewhereOne": {
     "message": "$P1$ weiterer in diesem Stack wird hier nicht gezeigt: ein anderer Bereich oder der Filter.",
@@ -2846,10 +2800,10 @@
     }
   },
   "stackMergeUpTo": {
-    "message": "Bis hierhin zusammenführen"
+    "message": "Bis hierhin mergen"
   },
   "stackMergeUpToAria": {
-    "message": "Stack #$P2$ bis $P1$ zusammenführen",
+    "message": "Stack #$P2$ bis $P1$ mergen",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2879,7 +2833,7 @@
     "message": "Der Stack hat sich seit dem Öffnen geändert. Prüfe die Pull Requests oben und bestätige erneut."
   },
   "stackMergeChecking": {
-    "message": "Prüfe, wie $P1$ zusammenführt …",
+    "message": "Prüfe, wie in $P1$ gemergt wird …",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2887,7 +2841,7 @@
     }
   },
   "stackMergeUnknown": {
-    "message": "Prowl kann diesen Stack von hier aus nicht in $P1$ zusammenführen.",
+    "message": "Prowl kann diesen Stack von hier aus nicht in $P1$ mergen.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2895,7 +2849,7 @@
     }
   },
   "stackMergeQueued": {
-    "message": "$P1$ wird über eine Merge-Warteschlange zusammengeführt: Sie kommen in dieser Reihenfolge hinein.",
+    "message": "$P1$ mergt über eine Merge-Warteschlange: Die Pull Requests kommen in dieser Reihenfolge hinein.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2925,7 +2879,7 @@
     "message": "Dieser Pull Request hat mehr Unterhaltungen, als Prowl liest; offene sind eventuell nur auf GitHub."
   },
   "aiNeedsClick": {
-    "message": "Chrome lädt das On-Device-Modell nur direkt nach einem Klick herunter. Klicken Sie erneut, um es herunterzuladen."
+    "message": "Chrome lädt das On-Device-Modell nur direkt nach einem Klick herunter. Klicke erneut, um es herunterzuladen."
   },
   "checksFailingOptional": {
     "message": "Nur optionale Prüfungen schlagen fehl: $P1$",
@@ -3265,6 +3219,96 @@
   "everyMinutes": {
     "message": "Alle $P1$ Min.",
     "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCanMergeOne": {
+    "message": "Der unterste kann jetzt gemergt werden",
+    "description": "Stack card: one pull request can merge"
+  },
+  "stackCanMergeOther": {
+    "message": "Die unteren $P1$ können jetzt gemergt werden",
+    "description": "Stack card: several can merge. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackAndMoreOne": {
+    "message": " und 1 weiterer",
+    "description": "After the title of the first pull request of a stack: one more"
+  },
+  "stackAndMoreOther": {
+    "message": " und $P1$ weitere",
+    "description": "After the title of the first pull request of a stack. $1 is how many more",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOne": {
+    "message": "Der darüber bleibt offen. GitHub rebased ihn auf $P1$.",
+    "description": "Stack merge dialog: one stays open. $1 is a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOther": {
+    "message": "Die $P1$ darüber bleiben offen. GitHub rebased sie auf $P2$.",
+    "description": "Stack merge dialog: several stay open. $1 is how many, $2 a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAriaOne": {
+    "message": "Den bereiten Pull Request unten in Stack #$P1$ mergen",
+    "description": "Name of Merge on a stack with one ready pull request. $1 is the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeAriaOther": {
+    "message": "Die $P1$ bereiten Pull Requests unten in Stack #$P2$ mergen",
+    "description": "Name of Merge on a stack. $1 is how many are ready, $2 the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "earlierCommentsOne": {
+    "message": "1 früherer Kommentar auf GitHub",
+    "description": "Between the first and last comments of a conversation: one left out"
+  },
+  "earlierCommentsOther": {
+    "message": "$P1$ frühere Kommentare auf GitHub",
+    "description": "Between the first and last comments of a conversation. $1 is how many are left out",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedNewCommits": {
+    "message": "Neue Commits in $P1$: Prüfe sie vor dem Mergen",
+    "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
     "placeholders": {
       "p1": {
         "content": "$1"

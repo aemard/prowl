@@ -2418,14 +2418,6 @@
   "outdated": {
     "message": "古い"
   },
-  "earlierComments": {
-    "message": "GitHub に以前のコメントが $P1$ 件",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "replyOn": {
     "message": "$P1$ に返信",
     "placeholders": {
@@ -2566,14 +2558,6 @@
       }
     }
   },
-  "stackCanMerge": {
-    "message": "下の $P1$ 件は今すぐマージできます",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackCanMergeAll": {
     "message": "スタック全体を今すぐマージできます"
   },
@@ -2590,17 +2574,6 @@
   },
   "stackMergeAll": {
     "message": "スタック全体をマージ"
-  },
-  "stackMergeAria": {
-    "message": "スタック #$P2$ の下にある準備済みの $P1$ 件をマージ",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "stackMergeOne": {
     "message": "$P1$ 件のプルリクエストをマージ",
@@ -2629,17 +2602,6 @@
       },
       "p3": {
         "content": "$3"
-      }
-    }
-  },
-  "stackMergeRest": {
-    "message": "上の $P1$ 件は開いたままです。GitHub が $P2$ にリベースします。",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
@@ -2712,14 +2674,6 @@
   },
   "aiExplainAgain": {
     "message": "もう一度説明"
-  },
-  "stackAndMore": {
-    "message": " ほか $P1$ 件",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "stackElsewhereOne": {
     "message": "このスタックの残り $P1$ 件はここに表示されていません（別のセクションか、フィルターで非表示）。",
@@ -3265,6 +3219,96 @@
   "everyMinutes": {
     "message": "$P1$ 分ごと",
     "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCanMergeOne": {
+    "message": "一番下の 1 件は今すぐマージできます",
+    "description": "Stack card: one pull request can merge"
+  },
+  "stackCanMergeOther": {
+    "message": "下の $P1$ 件は今すぐマージできます",
+    "description": "Stack card: several can merge. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackAndMoreOne": {
+    "message": " ほか 1 件",
+    "description": "After the title of the first pull request of a stack: one more"
+  },
+  "stackAndMoreOther": {
+    "message": " ほか $P1$ 件",
+    "description": "After the title of the first pull request of a stack. $1 is how many more",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOne": {
+    "message": "上の 1 件は開いたままです。GitHub が $P1$ にリベースします。",
+    "description": "Stack merge dialog: one stays open. $1 is a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOther": {
+    "message": "上の $P1$ 件は開いたままです。GitHub が $P2$ にリベースします。",
+    "description": "Stack merge dialog: several stay open. $1 is how many, $2 a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAriaOne": {
+    "message": "スタック #$P1$ の一番下にある準備済みの 1 件をマージ",
+    "description": "Name of Merge on a stack with one ready pull request. $1 is the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeAriaOther": {
+    "message": "スタック #$P2$ の下にある準備済みの $P1$ 件をマージ",
+    "description": "Name of Merge on a stack. $1 is how many are ready, $2 the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "earlierCommentsOne": {
+    "message": "GitHub に以前のコメントが 1 件",
+    "description": "Between the first and last comments of a conversation: one left out"
+  },
+  "earlierCommentsOther": {
+    "message": "GitHub に以前のコメントが $P1$ 件",
+    "description": "Between the first and last comments of a conversation. $1 is how many are left out",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedNewCommits": {
+    "message": "$P1$ に新しいコミットがあります。確認してからマージしてください",
+    "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
     "placeholders": {
       "p1": {
         "content": "$1"

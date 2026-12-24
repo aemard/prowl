@@ -95,7 +95,7 @@ export function StackItem({ members, shown, card }: StackItemProps) {
       {/* The link opens the bottom PR, so it is named by that PR alone. */}
       <p class="stack-item__title">
         <GitHubLink href={first.url}>{first.title}</GitHubLink>
-        {total > 1 && t('stackAndMore', formatNumber(total - 1))}
+        {total > 1 && countMessage(total - 1, 'stackAndMoreOne', 'stackAndMoreOther')}
       </p>
       <div class="stack-item__bar" role="img" aria-label={t('stackBar', number, summary)}>
         {members.map((pr) => (
@@ -146,11 +146,18 @@ function StackMerge({
   const why = useId();
   const all = members.length === open;
   const count = formatNumber(members.length);
+  const number = formatNumber(top.stack?.number ?? 0);
   return (
     <div class="stack-item__merge">
-      <span id={why}>{all ? t('stackCanMergeAll') : t('stackCanMerge', count)}</span>
+      <span id={why}>
+        {all
+          ? t('stackCanMergeAll')
+          : countMessage(members.length, 'stackCanMergeOne', 'stackCanMergeOther')}
+      </span>
       <span id={`${why}-what`} hidden>
-        {t('stackMergeAria', count, formatNumber(top.stack?.number ?? 0))}
+        {members.length === 1
+          ? t('stackMergeAriaOne', number)
+          : t('stackMergeAriaOther', count, number)}
       </span>
       <MergeButton target={{ pr: top, stack: { members, open } }} aria-describedby={`${why}-what`}>
         {all ? t('stackMergeAll') : t('stackMergeSome', count, formatNumber(open))}

@@ -68,7 +68,7 @@ describe('StackItem', () => {
     expect(merge.getAttribute('aria-describedby')).toBeTruthy();
     fireEvent.click(merge);
     expect(screen.getByRole('dialog', { name: /pull requests/ }).textContent).toContain(
-      'The 1 above stay open',
+      'The one above stays open',
     );
   });
 });

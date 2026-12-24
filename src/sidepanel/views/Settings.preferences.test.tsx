@@ -235,7 +235,7 @@ describe('SettingsView', () => {
 
     it('lists every key with what it does, the one that opens Prowl only when Chrome has one', async () => {
       await open('shortcuts');
-      expect(await screen.findByText('Ctrl+Shift+P')).toBeTruthy();
+      expect(await screen.findByText('Alt+P')).toBeTruthy();
       expect(screen.getByText('Refresh now')).toBeTruthy();
       cleanup();
       fakeChrome().__state.commands[0] = { name: '_execute_action', shortcut: '' };

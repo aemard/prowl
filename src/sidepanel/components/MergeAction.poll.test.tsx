@@ -2,7 +2,9 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/preact
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { graphqlError, jsonResponse } from '../../../tests/fixtures/http';
 import type { PullRequest } from '../../lib/model';
+import { buildSnapshot } from '../../test/panel';
 import { detailKey, details } from '../state/prDetail';
+import { snapshot } from '../state/store';
 import { MergeAction } from './MergeAction';
 import {
   commitTitle,
@@ -15,6 +17,7 @@ import {
   show,
   stubGitHub,
 } from './MergeAction.test-support';
+import { toasts } from './ui/Toast';
 
 beforeEach(setupMergeTest);
 afterEach(resetMergeTest);
@@ -53,10 +56,13 @@ describe('a poll while the merge dialog is open', () => {
     expect(within(dialog()).getByRole('alert').textContent).toBe('No');
   });
 
-  it('closes it when the head moved: what it would merge is not what was shown', () => {
+  it('closes it when the head moved, and says why: it would merge what was not shown', () => {
     const { rerender } = show();
     fireEvent.click(opener());
-    rerender(<MergeAction pr={{ ...pr, headSha: 'c'.repeat(40) }} />);
+    const pushed = { ...pr, headSha: 'c'.repeat(40) };
+    snapshot.value = { ...buildSnapshot(), pullRequests: { [pr.id]: pushed } };
+    rerender(<MergeAction pr={pushed} />);
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(toasts.value.at(-1)?.message).toMatch(/^New commits on /);
   });
 });

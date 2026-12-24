@@ -164,12 +164,18 @@ export async function mergeStackUpTo(
   for (let poll = 0; answer?.status === 'pending'; poll++) {
     if (!uuid || poll === POLLS) return 'pending';
     await sleep(POLL_MS);
-    answer = await client.rest<MergeAsync>(
-      'GET',
-      `${path}/${encodeURIComponent(uuid)}`,
-      undefined,
-      options,
-    );
+    try {
+      answer = await client.rest<MergeAsync>(
+        'GET',
+        `${path}/${encodeURIComponent(uuid)}`,
+        undefined,
+        options,
+      );
+    } catch (error) {
+      // GitHub is merging whether or not this read got through: only its answer says "failed".
+      if (!(error instanceof GitHubError && ['network', 'server'].includes(error.kind)))
+        throw error;
+    }
   }
   if (answer?.status === 'merged' || answer?.status === 'enqueued') return answer.status;
   throw new GitHubError(

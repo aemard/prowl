@@ -72,6 +72,20 @@ describe('ReviewThreads', () => {
     await waitFor(() => expect(reviewThreads.value[pr.id]?.threads).toHaveLength(1));
   });
 
+  it('offers no Resolve while a reply is being written, which it would take away', async () => {
+    open = [threadNode('1')];
+    render(<ReviewThreads pr={buildPullRequest({ unresolvedThreads: 1 })} id="d" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show 1 conversation' }));
+    await screen.findByRole('list', { name: 'Conversations' });
+    const resolve = () => screen.queryByRole('button', { name: /^Resolve conversation/ });
+    openReply();
+    expect(resolve()).toBeTruthy();
+    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Half a thought' } });
+    expect(resolve()).toBeNull();
+    fireEvent.input(screen.getByRole('textbox'), { target: { value: '' } });
+    expect(resolve()).toBeTruthy();
+  });
+
   it('closes the reply on Escape, not the card, and keeps its text', async () => {
     open = [threadNode('1')];
     const pr = buildPullRequest({ unresolvedThreads: 1 });

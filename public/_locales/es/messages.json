@@ -2418,14 +2418,6 @@
   "outdated": {
     "message": "Obsoleta"
   },
-  "earlierComments": {
-    "message": "$P1$ comentarios anteriores en GitHub",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "replyOn": {
     "message": "Responder en $P1$",
     "placeholders": {
@@ -2469,10 +2461,10 @@
     }
   },
   "addToMergeQueue": {
-    "message": "Añadir a la cola de merge"
+    "message": "Añadir a la cola de fusión"
   },
   "removeFromMergeQueue": {
-    "message": "Quitar de la cola de merge"
+    "message": "Quitar de la cola de fusión"
   },
   "addToMergeQueueDescription": {
     "message": "GitHub fusiona $P1$ en $P2$ cuando la cola llegue a ella y sus comprobaciones pasen.",
@@ -2486,7 +2478,7 @@
     }
   },
   "inMergeQueue": {
-    "message": "En la cola de merge: posición $P1$",
+    "message": "En la cola de fusión: posición $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2494,7 +2486,7 @@
     }
   },
   "inMergeQueueEta": {
-    "message": "En la cola de merge: posición $P1$, unos $P2$ min",
+    "message": "En la cola de fusión: posición $P1$, unos $P2$ min",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2505,10 +2497,10 @@
     }
   },
   "addedToMergeQueue": {
-    "message": "Añadida a la cola de merge"
+    "message": "Añadida a la cola de fusión"
   },
   "removedFromMergeQueue": {
-    "message": "Quitada de la cola de merge"
+    "message": "Quitada de la cola de fusión"
   },
   "deployments": {
     "message": "Despliegues"
@@ -2566,14 +2558,6 @@
       }
     }
   },
-  "stackCanMerge": {
-    "message": "Las $P1$ de abajo ya pueden fusionarse",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackCanMergeAll": {
     "message": "Toda la pila puede fusionarse ya"
   },
@@ -2590,17 +2574,6 @@
   },
   "stackMergeAll": {
     "message": "Fusionar toda la pila"
-  },
-  "stackMergeAria": {
-    "message": "Fusionar las $P1$ pull requests listas al fondo de la pila #$P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "stackMergeOne": {
     "message": "Fusionar $P1$ pull request",
@@ -2629,17 +2602,6 @@
       },
       "p3": {
         "content": "$3"
-      }
-    }
-  },
-  "stackMergeRest": {
-    "message": "Las $P1$ de arriba siguen abiertas. GitHub las rebasa sobre $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
@@ -2694,7 +2656,7 @@
     "message": "Fusionar cuando esté lista"
   },
   "mergeWhenReadyDescription": {
-    "message": "GitHub añade $P1$ a la cola de fusión de $P2$ en cuanto pasen sus checks y revisiones.",
+    "message": "GitHub añade $P1$ a la cola de fusión de $P2$ en cuanto pasen sus comprobaciones y revisiones.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2712,14 +2674,6 @@
   },
   "aiExplainAgain": {
     "message": "Explicar de nuevo"
-  },
-  "stackAndMore": {
-    "message": ", y $P1$ más",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "stackElsewhereOne": {
     "message": "$P1$ más de esta pila no se muestra aquí: está en otra sección o la oculta el filtro.",
@@ -3156,11 +3110,11 @@
     "description": "Button beside the title of a settings page"
   },
   "settingsSyncOn": {
-    "message": "Sincronización activada",
+    "message": "Sinc. activada",
     "description": "Settings home: settings sync is on"
   },
   "settingsSyncOff": {
-    "message": "Sincronización desactivada",
+    "message": "Sinc. desactivada",
     "description": "Settings home: settings sync is off"
   },
   "settingOn": {
@@ -3265,6 +3219,96 @@
   "everyMinutes": {
     "message": "Cada $P1$ min",
     "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCanMergeOne": {
+    "message": "La de abajo ya puede fusionarse",
+    "description": "Stack card: one pull request can merge"
+  },
+  "stackCanMergeOther": {
+    "message": "Las $P1$ de abajo ya pueden fusionarse",
+    "description": "Stack card: several can merge. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackAndMoreOne": {
+    "message": ", y 1 más",
+    "description": "After the title of the first pull request of a stack: one more"
+  },
+  "stackAndMoreOther": {
+    "message": ", y $P1$ más",
+    "description": "After the title of the first pull request of a stack. $1 is how many more",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOne": {
+    "message": "La de arriba sigue abierta. GitHub la rebasa sobre $P1$.",
+    "description": "Stack merge dialog: one stays open. $1 is a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOther": {
+    "message": "Las $P1$ de arriba siguen abiertas. GitHub las rebasa sobre $P2$.",
+    "description": "Stack merge dialog: several stay open. $1 is how many, $2 a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAriaOne": {
+    "message": "Fusionar la pull request lista al fondo de la pila #$P1$",
+    "description": "Name of Merge on a stack with one ready pull request. $1 is the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeAriaOther": {
+    "message": "Fusionar las $P1$ pull requests listas al fondo de la pila #$P2$",
+    "description": "Name of Merge on a stack. $1 is how many are ready, $2 the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "earlierCommentsOne": {
+    "message": "1 comentario anterior en GitHub",
+    "description": "Between the first and last comments of a conversation: one left out"
+  },
+  "earlierCommentsOther": {
+    "message": "$P1$ comentarios anteriores en GitHub",
+    "description": "Between the first and last comments of a conversation. $1 is how many are left out",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedNewCommits": {
+    "message": "Nuevos commits en $P1$: revísalos antes de fusionar",
+    "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
     "placeholders": {
       "p1": {
         "content": "$1"

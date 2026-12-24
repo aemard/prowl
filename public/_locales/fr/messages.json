@@ -2336,7 +2336,7 @@
     "message": "IA locale de Chrome"
   },
   "localAiDescription": {
-    "message": "Résume les pull requests et explique les checks en échec avec Gemini Nano, que Chrome exécute sur cet appareil. Rien n’est envoyé à un serveur."
+    "message": "Résume les pull requests et explique les contrôles en échec avec Gemini Nano, que Chrome exécute sur cet appareil. Rien n’est envoyé à un serveur."
   },
   "localAiAvailable": {
     "message": "Prête sur cet appareil."
@@ -2385,10 +2385,10 @@
     "message": "Résumé"
   },
   "aiExplanationHeading": {
-    "message": "Pourquoi les checks échouent"
+    "message": "Pourquoi les contrôles échouent"
   },
   "aiNothingToExplain": {
-    "message": "Les checks en échec n’ont rapporté aucun détail à expliquer. Ouvrez-les sur GitHub."
+    "message": "Les contrôles en échec n’ont rapporté aucun détail à expliquer. Ouvrez-les sur GitHub."
   },
   "aiAssistant": {
     "message": "IA locale"
@@ -2417,14 +2417,6 @@
   },
   "outdated": {
     "message": "Obsolète"
-  },
-  "earlierComments": {
-    "message": "$P1$ commentaires précédents sur GitHub",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "replyOn": {
     "message": "Répondre sur $P1$",
@@ -2469,13 +2461,13 @@
     }
   },
   "addToMergeQueue": {
-    "message": "Ajouter à la file de merge"
+    "message": "Ajouter à la file de fusion"
   },
   "removeFromMergeQueue": {
-    "message": "Retirer de la file de merge"
+    "message": "Retirer de la file de fusion"
   },
   "addToMergeQueueDescription": {
-    "message": "GitHub merge $P1$ dans $P2$ quand la file l’atteint et que ses checks passent.",
+    "message": "GitHub fusionne $P1$ dans $P2$ quand la file l’atteint et que ses contrôles passent.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2486,7 +2478,7 @@
     }
   },
   "inMergeQueue": {
-    "message": "Dans la file de merge : position $P1$",
+    "message": "Dans la file de fusion : position $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2494,7 +2486,7 @@
     }
   },
   "inMergeQueueEta": {
-    "message": "Dans la file de merge : position $P1$, environ $P2$ min",
+    "message": "Dans la file de fusion : position $P1$, environ $P2$ min",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2505,10 +2497,10 @@
     }
   },
   "addedToMergeQueue": {
-    "message": "Ajoutée à la file de merge"
+    "message": "Ajoutée à la file de fusion"
   },
   "removedFromMergeQueue": {
-    "message": "Retirée de la file de merge"
+    "message": "Retirée de la file de fusion"
   },
   "deployments": {
     "message": "Déploiements"
@@ -2566,19 +2558,11 @@
       }
     }
   },
-  "stackCanMerge": {
-    "message": "Les $P1$ du bas peuvent être mergées",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
   "stackCanMergeAll": {
-    "message": "Toute la pile peut être mergée"
+    "message": "Toute la pile peut être fusionnée"
   },
   "stackMergeSome": {
-    "message": "Merger $P1$ sur $P2$",
+    "message": "Fusionner $P1$ sur $P2$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2589,21 +2573,10 @@
     }
   },
   "stackMergeAll": {
-    "message": "Merger toute la pile"
-  },
-  "stackMergeAria": {
-    "message": "Merger les $P1$ pull requests prêtes en bas de la pile #$P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
+    "message": "Fusionner toute la pile"
   },
   "stackMergeOne": {
-    "message": "Merger $P1$ pull request",
+    "message": "Fusionner $P1$ pull request",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2611,7 +2584,7 @@
     }
   },
   "stackMergeOther": {
-    "message": "Merger $P1$ pull requests",
+    "message": "Fusionner $P1$ pull requests",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2619,7 +2592,7 @@
     }
   },
   "stackMergeDescription": {
-    "message": "Le bas de la pile #$P1$ dans $P2$, vers $P3$, dans cet ordre. Tout est mergé, ou rien.",
+    "message": "Le bas de la pile #$P1$ dans $P2$, vers $P3$, dans cet ordre. Tout est fusionné, ou rien.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2632,22 +2605,11 @@
       }
     }
   },
-  "stackMergeRest": {
-    "message": "Les $P1$ au-dessus restent ouvertes. GitHub les rebase sur $P2$.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "stackMerged": {
-    "message": "Mergées"
+    "message": "Fusionnées"
   },
   "stackStillMerging": {
-    "message": "GitHub est encore en train de merger"
+    "message": "GitHub est encore en train de fusionner"
   },
   "stackMissing": {
     "message": "$P1$ autres de cette pile ne sont pas dans vos sections.",
@@ -2691,10 +2653,10 @@
     "message": "Titre du commit"
   },
   "mergeWhenReady": {
-    "message": "Merger dès que prête"
+    "message": "Fusionner dès que prête"
   },
   "mergeWhenReadyDescription": {
-    "message": "GitHub ajoute $P1$ à la file de merge de $P2$ dès que ses checks et ses revues passent.",
+    "message": "GitHub ajoute $P1$ à la file de fusion de $P2$ dès que ses contrôles et ses revues passent.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2712,14 +2674,6 @@
   },
   "aiExplainAgain": {
     "message": "Expliquer à nouveau"
-  },
-  "stackAndMore": {
-    "message": ", et $P1$ autres",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
   },
   "stackElsewhereOne": {
     "message": "$P1$ autre de cette pile n’est pas affichée ici : une autre section ou le filtre l’écarte.",
@@ -2846,10 +2800,10 @@
     }
   },
   "stackMergeUpTo": {
-    "message": "Fusionner jusqu'ici"
+    "message": "Fusionner jusqu’ici"
   },
   "stackMergeUpToAria": {
-    "message": "Fusionner la pile #$P2$ jusqu'à $P1$",
+    "message": "Fusionner la pile #$P2$ jusqu’à $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2876,7 +2830,7 @@
     }
   },
   "stackChangedSinceOpened": {
-    "message": "La pile a changé depuis l'ouverture. Vérifiez les pull requests ci-dessus, puis confirmez à nouveau."
+    "message": "La pile a changé depuis l’ouverture. Vérifiez les pull requests ci-dessus, puis confirmez à nouveau."
   },
   "stackMergeChecking": {
     "message": "Vérification du mode de fusion de $P1$…",
@@ -2887,7 +2841,7 @@
     }
   },
   "stackMergeUnknown": {
-    "message": "Prowl ne peut pas fusionner cette pile dans $P1$ d'ici.",
+    "message": "Prowl ne peut pas fusionner cette pile dans $P1$ d’ici.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2895,7 +2849,7 @@
     }
   },
   "stackMergeQueued": {
-    "message": "$P1$ fusionne via une file de fusion : elles y entrent dans cet ordre.",
+    "message": "$P1$ passe par une file de fusion : les pull requests y entrent dans cet ordre.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2919,13 +2873,13 @@
     }
   },
   "githubDidNotConfirmTheResolve": {
-    "message": "GitHub n'a pas confirmé que la conversation est résolue."
+    "message": "GitHub n’a pas confirmé que la conversation est résolue."
   },
   "moreConversationsOnGitHub": {
-    "message": "Cette pull request a plus de conversations que Prowl n'en lit ; certaines ouvertes ne sont peut-être que sur GitHub."
+    "message": "Cette pull request a plus de conversations que Prowl n’en lit ; certaines ouvertes ne sont peut-être que sur GitHub."
   },
   "aiNeedsClick": {
-    "message": "Chrome ne télécharge le modèle sur l'appareil que juste après un clic. Cliquez à nouveau pour le télécharger."
+    "message": "Chrome ne télécharge le modèle sur l’appareil que juste après un clic. Cliquez à nouveau pour le télécharger."
   },
   "checksFailingOptional": {
     "message": "Seules des vérifications facultatives échouent : $P1$",
@@ -2961,7 +2915,7 @@
     }
   },
   "stackMergeAccepted": {
-    "message": "GitHub a accepté le merge de $P1$ ; son résultat s’affichera ici",
+    "message": "GitHub a accepté la fusion de $P1$ ; son résultat s’affichera ici",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3181,7 +3135,7 @@
     }
   },
   "reviewEmptyTeamsOff": {
-    "message": "Les demandes de revue qui vous sont adressées apparaîtront ici. Celles adressées à vos équipes ont leur propre section, désactivée pour l'instant.",
+    "message": "Les demandes de revue qui vous sont adressées apparaîtront ici. Celles adressées à vos équipes ont leur propre section, désactivée pour l’instant.",
     "description": "Empty Review section while the Team reviews section is off"
   },
   "conversationsMustBeResolved": {
@@ -3265,6 +3219,96 @@
   "everyMinutes": {
     "message": "Toutes les $P1$ min",
     "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackCanMergeOne": {
+    "message": "Celle du bas peut être fusionnée",
+    "description": "Stack card: one pull request can merge"
+  },
+  "stackCanMergeOther": {
+    "message": "Les $P1$ du bas peuvent être fusionnées",
+    "description": "Stack card: several can merge. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackAndMoreOne": {
+    "message": ", et 1 autre",
+    "description": "After the title of the first pull request of a stack: one more"
+  },
+  "stackAndMoreOther": {
+    "message": ", et $P1$ autres",
+    "description": "After the title of the first pull request of a stack. $1 is how many more",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOne": {
+    "message": "Celle du dessus reste ouverte. GitHub la rebase sur $P1$.",
+    "description": "Stack merge dialog: one stays open. $1 is a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeRestOther": {
+    "message": "Les $P1$ du dessus restent ouvertes. GitHub les rebase sur $P2$.",
+    "description": "Stack merge dialog: several stay open. $1 is how many, $2 a branch",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "stackMergeAriaOne": {
+    "message": "Fusionner la pull request prête en bas de la pile #$P1$",
+    "description": "Name of Merge on a stack with one ready pull request. $1 is the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stackMergeAriaOther": {
+    "message": "Fusionner les $P1$ pull requests prêtes en bas de la pile #$P2$",
+    "description": "Name of Merge on a stack. $1 is how many are ready, $2 the stack number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "earlierCommentsOne": {
+    "message": "1 commentaire précédent sur GitHub",
+    "description": "Between the first and last comments of a conversation: one left out"
+  },
+  "earlierCommentsOther": {
+    "message": "$P1$ commentaires précédents sur GitHub",
+    "description": "Between the first and last comments of a conversation. $1 is how many are left out",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeClosedNewCommits": {
+    "message": "Nouveaux commits sur $P1$ : vérifiez-les avant de fusionner",
+    "description": "Toast when new commits close the merge dialog. $1 is a pull request like acme/web#12",
     "placeholders": {
       "p1": {
         "content": "$1"

@@ -115,7 +115,7 @@ copy from the others'. Your token, the pull
 requests Prowl fetched, your teams, panel organization and local PR choices never go there. The
 choice is per device.
 
-The manifest also declares one keyboard shortcut (`commands`: Ctrl+Shift+P, ⌘⇧P on Mac, for the toolbar icon, which opens the side panel;
+The manifest also declares one keyboard shortcut (`commands`: Alt+P, ⌘⇧P on Mac, for the toolbar icon, which opens the side panel;
 change it at chrome://extensions/shortcuts). A shortcut is not a permission: Chrome shows no
 warning for it, and it gives Prowl no access to pages or data.
 

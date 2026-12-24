@@ -17,7 +17,7 @@ Everything is reachable with Tab and operable with Enter/Space. In the list:
 | `/` | Filter pull requests |
 | `?` | Show keyboard shortcuts (also in the account menu) |
 | `Esc` | Close a dialog or menu, collapse a pull request |
-| `Ctrl+Shift+P` / `⌘⇧P` | Open or close Prowl from any page (chrome://extensions/shortcuts) |
+| `Alt+P` / `⌘⇧P` | Open or close Prowl from any page (chrome://extensions/shortcuts) |
 
 The keys also show where their action is: the refresh button's tooltip and the menus.
 
