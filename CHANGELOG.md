@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/aemard/prowl/compare/v1.5.0...v1.6.0) (2026-12-24)
+
+
+### Features
+
+* on-device AI, review threads, merge queues, clearer settings and faster updates ([#86](https://github.com/aemard/prowl/issues/86)) ([7b85af7](https://github.com/aemard/prowl/commit/7b85af7aafda161dda12f84da14588d5db5bf813))
+
 ## [1.5.0](https://github.com/aemard/prowl/compare/v1.4.0...v1.5.0) (2026-11-09)
 
 
