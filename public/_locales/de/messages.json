@@ -3158,6 +3158,19 @@
     "message": "Kompakt zeigt mehr Pull Requests: Labels, Kommentare und Alter erscheinen, sobald eine Karte geöffnet ist.",
     "description": "Hint under the card size select"
   },
+  "needsYouFilter": {
+    "message": "Braucht dich",
+    "description": "Toggle next to the list filter: shows only the pull requests the toolbar badge counts. Followed by their number. Keep it very short."
+  },
+  "nothingNeedsYou": {
+    "message": "Nichts in „$P1$“ braucht dich.",
+    "description": "Empty list while the \"Needs you\" filter is on. $1 is the section name.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "onYourPullRequests": {
     "message": "Bei deinen eigenen Pull Requests",
     "description": "Under a notification event that is only told for the viewer's own pull requests"

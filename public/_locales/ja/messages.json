@@ -3158,6 +3158,19 @@
     "message": "コンパクトではより多くのプルリクエストを表示します。ラベル、コメント数、作成時期はカードを開くと表示されます。",
     "description": "Hint under the card size select"
   },
+  "needsYouFilter": {
+    "message": "要対応",
+    "description": "Toggle next to the list filter: shows only the pull requests the toolbar badge counts. Followed by their number. Keep it very short."
+  },
+  "nothingNeedsYou": {
+    "message": "「$P1$」に対応が必要なものはありません。",
+    "description": "Empty list while the \"Needs you\" filter is on. $1 is the section name.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "onYourPullRequests": {
     "message": "自分のプルリクエストのみ",
     "description": "Under a notification event that is only told for the viewer's own pull requests"

@@ -3158,6 +3158,19 @@
     "message": "紧凑模式可显示更多拉取请求：标签、评论数和创建时间在展开卡片后显示。",
     "description": "Hint under the card size select"
   },
+  "needsYouFilter": {
+    "message": "待处理",
+    "description": "Toggle next to the list filter: shows only the pull requests the toolbar badge counts. Followed by their number. Keep it very short."
+  },
+  "nothingNeedsYou": {
+    "message": "“$P1$”中没有待处理的 PR。",
+    "description": "Empty list while the \"Needs you\" filter is on. $1 is the section name.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "onYourPullRequests": {
     "message": "仅限你自己的拉取请求",
     "description": "Under a notification event that is only told for the viewer's own pull requests"
