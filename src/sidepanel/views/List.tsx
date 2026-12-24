@@ -1,12 +1,13 @@
 import type { RefObject } from 'preact';
 import { useId, useRef } from 'preact/hooks';
-import { t } from '../../lib/i18n';
+import { formatNumber, t } from '../../lib/i18n';
 import { sectionLabel } from '../../lib/sectionLabel';
 import { AlertIcon, InboxIcon, SearchIcon } from '../components/icons';
 import { NotifyOffer } from '../components/NotifyOffer';
 import { panelId, SectionTabs } from '../components/SectionTabs';
 import { StatusBanner } from '../components/StatusBanner';
-import { ButtonLink } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+import { Button, ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Skeleton } from '../components/ui/Skeleton';
 import { TextField } from '../components/ui/TextField';
@@ -17,6 +18,7 @@ import { SectionContent } from './ListSections';
 import {
   filterQuery,
   type LoadedListData,
+  needsYouOnly,
   pullRequestsOf,
   useListData,
   useListVisibility,
@@ -89,7 +91,35 @@ function LoadingList() {
   );
 }
 
-function QuickFilter({ input }: { input: RefObject<HTMLElement> }) {
+/**
+ * Shows what the toolbar icon's number counts, and only that. Turned on in a section that has none,
+ * it opens the first one that does.
+ */
+function NeedsYouToggle({ data }: { data: LoadedListData }) {
+  const { needsYou, enabled, snap, selected } = data;
+  const pressed = needsYouOnly.value;
+  if (needsYou.length === 0 && !pressed) return null;
+  const holds = ({ id }: { id: string }) =>
+    snap.sections[id]?.some((pr) => needsYou.includes(pr)) === true;
+  return (
+    <Button
+      class="list__needs-you"
+      aria-pressed={pressed}
+      onClick={() => {
+        needsYouOnly.value = !pressed;
+        const first = enabled.find(holds);
+        if (!pressed && first && !holds(selected)) void selectSection(first.id);
+      }}
+    >
+      {t('needsYouFilter')}{' '}
+      <Badge size="sm" tone={pressed ? 'accent' : 'neutral'}>
+        {formatNumber(needsYou.length)}
+      </Badge>
+    </Button>
+  );
+}
+
+function QuickFilter({ input, data }: { input: RefObject<HTMLElement>; data: LoadedListData }) {
   return (
     <div class="list__filter">
       <TextField
@@ -106,6 +136,7 @@ function QuickFilter({ input }: { input: RefObject<HTMLElement> }) {
         spellcheck={false}
         inputRef={input}
       />
+      <NeedsYouToggle data={data} />
     </div>
   );
 }
@@ -145,7 +176,7 @@ function LoadedList({
     tabs.length > 1 ? { role: 'tabpanel' as const, 'aria-label': sectionLabel(data.selected) } : {};
   return (
     <div class="list">
-      {anyPullRequests && <QuickFilter input={filterInput} />}
+      {anyPullRequests && <QuickFilter input={filterInput} data={data} />}
       <StatusBanner />
       <NotifyOffer />
       {/* Fixed at the bottom of the panel, but before the list in the DOM: the tabs come before the
