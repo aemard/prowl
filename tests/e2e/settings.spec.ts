@@ -45,7 +45,6 @@ test('the home names every page and what it is set to; a page opens and closes f
   const panel = await openPanel('#/settings');
   const rows = panel.getByRole('navigation', { name: 'Settings' }).getByRole('link');
   await expect(rows).toHaveText([
-    /^octocat/,
     /^Sections/,
     /^Repositories/,
     /^Notifications and badge/,
@@ -54,6 +53,7 @@ test('the home names every page and what it is set to; a page opens and closes f
     /^Refresh/,
     /^On-device AI in Chrome/,
     /^Privacy and permissions/,
+    /^octocat/,
   ]);
   // One screen, even in a short panel: nothing to scroll for.
   await panel.setViewportSize({ width: 360, height: 700 });

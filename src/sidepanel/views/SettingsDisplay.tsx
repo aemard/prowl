@@ -27,7 +27,7 @@ export const SORTS: SelectOption<SortOrder>[] = [
   { value: 'repo', label: t('repository2') },
 ];
 
-const DENSITIES: SelectOption<Density>[] = [
+export const DENSITIES: SelectOption<Density>[] = [
   { value: 'comfortable', label: t('densityComfortable') },
   { value: 'compact', label: t('densityCompact') },
 ];

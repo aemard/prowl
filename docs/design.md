@@ -36,7 +36,7 @@ and color only where it means something.
 - **Artwork:** the approved cat artwork is stored in `src/assets/logo.png` with an alpha channel.
   `pnpm icons` resizes it without adding a background. The full-resolution transparent artwork
   is kept in `docs/brand/prowl-logo-transparent.png` for future marketing assets.
-- **Icons:** `pnpm icons` rasterizes the artwork to `public/icons/icon-{16,32,48,128}.png`. 16–48 px
+- **Icons:** `pnpm icons` rasterizes the artwork to `public/icons/icon-{16,32,48,128}.png` and `cat-176.png` (the empty list's cat). 16–48 px
   use the full canvas; 128 px has 16 px of transparent padding around 96 px of artwork, as the
   Chrome Web Store asks. The panel shows the same artwork through `ProwlMark` (an `<img>`), and the
   website uses it as its favicon and header logo.
@@ -287,7 +287,8 @@ attributes (`data-variant`, `data-size`, `data-tone`) styled in the component's 
 | `TextField` | Text input and textarea | `label`, `value`, `onValueChange`, `type`, `multiline`, `hint`, `error`, `icon`, `hideLabel`, `inputRef` | Visible `<label>`; `aria-describedby` error + hint; `aria-invalid` and an icon on error |
 | `Select` | Short single-choice lists in forms | `label`, `value`, `options`, `onValueChange`, `hint`, `error` | Native `<select>`: keyboard and screen readers for free |
 | `ToastRegion`, `showToast`, `dismissToast` | Action outcomes ("Approved #42", "Copied") | `message`, `tone` info / success / danger, `action`, `durationMs` | One polite `aria-live` region, always mounted; max 3; 5 s (8 s for errors), paused on hover and focus; `durationMs: 0` stays until dismissed |
-| `EmptyState` | Empty lists and filtered-out results | `title`, `description`, `icon`, `action`, `headingLevel` | Real heading at the level you choose |
+| `Segmented` | A choice of two or three short words, all in view (quick settings) | `label`, `value`, `options`, `onValueChange` | Native radios in a labelled `radiogroup`; the choice is outlined in forced colors |
+| `EmptyState` | Empty lists and filtered-out results | `title`, `description`, `icon` or `art`, `action`, `headingLevel` | Real heading at the level you choose |
 | `ProwlMark` | Logo in the header | `size` (20), `label` | An `<img>` of `logo.png`; decorative (`alt=""`) next to the word "Prowl", named by `label` alone |
 
 `Field` (label, hint, error layout plus `.ui-control` chrome) is internal to `TextField` and
@@ -305,16 +306,17 @@ Built from the components above, in `components/` (behaviour is in each file's h
 | `NotifyOffer` | Laid out like `StatusBanner`, on the accent tint, under it: "Notify me when a pull request needs me?", one line on the default events, Enable (primary `sm`) and Not now (ghost). Shown once a list has loaded while notifications are off; both buttons hand focus to `main`, Enable confirms with a toast. |
 | `SectionTabs` | The floating bar at the bottom: up to five equal slots (icon, count `Badge`, short label; the selected one on an accent tint), past five a "More" `Menu`. The first section is the default tab; a tab chosen before is restored. APG tabs with one tab stop. Icons and short names per kind are in `KINDS` (`views/sectionKinds.ts`). |
 | `RepoGroup` | A repository's header in a grouped list: chevron, `owner/name` in `--text-sm` semibold, count badge; folded, its cards are not rendered. |
+| `PeekingCat` | An empty section: the logo's cat over an empty card, above "Nothing to do". Decorative; a filter with no match keeps the search icon. |
 | `StackItem` | A GitHub stack as one item: stack icon, name and base, progress bar with its legend (fact counts, see [Glossary](#glossary)) and Merge; opened, its cards on a numbered rail. |
 | `MergeAction`, `MergeDialog` | Every merge (now, auto-merge, merge queue, a stack's run): emphasized only when ready; the dialog repeats the blockers, the method and the commit title. |
-| `SettingsHome` | One screen of rows on glass cards: icon, page name, what it is set to now, chevron; the account first, About last. Each opens a short page (`SETTINGS_PAGES`) with a back button beside its title. On a page, a label and its select or number share a line. |
+| `SettingsHome` | One screen: quick settings (notifications, theme, card size), then one row per page (black icon, name, what it is set to now, chevron), the account, About. Each opens a short page (`SETTINGS_PAGES`) with a back button beside its title. On a page, a label and its select or number share a line. |
 | `RepoFilter`, `NumberField`, `SettingsGroup` | Settings building blocks: mono chips with a remove button; a number field that saves as you type; one glass card of a settings page, titled (`h3`) only when the page's title does not name it. |
 | `ReviewThreads`, `LocalAi`, `Deployments`, `SignOutDialog` | Expanded-card extras; a URL off GitHub is shown as text, never a link. |
 
 **Status chips** (`prStatus.ts`): filled chips in the tone's `-bg` and `-fg`, icon and word:
 Draft (neutral); CI "2 failing" / "3 pending" / "8 passed" (none without
 checks); Approved / Changes requested / Review required (hidden on drafts); Conflicts (warning),
-In merge queue, Auto-merge, or Ready to merge (success, replacing Approved and passing checks).
+In merge queue, Auto-merge, or Ready to merge (success, replacing Approved and passing checks). The first two, Draft and the stack icon are plain ink: they state a fact, no hue.
 Chips state facts, never orders, one per fact, and none for a fact another chip already says.
 
 ### Glossary

@@ -7,15 +7,9 @@ import { sectionLabel } from '../../lib/sectionLabel';
 import { listItems, stackMembers } from '../../lib/stacks';
 import { isMuted, isSeen, isSnoozed } from '../../lib/storage/prLocal';
 import { formatDuration } from '../../lib/time/relative';
-import {
-  AlertIcon,
-  ArchiveIcon,
-  ClockIcon,
-  EyeClosedIcon,
-  InboxIcon,
-  SearchIcon,
-} from '../components/icons';
+import { AlertIcon, ArchiveIcon, ClockIcon, EyeClosedIcon, SearchIcon } from '../components/icons';
 import { lazy } from '../components/lazy';
+import { PeekingCat } from '../components/PeekingCat';
 import { PullRequestCard } from '../components/PullRequestCard';
 import { newsSince } from '../components/prNews';
 import { RepoGroup } from '../components/RepoGroup';
@@ -229,8 +223,9 @@ function EmptySection({
     !data.enabled.some(({ kind }) => kind === 'team_review_requested');
   return (
     <EmptyState
-      icon={filteredOut ? <SearchIcon size={24} /> : <InboxIcon size={24} />}
-      title={filteredOut ? t('noMatches') : t('noPullRequests')}
+      icon={filteredOut && <SearchIcon size={24} />}
+      art={!filteredOut && <PeekingCat />}
+      title={t(filteredOut ? 'noMatches' : teamsOff ? 'noPullRequests' : 'nothingToDo')}
       description={
         filteredOut
           ? t(

@@ -3151,45 +3151,21 @@
       }
     }
   },
-  "refreshSummary": {
-    "message": "每 $P1$ 分钟 · 每个分区 $P2$ 个",
-    "description": "Settings home, under Refresh: minutes between refreshes, pull requests per section",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "backToSettings": {
     "message": "返回设置",
     "description": "Button beside the title of a settings page"
   },
   "settingsSyncOn": {
-    "message": "设置同步已开启",
-    "description": "Settings home, under Privacy: Chrome sync is on"
+    "message": "同步已开启",
+    "description": "Settings home: settings sync is on"
   },
   "settingsSyncOff": {
-    "message": "设置同步已关闭",
-    "description": "Settings home, under Privacy: Chrome sync is off"
+    "message": "同步已关闭",
+    "description": "Settings home: settings sync is off"
   },
   "settingOn": {
     "message": "开启",
     "description": "State of a setting, on the settings home: it is on"
-  },
-  "notificationsSummary": {
-    "message": "通知：$P1$ · 徽章：$P2$",
-    "description": "Settings home, under Notifications and badge: desktop notifications on or off, then what the toolbar badge counts",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "newCommits": {
     "message": "新提交",
@@ -3247,5 +3223,52 @@
   "changeTheKeyThatOpensProwl": {
     "message": "可在 chrome://extensions/shortcuts 选择打开 Prowl 的按键。",
     "description": "Under the list of shortcuts in Settings; keep the address"
+  },
+  "nothingToDo": {
+    "message": "没有要做的事",
+    "description": "Title of an empty section, under a picture of the cat"
+  },
+  "themeSystem": {
+    "message": "系统",
+    "description": "Theme choice, short: follow the system"
+  },
+  "allSettings": {
+    "message": "所有设置",
+    "description": "Heading above the list of settings pages"
+  },
+  "sectionsOnOne": {
+    "message": "显示 1 个",
+    "description": "Settings home: number of sections shown, one"
+  },
+  "sectionsOnOther": {
+    "message": "显示 $P1$ 个",
+    "description": "Settings home: number of sections shown. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "eventsOnOne": {
+    "message": "1 种事件",
+    "description": "Settings home: number of events that notify, one"
+  },
+  "eventsOnOther": {
+    "message": "$P1$ 种事件",
+    "description": "Settings home: number of events that notify. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyMinutes": {
+    "message": "每 $P1$ 分钟",
+    "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

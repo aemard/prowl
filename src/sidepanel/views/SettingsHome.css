@@ -1,0 +1,95 @@
+/* The settings home: quick settings, the list of pages, the account, About. */
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settings-nav > ul {
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+}
+
+/* Closer to the list it names than to the card above. */
+.settings-nav__title {
+  margin-bottom: calc(-1 * var(--space-1-5));
+  padding-inline: var(--space-3);
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-semibold);
+}
+
+/* A hairline between rows, from the names on; the hovered row's fill covers its own. */
+.settings-nav li + li::before {
+  content: "";
+  display: block;
+  height: var(--border-width);
+  margin-inline: calc(var(--space-2) + 16px + var(--space-3)) var(--space-2);
+  background: var(--color-border-subtle);
+}
+
+.settings-nav__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 34px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-glass-field);
+  color: var(--color-fg);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.settings-nav__row:hover {
+  background: var(--color-bg-hover);
+}
+
+.settings-nav__icon {
+  display: inline-flex;
+}
+
+.settings-nav__row > .icon {
+  margin-left: calc(-1 * var(--space-1-5));
+  color: var(--color-fg-muted);
+}
+
+.settings-nav__label {
+  font-weight: var(--weight-medium);
+}
+
+/* What it is set to gives way first, down to a few words. */
+.settings-nav__summary {
+  flex: 1 1 0;
+  min-width: 4rem;
+  overflow: hidden;
+  color: var(--color-fg-muted);
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-quick {
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+
+.settings-quick .ui-segmented-field__label {
+  font-weight: var(--weight-medium);
+}
+
+.settings-about .settings-link {
+  color: var(--color-fg);
+}
+
+.settings-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}

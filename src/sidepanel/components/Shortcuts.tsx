@@ -83,7 +83,7 @@ export function useShortcuts(enabled: boolean): void {
 }
 
 /** The key Chrome gives the toolbar icon, which opens and closes the panel; empty when it has none. */
-function useOpenKey(): string {
+export function useOpenKey(): string {
   const [key, setKey] = useState('');
   useEffect(() => {
     void chrome.commands

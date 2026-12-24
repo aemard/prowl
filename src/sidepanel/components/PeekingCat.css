@@ -1,0 +1,16 @@
+.peeking-cat__card {
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+  stroke-width: 1.5;
+}
+
+.peeking-cat__text {
+  fill: var(--color-bg-active);
+}
+
+.peeking-cat__paws {
+  fill: var(--cat-fur);
+  stroke: var(--cat-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}

@@ -59,7 +59,7 @@ for (const locale of ['ja', 'zh-CN', 'zh-TW', 'fr', 'de', 'es', 'it']) {
       expect(
         await settings.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
-      await settings.getByRole('navigation').getByRole('link').nth(1).click();
+      await settings.getByRole('navigation').getByRole('link').first().click();
       await expect(
         settings.getByRole('heading', { level: 2, name: messages.sections?.message, exact: true }),
       ).toBeFocused();

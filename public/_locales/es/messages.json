@@ -3151,45 +3151,21 @@
       }
     }
   },
-  "refreshSummary": {
-    "message": "Cada $P1$ min · $P2$ por sección",
-    "description": "Settings home, under Refresh: minutes between refreshes, pull requests per section",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "backToSettings": {
     "message": "Volver a los ajustes",
     "description": "Button beside the title of a settings page"
   },
   "settingsSyncOn": {
     "message": "Sincronización activada",
-    "description": "Settings home, under Privacy: Chrome sync is on"
+    "description": "Settings home: settings sync is on"
   },
   "settingsSyncOff": {
     "message": "Sincronización desactivada",
-    "description": "Settings home, under Privacy: Chrome sync is off"
+    "description": "Settings home: settings sync is off"
   },
   "settingOn": {
     "message": "Activado",
     "description": "State of a setting, on the settings home: it is on"
-  },
-  "notificationsSummary": {
-    "message": "Notificaciones: $P1$ · Insignia: $P2$",
-    "description": "Settings home, under Notifications and badge: desktop notifications on or off, then what the toolbar badge counts",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "newCommits": {
     "message": "Commits nuevos",
@@ -3247,5 +3223,52 @@
   "changeTheKeyThatOpensProwl": {
     "message": "Elige la tecla que abre Prowl en chrome://extensions/shortcuts.",
     "description": "Under the list of shortcuts in Settings; keep the address"
+  },
+  "nothingToDo": {
+    "message": "Nada que hacer",
+    "description": "Title of an empty section, under a picture of the cat"
+  },
+  "themeSystem": {
+    "message": "Sistema",
+    "description": "Theme choice, short: follow the system"
+  },
+  "allSettings": {
+    "message": "Todos los ajustes",
+    "description": "Heading above the list of settings pages"
+  },
+  "sectionsOnOne": {
+    "message": "1 visible",
+    "description": "Settings home: number of sections shown, one"
+  },
+  "sectionsOnOther": {
+    "message": "$P1$ visibles",
+    "description": "Settings home: number of sections shown. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "eventsOnOne": {
+    "message": "1 evento",
+    "description": "Settings home: number of events that notify, one"
+  },
+  "eventsOnOther": {
+    "message": "$P1$ eventos",
+    "description": "Settings home: number of events that notify. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyMinutes": {
+    "message": "Cada $P1$ min",
+    "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

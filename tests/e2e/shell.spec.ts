@@ -181,7 +181,7 @@ test.describe('signed in', () => {
     const panel = await openPanel();
     await panel.getByRole('link', { name: 'Settings' }).click();
     await expect(panel).toHaveURL(/#\/settings$/);
-    await expect(panel.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await expect(panel.getByRole('heading', { name: 'Settings', level: 2 })).toBeVisible();
     await expect(panel.getByRole('main', { name: 'Settings' })).toBeFocused();
 
     await panel.getByRole('link', { name: 'Back to pull requests' }).click();

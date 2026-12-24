@@ -167,6 +167,11 @@
   min-width: 0;
 }
 
+/* Neutral chips (draft, merge queue, auto-merge) state a fact in plain ink, no hue. */
+.pr-card__chips .ui-badge[data-tone="neutral"] {
+  --badge-fg: var(--color-fg);
+}
+
 .pr-card__chips .ui-badge {
   height: auto;
   padding: var(--space-0-5) var(--space-1-5);

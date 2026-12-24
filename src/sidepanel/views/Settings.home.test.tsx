@@ -17,20 +17,44 @@ describe('settings home', () => {
     await open();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Settings');
     expect(
-      rows().map((link) => [...link.querySelectorAll('span > span')].map((s) => s.textContent)),
+      rows().map((link) =>
+        [...link.querySelectorAll('[class*="label"], [class*="summary"]')].map(
+          (s) => s.textContent,
+        ),
+      ),
     ).toEqual([
-      ['octocat', 'Classic personal access token'],
-      ['Sections', 'Created by me, Review requested'],
+      ['Sections', '2 shown'],
       ['Repositories', 'Every repository'],
-      ['Notifications and badge', 'Notifications: Off · Badge: Needs attention'],
-      ['Display', 'Match system · Recently updated'],
+      ['Notifications and badge', 'Off'],
+      ['Display', 'Recently updated'],
       ['Keyboard shortcuts', 'On'],
-      ['Refresh', 'Every 2 min · 50 per section'],
+      ['Refresh', 'Every 2 min'],
       ['On-device AI in Chrome', 'Off'],
-      ['Privacy and permissions', 'Settings sync off'],
+      ['Privacy and permissions', 'Sync off'],
+      ['octocat', 'Classic personal access token'],
     ]);
-    // No control on the home: it is a menu.
-    expect(screen.queryByRole('switch')).toBeNull();
+  });
+
+  it('sets notifications, theme and card size without opening a page', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('switch', { name: 'Notifications' }));
+    await waitFor(() => expect(summary('Notifications and badge')).toMatch(/^\d events$/));
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Compact' }));
+    await waitFor(async () => {
+      const { settings } = await chrome.storage.local.get('settings');
+      expect(settings).toMatchObject({
+        theme: 'dark',
+        density: 'compact',
+        notifications: { enabled: true },
+      });
+    });
+  });
+
+  it('names the key that opens Prowl on the shortcuts row', async () => {
+    fakeChrome().__state.commands[0] = { name: '_execute_action', shortcut: 'Ctrl+Shift+P' };
+    await open();
+    await waitFor(() => expect(summary('Keyboard shortcuts')).toBe('Ctrl+Shift+P'));
   });
 
   it('follows the settings as they change', async () => {
@@ -44,7 +68,7 @@ describe('settings home', () => {
     await act(async () => {
       await chrome.storage.local.set({ sync: { enabled: true, error: null } });
     });
-    expect(summary('Privacy and permissions')).toBe('Settings sync on');
+    expect(summary('Privacy and permissions')).toBe('Sync on');
   });
 
   it('moves focus to the title of the page opened, and back to its row', async () => {

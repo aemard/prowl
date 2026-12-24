@@ -31,6 +31,7 @@
     --color-bg-hover: var(--gray-3);
     --color-bg-active: var(--gray-4);
     --color-surface: #1b1b1f;
+    --color-raised: var(--gray-6);
     --color-border-subtle: var(--gray-4);
     --color-border: var(--gray-6);
     --color-border-control: var(--gray-8);
@@ -120,6 +121,7 @@
   --color-bg-hover: var(--gray-3);
   --color-bg-active: var(--gray-4);
   --color-surface: #1b1b1f;
+  --color-raised: var(--gray-6);
   --color-border-subtle: var(--gray-4);
   --color-border: var(--gray-6);
   --color-border-control: var(--gray-8);

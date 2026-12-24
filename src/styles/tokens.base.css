@@ -8,6 +8,10 @@
 
 /* Theme-independent tokens */
 :root {
+  /* The mascot keeps the logo's own colors in both themes. */
+  --cat-fur: #fdfbf5;
+  --cat-ink: #14201f;
+
   --color-brand-mint: #a8dacd;
   --color-brand-ink: #1e1e24;
   --color-brand-surface: color-mix(in srgb, var(--color-brand-mint) 22%, var(--color-bg));
@@ -134,6 +138,8 @@
   --color-bg-hover: var(--gray-3);
   --color-bg-active: var(--gray-4);
   --color-surface: #ffffff;
+  /* The chosen segment of a control: lighter than its track in both themes. */
+  --color-raised: var(--color-surface);
   --color-border-subtle: var(--gray-4);
   --color-border: var(--gray-6);
   --color-border-control: var(--gray-8);

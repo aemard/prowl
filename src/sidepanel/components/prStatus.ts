@@ -115,7 +115,7 @@ function reviewStatus(pr: PullRequest): Status | null {
   }
 }
 
-const mergeChip = (label: string, detail: string, tone: Tone = 'accent'): Status => ({
+const mergeChip = (label: string, detail: string, tone: Tone = 'neutral'): Status => ({
   id: 'merge',
   tone,
   icon: 'merge',

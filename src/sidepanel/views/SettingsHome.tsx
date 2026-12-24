@@ -1,7 +1,6 @@
 import type { ComponentChildren } from 'preact';
-import { formatNumber, t } from '../../lib/i18n';
+import { countMessage, formatNumber, t } from '../../lib/i18n';
 import type { Settings } from '../../lib/model';
-import { sectionLabel } from '../../lib/sectionLabel';
 import { GitHubLink } from '../components/GitHubLink';
 import {
   BellIcon,
@@ -15,16 +14,18 @@ import {
   SparkleIcon,
   SyncIcon,
 } from '../components/icons';
+import { useOpenKey } from '../components/Shortcuts';
 import { Avatar } from '../components/ui/Avatar';
+import { Segmented } from '../components/ui/Segmented';
+import { Switch } from '../components/ui/Switch';
 import { type SettingsPage, settingsHref } from '../state/router';
+import { saveSettings } from '../state/settings';
 import { auth, settings, sync } from '../state/store';
-import { SORTS, THEMES } from './SettingsDisplay';
+import { DENSITIES, SORTS, THEMES } from './SettingsDisplay';
 import { PAGE_TITLES, PRIVACY_URL, REPO_URL, TOKEN_TYPES } from './SettingsModel';
-import { BADGES } from './SettingsNotifications';
+import './SettingsHome.css';
 
 const onOff = (on: boolean) => (on ? t('settingOn') : t('off'));
-const labelOf = <T extends string>(options: readonly { value: T; label: string }[], value: T) =>
-  options.find((option) => option.value === value)?.label;
 
 function repositoriesSummary({ repoInclude, repoExclude }: Settings): string {
   const included = repoInclude.length > 0 ? repoInclude.join(t('listSeparator')) : t('everyRepo');
@@ -33,20 +34,20 @@ function repositoriesSummary({ repoInclude, repoExclude }: Settings): string {
     : included;
 }
 
-/** What each page is set to, so the home answers most questions without opening one. */
+/** The one thing each page is most often opened to check, short enough to sit beside its name. */
 const SUMMARIES: Record<Exclude<SettingsPage, 'account'>, (current: Settings) => string> = {
-  sections: ({ sections }) =>
-    sections
-      .filter((section) => section.enabled)
-      .map(sectionLabel)
-      .join(t('listSeparator')) || t('none'),
+  sections: ({ sections }) => {
+    const shown = sections.filter((section) => section.enabled).length;
+    return shown ? countMessage(shown, 'sectionsOnOne', 'sectionsOnOther') : t('none');
+  },
   repositories: repositoriesSummary,
-  notifications: ({ notifications, badge }) =>
-    t('notificationsSummary', onOff(notifications.enabled), labelOf(BADGES, badge) ?? ''),
-  display: ({ theme, sort }) => `${labelOf(THEMES, theme)} · ${labelOf(SORTS, sort)}`,
+  notifications: ({ notifications: { enabled, events } }) => {
+    const on = Object.values(events).filter(Boolean).length;
+    return enabled && on ? countMessage(on, 'eventsOnOne', 'eventsOnOther') : t('off');
+  },
+  display: ({ sort }) => SORTS.find(({ value }) => value === sort)?.label ?? '',
   shortcuts: ({ singleKeyShortcuts }) => onOff(singleKeyShortcuts),
-  refresh: ({ pollIntervalMinutes, maxPerSection }) =>
-    t('refreshSummary', formatNumber(pollIntervalMinutes), formatNumber(maxPerSection)),
+  refresh: ({ pollIntervalMinutes }) => t('everyMinutes', formatNumber(pollIntervalMinutes)),
   ai: ({ localAi }) => onOff(localAi),
   privacy: () => (sync.value?.enabled ? t('settingsSyncOn') : t('settingsSyncOff')),
 };
@@ -62,12 +63,7 @@ const ICONS = {
   privacy: ShieldLockIcon,
 };
 
-/** Rows by topic: what Prowl follows and tells, how it behaves, what it may do. */
-const GROUPS = [
-  ['sections', 'repositories', 'notifications'],
-  ['display', 'shortcuts', 'refresh', 'ai'],
-  ['privacy'],
-] as const;
+const PAGES = Object.keys(ICONS) as (keyof typeof ICONS)[];
 
 function Row({
   page,
@@ -84,10 +80,8 @@ function Row({
     <li>
       <a class="settings-nav__row" href={settingsHref(page)}>
         <span class="settings-nav__icon">{icon}</span>
-        <span class="settings-nav__text">
-          <span class="settings-nav__label">{label}</span>
-          <span class="settings-nav__summary">{summary}</span>
-        </span>
+        <span class="settings-nav__label">{label}</span>
+        <span class="settings-nav__summary">{summary}</span>
         <ChevronRightIcon />
       </a>
     </li>
@@ -101,12 +95,64 @@ const ABOUT_LINKS = [
   { label: t('sourceCode'), href: REPO_URL },
 ];
 
-/** One screen: the account, then every topic with what it is set to now. */
+const SHORT_THEMES = THEMES.map((theme) =>
+  theme.value === 'system' ? { ...theme, label: t('themeSystem') } : theme,
+);
+
+/** The settings changed most, set right here; their pages hold them too, with the rest. */
+function QuickSettings() {
+  const { notifications, theme, density } = settings.value;
+  return (
+    <div class="settings-group settings-quick">
+      <Switch
+        label={t('notifications')}
+        checked={notifications.enabled}
+        onChange={(enabled) =>
+          void saveSettings((current) => ({
+            ...current,
+            notifications: { ...current.notifications, enabled },
+          }))
+        }
+      />
+      <Segmented
+        label={t('theme')}
+        value={theme}
+        options={SHORT_THEMES}
+        onValueChange={(value) => void saveSettings({ theme: value })}
+      />
+      <Segmented
+        label={t('densityLabel')}
+        value={density}
+        options={DENSITIES}
+        onValueChange={(value) => void saveSettings({ density: value })}
+      />
+    </div>
+  );
+}
+
+/** One screen: the settings changed most, every topic with what it is set to, the account. */
 export function SettingsHome() {
   const account = auth.value;
+  const openKey = useOpenKey();
   return (
     <>
+      <QuickSettings />
+      <h3 class="settings-nav__title">{t('allSettings')}</h3>
       <nav class="settings-nav" aria-label={t('settings')}>
+        <ul>
+          {PAGES.map((page) => {
+            const Icon = ICONS[page];
+            return (
+              <Row
+                key={page}
+                page={page}
+                icon={<Icon />}
+                label={PAGE_TITLES[page]}
+                summary={(page === 'shortcuts' && openKey) || SUMMARIES[page](settings.value)}
+              />
+            );
+          })}
+        </ul>
         {account && (
           <ul>
             <Row
@@ -117,22 +163,6 @@ export function SettingsHome() {
             />
           </ul>
         )}
-        {GROUPS.map((pages) => (
-          <ul key={pages[0]}>
-            {pages.map((page) => {
-              const Icon = ICONS[page];
-              return (
-                <Row
-                  key={page}
-                  page={page}
-                  icon={<Icon />}
-                  label={PAGE_TITLES[page]}
-                  summary={SUMMARIES[page](settings.value)}
-                />
-              );
-            })}
-          </ul>
-        ))}
       </nav>
       <footer class="settings-about">
         <p class="settings-note">{t('versionNumber', chrome.runtime.getManifest().version)}</p>

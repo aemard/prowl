@@ -3151,45 +3151,21 @@
       }
     }
   },
-  "refreshSummary": {
-    "message": "Alle $P1$ Min. · $P2$ pro Bereich",
-    "description": "Settings home, under Refresh: minutes between refreshes, pull requests per section",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "backToSettings": {
     "message": "Zurück zu den Einstellungen",
     "description": "Button beside the title of a settings page"
   },
   "settingsSyncOn": {
-    "message": "Synchronisierung an",
-    "description": "Settings home, under Privacy: Chrome sync is on"
+    "message": "Sync an",
+    "description": "Settings home: settings sync is on"
   },
   "settingsSyncOff": {
-    "message": "Synchronisierung aus",
-    "description": "Settings home, under Privacy: Chrome sync is off"
+    "message": "Sync aus",
+    "description": "Settings home: settings sync is off"
   },
   "settingOn": {
     "message": "An",
     "description": "State of a setting, on the settings home: it is on"
-  },
-  "notificationsSummary": {
-    "message": "Benachrichtigungen: $P1$ · Badge: $P2$",
-    "description": "Settings home, under Notifications and badge: desktop notifications on or off, then what the toolbar badge counts",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
   },
   "newCommits": {
     "message": "Neue Commits",
@@ -3247,5 +3223,52 @@
   "changeTheKeyThatOpensProwl": {
     "message": "Die Taste, die Prowl öffnet, wählst du unter chrome://extensions/shortcuts.",
     "description": "Under the list of shortcuts in Settings; keep the address"
+  },
+  "nothingToDo": {
+    "message": "Nichts zu tun",
+    "description": "Title of an empty section, under a picture of the cat"
+  },
+  "themeSystem": {
+    "message": "System",
+    "description": "Theme choice, short: follow the system"
+  },
+  "allSettings": {
+    "message": "Alle Einstellungen",
+    "description": "Heading above the list of settings pages"
+  },
+  "sectionsOnOne": {
+    "message": "1 angezeigt",
+    "description": "Settings home: number of sections shown, one"
+  },
+  "sectionsOnOther": {
+    "message": "$P1$ angezeigt",
+    "description": "Settings home: number of sections shown. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "eventsOnOne": {
+    "message": "1 Ereignis",
+    "description": "Settings home: number of events that notify, one"
+  },
+  "eventsOnOther": {
+    "message": "$P1$ Ereignisse",
+    "description": "Settings home: number of events that notify. $1 is a number",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyMinutes": {
+    "message": "Alle $P1$ Min.",
+    "description": "Settings home: how often Prowl refreshes. $1 is a number of minutes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -271,7 +271,7 @@ test.describe('look', () => {
     await signIn({ scopes: ['repo', 'read:org'] });
     const panel = await openPanel('#/settings');
     await panel.emulateMedia({ colorScheme: 'light' });
-    await expect(panel.getByRole('link', { name: /^Sections/ })).toContainText('Bugs');
+    await expect(panel.getByRole('link', { name: /^Sections/ })).toContainText('5 shown');
     await saveScreenshot(panel, 'settings');
     await panel.getByRole('link', { name: /^Display/ }).click();
     await expect(panel.getByLabel('Theme')).toBeVisible();

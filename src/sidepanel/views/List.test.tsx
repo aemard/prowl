@@ -46,7 +46,7 @@ describe('states without pull requests', () => {
   it('explains an empty section for its kind, without a filter box', () => {
     snapshot.value = buildSnapshotOf({ authored: [] });
     render(<ListView />);
-    expect(screen.getByRole('heading', { name: 'No pull requests' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nothing to do' })).toBeTruthy();
     expect(screen.getByText('Pull requests you open will show up here.')).toBeTruthy();
     expect(screen.queryByRole('searchbox')).toBeNull();
   });
@@ -134,7 +134,7 @@ describe('a snapshot with a PR missing', () => {
     snapshot.value = snap;
     render(<ListView />);
     expect(titles()).toEqual([]);
-    expect(screen.getByRole('heading', { name: 'No pull requests' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nothing to do' })).toBeTruthy();
   });
 });
 

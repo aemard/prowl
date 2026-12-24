@@ -75,7 +75,7 @@ describe('several sections', () => {
     render(<ListView />);
     fireEvent.click(screen.getByRole('tab', { name: /Stale/ }));
     expect(screen.getByText(/Could not load “Stale”: Search failed: validation/)).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'No pull requests' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Nothing to do' })).toBeNull();
   });
 
   it('shows Team reviews as "Teams", with the teams that loaded under its notice', () => {

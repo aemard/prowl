@@ -77,7 +77,7 @@ describe('inactive pull requests', () => {
     snapshot.value = buildSnapshotOf({ authored: [parked, ancient], mentioned: [] });
     render(<ListView />);
     expect(screen.getByText('No activity in the loaded pull requests for 30 days.')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'No pull requests' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Nothing to do' })).toBeNull();
     expect(fold().getAttribute('aria-expanded')).toBe('true');
     expect(cardTitles()).toEqual(['Parked experiment', 'Ancient docs']);
     // Closing it is the user's choice for the session.

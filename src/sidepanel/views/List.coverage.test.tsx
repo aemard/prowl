@@ -32,7 +32,7 @@ describe('a section still being searched', () => {
     snapshot.value = pending();
     render(<ListView />);
     expect(screen.getByRole('status').textContent).toContain('Searching');
-    expect(screen.queryByRole('heading', { name: 'No pull requests' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Nothing to do' })).toBeNull();
   });
 
   it('forgets the marker a failed or interrupted poll left in the snapshot', () => {
@@ -41,7 +41,7 @@ describe('a section still being searched', () => {
     snapshot.value = pending();
     render(<ListView />);
     expect(screen.queryByRole('status')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'No pull requests' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nothing to do' })).toBeTruthy();
   });
 });
 
