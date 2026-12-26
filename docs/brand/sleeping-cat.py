@@ -1,15 +1,13 @@
-"""Models, renders and animates the cat of the empty list: public/icons/sleeping-cat.avif, and
-sleeping-cat.webp, its first frame, for people who prefer reduced motion.
+"""Models and renders the sleeping cat of the empty list: public/icons/sleeping-cat.avif, and
+sleeping-cat-eyes.avif, the strip of eyes that `SleepingCat` plays when it is touched.
 
-Not part of the build: run it by hand to change the poses, the colours, the light or the timing.
+Not part of the build: run it by hand to change the pose, the colours or the light (a few minutes).
   uv venv -p 3.13 .b3d && uv pip install -p .b3d/bin/python bpy==5.3.1 scikit-image pillow
-  .b3d/bin/python docs/brand/sleeping-cat.py <frames dir> 0 3    (then 1 3 and 2 3, side by side: the
-      77 poses take about 20 minutes; a pose already in the directory is skipped)
-  .b3d/bin/python docs/brand/sleeping-cat.py <frames dir>        (assembles public/icons/)
+  .b3d/bin/python docs/brand/sleeping-cat.py <frames dir>    (a frame already there is kept)
 """
 import math,os,sys,tempfile
 import bpy,numpy as np
-from PIL import Image
+from PIL import Image,ImageFilter
 from skimage.measure import marching_cubes
 from mathutils import Vector
 V=lambda *a:np.array(a,float)
@@ -38,31 +36,13 @@ def rot(ax,d):
     d=math.radians(d);c,s=math.cos(d),math.sin(d)
     return {'x':np.array([[1,0,0],[0,c,-s],[0,s,c]]),'y':np.array([[c,0,s],[0,1,0],[-s,0,c]]),'z':np.array([[c,-s,0],[s,c,0],[0,0,1]])}[ax]
 # --- head, in its own frame: looks towards -y
-def pose(up=0,eyes=0,breath=0,sway=0,tilt=0):
-    """up: 0 lying, 1 standing. eyes: 0 closed, 1 open. breath, sway: -1..1. tilt: head, degrees."""
-    global HR,HC,BODY,FRONT,HIND,TAIL,EYES,FEET
-    ease=lambda t:(lambda t:t*t*(3-2*t))(min(1,max(0,t)))
-    a=ease(up*1.45); b=ease(up*1.45-.45); EYES=eyes      # the front gets up first, the rear follows
-    L=lambda t,p,q:tuple(x+(y-x)*t for x,y in zip(p,q))
-    k=1+.022*breath*(1-up)
-    HR=rot('z',-14+4*a)@rot('x',-9+7*a)@rot('y',-10+9*a+tilt); HC=V(*L(a,(-.60,-.74,.68+.012*breath*(1-up)),(-.60,-.70,1.40)))
-    m=(a+b)/2
-    BODY=[(L(m,(.20,.22,.56),(.22,.10,.90)),L(m,(1.12*k,.92*k,.68*k),(.92,.56,.47))),
-          (L(b,(.78,-.12,.48),(.80,.05,.90)),L(b,(.60,.62*k,.52*k),(.50,.52,.50))),
-          (L(a,(-.45,-.10,.55),(-.42,-.12,.92)),L(a,(.55,.60,.52),(.50,.50,.50)))]
-    leg=lambda t,p,q:[(L(t,u[:3],v[:3]),u[3]+(v[3]-u[3])*t) for u,v in zip(p,q)]
-    FRONT=[leg(a,((-.9,-.6,.2,.19),(-1.06,-1.10,.165,.165),(-1.07,-1.28,.16,.17)),((-.74,-.26,.80,.21),(-.79,-.42,.40,.175),(-.80,-.56,.165,.185))),
-           leg(a,((-.45,-.6,.2,.19),(-.50,-1.14,.165,.165),(-.52,-1.36,.16,.17)),((-.30,-.30,.80,.21),(-.29,-.48,.40,.175),(-.29,-.62,.165,.185)))]
-    HIND=[leg(b,((.95,-.45,.2,.2),(.62,-.86,.15,.16),(.45,-.93,.15,.165)),((.80,-.18,.75,.24),(.80,-.26,.40,.185),(.77,-.40,.165,.185))),
-          leg(b,((.9,.3,.4,.2),(.9,.3,.3,.18),(.9,.3,.2,.18)),((1.08,.28,.75,.24),(1.12,.26,.40,.185),(1.12,.16,.165,.185)))]
-    FEET=[FRONT[0][-1],FRONT[1][-1]]
-    w=.16*sway
-    lying=[(1.05,.55,.24),(1.42,.05,.19),(1.28,-.62,.18),(.84,-1.10,.165),(.42,-1.32,.155),(.06,-1.40,.145),(-.16,-1.40,.14)]
-    trail=[(1.08,.40,.62),(1.42,.20,.42),(1.66,-.12,.26),(1.72,-.46,.20),(1.60,-.78,.18),(1.42,-1.0,.16),(1.27,-1.12,.15)]
-    stand=[(1.05,.30,1.0),(1.36,.32,1.10),(1.56+.2*w,.32,1.32),(1.60+.5*w,.30,1.58),(1.54+.9*w,.28,1.82),(1.50+1.3*w,.26,2.02),(1.56+1.7*w,.25,2.16)]
-    # It uncurls along the ground, then rises: a curve through the three.
-    TAIL=spline([[(1-b)*(1-2*b)*x+4*b*(1-b)*y+b*(2*b-1)*z for x,y,z in zip(*t)] for t in zip(lying,trail,stand)],36)
-    TAIL[:,2]=np.maximum(TAIL[:,2],.14)
+HR=rot('z',-14)@rot('x',-9)@rot('y',-10); HC=V(-.60,-.74,.68)
+EYES=0      # 0 closed, 1 open
+BODY=[((.20,.22,.56),(1.12,.92,.68)),((.78,-.12,.48),(.60,.62,.52)),((-.45,-.10,.55),(.55,.60,.52))]
+FRONT=[[((-.9,-.6,.2),.19),((-1.06,-1.10,.165),.165),((-1.07,-1.28,.16),.17)],
+       [((-.45,-.6,.2),.19),((-.50,-1.14,.165),.165),((-.52,-1.36,.16),.17)]]
+HIND=[((.95,-.45,.2),.2),((.62,-.86,.15),.16),((.45,-.93,.15),.165)]
+TAIL=spline([(1.05,.55,.24),(1.42,.05,.19),(1.28,-.62,.18),(.84,-1.10,.165),(.42,-1.32,.155),(.06,-1.40,.145),(-.16,-1.40,.14)],36)
 def ear(p,s,grow=0,fwd=0):
     q=p.copy(); q=q-V(s*.385,.05+fwd,.44); q=q@rot('y',s*21)
     # flattened rounded cone
@@ -82,8 +62,7 @@ def tail(p): return chain(p,[(t,.185-.07*i/35) for i,t in enumerate(TAIL)])
 def paws(p): return np.minimum(chain(p,FRONT[0]),chain(p,FRONT[1]))
 def full(p):
     b=smin(body(p),paws(p),.08)
-    for l in HIND: b=smin(b,chain(p,l),.06)
-    return b
+    return smin(b,chain(p,HIND),.06)
 def mesh(f,lo,hi,h,name,mat,floor=0):
     ax=[np.arange(l,u,h) for l,u in zip(lo,hi)]
     G=np.stack(np.meshgrid(*ax,indexing='ij'),-1)
@@ -166,14 +145,14 @@ def render(OUT,RES,SPP):
         for z,dz in((-.13,.05),(-.21,-.06)):
             a=onface(s*.47,z,.0); d=HR@V(s*.40,-.10,dz); tube([a+d*t+V(0,0,-.05*t*t) for t in np.linspace(0,1,12)],.0105,WHISK,lambda t:1-.75*t)
     # toes
-    for x in[f[0][0]+d for f in FEET for d in(-.05,.05)]: tube([onbody(paws,x,z)+V(0,-.002,0) for z in np.linspace(.10,.20,8)],.0115,INK)
+    for x in[f[-1][0][0]+d for f in FRONT for d in(-.05,.05)]: tube([onbody(paws,x,z)+V(0,-.002,0) for z in np.linspace(.10,.20,8)],.0115,INK)
     # ground that only catches the shadow
     bpy.ops.mesh.primitive_plane_add(size=40,location=(0,0,0)); g=bpy.context.object; g.is_shadow_catcher=True
     area((-3.2,-3.6,5),2.6,205,(1,.96,.90)); area((4.5,-2.5,2.6),4,38,(.86,.93,1)); area((1.5,4,3.5),2.2,150,(1,.95,.9))
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(1,1,1,1); w.node_tree.nodes['Background'].inputs[1].default_value=.30
     cam=bpy.data.cameras.new('c'); cam.lens=70; cam.sensor_fit='HORIZONTAL'; co=bpy.data.objects.new('c',cam); bpy.context.collection.objects.link(co); sc.camera=co
     co.location=(-.55,-7.6,3.1); co.rotation_euler=(Vector((.12,-.1,.88))-co.location).to_track_quat('-Z','Y').to_euler()
-    sc.render.threads_mode='FIXED'; sc.render.threads=2; sc.render.engine='CYCLES'; sc.cycles.samples=SPP; sc.cycles.use_denoising=True; sc.render.film_transparent=True
+    sc.render.threads_mode='FIXED'; sc.render.threads=4; sc.render.engine='CYCLES'; sc.cycles.samples=SPP; sc.cycles.use_denoising=True; sc.render.film_transparent=True
     sc.view_settings.view_transform='Standard'; sc.view_settings.look='None'; sc.view_settings.exposure=.2
     sc.render.resolution_x=RES; sc.render.resolution_y=RES; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=OUT
     bpy.ops.render.render(write_still=True)
@@ -186,47 +165,23 @@ def render(OUT,RES,SPP):
     rgb=obj*(c/np.maximum(n,1e-4))[...,None]
     im=Image.fromarray((np.dstack([rgb,n]).clip(0,1)*255).round().astype('uint8'))
     return im
-# --- the loop: (pose, ms) for each frame
-S=lambda t:t*t*(3-2*t)
-def loop():
-    T=[]; add=lambda ms,**k:T.append((tuple(sorted((a,round(v,3)) for a,v in k.items())),ms))
-    def breathe(n):
-        for _ in range(n):
-            for i in range(24): add(170,breath=math.sin(2*math.pi*(i if i<=6 else 12-i if i<=18 else i-24)/24))
-    eyes=lambda a,b,n,ms=80,**k:[add(ms,eyes=a+(b-a)*S(i/n),**k) for i in range(1,n+1)]
-    breathe(2)
-    eyes(0,.65,6); add(800,eyes=.65); eyes(.65,0,6); add(900)          # a sleepy peek
-    eyes(0,.65,6); eyes(.65,1,4); add(900,eyes=1)
-    N=34
-    for i in range(1,N): add(80,eyes=1,up=i/N)
-    q=lambda i:math.sin(2*math.pi*i/28)
-    for c in range(2):
-        for i in range(28):
-            j=i if i<=7 else 14-i if i<=21 else i-28
-            lid={5:.5,6:0,7:0,8:.5}.get(i,1) if c else 1            # one slow blink
-            add(80,eyes=lid,up=1,sway=q(j),tilt=2.5*q(j))
-    for i in range(N-1,0,-1): add(90,eyes=1,up=i/N)
-    add(700,eyes=1); eyes(1,.65,4); add(600,eyes=.65); eyes(.65,0,6); add(300)
-    breathe(1)
-    return T
-
-def assemble(files,W=400):
-    T=loop(); U={p:Image.open(files(p)).convert('RGBA') for p,_ in T}
-    b=np.array([im.getchannel('A').point(lambda v:255*(v>14)).getbbox() for im in U.values()])
-    box=(*b[:,:2].min(0).tolist(),*b[:,2:].max(0).tolist()); H=round((box[3]-box[1])*W/(box[2]-box[0])/2)*2
-    for p,im in U.items():
-        a=np.asarray(im.crop(box).resize((W,H),Image.LANCZOS)).astype(float); y,x=np.mgrid[:H,:W]
-        edge=np.clip(np.minimum(np.minimum(x,W-1-x),H-1-y)/(W*.06),0,1)      # the shadow fades out at the border
-        a[...,3]=np.where(a[...,3]<200,a[...,3]*edge,a[...,3]); a[a[...,3]<3]=0; U[p]=Image.fromarray(a.round().astype('uint8'))
-    F=[U[p] for p,_ in T]; to=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public/icons/sleeping-cat')
-    F[0].save(to+'.webp',quality=88,method=6)
-    F[0].save(to+'.avif',save_all=True,append_images=F[1:],duration=[ms for _,ms in T],loop=0,quality=30,speed=1)
-
-if __name__=='__main__':
-    D=os.path.abspath(sys.argv[1]); os.makedirs(D,exist_ok=True)
-    files=lambda p:os.path.join(D,'p_'+'_'.join(f'{a}{v:g}' for a,v in p)+'.png')
-    if len(sys.argv)<3: assemble(files)
-    else:
-        for p in sorted({p for p,_ in loop()})[int(sys.argv[2])::int(sys.argv[3])]:
-            if not os.path.exists(files(p)):
-                pose(**dict(p)); render(os.path.join(tempfile.mkdtemp(),'cat.png'),460,32).save(files(p))
+def finish(im,box,W=400):
+    H=round((box[3]-box[1])*W/(box[2]-box[0])/2)*2
+    a=np.asarray(im.crop(box).resize((W,H),Image.LANCZOS)).astype(float); y,x=np.mgrid[:H,:W]
+    edge=np.clip(np.minimum(np.minimum(x,W-1-x),H-1-y)/(W*.12),0,1)      # the shadow fades out at the border
+    a[...,3]=np.where(a[...,:3].max(-1)<60,a[...,3]*np.where(a[...,3]<200,edge,1),a[...,3]); a[a[...,3]<3]=0
+    return Image.fromarray(a.round().astype('uint8'))
+D=os.path.abspath(sys.argv[1]); os.makedirs(D,exist_ok=True); frames=[]
+for EYES in(0,.169,.325,.481,.65,.825,1):
+    f=os.path.join(D,f'eyes{EYES}.png')
+    if not os.path.exists(f): render(os.path.join(tempfile.mkdtemp(),'cat.png'),460,32).save(f)
+    frames.append(Image.open(f).convert('RGBA'))
+box=frames[0].getchannel('A').point(lambda v:255*(v>14)).getbbox()
+closed,*opening=[finish(f,box) for f in frames]
+x,y,w,h=28,93,156,80      # the eyes in the picture: SleepingCat.css places the strip there, at half size
+mask=Image.new('L',(w,h),0); mask.paste(255,(3,3,w-3,h-3)); mask=np.asarray(mask.filter(ImageFilter.GaussianBlur(1.5))).astype(float)/255
+strip=Image.new('RGBA',(w,h*len(opening)))
+for i,f in enumerate(opening):
+    c=np.array(f.crop((x,y,x+w,y+h))); c[...,3]=(c[...,3]*mask).astype('uint8'); strip.paste(Image.fromarray(c),(0,h*i))
+to=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public/icons/sleeping-cat')
+closed.save(to+'.avif',quality=60,speed=2); strip.save(to+'-eyes.avif',quality=55,speed=2); print(closed.size,strip.size)

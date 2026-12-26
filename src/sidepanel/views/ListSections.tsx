@@ -13,6 +13,7 @@ import { PullRequestCard } from '../components/PullRequestCard';
 import { newsSince } from '../components/prNews';
 import { RepoGroup } from '../components/RepoGroup';
 import { SectionCoverageNotice } from '../components/SectionCoverageNotice';
+import { SleepingCat } from '../components/SleepingCat';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { withDetailFacts } from '../state/prDetail';
@@ -223,15 +224,7 @@ function EmptySection({
   return (
     <EmptyState
       icon={filteredOut && <SearchIcon size={24} />}
-      art={
-        !filteredOut && (
-          // Decorative: the title says it in words. Both files come from docs/brand/sleeping-cat.py.
-          <picture>
-            <source srcset="/icons/sleeping-cat.webp" media="(prefers-reduced-motion: reduce)" />
-            <img src="/icons/sleeping-cat.avif" width="200" height="170" alt="" />
-          </picture>
-        )
-      }
+      art={!filteredOut && <SleepingCat />}
       title={t(filteredOut ? 'noMatches' : teamsOff ? 'noPullRequests' : 'nothingToDo')}
       description={
         filteredOut

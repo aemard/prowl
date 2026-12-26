@@ -98,6 +98,9 @@
   --duration-card-mark: 500ms;
   --duration-card-arrive: 700ms;
   --duration-card-activity: 1100ms;
+  /* The sleeping cat of an empty list: one breath, and one look when touched. */
+  --duration-cat-breath: 3200ms;
+  --duration-cat-peek: 3400ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

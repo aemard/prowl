@@ -1,0 +1,131 @@
+.sleeping-cat {
+  position: relative;
+  width: 200px;
+  transform-origin: 50% 92%;
+  animation: sleeping-cat-breathe var(--duration-cat-breath) ease-in-out infinite;
+}
+
+.sleeping-cat img {
+  display: block;
+}
+
+/* Six frames, from nearly closed to open, one under the other: see docs/brand/sleeping-cat.py. */
+.sleeping-cat__eyes {
+  position: absolute;
+  top: 46.5px;
+  left: 14px;
+  width: 78px;
+  height: 40px;
+  background: url("/icons/sleeping-cat-eyes.avif") 0 0 / 78px 240px no-repeat;
+  opacity: 0;
+}
+
+.sleeping-cat--awake .sleeping-cat__eyes {
+  animation: sleeping-cat-peek var(--duration-cat-peek) step-end;
+}
+
+@keyframes sleeping-cat-breathe {
+  50% {
+    transform: scale(1.006, 1.018);
+  }
+}
+
+/* Opens, looks, blinks, looks again, fights sleep. */
+@keyframes sleeping-cat-peek {
+  0% {
+    opacity: 1;
+    background-position-y: 0;
+  }
+
+  1.5% {
+    opacity: 1;
+    background-position-y: -40px;
+  }
+
+  3% {
+    opacity: 1;
+    background-position-y: -80px;
+  }
+
+  4.5% {
+    opacity: 1;
+    background-position-y: -120px;
+  }
+
+  18% {
+    opacity: 1;
+    background-position-y: -160px;
+  }
+
+  19.5% {
+    opacity: 1;
+    background-position-y: -200px;
+  }
+
+  46% {
+    opacity: 1;
+    background-position-y: -120px;
+  }
+
+  47.5% {
+    opacity: 1;
+    background-position-y: -40px;
+  }
+
+  49% {
+    opacity: 0;
+    background-position-y: 0;
+  }
+
+  52% {
+    opacity: 1;
+    background-position-y: -40px;
+  }
+
+  53.5% {
+    opacity: 1;
+    background-position-y: -120px;
+  }
+
+  55% {
+    opacity: 1;
+    background-position-y: -200px;
+  }
+
+  76% {
+    opacity: 1;
+    background-position-y: -160px;
+  }
+
+  78% {
+    opacity: 1;
+    background-position-y: -120px;
+  }
+
+  88% {
+    opacity: 1;
+    background-position-y: -80px;
+  }
+
+  91% {
+    opacity: 1;
+    background-position-y: -40px;
+  }
+
+  94% {
+    opacity: 1;
+    background-position-y: 0;
+  }
+
+  97% {
+    opacity: 0;
+    background-position-y: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sleeping-cat,
+  .sleeping-cat--awake .sleeping-cat__eyes {
+    animation: none;
+  }
+}
