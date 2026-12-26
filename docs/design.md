@@ -40,8 +40,10 @@ and color only where it means something.
   use the full canvas; 128 px has 16 px of transparent padding around 96 px of artwork, as the
   Chrome Web Store asks. The panel shows the same artwork through `ProwlMark` (an `<img>`), and the
   website uses it as its favicon and header logo.
-- **Sleeping cat:** the empty list's picture, `public/icons/sleeping-cat.webp`, is a 3D render of the same
-  cat with a transparent background. `docs/brand/sleeping-cat.py` models and renders it with Blender.
+- **Sleeping cat:** the empty list's picture is a 3D render of the same cat with a transparent
+  background. `public/icons/sleeping-cat.avif` is a slow 30-second loop: it sleeps, peeks, gets up, sways its tail
+  and lies down again. `prefers-reduced-motion` gets its first frame, `sleeping-cat.webp`.
+  `docs/brand/sleeping-cat.py` models, animates and renders both with Blender.
 - Use the word "Prowl" next to the mark in the panel header; don't recolor, outline or stretch it.
 
 ## Color

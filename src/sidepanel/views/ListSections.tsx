@@ -225,8 +225,11 @@ function EmptySection({
       icon={filteredOut && <SearchIcon size={24} />}
       art={
         !filteredOut && (
-          // Decorative: the title says it in words. Its source is docs/brand/sleeping-cat.py.
-          <img src="/icons/sleeping-cat.webp" width="208" height="138" alt="" />
+          // Decorative: the title says it in words. Both files come from docs/brand/sleeping-cat.py.
+          <picture>
+            <source srcset="/icons/sleeping-cat.webp" media="(prefers-reduced-motion: reduce)" />
+            <img src="/icons/sleeping-cat.avif" width="200" height="170" alt="" />
+          </picture>
         )
       }
       title={t(filteredOut ? 'noMatches' : teamsOff ? 'noPullRequests' : 'nothingToDo')}

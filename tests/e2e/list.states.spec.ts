@@ -49,6 +49,12 @@ test.describe('other states', () => {
     await expect(panel.getByText('Pull requests you open will show up here.')).toBeVisible();
     await expect(panel.getByRole('tablist')).toHaveCount(0);
     await expectNoA11yViolations(panel);
+    const cat = panel.locator('.ui-empty img');
+    const shown = () =>
+      cat.evaluate((img: HTMLImageElement) => [img.naturalWidth > 0, img.currentSrc]);
+    await expect.poll(shown).toEqual([true, expect.stringMatching(/sleeping-cat\.avif$/)]);
+    await panel.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(shown).toEqual([true, expect.stringMatching(/sleeping-cat\.webp$/)]);
     await saveScreenshot(panel, 'list-empty');
 
     const off = defaultSettings().sections.map((section) => ({ ...section, enabled: false }));
