@@ -9,7 +9,6 @@ import { isMuted, isSeen, isSnoozed } from '../../lib/storage/prLocal';
 import { formatDuration } from '../../lib/time/relative';
 import { AlertIcon, ArchiveIcon, ClockIcon, EyeClosedIcon, SearchIcon } from '../components/icons';
 import { lazy } from '../components/lazy';
-import { PeekingCat } from '../components/PeekingCat';
 import { PullRequestCard } from '../components/PullRequestCard';
 import { newsSince } from '../components/prNews';
 import { RepoGroup } from '../components/RepoGroup';
@@ -224,7 +223,12 @@ function EmptySection({
   return (
     <EmptyState
       icon={filteredOut && <SearchIcon size={24} />}
-      art={!filteredOut && <PeekingCat />}
+      art={
+        !filteredOut && (
+          // Decorative: the title says it in words. Its source is docs/brand/sleeping-cat.py.
+          <img src="/icons/sleeping-cat.webp" width="208" height="138" alt="" />
+        )
+      }
       title={t(filteredOut ? 'noMatches' : teamsOff ? 'noPullRequests' : 'nothingToDo')}
       description={
         filteredOut

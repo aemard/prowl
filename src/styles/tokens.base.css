@@ -8,10 +8,6 @@
 
 /* Theme-independent tokens */
 :root {
-  /* The mascot keeps the logo's own colors in both themes. */
-  --cat-fur: #fdfbf5;
-  --cat-ink: #14201f;
-
   --color-brand-mint: #a8dacd;
   --color-brand-ink: #1e1e24;
   --color-brand-surface: color-mix(in srgb, var(--color-brand-mint) 22%, var(--color-bg));
