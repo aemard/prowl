@@ -15,13 +15,11 @@ const padding = { 128: 16 };
 
 const browser = await chromium.launch({ executablePath: process.env.PROWL_CHROMIUM || undefined });
 try {
-  // 176: the cat of the empty list, 88 px at 2x (`PeekingCat`); the rest are Chrome's.
   for (const [name, size] of [
     ['icon-16', 16],
     ['icon-32', 32],
     ['icon-48', 48],
     ['icon-128', 128],
-    ['cat-176', 176],
   ]) {
     const page = await browser.newPage({ viewport: { width: size, height: size } });
     const pad = padding[size] ?? 0;

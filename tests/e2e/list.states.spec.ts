@@ -49,6 +49,16 @@ test.describe('other states', () => {
     await expect(panel.getByText('Pull requests you open will show up here.')).toBeVisible();
     await expect(panel.getByRole('tablist')).toHaveCount(0);
     await expectNoA11yViolations(panel);
+    const cat = panel.locator('.sleeping-cat');
+    const eyes = cat.locator('.sleeping-cat__eyes');
+    await expect
+      .poll(() => cat.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(400);
+    const box = await cat.boundingBox();
+    await panel.mouse.move((box?.x ?? 0) + 90, (box?.y ?? 0) + 70);
+    await expect(eyes).toHaveCSS('opacity', '1');
+    await expect(cat).not.toHaveClass(/awake/); // asleep again, with the pointer still there
+    await panel.emulateMedia({ reducedMotion: 'reduce' });
     await saveScreenshot(panel, 'list-empty');
 
     const off = defaultSettings().sections.map((section) => ({ ...section, enabled: false }));

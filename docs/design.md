@@ -36,10 +36,14 @@ and color only where it means something.
 - **Artwork:** the approved cat artwork is stored in `src/assets/logo.png` with an alpha channel.
   `pnpm icons` resizes it without adding a background. The full-resolution transparent artwork
   is kept in `docs/brand/prowl-logo-transparent.png` for future marketing assets.
-- **Icons:** `pnpm icons` rasterizes the artwork to `public/icons/icon-{16,32,48,128}.png` and `cat-176.png` (the empty list's cat). 16–48 px
+- **Icons:** `pnpm icons` rasterizes the artwork to `public/icons/icon-{16,32,48,128}.png`. 16–48 px
   use the full canvas; 128 px has 16 px of transparent padding around 96 px of artwork, as the
   Chrome Web Store asks. The panel shows the same artwork through `ProwlMark` (an `<img>`), and the
   website uses it as its favicon and header logo.
+- **Sleeping cat:** the empty list's picture is a 3D render of the same cat with a transparent
+  background (`SleepingCat`). It breathes, and opens its eyes for a moment when the pointer touches it;
+  `prefers-reduced-motion` keeps it still. `docs/brand/sleeping-cat.py` models and renders its two files,
+  `public/icons/sleeping-cat.avif` and `sleeping-cat-eyes.avif`, with Blender.
 - Use the word "Prowl" next to the mark in the panel header; don't recolor, outline or stretch it.
 
 ## Color
@@ -306,7 +310,6 @@ Built from the components above, in `components/` (behaviour is in each file's h
 | `NotifyOffer` | Laid out like `StatusBanner`, on the accent tint, under it: "Notify me when a pull request needs me?", one line on the default events, Enable (primary `sm`) and Not now (ghost). Shown once a list has loaded while notifications are off; both buttons hand focus to `main`, Enable confirms with a toast. |
 | `SectionTabs` | The floating bar at the bottom: up to five equal slots (icon, count `Badge`, short label; the selected one on an accent tint), past five a "More" `Menu`. The first section is the default tab; a tab chosen before is restored. APG tabs with one tab stop. Icons and short names per kind are in `KINDS` (`views/sectionKinds.ts`). |
 | `RepoGroup` | A repository's header in a grouped list: chevron, `owner/name` in `--text-sm` semibold, count badge; folded, its cards are not rendered. |
-| `PeekingCat` | An empty section: the logo's cat over an empty card, above "Nothing to do". Decorative; a filter with no match keeps the search icon. |
 | `StackItem` | A GitHub stack as one item: stack icon, name and base, progress bar with its legend (fact counts, see [Glossary](#glossary)) and Merge; opened, its cards on a numbered rail. |
 | `MergeAction`, `MergeDialog` | Every merge (now, auto-merge, merge queue, a stack's run): emphasized only when ready; the dialog repeats the blockers, the method and the commit title. |
 | `SettingsHome` | One screen: quick settings (notifications, theme, card size), then one row per page (black icon, name, what it is set to now, chevron), the account, About. Each opens a short page (`SETTINGS_PAGES`) with a back button beside its title. On a page, a label and its select or number share a line. |
