@@ -43,9 +43,14 @@ textarea {
   color: inherit;
 }
 
+/* A text link is underlined in the color of its text; green stays for actions, hover and selection. */
 a {
-  color: var(--color-accent-fg);
+  color: inherit;
   text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
 }
 
 code,

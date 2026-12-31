@@ -9,7 +9,7 @@ import { mergeDetailOf } from '../state/loadDetail';
 import { forPr, pendingActions, prRef, runPrAction } from '../state/prActions';
 import { auth, snapshot } from '../state/store';
 import { GitHubLink } from './GitHubLink';
-import { GitMergeIcon } from './icons';
+import { GitMergeIcon, LinkExternalIcon } from './icons';
 import { MergeDialog } from './MergeDialog';
 import { type MergePlacement, type MergeTarget, mergePlan } from './mergeTarget';
 import { Button, type ButtonProps } from './ui/Button';
@@ -35,6 +35,7 @@ export function MergeAction({
   const link = placement !== 'auto' && (
     <GitHubLink class="pr-actions__link" href={pr.url}>
       {t('mergeOnGitHub')}
+      <LinkExternalIcon size={12} />
     </GitHubLink>
   );
   const off = placement !== 'merge' && <TurnOffAutoMerge pr={pr} />;

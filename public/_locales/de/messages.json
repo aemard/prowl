@@ -3,7 +3,7 @@
     "message": "Öffnen"
   },
   "snooze1H": {
-    "message": "1 Std. pausieren"
+    "message": "1 Std. ausblenden"
   },
   "somethingWentWrongWhileRefreshing": {
     "message": "Beim Aktualisieren ist ein Fehler aufgetreten."
@@ -258,18 +258,6 @@
       }
     }
   },
-  "for1Hour": {
-    "message": "für 1 Stunde"
-  },
-  "for4Hours": {
-    "message": "für 4 Stunden"
-  },
-  "untilTomorrow": {
-    "message": "bis morgen"
-  },
-  "untilMonday": {
-    "message": "bis Montag"
-  },
   "pullRequests": {
     "message": "Pull Requests"
   },
@@ -326,17 +314,11 @@
   "readyForReview": {
     "message": "Bereit für das Review"
   },
-  "convertToDraft": {
-    "message": "In Entwurf umwandeln"
-  },
   "reRunningFailedChecksOf": {
     "message": "Fehlgeschlagene Prüfungen werden erneut ausgeführt für"
   },
   "markedReadyForReview": {
     "message": "Als bereit für das Review markiert:"
-  },
-  "convertedToDraft": {
-    "message": "In Entwurf umgewandelt:"
   },
   "updateWithARebase": {
     "message": "Mit Rebase aktualisieren"
@@ -398,44 +380,37 @@
       }
     }
   },
-  "openInGithub": {
-    "message": "In GitHub öffnen"
+  "copyLink": {
+    "message": "Link kopieren"
+  },
+  "linkCopied": {
+    "message": "Link kopiert"
+  },
+  "branchNameCopied": {
+    "message": "Branch-Name kopiert"
+  },
+  "couldNotCopy": {
+    "message": "Kopieren fehlgeschlagen. Versuche es erneut."
   },
   "copyBranchName": {
     "message": "Branch-Namen kopieren"
   },
-  "couldNotCopyTheBranchName": {
-    "message": "Der Branch-Name konnte nicht kopiert werden."
-  },
   "copiedButThisBranchNameContainsShellCharactersQuote": {
     "message": "Kopiert. Dieser Branch-Name enthält Shell-Sonderzeichen. Setze ihn vor dem Einfügen ins Terminal in Anführungszeichen."
   },
-  "copied": {
-    "message": "$P1$ kopiert",
+  "hideUntilTomorrow": {
+    "message": "Bis morgen ausblenden"
+  },
+  "hiddenUntilTomorrow": {
+    "message": "Bis morgen ausgeblendet: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
       }
     }
   },
-  "unsnooze": {
-    "message": "Pausieren beenden"
-  },
-  "snooze": {
-    "message": "Pausieren $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "snoozed": {
-    "message": "Pausiert: $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "showAgain": {
+    "message": "Wieder anzeigen"
   },
   "unmuteNotifications": {
     "message": "Benachrichtigungen aktivieren"
@@ -482,7 +457,7 @@
     "message": "Benachrichtigungen stummgeschaltet"
   },
   "snoozedUntil": {
-    "message": "Pausiert bis $P1$",
+    "message": "Ausgeblendet bis $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1065,7 +1040,7 @@
     "message": "Nach Titel, Repository, Autor oder Label filtern"
   },
   "snoozedPullRequests": {
-    "message": "Pausierte PRs: $P1$",
+    "message": "Ausgeblendete PRs: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1348,7 +1323,7 @@
     "message": "Einstellungen mit deinem Chrome-Profil synchronisieren"
   },
   "yourSettingsFollowYouToChromeOnYourOther": {
-    "message": "Chrome Sync (dein Google-Konto) überträgt deine Einstellungen auf andere Computer. Dein Token sowie pausierte und stummgeschaltete PRs bleiben auf diesem Gerät."
+    "message": "Chrome Sync (dein Google-Konto) überträgt deine Einstellungen auf andere Computer. Dein Token sowie ausgeblendete und stummgeschaltete PRs bleiben auf diesem Gerät."
   },
   "whatProwlMayDo": {
     "message": "Was Prowl tun darf"
@@ -1462,7 +1437,7 @@
     }
   },
   "snoozedCount": {
-    "message": "Pausiert ($P1$)",
+    "message": "Ausgeblendet ($P1$)",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2116,16 +2091,16 @@
     "description": "Text in ListSections.tsx"
   },
   "allLoadedPullRequestsAreSnoozed": {
-    "message": "Alle geladenen PRs sind pausiert",
-    "description": "Text in ListSections.tsx"
+    "message": "Alle geladenen PRs sind ausgeblendet",
+    "description": "Extension text: All loaded pull requests are hidden"
   },
   "theyReturnHereWhenTheSnoozeEnds": {
-    "message": "Sie erscheinen hier wieder, wenn die Pause endet.",
-    "description": "Text in ListSections.tsx"
+    "message": "Sie erscheinen hier von selbst wieder.",
+    "description": "Extension text: They come back here on their own."
   },
   "showSnoozed": {
-    "message": "Pausierte anzeigen",
-    "description": "Text in ListSections.tsx"
+    "message": "Ausgeblendete anzeigen",
+    "description": "Extension text: Show hidden"
   },
   "seeYourPullRequestsHere": {
     "message": "Sieh deine PRs hier",
@@ -2450,15 +2425,7 @@
     }
   },
   "shortcutSnooze": {
-    "message": "Den ausgewählten Pull Request 1 Stunde pausieren"
-  },
-  "snoozedForAnHour": {
-    "message": "Für 1 Stunde pausiert: $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+    "message": "Den ausgewählten Pull Request bis morgen ausblenden"
   },
   "addToMergeQueue": {
     "message": "Zur Merge-Warteschlange hinzufügen"

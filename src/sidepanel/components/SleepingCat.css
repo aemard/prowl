@@ -1,6 +1,8 @@
 .sleeping-cat {
   position: relative;
   width: 200px;
+  /* Shown at 120 px; the measures below are those of the picture. */
+  zoom: 0.6;
   transform-origin: 50% 92%;
   animation: sleeping-cat-breathe var(--duration-cat-breath) ease-in-out infinite;
 }

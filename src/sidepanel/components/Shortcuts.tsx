@@ -2,33 +2,22 @@ import { signal, useSignalEffect } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { countMessage, t } from '../../lib/i18n';
 import { listedPullRequests, type Snapshot } from '../../lib/model';
-import { isSnoozed, snooze, unsnooze, updatePrLocal } from '../../lib/storage/prLocal';
+import { isSnoozed } from '../../lib/storage/prLocal';
 import { refreshRequested, requestRefresh, SHORTCUTS, shortcutFor } from '../state/shortcuts';
 import { pollState, prLocal, settings, snapshot } from '../state/store';
-import { leaveCard, moveFocus } from './listFocus';
+import { moveFocus } from './listFocus';
+import { hideUntilTomorrow } from './PrMenu';
 import { Dialog } from './ui/Dialog';
-import { showToast } from './ui/Toast';
 import './Shortcuts.css';
 
 export const shortcutsOpen = signal(false);
 
-/** `s`: snoozes the focused card's PR for an hour and says so (the card leaves the list). */
-function snoozeFocused() {
+/** `s`: hides the focused card until tomorrow, as its menu does. */
+function hideFocused() {
   const card = document.activeElement?.closest('.pr-card');
   const id = card?.querySelector<HTMLElement>('[data-pr-id]')?.dataset.prId;
-  const title = card?.querySelector('.pr-card__title')?.textContent ?? '';
-  if (!id) return;
-  leaveCard();
-  void updatePrLocal((state) => snooze(state, id, Date.now() + HOUR));
-  // One key did it: one click takes it back.
-  showToast({
-    message: t('snoozedForAnHour', title),
-    tone: 'success',
-    action: { label: t('undo'), onClick: () => void updatePrLocal((s) => unsnooze(s, id)) },
-  });
+  if (id) hideUntilTomorrow(id, card?.querySelector('.pr-card__title')?.textContent ?? '');
 }
-
-const HOUR = 60 * 60 * 1000;
 
 /** Wires the list shortcuts to the document while the shell is shown. */
 export function useShortcuts(enabled: boolean): void {
@@ -46,7 +35,7 @@ export function useShortcuts(enabled: boolean): void {
           ?.closest('.pr-card')
           ?.querySelector<HTMLElement>('.pr-card__title')
           ?.click();
-      else if (shortcut === 'snooze') snoozeFocused();
+      else if (shortcut === 'snooze') hideFocused();
       else if (shortcut === 'refresh') requestRefresh();
       else if (shortcut === 'filter')
         document.querySelector<HTMLElement>('.list__filter input')?.focus();

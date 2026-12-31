@@ -1,33 +1,14 @@
-/** Snooze presets offered on every card. Times are local, like the user's working day. */
-import { t, uiLocale } from '../i18n';
-
-type SnoozePreset = 'hour' | 'four_hours' | 'tomorrow' | 'monday';
-
-export const SNOOZE_PRESETS: readonly SnoozePreset[] = ['hour', 'four_hours', 'tomorrow', 'monday'];
+/** Hiding a card for a while. Times are local, like the user's working day. */
+import { uiLocale } from '../i18n';
 
 const MORNING_HOUR = 9;
 
-/** When a snooze started at `now` with `preset` ends. */
-export function snoozeUntil(preset: SnoozePreset, now: Date | number): Date {
-  const start = new Date(now);
-  if (preset === 'hour') return new Date(start.getTime() + 3_600_000);
-  if (preset === 'four_hours') return new Date(start.getTime() + 4 * 3_600_000);
-  const day = new Date(start);
+/** The next day at 09:00: when a card hidden at `now` comes back. */
+export function tomorrowMorning(now: Date | number): Date {
+  const day = new Date(now);
+  day.setDate(day.getDate() + 1);
   day.setHours(MORNING_HOUR, 0, 0, 0);
-  // Tomorrow, or the next Monday (a week ahead when today is Monday).
-  const days = preset === 'tomorrow' ? 1 : (8 - start.getDay()) % 7 || 7;
-  day.setDate(day.getDate() + days);
   return day;
-}
-
-/** How long a preset lasts, to follow "Snooze": "for 1 hour", "until Monday". */
-export function snoozeLabel(preset: SnoozePreset): string {
-  return {
-    hour: t('for1Hour'),
-    four_hours: t('for4Hours'),
-    tomorrow: t('untilTomorrow'),
-    monday: t('untilMonday'),
-  }[preset];
 }
 
 /**

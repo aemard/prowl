@@ -30,7 +30,7 @@ your browser profile can read your token.
 - **Settings:** your sections and search queries, the teams you unfollowed, repository filters, poll interval,
   notification choices, quiet hours and display preferences (language, theme, sort, grouping,
   badge, shortcuts, on-device AI). Removed when you uninstall Prowl.
-- **Local choices:** which pull requests you snoozed, muted or have seen, by pull
+- **Local choices:** which pull requests you hid, muted or have seen, by pull
   request id. Removed when you uninstall Prowl.
 - **Observed activity:** the useful CI/review facts seen then, for detecting activity changes.
   Removed when you sign out or replace your token.

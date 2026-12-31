@@ -46,7 +46,7 @@ describe('inactive pull requests', () => {
     expect(fold().getAttribute('aria-expanded')).toBe('false');
     const toggles = [...document.querySelectorAll('.list__aside-toggle')].map((b) => b.textContent);
     // Snoozed wins: the old snoozed PR is counted there only.
-    expect(toggles).toEqual(['No activity for 30 days (2)', 'Snoozed (1)']);
+    expect(toggles).toEqual(['No activity for 30 days (2)', 'Hidden (1)']);
     expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Mine1');
 
     fireEvent.click(fold());

@@ -65,6 +65,7 @@ export function Header() {
   const inSettings = route.value === 'settings';
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
 
+  const profile = `${env.webUrl}/${encodeURIComponent(viewer?.login ?? '')}`;
   return (
     <header class="header">
       <ProwlMark size={20} />
@@ -96,8 +97,8 @@ export function Header() {
                 id: 'profile',
                 label: t('viewGithubProfile'),
                 icon: <LinkExternalIcon />,
-                onSelect: () =>
-                  void openGitHubUrl(`${env.webUrl}/${encodeURIComponent(viewer.login)}`),
+                href: profile,
+                onSelect: () => void openGitHubUrl(profile),
               },
               {
                 id: 'shortcuts',

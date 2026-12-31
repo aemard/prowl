@@ -146,8 +146,11 @@ test.describe('with a rich set of pull requests', () => {
 
     const cards = panel.locator('.pr-list .pr-card');
     const count = await cards.count();
-    // The last card's menu has no room below it above the bar: it opens upward.
+    // With its button just above the bar, the menu has no room below: it opens upward.
     const trigger = panel.getByRole('button', { name: /^More actions for / }).last();
+    const { y, height } = await box(trigger);
+    await panel.evaluate((by) => window.scrollBy(0, by), y + height + 20 - top);
+    await expect.poll(async () => Math.round((await box(trigger)).y + height + 20 - top)).toBe(0);
     await trigger.click();
     const menu = panel.getByRole('menu');
     const menuBox = await box(menu);
@@ -155,12 +158,9 @@ test.describe('with a rich set of pull requests', () => {
     expect(menuBox.y + menuBox.height).toBeLessThanOrEqual((await box(trigger)).y);
 
     // Its outcome toast sits above the bar.
-    await menu
-      .getByRole('menuitem', { name: /^Snooze/ })
-      .first()
-      .click();
+    await menu.getByRole('menuitem', { name: 'Hide until tomorrow' }).click();
     const toast = panel.locator('.ui-toast');
-    await expect(toast).toContainText('Snoozed');
+    await expect(toast).toContainText('Hidden until tomorrow');
     const toastBox = await box(toast);
     expect(toastBox.y + toastBox.height).toBeLessThanOrEqual(top);
     // The snoozed card leaves the list once storage tells the panel. Until it has, the last toggle

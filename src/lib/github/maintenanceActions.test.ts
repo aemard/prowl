@@ -4,10 +4,9 @@ import { setup } from './actions.test-support';
 import { createGitHubClient, type FetchLike } from './client';
 import { GitHubError } from './errors';
 import {
-  CONVERT_TO_DRAFT_MUTATION,
   MARK_READY_MUTATION,
+  markReady,
   rerunFailedChecks,
-  setDraft,
   UPDATE_BRANCH_MUTATION,
   updateBranch,
 } from './maintenanceActions';
@@ -154,23 +153,18 @@ describe('rerunFailedChecks', () => {
   });
 });
 
-describe('setDraft', () => {
-  it('converts to draft and marks ready with the named mutations', async () => {
-    const toDraft = setup({ convertPullRequestToDraft: { pullRequest: { isDraft: true } } });
-    await setDraft(toDraft.client, 'PR_1', true);
-    expect(toDraft.sent).toEqual([{ query: CONVERT_TO_DRAFT_MUTATION, variables: { id: 'PR_1' } }]);
+describe('markReady', () => {
+  it('marks a draft ready with the named mutation', async () => {
     const ready = setup({ markPullRequestReadyForReview: { pullRequest: { isDraft: false } } });
-    await setDraft(ready.client, 'PR_1', false);
+    await markReady(ready.client, 'PR_1');
     expect(ready.sent).toEqual([{ query: MARK_READY_MUTATION, variables: { id: 'PR_1' } }]);
   });
 
   it('fails when GitHub does not confirm the new state', async () => {
     const unchanged = setup({ markPullRequestReadyForReview: { pullRequest: { isDraft: true } } });
-    await expect(setDraft(unchanged.client, 'PR_1', false)).rejects.toMatchObject({
-      kind: 'server',
-    });
-    const empty = setup({ convertPullRequestToDraft: null });
-    await expect(setDraft(empty.client, 'PR_1', true)).rejects.toBeInstanceOf(GitHubError);
+    await expect(markReady(unchanged.client, 'PR_1')).rejects.toMatchObject({ kind: 'server' });
+    const empty = setup({ markPullRequestReadyForReview: null });
+    await expect(markReady(empty.client, 'PR_1')).rejects.toBeInstanceOf(GitHubError);
   });
 });
 

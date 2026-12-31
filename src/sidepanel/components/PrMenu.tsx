@@ -9,25 +9,22 @@ import {
   unsnooze,
   updatePrLocal,
 } from '../../lib/storage/prLocal';
-import { SNOOZE_PRESETS, snoozeLabel, snoozeUntil } from '../../lib/time/snooze';
-import { openGitHubUrl } from '../openUrl';
-import { pendingActions, prRef } from '../state/prActions';
-import { auth, prLocal, settings } from '../state/store';
+import { tomorrowMorning } from '../../lib/time/snooze';
+import { prRef } from '../state/prActions';
+import { prLocal, settings } from '../state/store';
 import {
   BellIcon,
   BellSlashIcon,
   ClockIcon,
   CopyIcon,
-  GitPullRequestDraftIcon,
-  GitPullRequestIcon,
+  EyeIcon,
   KebabHorizontalIcon,
-  LinkExternalIcon,
+  LinkIcon,
 } from './icons';
 import { leaveCard } from './listFocus';
-import { canToggleDraft, draftActionName, toggleDraft } from './MaintenanceActions';
 import { IconButton } from './ui/IconButton';
 import { Menu, type MenuEntry } from './ui/Menu';
-import { showToast } from './ui/Toast';
+import { showToast, type ToastOptions } from './ui/Toast';
 
 /**
  * Branch names are chosen by the PR's author and may hold shell syntax (`$(...)`, `;`, `|`) or
@@ -46,66 +43,37 @@ export async function copy(text: string): Promise<boolean> {
   }
 }
 
-async function copyBranch(pr: PullRequest) {
-  const ok = await copy(pr.headRefName);
-  showToast(
-    !ok
-      ? { message: t('couldNotCopyTheBranchName'), tone: 'danger' }
-      : isRiskyBranchName(pr.headRefName)
-        ? {
-            message: t('copiedButThisBranchNameContainsShellCharactersQuote'),
-            tone: 'danger',
-            durationMs: 10_000,
-          }
-        : { message: t('copied', pr.headRefName), tone: 'success' },
-  );
+/** Copies `text` and says what it was, not the text: a long branch name would fill the toast. */
+async function copyAndSay(text: string, done: ToastOptions) {
+  showToast((await copy(text)) ? done : { message: t('couldNotCopy'), tone: 'danger' });
 }
 
-function localEntries(pr: PullRequest, now: number): MenuEntry[] {
-  const local = prLocal.value;
-  const muted = isMuted(local, pr.id);
-  const key = (letter: string) => (settings.value.singleKeyShortcuts ? letter : undefined);
+const branchCopied = (name: string): ToastOptions =>
+  isRiskyBranchName(name)
+    ? {
+        message: t('copiedButThisBranchNameContainsShellCharactersQuote'),
+        tone: 'danger',
+        durationMs: 10_000,
+      }
+    : { message: t('branchNameCopied'), tone: 'success' };
+
+/** Sets the focused card aside until tomorrow morning (it leaves the list), with a way back. */
+export function hideUntilTomorrow(id: string, title: string) {
+  leaveCard();
+  const until = tomorrowMorning(Date.now());
+  void updatePrLocal((state) => snooze(state, id, until));
+  showToast({
+    message: t('hiddenUntilTomorrow', title),
+    tone: 'success',
+    action: { label: t('undo'), onClick: () => void updatePrLocal((s) => unsnooze(s, id)) },
+  });
+}
+
+/** Muting means something only while Prowl notifies at all. */
+function muteEntries(pr: PullRequest): MenuEntry[] {
+  if (!settings.value.notifications.enabled) return [];
+  const muted = isMuted(prLocal.value, pr.id);
   return [
-    {
-      id: 'open',
-      label: t('openInGithub'),
-      icon: <LinkExternalIcon />,
-      shortcut: key('o'),
-      onSelect: () => void openGitHubUrl(pr.url),
-    },
-    {
-      id: 'copy',
-      label: t('copyBranchName'),
-      hint: pr.headRefName,
-      icon: <CopyIcon />,
-      onSelect: () => void copyBranch(pr),
-    },
-    'separator',
-    ...(isSnoozed(local, pr.id, now)
-      ? [
-          {
-            id: 'unsnooze',
-            label: t('unsnooze'),
-            icon: <ClockIcon />,
-            onSelect: () => {
-              leaveCard();
-              void updatePrLocal((state) => unsnooze(state, pr.id));
-            },
-          },
-        ]
-      : SNOOZE_PRESETS.map((preset) => ({
-          id: `snooze-${preset}`,
-          label: t('snooze', snoozeLabel(preset)),
-          icon: <ClockIcon />,
-          shortcut: preset === 'hour' ? key('s') : undefined,
-          onSelect: () => {
-            // The menu gave focus back to the card, which is about to leave.
-            leaveCard();
-            const until = snoozeUntil(preset, Date.now());
-            void updatePrLocal((state) => snooze(state, pr.id, until));
-            showToast({ message: t('snoozed', prRef(pr)), tone: 'info' });
-          },
-        }))),
     {
       id: 'mute',
       label: muted ? t('unmuteNotifications') : t('muteNotifications'),
@@ -115,35 +83,53 @@ function localEntries(pr: PullRequest, now: number): MenuEntry[] {
   ];
 }
 
-function githubEntries(pr: PullRequest): MenuEntry[] {
-  const viewer = auth.value?.viewer.login ?? '';
-  const busy = pendingActions.value[pr.id] !== undefined;
-  const items: MenuEntry[] = [];
-  if (canToggleDraft(pr, viewer)) {
-    items.push({
-      id: 'draft',
-      label: draftActionName(pr),
-      icon: pr.isDraft ? <GitPullRequestIcon /> : <GitPullRequestDraftIcon />,
-      disabled: busy,
-      onSelect: () => void toggleDraft(pr),
-    });
-  }
-  return items;
+function entries(pr: PullRequest, now: number): MenuEntry[] {
+  const hidden = isSnoozed(prLocal.value, pr.id, now);
+  return [
+    {
+      id: 'copy-link',
+      label: t('copyLink'),
+      icon: <LinkIcon />,
+      onSelect: () => void copyAndSay(pr.url, { message: t('linkCopied'), tone: 'success' }),
+    },
+    {
+      id: 'copy-branch',
+      label: t('copyBranchName'),
+      icon: <CopyIcon />,
+      onSelect: () => void copyAndSay(pr.headRefName, branchCopied(pr.headRefName)),
+    },
+    'separator',
+    hidden
+      ? {
+          id: 'show',
+          label: t('showAgain'),
+          icon: <EyeIcon />,
+          onSelect: () => {
+            leaveCard();
+            void updatePrLocal((state) => unsnooze(state, pr.id));
+          },
+        }
+      : {
+          id: 'hide',
+          label: t('hideUntilTomorrow'),
+          icon: <ClockIcon />,
+          shortcut: settings.value.singleKeyShortcuts ? 's' : undefined,
+          onSelect: () => hideUntilTomorrow(pr.id, pr.title),
+        },
+    ...muteEntries(pr),
+  ];
 }
 
 /**
- * The card's "More actions" menu: open, copy branch, snooze or unsnooze, mute or unmute, and the
- * GitHub actions that need no dialog (re-run failed checks, draft toggle). Snooze and mute are
- * local only (`prLocal`), so they never reach GitHub.
+ * The card's "More actions" menu: only what the card does nowhere else. The title opens the pull
+ * request, and what changes it on GitHub is in the expanded card. Hiding and muting are local only
+ * (`prLocal`), so they never reach GitHub.
  */
 export function PrMenu({ pr, now }: { pr: PullRequest; now: number }) {
-  const items = localEntries(pr, now);
-  const github = githubEntries(pr);
-  if (github.length > 0) items.push('separator', ...github);
   return (
     <Menu
       align="end"
-      items={items}
+      items={entries(pr, now)}
       label={t('actionsFor', prRef(pr))}
       trigger={(props) => (
         <IconButton

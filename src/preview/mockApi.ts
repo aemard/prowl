@@ -136,11 +136,8 @@ function mutation(name: string, variables: Record<string, unknown>): object {
       node.state = 'MERGED';
       return { mergePullRequest: { pullRequest: { merged: true } } };
     case 'ProwlMarkReady':
-    case 'ProwlConvertToDraft': {
-      node.isDraft = name === 'ProwlConvertToDraft';
-      const key = node.isDraft ? 'convertPullRequestToDraft' : 'markPullRequestReadyForReview';
-      return { [key]: { pullRequest: { isDraft: node.isDraft } } };
-    }
+      node.isDraft = false;
+      return { markPullRequestReadyForReview: { pullRequest: { isDraft: false } } };
     case 'ProwlUpdateBranch':
       node.mergeStateStatus = 'CLEAN';
       return { updatePullRequestBranch: { pullRequest: { headRefOid: node.headRefOid } } };

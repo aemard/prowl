@@ -136,6 +136,9 @@
   --color-bg-subtle: var(--gray-2);
   --color-bg-hover: var(--gray-3);
   --color-bg-active: var(--gray-4);
+  /* Under the pointer, then pressed: a light veil of the selected mint, the same everywhere. */
+  --color-hover: color-mix(in srgb, var(--color-accent-bg) 22%, transparent);
+  --color-press: color-mix(in srgb, var(--color-accent-bg) 60%, transparent);
   --color-surface: #ffffff;
   /* The chosen segment of a control: lighter than its track in both themes. */
   --color-raised: var(--color-surface);
