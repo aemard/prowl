@@ -1,20 +1,5 @@
-/* The quick filter is the lower half of the header's glass island (Header.css): it sticks right
-   under the header, with no top border, and its ground is drawn in App.css. */
-.list__filter {
-  position: sticky;
-  top: var(--chrome-header-inset);
-  z-index: var(--z-sticky);
-  margin: 0 var(--space-3) var(--space-2);
-  padding: 0 var(--space-3) var(--space-3);
-  border: var(--border-width) solid var(--glass-edge);
-  border-top: 0;
-  border-radius: 0 0 var(--radius-glass-island) var(--radius-glass-island);
-  background: transparent;
-}
-
-.list__filter .ui-control {
-  min-height: 34px;
-  border-radius: var(--radius-glass-field);
+.list {
+  padding-top: var(--space-2);
 }
 
 /* Cards are separate glass surfaces with a gap between them. A repository group spans the
@@ -93,11 +78,15 @@
   padding-top: var(--space-2);
 }
 
-.list__filter-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
+.list__search-end {
+  margin: var(--space-2) var(--space-3) var(--space-4);
+  text-align: center;
+}
+
+.list__github-search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .list__coverage {

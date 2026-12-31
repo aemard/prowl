@@ -944,8 +944,8 @@
   "openTheFocusedPullRequestOnGithub": {
     "message": "フォーカス中の PR を GitHub で開く"
   },
-  "filterPullRequests": {
-    "message": "PR を絞り込む"
+  "searchPullRequests": {
+    "message": "PR を検索"
   },
   "showKeyboardShortcuts": {
     "message": "キーボードショートカットを表示"
@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "まだデータを取得していません。理由は上の通知をご確認ください。"
   },
-  "filterPlaceholder": {
-    "message": "タイトル、リポジトリ、作成者…"
+  "searchPlaceholder": {
+    "message": "タイトル、is:closed…"
   },
   "snoozedPullRequests": {
     "message": "非表示の PR: $P1$",
@@ -1053,30 +1053,22 @@
   "noPullRequests": {
     "message": "PR がありません"
   },
-  "nothingInMatches": {
-    "message": "「$P1$」に「$P2$」と一致するものはありません。",
+  "searchingGitHub": {
+    "message": "GitHub を検索中…"
+  },
+  "nothingMatchesSearch": {
+    "message": "「$P1$」と一致するものはありません。",
     "placeholders": {
       "p1": {
         "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
-  "clearFilter": {
-    "message": "絞り込みを解除"
+  "searchOnGitHub": {
+    "message": "GitHub で検索"
   },
-  "matchesInSection": {
-    "message": "$P2$に $P1$ 件",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
+  "searchResults": {
+    "message": "検索結果"
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "このビルドはブラウザ経由のログインに対応していません。"
@@ -2198,18 +2190,6 @@
       }
     }
   },
-  "nothingInLoadedMatches": {
-    "message": "「$P1$」に「$P2$」と一致するものはありません。この検索の対象は読み込んだ PR のみです。",
-    "description": "Empty filter result when the section has more pull requests on GitHub.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listCoverage": {
     "message": "リストの対象範囲",
     "description": "Accessible label for the section search coverage notice."
@@ -2654,7 +2634,7 @@
     "message": "もう一度説明"
   },
   "stackElsewhereOne": {
-    "message": "このスタックの残り $P1$ 件はここに表示されていません（別のセクションか、フィルターで非表示）。",
+    "message": "このスタックの残り $P1$ 件はここに表示されていません（別のセクションか、折りたたまれています）。",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2662,7 +2642,7 @@
     }
   },
   "stackElsewhere": {
-    "message": "このスタックの残り $P1$ 件はここに表示されていません（別のセクションか、フィルターで非表示）。",
+    "message": "このスタックの残り $P1$ 件はここに表示されていません（別のセクションか、折りたたまれています）。",
     "placeholders": {
       "p1": {
         "content": "$1"

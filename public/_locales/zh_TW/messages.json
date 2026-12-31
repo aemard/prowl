@@ -944,8 +944,8 @@
   "openTheFocusedPullRequestOnGithub": {
     "message": "在 GitHub 中開啟目前聚焦的 PR"
   },
-  "filterPullRequests": {
-    "message": "篩選 PR"
+  "searchPullRequests": {
+    "message": "搜尋 PR"
   },
   "showKeyboardShortcuts": {
     "message": "顯示鍵盤快捷鍵"
@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "尚未取得任何資料。原因請見上方提示。"
   },
-  "filterPlaceholder": {
-    "message": "標題、儲存庫、作者、標籤…"
+  "searchPlaceholder": {
+    "message": "標題、is:closed…"
   },
   "snoozedPullRequests": {
     "message": "已隱藏的 PR：$P1$",
@@ -1053,30 +1053,22 @@
   "noPullRequests": {
     "message": "沒有 PR"
   },
-  "nothingInMatches": {
-    "message": "「$P1$」中沒有與「$P2$」相符的內容。",
+  "searchingGitHub": {
+    "message": "正在搜尋 GitHub…"
+  },
+  "nothingMatchesSearch": {
+    "message": "沒有與「$P1$」相符的結果。",
     "placeholders": {
       "p1": {
         "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
-  "clearFilter": {
-    "message": "清除篩選"
+  "searchOnGitHub": {
+    "message": "在 GitHub 上搜尋"
   },
-  "matchesInSection": {
-    "message": "$P2$中有 $P1$ 個",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
+  "searchResults": {
+    "message": "搜尋結果"
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "此版本不支援透過瀏覽器登入。"
@@ -2198,18 +2190,6 @@
       }
     }
   },
-  "nothingInLoadedMatches": {
-    "message": "「$P1$」中沒有與「$P2$」相符的結果。此搜尋僅涵蓋已載入的 PR。",
-    "description": "Empty filter result when the section has more pull requests on GitHub.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listCoverage": {
     "message": "清單涵蓋範圍",
     "description": "Accessible label for the section search coverage notice."
@@ -2654,7 +2634,7 @@
     "message": "重新解釋"
   },
   "stackElsewhereOne": {
-    "message": "此堆疊另有 $P1$ 個未在此顯示：在其他區段中，或被篩選隱藏。",
+    "message": "此堆疊另有 $P1$ 個未在此顯示：在其他區段中，或已摺疊。",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2662,7 +2642,7 @@
     }
   },
   "stackElsewhere": {
-    "message": "此堆疊另有 $P1$ 個未在此顯示：在其他區段中，或被篩選隱藏。",
+    "message": "此堆疊另有 $P1$ 個未在此顯示：在其他區段中，或已摺疊。",
     "placeholders": {
       "p1": {
         "content": "$1"

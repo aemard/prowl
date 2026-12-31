@@ -43,12 +43,11 @@ describe('states without pull requests', () => {
     expect(screen.getByRole('status', { name: 'Loading pull requests' })).toBeTruthy();
   });
 
-  it('explains an empty section for its kind, without a filter box', () => {
+  it('explains an empty section for its kind', () => {
     snapshot.value = buildSnapshotOf({ authored: [] });
     render(<ListView />);
     expect(screen.getByRole('heading', { name: 'Nothing to do' })).toBeTruthy();
     expect(screen.getByText('Pull requests you open will show up here.')).toBeTruthy();
-    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 });
 
@@ -67,13 +66,12 @@ describe('one section', () => {
     });
   });
 
-  it('has no tabs, a labelled list and the quick filter', () => {
+  it('has no tabs and a labelled list', () => {
     settings.value = { ...settings.value, groupByRepo: false };
     render(<ListView />);
     expect(screen.queryByRole('tablist')).toBeNull();
     const list = screen.getByRole('list', { name: 'Created by me pull requests' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(3);
-    expect(screen.getByRole('searchbox', { name: 'Filter pull requests' })).toBeTruthy();
   });
 
   it.each<[SortOrder, string[]]>([
@@ -84,34 +82,6 @@ describe('one section', () => {
     withSections(['authored'], { sort });
     render(<ListView />);
     expect(cardTitles()).toEqual(expected);
-  });
-
-  it('filters as you type and says when nothing matches, then clears', () => {
-    render(<ListView />);
-    const box = screen.getByRole('searchbox', { name: 'Filter pull requests' });
-    fireEvent.input(box, { target: { value: 'acme/api' } });
-    expect(cardTitles()).toEqual(['PR number 3']);
-
-    fireEvent.input(box, { target: { value: 'nothing like this' } });
-    expect(screen.getByRole('heading', { name: 'No matches' })).toBeTruthy();
-    expect(
-      screen.getByText('Nothing in “Created by me” matches “nothing like this”.'),
-    ).toBeTruthy();
-    expect(screen.queryByRole('list')).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
-    expect(cardTitles()).toHaveLength(3);
-    expect((box as HTMLInputElement).value).toBe('');
-    expect(document.activeElement).toBe(box);
-  });
-
-  it('keeps the filter when the view is left and opened again', () => {
-    const first = render(<ListView />);
-    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'api' } });
-    first.unmount();
-    render(<ListView />);
-    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('api');
-    expect(cardTitles()).toEqual(['PR number 3']);
   });
 });
 

@@ -188,9 +188,11 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-06 — A card's title is its link ("Title, owner/name#n") and a sibling chevron expands it (`aria-expanded`, facts as `aria-describedby`): one link cannot hold a second control.
 - 2026-10-06 — Click-to-expand and Esc-to-collapse are native listeners on the card's `li`: Biome rejects handlers on non-interactive elements, and an overlay would eat tooltips and selection.
 - 2026-10-06 — "Unseen" is `updatedAt` newer than `prLocal.seen`; a card is marked seen after 1.5 s at rest on screen, restarted by any scroll.
-- 2026-12-31 — The quick filter opens what holds a match (folded repositories, inactive and hidden PRs) until its text changes, tab counts then cover those matches, and "No matches" offers the sections that have some: a match behind a fold or in another tab read as none.
-- 2026-12-31 — It also finds a pasted PR link, `owner/repo#12`, `@login` and a whole branch name. No qualifiers (`is:draft`) nor status words: custom sections take GitHub's syntax. It only covers loaded PRs, never GitHub.
-- 2026-10-06 — Tab counts follow the quick filter; filter and tab survive Settings, not a reload; a failed section shows a warning and a notice.
+- 2026-12-31 — One search for every section replaces the quick filter of the selected one: a flat list (folded, inactive and hidden PRs included), without the section bar. A match in another tab or behind a fold read as none, and the counts moved while typing.
+- 2026-12-31 — The search is a button in the header; its field takes the title's place, so it costs the list no line and opening it moves nothing.
+- 2026-12-31 — It asks GitHub too, once typing pauses (400 ms, one page of 25, `typedSearchQuery`): merged and closed PRs, and GitHub's own qualifiers (`is:closed`, `author:`), which Prowl does not reimplement; no filter buttons. Without a qualifier saying whose or where, `involves:@me` is added: "fix login" over all of GitHub is noise, and "Search on GitHub" is one link away. Loaded matches show at once and stay first.
+- 2026-12-31 — Loaded PRs match on words of the title, repository, number, author and labels, a pasted PR link and a whole branch name. One Prowl does not follow is never "new", and its menu offers no hiding or muting.
+- 2026-10-06 — Search text and tab survive Settings, not a reload; a failed section shows a warning and a notice.
 - 2026-10-06 — The list is not virtualized: at most 100 small cards per section render in a few ms.
 - 2026-10-06 — A detail is refetched when `detailKey(pr)` changes (updatedAt, check counts, merge facts; head and base since 2026-11-01): a finished check does not always bump `updatedAt`.
 - 2026-10-06 — "Blocked: N approvals required" needs `requiredApprovingReviewCount`, unverified for non-admin tokens; without it the panel says "review required", or "Blocked by the base branch's rules".

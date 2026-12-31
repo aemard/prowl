@@ -6,7 +6,7 @@ import { signal } from '@preact/signals';
 import { t } from '../../lib/i18n';
 import { sendToBackground } from './background';
 
-type Shortcut = 'next' | 'previous' | 'open' | 'snooze' | 'refresh' | 'filter' | 'help';
+type Shortcut = 'next' | 'previous' | 'open' | 'snooze' | 'refresh' | 'search' | 'help';
 
 export const SHORTCUTS: ReadonlyArray<{ keys: string[]; action: string }> = [
   {
@@ -50,7 +50,7 @@ export const SHORTCUTS: ReadonlyArray<{ keys: string[]; action: string }> = [
   {
     keys: ['/'],
     get action() {
-      return t('filterPullRequests');
+      return t('searchPullRequests');
     },
   },
   {
@@ -110,7 +110,7 @@ export function shortcutFor(event: KeyLike, singleKeys = true): Shortcut | null 
     case 'r':
       return 'refresh';
     case '/':
-      return 'filter';
+      return 'search';
     case '?':
       return 'help';
     default:

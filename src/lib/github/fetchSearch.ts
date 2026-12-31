@@ -8,12 +8,16 @@ import { carriedMergeFacts, isNode } from './fetchMergeState';
 import type { FetchOptions, FetchResult, FetchSettings } from './fetchPullRequests';
 import { mapPullRequest } from './mapPullRequest';
 import type { SearchData } from './queries';
-import { buildSearchQuery, filterByRepo, reReviewQuery, validateCustomQuery } from './search';
+import {
+  buildSearchQuery,
+  filterByRepo,
+  newestFirst,
+  reReviewQuery,
+  validateCustomQuery,
+} from './search';
 import { SearchReader } from './searchReader';
 import { teamEvidence } from './teamEvidence';
 
-/** A query that already says how GitHub sorts its results. */
-const HAS_SORT = /(?:^|[\s(])sort:/i;
 /** A search came back with holes where an organization's SAML enforcement refused the token. */
 const SAML = /\bSAML\b/i;
 
@@ -211,7 +215,7 @@ export class SearchContext {
       return;
     }
     const built = buildSearchQuery(section, this.settings);
-    const query = HAS_SORT.test(built) ? built : `${built} sort:updated-desc`;
+    const query = newestFirst(built);
     try {
       const page = await this.search(query, section.kind === 'team_review_requested');
       if (section.kind === 'review_requested') await this.addReReviews(page);

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import type { PullRequest, Settings } from '../../lib/model';
 import { defaultSettings } from '../../lib/storage/settings';
 import { buildPullRequest } from '../../test/panel';
-import { foldChoices } from '../state/listContext';
+import { inactiveFolds } from '../state/listContext';
 import { details, expandedIds } from '../state/prDetail';
 import { auth, pollState, prLocal, settings, snapshot } from '../state/store';
 import { activeSectionId, filterQuery, foldedGroups } from './List';
@@ -58,6 +58,11 @@ export const repo = (nameWithOwner: string) => {
 export const pr = (number: number, overrides: Partial<PullRequest> = {}) =>
   buildPullRequest({ number, title: `PR number ${number}`, ...overrides });
 
+export const search = (text: string) =>
+  act(() => {
+    filterQuery.value = text;
+  });
+
 export const titles = () => screen.queryAllByRole('link').map((link) => link.textContent);
 
 export const cardTitles = () =>
@@ -84,7 +89,7 @@ afterEach(() => {
   activeSectionId.value = undefined;
   filterQuery.value = '';
   foldedGroups.value = [];
-  foldChoices.value = {};
+  inactiveFolds.value = {};
   location.hash = '';
   auth.value = undefined;
   expandedIds.value = [];

@@ -74,6 +74,36 @@ export const reReviewQuery = (filters: RepoFilters): string =>
     'sort:updated-desc',
   ].join(' ');
 
+/** Most recently updated first, unless the query says how GitHub sorts its results. */
+export const newestFirst = (query: string) =>
+  /(?:^|[\s(])sort:/i.test(query) ? query : `${query} sort:updated-desc`;
+
+/** GitHub's qualifiers that say whose or where; without one, a search covers all of GitHub. */
+const SCOPE =
+  'repo|org|user|author|assignee|mentions|commenter|involves|reviewed-by|review-requested|user-review-requested|team|team-review-requested';
+const HAS_SCOPE = new RegExp(`(?:^|[\\s(])(?:${SCOPE}):\\S`, 'i');
+/** Known names only: `fix:typo` and a pasted link are words. */
+const HAS_QUALIFIER = new RegExp(
+  `(?:^|[\\s(])-?(?:${SCOPE}|is|type|state|label|no|review|draft|head|base|status|milestone|in|linked|archived|language|created|updated|closed|merged|comments|interactions|reactions|sort):\\S`,
+  'i',
+);
+
+/** Whether typed text uses GitHub's search syntax, which only GitHub can answer. */
+export const hasQualifier = (text: string) => HAS_QUALIFIER.test(text);
+
+/**
+ * What the search field asks GitHub: open, merged and closed PRs alike, the viewer's own circle
+ * (`involves:@me`) unless the text says whose or where, within the repository filters. `@login`
+ * is an author, as in the loaded list.
+ */
+export function typedSearchQuery(text: string, filters: RepoFilters): string {
+  const typed = text.replace(/(^|\s)@(?=\w)/g, '$1author:');
+  const query = HAS_SCOPE.test(typed) ? typed : `${typed} involves:@me`;
+  return newestFirst(
+    buildSearchQuery({ id: 'search', kind: 'custom', label: '', enabled: true, query }, filters),
+  );
+}
+
 type RepoRef = Pick<PullRequest['repo'], 'owner' | 'nameWithOwner'>;
 
 /** Case-insensitive: a pattern is a repo's `owner` or its `owner/name`. */

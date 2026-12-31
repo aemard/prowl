@@ -116,7 +116,7 @@ describe('GitHub stacks in the list', () => {
     expect([...stack.querySelectorAll<HTMLElement>('.pr-card')]).toHaveLength(1);
     expect(
       within(stack).getByText(
-        '2 more in this stack are not shown here: another section or the filter has them.',
+        '2 more in this stack are not shown here: they are in another section, or folded.',
       ),
     ).toBeTruthy();
     expect(within(stack).getByText('1 more in this stack is not in your sections.')).toBeTruthy();

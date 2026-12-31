@@ -1,5 +1,5 @@
 /**
- * Pure logic of the pull request list: quick filter, sort order, repositories, PRs set aside
+ * Pure logic of the pull request list: search, sort order, repositories, PRs set aside
  * (snoozed, inactive).
  */
 import type { PrLocalState, PullRequest, SortOrder } from '../../lib/model';

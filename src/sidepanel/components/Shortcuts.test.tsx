@@ -11,7 +11,7 @@ function Harness({ enabled = true }: { enabled?: boolean }) {
   useShortcuts(enabled);
   return (
     <>
-      <div class="list__filter">
+      <div class="header__search">
         <input type="search" aria-label="Filter" />
       </div>
       <ul class="pr-list">

@@ -16,6 +16,7 @@ import {
   XIcon,
 } from './icons';
 import { ProwlMark } from './icons/ProwlMark';
+import { SearchField } from './SearchField';
 import { shortcutsOpen } from './Shortcuts';
 import { SignOutDialog } from './SignOutDialog';
 import { useStatusBanner } from './StatusBanner';
@@ -59,7 +60,7 @@ function UpdatedAt() {
   );
 }
 
-/** Brand, "Updated 2 min ago", refresh, settings and account menu (all but the brand need sign-in). */
+/** Brand, "Updated 2 min ago", search, refresh, settings and account menu (all but the brand need sign-in). */
 export function Header() {
   const viewer = auth.value?.viewer;
   const inSettings = route.value === 'settings';
@@ -73,6 +74,7 @@ export function Header() {
         <h1 class="header__title">{t('prowl')}</h1>
         {viewer && <UpdatedAt />}
       </div>
+      {viewer && !inSettings && <SearchField />}
       {viewer && (
         <div class="header__actions">
           <IconButton

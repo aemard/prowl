@@ -944,8 +944,8 @@
   "openTheFocusedPullRequestOnGithub": {
     "message": "Fokussierten PR auf GitHub öffnen"
   },
-  "filterPullRequests": {
-    "message": "PRs filtern"
+  "searchPullRequests": {
+    "message": "PRs suchen"
   },
   "showKeyboardShortcuts": {
     "message": "Tastenkürzel anzeigen"
@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "Es wurden noch keine Daten geladen. Der Hinweis oben erklärt, warum."
   },
-  "filterPlaceholder": {
-    "message": "Titel, Repository, Autor, Label…"
+  "searchPlaceholder": {
+    "message": "Titel, is:closed…"
   },
   "snoozedPullRequests": {
     "message": "Ausgeblendete PRs: $P1$",
@@ -1053,30 +1053,22 @@
   "noPullRequests": {
     "message": "Keine PRs"
   },
-  "nothingInMatches": {
-    "message": "In „$P1$“ passt nichts zu „$P2$“.",
+  "searchingGitHub": {
+    "message": "Suche auf GitHub…"
+  },
+  "nothingMatchesSearch": {
+    "message": "Nichts passt zu „$P1$“.",
     "placeholders": {
       "p1": {
         "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
-  "clearFilter": {
-    "message": "Filter löschen"
+  "searchOnGitHub": {
+    "message": "Auf GitHub suchen"
   },
-  "matchesInSection": {
-    "message": "$P1$ in $P2$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
+  "searchResults": {
+    "message": "Suchergebnisse"
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "Die Anmeldung über den Browser ist in dieser Version nicht verfügbar."
@@ -2198,18 +2190,6 @@
       }
     }
   },
-  "nothingInLoadedMatches": {
-    "message": "In „$P1$“ passt nichts zu „$P2$“. Diese Suche umfasst nur die geladenen Pull Requests.",
-    "description": "Empty filter result when the section has more pull requests on GitHub.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listCoverage": {
     "message": "Umfang der Liste",
     "description": "Accessible label for the section search coverage notice."
@@ -2654,7 +2634,7 @@
     "message": "Neu erklären"
   },
   "stackElsewhereOne": {
-    "message": "$P1$ weiterer in diesem Stack wird hier nicht gezeigt: ein anderer Bereich oder der Filter.",
+    "message": "$P1$ weiterer in diesem Stack wird hier nicht gezeigt: er ist in einem anderen Bereich oder eingeklappt.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2662,7 +2642,7 @@
     }
   },
   "stackElsewhere": {
-    "message": "$P1$ weitere in diesem Stack werden hier nicht gezeigt: ein anderer Bereich oder der Filter.",
+    "message": "$P1$ weitere in diesem Stack werden hier nicht gezeigt: sie sind in einem anderen Bereich oder eingeklappt.",
     "placeholders": {
       "p1": {
         "content": "$1"

@@ -48,9 +48,9 @@ test.describe('with a rich set of pull requests', () => {
     await expect(panel.getByRole('tabpanel', { name: 'Created by me' })).toBeVisible();
     await expect(panel.getByRole('listitem')).toHaveCount(8);
 
-    // Header and filter on top, the bar at the bottom edge, and the list ends above the bar.
-    const filter = await box(panel.getByRole('searchbox'));
-    expect(await barTop(panel)).toBeGreaterThan(filter.y + filter.height);
+    // The header on top, the bar at the bottom edge, and the list ends above the bar.
+    const header = await box(panel.locator('.header'));
+    expect(await barTop(panel)).toBeGreaterThan(header.y + header.height);
     expect(await barBottom(panel)).toBe(748);
     await panel.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => barBottom(panel)).toBe(748);
@@ -114,8 +114,8 @@ test.describe('with a rich set of pull requests', () => {
     await expect(panel.getByRole('tabpanel', { name: 'Docs' })).toBeVisible();
     await expect(panel.getByText('No open pull requests match this search.')).toBeVisible();
 
-    // Keyboard: the filter, then the one tab stop of the tab list, then "More".
-    await panel.getByRole('searchbox').focus();
+    // Keyboard: the header, then the one tab stop of the tab list, then "More".
+    await panel.getByRole('button', { name: /^Account/ }).focus();
     await panel.keyboard.press('Tab');
     await expect(panel.getByRole('tab', { name: /^Mine/ })).toBeFocused();
     await panel.keyboard.press('Tab');
@@ -247,47 +247,6 @@ test.describe('with a rich set of pull requests', () => {
     expect(panel.url()).toContain('/sidepanel/index.html');
     // The title opens GitHub; it does not also expand the card.
     await expect(panel.locator('.pr-detail')).toHaveCount(0);
-  });
-
-  test('the quick filter narrows cards and counts, and says when nothing matches', async ({
-    openPanel,
-    expectNoA11yViolations,
-  }) => {
-    const panel = await openPanel();
-    const filter = panel.getByRole('searchbox', { name: 'Filter pull requests' });
-
-    await filter.fill('checkout');
-    await expect(panel.getByRole('listitem')).toHaveCount(1);
-    await expect(panel.getByRole('tab', { selected: true })).toHaveText('Mine1');
-    expect((await tabNames(panel)).slice(1)).toEqual(['Review0', 'Mentions0', 'Assigned0']);
-
-    await filter.fill('label-that-does-not-exist');
-    await expect(panel.getByRole('heading', { name: 'No matches' })).toBeVisible();
-    await expectNoA11yViolations(panel);
-
-    await panel.getByRole('button', { name: 'Clear filter' }).click();
-    await expect(filter).toBeFocused();
-    await expect(panel.getByRole('listitem')).toHaveCount(8);
-
-    // A match in another section is one click away.
-    await filter.fill('command palette');
-    await expectNoA11yViolations(panel);
-    await panel.getByRole('button', { name: '1 in Review requested' }).click();
-    await expect(cardFor(panel, /^Add keyboard shortcuts/)).toBeVisible();
-    await expect(filter).toBeFocused();
-
-    // Author, repository, label and number are searched too.
-    await panel.getByRole('tab', { name: /^Review/ }).click();
-    for (const [query, title] of [
-      ['alice', /^Add keyboard shortcuts/],
-      ['acme/api', /^Return 409/],
-      ['feature', /^Add keyboard shortcuts/],
-      ['#61', /^Document the new webhook/],
-    ] as const) {
-      await filter.fill(query);
-      await expect(panel.getByRole('listitem')).toHaveCount(1);
-      await expect(cardFor(panel, title)).toBeVisible();
-    }
   });
 
   test('looks right in light and dark, and passes axe in both', async ({

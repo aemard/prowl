@@ -1144,9 +1144,9 @@
     "message": "Open the focused pull request on GitHub",
     "description": "Extension text: Open the focused pull request on GitHub"
   },
-  "filterPullRequests": {
-    "message": "Filter pull requests",
-    "description": "Extension text: Filter pull requests"
+  "searchPullRequests": {
+    "message": "Search pull requests",
+    "description": "Extension text: Search pull requests"
   },
   "showKeyboardShortcuts": {
     "message": "Show keyboard shortcuts",
@@ -1265,9 +1265,9 @@
     "message": "Nothing has been fetched yet. The notice above says why.",
     "description": "Extension text: Nothing has been fetched yet. The notice above says why."
   },
-  "filterPlaceholder": {
-    "message": "Title, repo, author, label…",
-    "description": "Placeholder of the filter field: what it searches. At most about 32 letters, for a 320 px panel"
+  "searchPlaceholder": {
+    "message": "Title, is:closed…",
+    "description": "Placeholder of the search field: words, or GitHub's search syntax (keep is:closed). At most about 20 letters, for a 320 px panel"
   },
   "snoozedPullRequests": {
     "message": "Hidden $P1$ pull requests",
@@ -1286,33 +1286,26 @@
     "message": "No pull requests",
     "description": "Extension text: No pull requests"
   },
-  "nothingInMatches": {
-    "message": "Nothing in “$P1$” matches “$P2$”.",
-    "description": "Extension text: Nothing in “$1” matches “$2”.",
+  "searchingGitHub": {
+    "message": "Searching GitHub…",
+    "description": "Under the search results found so far, while GitHub answers"
+  },
+  "nothingMatchesSearch": {
+    "message": "Nothing matches “$P1$”.",
+    "description": "No search result. $1 is what was typed",
     "placeholders": {
       "p1": {
         "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
-  "clearFilter": {
-    "message": "Clear filter",
-    "description": "Extension text: Clear filter"
+  "searchOnGitHub": {
+    "message": "Search on GitHub",
+    "description": "Link that opens the same search on GitHub"
   },
-  "matchesInSection": {
-    "message": "$P1$ in $P2$",
-    "description": "Button when a filter matches nothing here but does in another section. $1 is a count, $2 a section name",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
+  "searchResults": {
+    "message": "Search results",
+    "description": "Accessible name of the list of search results"
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "Signing in from the browser is not available in this build.",
@@ -2599,18 +2592,6 @@
       }
     }
   },
-  "nothingInLoadedMatches": {
-    "message": "Nothing in “$P1$” matches “$P2$”. This search only covers the loaded pull requests.",
-    "description": "Empty filter result when the section has more pull requests on GitHub.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listCoverage": {
     "message": "List coverage",
     "description": "Accessible label for the section search coverage notice."
@@ -3121,7 +3102,7 @@
     "description": "Extension text: Explain again"
   },
   "stackElsewhereOne": {
-    "message": "$P1$ more in this stack is not shown here: another section or the filter has it.",
+    "message": "$P1$ more in this stack is not shown here: it is in another section, or folded.",
     "description": "Extension text: $P1$ more in this stack is not shown here: another section or the filter has it.",
     "placeholders": {
       "p1": {
@@ -3130,7 +3111,7 @@
     }
   },
   "stackElsewhere": {
-    "message": "$P1$ more in this stack are not shown here: another section or the filter has them.",
+    "message": "$P1$ more in this stack are not shown here: they are in another section, or folded.",
     "description": "Extension text: $P1$ more in this stack are not shown here: another section or the filter has them.",
     "placeholders": {
       "p1": {

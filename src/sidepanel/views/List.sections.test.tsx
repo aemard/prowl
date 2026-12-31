@@ -36,13 +36,13 @@ describe('several sections', () => {
       screen.getByRole('tab', { selected: true }).getAttribute('aria-controls'),
     );
     expect(cardTitles()).toEqual(['PR number 1', 'PR number 2']);
-    // The filter, then the tabs, then the panel they control.
-    const [filter, tablist, panel] = ['searchbox', 'tablist', 'tabpanel'].map((role) =>
+    // The tabs, then the panel they control.
+    const [tablist, panel] = ['tablist', 'tabpanel'].map((role) =>
       screen.getByRole(role),
     ) as HTMLElement[];
     const follows = (a?: Node, b?: Node) =>
       Boolean(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(follows(filter, tablist) && follows(tablist, panel)).toBe(true);
+    expect(follows(tablist, panel)).toBe(true);
 
     fireEvent.click(screen.getByRole('tab', { name: /^Review/ }));
     expect(cardTitles()).toEqual(['Please review me']);
@@ -57,18 +57,6 @@ describe('several sections', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Open settings' }));
     expect(location.hash).toBe('#/settings/sections');
     location.hash = '';
-  });
-
-  it('counts only what matches the filter', () => {
-    render(<ListView />);
-    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'review me' } });
-    expect(
-      screen
-        .getAllByRole('tab')
-        .map((tab) => tab.textContent)
-        .slice(0, 2),
-    ).toEqual(['Mine0', 'Review1']);
-    expect(screen.getByRole('heading', { name: 'No matches' })).toBeTruthy();
   });
 
   it('shows what went wrong in a section that failed instead of an empty state', () => {

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Section } from '../model';
-import { buildSearchQuery, filterByRepo, sectionScopes, validateCustomQuery } from './search';
+import {
+  buildSearchQuery,
+  filterByRepo,
+  hasQualifier,
+  sectionScopes,
+  typedSearchQuery,
+  validateCustomQuery,
+} from './search';
 
 const none = { repoInclude: [], repoExclude: [] };
 const preset = (kind: Exclude<Section['kind'], 'custom'>): Section => ({
@@ -231,4 +238,34 @@ describe('sectionScopes', () => {
     expect(changed({ unfollowedTeams: ['acme/web'] })).toEqual(['teams']);
     expect(changed({})).toEqual([]);
   });
+});
+
+describe('typedSearchQuery', () => {
+  const none = { repoInclude: [], repoExclude: [] };
+  it.each([
+    ['fix login', 'is:pr fix login involves:@me sort:updated-desc'],
+    ['is:closed label:bug', 'is:pr is:closed label:bug involves:@me sort:updated-desc'],
+    ['@alice cache', 'is:pr author:alice cache sort:updated-desc'],
+    ['repo:acme/web is:merged', 'is:pr repo:acme/web is:merged sort:updated-desc'],
+    ['author:@me sort:created-asc', 'is:pr author:@me sort:created-asc'],
+    ['-author:bob', 'is:pr -author:bob involves:@me sort:updated-desc'],
+  ])('asks for "%s" among open and closed PRs', (typed, query) => {
+    expect(typedSearchQuery(typed, none)).toBe(query);
+  });
+
+  it('stays within the repository filters', () => {
+    expect(typedSearchQuery('fix', { repoInclude: ['acme'], repoExclude: ['acme/old'] })).toBe(
+      'is:pr fix involves:@me user:acme -repo:acme/old sort:updated-desc',
+    );
+  });
+});
+
+it.each([
+  ['is:closed', true],
+  ['cache -label:"good first issue"', true],
+  ['fix:typo in cache', false],
+  ['https://github.com/acme/web/pull/1', false],
+  ['is: this', false],
+])('knows whether "%s" uses GitHub\'s syntax', (text, expected) => {
+  expect(hasQualifier(text)).toBe(expected);
 });

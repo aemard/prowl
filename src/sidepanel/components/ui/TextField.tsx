@@ -41,6 +41,7 @@ export interface TextFieldProps {
   /** Receives the `<input>` or `<textarea>` (for focusing it programmatically). */
   inputRef?: Ref<HTMLElement>;
   onKeyDown?: (event: TargetedKeyboardEvent<HTMLElement>) => void;
+  onFocus?: () => void;
   onBlur?: (event: TargetedFocusEvent<HTMLElement>) => void;
   class?: string;
 }

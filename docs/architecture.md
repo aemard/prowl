@@ -154,11 +154,13 @@ next snapshot replaces.
 - Each section ends with up to two folds (`splitSection`, `views/ListModel.ts`, pure): inactive
   PRs, with no activity on GitHub (`updatedAt`) for `foldInactiveAfterDays` (30 by default, 0 off)
   and not needing the viewer (`needsYouIds`), then snoozed ones; snoozed wins, and a stack folds
-  only when all its listed open members do. Tab counts cover the main list, and every match under
-  a filter (`matchCount`). A filter opens each fold and folded repository that holds a match; what
-  the user opens or closes meanwhile lasts for that filter text (`foldChoices`, panel session).
-  The inactive fold also opens when nothing else shows; its cards count as on screen only while it
-  is open. The badge and notifications never read it.
+  only when all its listed open members do. Tab counts cover the main list. The inactive fold
+  is open when the user opened it (`inactiveFolds`, panel session), else when nothing else shows;
+  its cards count as on screen only while it is open. The badge and notifications never read it.
+- Search (`SearchField` in the header, `views/SearchResults.tsx`): any text in `filterQuery` shows
+  one flat list instead of the section: what matches in every enabled section, folds ignored, then
+  GitHub's results (`state/searchGitHub.ts`, memory only), or GitHub's alone when the text uses its
+  qualifiers (`hasQualifier`). `followed: false` marks the cards of PRs in no section.
 - `StatusBanner` (`describeStatus`, `StatusBannerModel.ts`, pure) shows at most one banner from
   `pollState`, the snapshot age and token expiry, and never hides the list.
 - Settings save at once through `saveSettings(patch | updater, { refresh })`; `refresh` sends one

@@ -2,7 +2,8 @@ import type { RefObject } from 'preact';
 import { useId, useRef } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { sectionLabel } from '../../lib/sectionLabel';
-import { AlertIcon, InboxIcon, SearchIcon } from '../components/icons';
+import { AlertIcon, InboxIcon } from '../components/icons';
+import { lazy } from '../components/lazy';
 import { NotifyOffer } from '../components/NotifyOffer';
 import { panelId, SectionTabs } from '../components/SectionTabs';
 import { StatusBanner } from '../components/StatusBanner';
@@ -10,19 +11,11 @@ import { ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useKeepFocus } from '../components/ui/focus';
 import { Skeleton } from '../components/ui/Skeleton';
-import { TextField } from '../components/ui/TextField';
 import { selectSection } from '../state/listContext';
 import { settingsHref } from '../state/router';
 import { pollState } from '../state/store';
 import { SectionContent } from './ListSections';
-import {
-  filterQuery,
-  type LoadedListData,
-  matchCount,
-  pullRequestsOf,
-  useListData,
-  useListVisibility,
-} from './ListState';
+import { type LoadedListData, useListData, useListVisibility } from './ListState';
 import { KINDS } from './sectionKinds';
 import './List.css';
 
@@ -31,7 +24,6 @@ export {
   filterQuery,
   foldedGroups,
   LIST_RENDERED_MARK,
-  matchCount,
 } from './ListState';
 
 function ListSkeleton() {
@@ -92,26 +84,7 @@ function LoadingList() {
   );
 }
 
-function QuickFilter({ input }: { input: RefObject<HTMLElement> }) {
-  return (
-    <div class="list__filter">
-      <TextField
-        label={t('filterPullRequests')}
-        hideLabel
-        type="search"
-        icon={<SearchIcon />}
-        placeholder={t('filterPlaceholder')}
-        value={filterQuery.value}
-        onValueChange={(value) => {
-          filterQuery.value = value;
-        }}
-        autoComplete="off"
-        spellcheck={false}
-        inputRef={input}
-      />
-    </div>
-  );
-}
+const SearchResults = lazy(() => import('./SearchResults').then((m) => m.SearchResults));
 
 function sectionTabs(data: LoadedListData) {
   return data.enabled.map((section) => {
@@ -121,7 +94,7 @@ function sectionTabs(data: LoadedListData) {
       label: short ?? sectionLabel(section),
       fullLabel: sectionLabel(section),
       icon: <Icon />,
-      count: matchCount(data, section.id),
+      count: data.parts.get(section.id)?.shown.length ?? 0,
       failed: data.snap.sectionErrors?.[section.id] !== undefined,
     };
   });
@@ -130,25 +103,20 @@ function sectionTabs(data: LoadedListData) {
 function LoadedList({
   data,
   panel,
-  filterInput,
   idPrefix,
 }: {
   data: LoadedListData;
   panel: RefObject<HTMLDivElement>;
-  filterInput: RefObject<HTMLElement>;
   idPrefix: string;
 }) {
-  const tabs = sectionTabs(data);
-  const anyPullRequests = data.enabled.some(
-    (section) => pullRequestsOf(data.snap, section).length > 0,
-  );
+  // A search covers every section: none is selected, so the bar leaves with them.
+  const tabs = data.results ? [] : sectionTabs(data);
   // A lone section has no tabs. The panel is named by the section's full name rather than by its
   // tab, which is not there when the section is under "More".
   const panelProps =
     tabs.length > 1 ? { role: 'tabpanel' as const, 'aria-label': sectionLabel(data.selected) } : {};
   return (
     <div class="list">
-      {anyPullRequests && <QuickFilter input={filterInput} />}
       <StatusBanner />
       <NotifyOffer />
       {/* Fixed at the bottom of the panel, but before the list in the DOM: the tabs come before the
@@ -164,18 +132,21 @@ function LoadedList({
         />
       )}
       <div id={panelId(idPrefix)} ref={panel} {...panelProps}>
-        <SectionContent key={data.selected.id} data={data} filterInput={filterInput} />
+        {data.results ? (
+          <SearchResults data={data} results={data.results} />
+        ) : (
+          <SectionContent key={data.selected.id} data={data} />
+        )}
       </div>
     </div>
   );
 }
 
-/** The pull request list: a quick filter, one card per PR and the section bar at the bottom. */
+/** The pull request list: one card per PR and the section bar at the bottom, or search results. */
 function ListBody() {
   const data = useListData();
   const idPrefix = useId();
   const panel = useRef<HTMLDivElement>(null);
-  const filterInput = useRef<HTMLElement>(null);
   useListVisibility(panel, data);
   useKeepFocus(panel);
   if (!data.selected) return <NoSections />;
@@ -184,7 +155,6 @@ function ListBody() {
     <LoadedList
       data={{ ...data, snap: data.snap, selected: data.selected }}
       panel={panel}
-      filterInput={filterInput}
       idPrefix={idPrefix}
     />
   );

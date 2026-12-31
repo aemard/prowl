@@ -88,12 +88,7 @@ test.describe('with a rich set of pull requests', () => {
     await expectNoStubs(panel);
     await saveScreenshot(panel, 'list-inactive-fold');
 
-    // The quick filter searches the fold and opens it on a match.
     await fold.click();
-    await panel.getByRole('searchbox').fill('eslint');
-    await expect(fold).toHaveText('No activity for 30 days (1)');
-    await expect(fold).toHaveAttribute('aria-expanded', 'true');
-    await panel.getByRole('searchbox').fill('');
 
     await openSettingsPage(panel, 'Display');
     await panel.getByLabel('Fold pull requests with no activity for').selectOption('0');
@@ -140,17 +135,6 @@ test.describe('with a rich set of pull requests', () => {
     );
 
     await expectRepositoryKeyboardFolding(panel, header, rateLimit);
-
-    // The quick filter narrows the groups and their counts; a folded group opens on its matches.
-    const filter = panel.getByRole('searchbox', { name: 'Filter pull requests' });
-    await filter.fill('acme/web');
-    await expect(headers).toHaveText(['acme/web3 pull requests']);
-    await filter.fill('rate limiting');
-    await expect(headers).toHaveText(['acme/api1 pull request']);
-    await expect(cardFor(panel, rateLimit)).toBeVisible();
-    await filter.fill('');
-    await expect(headers).toHaveCount(5);
-    await expect(header('acme/api')).toHaveAttribute('aria-expanded', 'false');
 
     // Folded state lasts for the session: through Settings and back.
     await panel.getByRole('link', { name: 'Settings', exact: true }).click();

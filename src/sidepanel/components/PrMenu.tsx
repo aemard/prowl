@@ -11,7 +11,7 @@ import {
 } from '../../lib/storage/prLocal';
 import { tomorrowMorning } from '../../lib/time/snooze';
 import { prRef } from '../state/prActions';
-import { prLocal, settings } from '../state/store';
+import { prLocal, settings, snapshot } from '../state/store';
 import {
   BellIcon,
   BellSlashIcon,
@@ -84,7 +84,6 @@ function muteEntries(pr: PullRequest): MenuEntry[] {
 }
 
 function entries(pr: PullRequest, now: number): MenuEntry[] {
-  const hidden = isSnoozed(prLocal.value, pr.id, now);
   return [
     {
       id: 'copy-link',
@@ -98,6 +97,14 @@ function entries(pr: PullRequest, now: number): MenuEntry[] {
       icon: <CopyIcon />,
       onSelect: () => void copyAndSay(pr.headRefName, branchCopied(pr.headRefName)),
     },
+    ...(snapshot.value && !snapshot.value.pullRequests[pr.id] ? [] : localEntries(pr, now)),
+  ];
+}
+
+/** Hiding and muting: only for a pull request Prowl follows, not one a search found. */
+function localEntries(pr: PullRequest, now: number): MenuEntry[] {
+  const hidden = isSnoozed(prLocal.value, pr.id, now);
+  return [
     'separator',
     hidden
       ? {

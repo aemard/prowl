@@ -14,7 +14,7 @@ Everything is reachable with Tab and operable with Enter/Space. In the list:
 | `o` | Open the focused pull request on GitHub |
 | `s` | Hide the focused pull request until tomorrow (Undo in its toast) |
 | `r` | Refresh now |
-| `/` | Filter pull requests |
+| `/` | Search pull requests |
 | `?` | Show keyboard shortcuts (also in the account menu) |
 | `Esc` | Close a dialog or menu, collapse a pull request |
 | `Alt+P` / `⌘⇧P` | Open or close Prowl from any page (chrome://extensions/shortcuts) |

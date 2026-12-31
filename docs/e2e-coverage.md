@@ -40,6 +40,7 @@ Pure logic behind each row is also unit-tested (`src/**/*.test.ts`).
 | Inactive fold (2026-12-05) | `list.visibility` › folds the pull requests with no activity for 30 days (counted fold, tab counts the list, "No activity for 41 days" card, `j` reaches it, filter opens it, axe, Settings → Off); `badge` › an unseen PR in the fold is seen once opened |
 | Card size (2026-12-23) | `settings.preferences` › compact cards show more pull requests, and open in full (height, hidden rows, menu and card opened, 320 px, axe, `list-compact` screenshot); `stacks` checks a stack's members in compact |
 | Group PRs by repository (US-036) | `list.visibility` › groups pull requests by repository with its own switch, and folds a group (switch in Settings apart from the sort, headers and counts, fold by keyboard, `j` / `k` across headers and past a folded group, quick filter, folds survive Settings, axe light/dark); does not mark the cards of a folded group as seen; `list` › looks right grouped (axe light/dark, `list-grouped` screenshot) |
+| Search | `search` › searches every section and GitHub at once, from a button in the header (merged and closed PRs, `is:closed` in one request, title, author, label, number, link, branch; the list does not move; "Search on GitHub"; axe, 320 px); `keyboard` (`/`, Escape); `list-context` (never restored) |
 | Reading context and snooze (#50) | `list-context` › reopening restores the section and the folds but not the search; an all-hidden list uses the approved empty-state copy, opens one fold with focus, shows its end date and restores a PR via Unsnooze (axe); a changed check is unseen without a new `updatedAt` |
 | Performance budget | `performance` › first list render ≤ 150 ms from cache |
 | Sharp docs screenshots | `pnpm screenshots` saves every `saveScreenshot` at 2x (800 px wide); `tests/unit/images.test.ts` checks the committed sizes |
@@ -52,7 +53,7 @@ Flake check for v1.0.0: the full suite (93 tests) ran three times in a row, 93/9
 `device-flow.spec.ts` covers access denied on GitHub, an OAuth App without the device flow, and cancel. Fixtures wait
 only for visible finite animations before axe (closed disclosures cannot block scans).
 `settings.spec.ts` covers the always-visible refresh interval, cost estimate, loaded limit and notification
-choices surviving the master switch. `coverage.spec.ts` explains coverage only when more results exist (loaded count, View on GitHub, the quick filter's note).
+choices surviving the master switch. `coverage.spec.ts` explains coverage only when more results exist (loaded count, View on GitHub, one past the limit found by a search).
 `settings.spec.ts` also covers the settings home (one screen, quick settings, current values, keyboard, focus, Chrome's Back); `settings.preferences.spec.ts` finds the version and documentation under it; `settings.layout.spec.ts` runs axe on every page at 320 px and, in the seven languages, checks that no control covers its label or leaves its card.
 `teams.spec.ts` follows and unfollows teams in Settings (organization groups, switches, Refresh;
 the list has no team picker) and recovers from a missing `read:org`.

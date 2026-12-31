@@ -1,13 +1,8 @@
-/* The header is a glass island that sticks just below the top of the panel; in the list the quick
-   filter hangs under it as the island's lower half (List.css), so the header drops its bottom
-   corners and border. Through --app-inset-top, focused or scrolled-to elements stop below the
-   island (App.css) instead of under it. Its ground is drawn in App.css. */
+/* The header is a glass island that sticks just below the top of the panel. Through
+   --app-inset-top, focused or scrolled-to elements stop below it (App.css) instead of under it.
+   Its ground is drawn in App.css. */
 :root:has(.header) {
   --app-inset-top: var(--chrome-header-inset);
-}
-
-:root:has(.list__filter) {
-  --app-inset-top: var(--chrome-filter-inset);
 }
 
 .header {
@@ -27,11 +22,6 @@
     inset 0 1px 0 var(--glass-rim);
 }
 
-:root:has(.list__filter) .header {
-  border-bottom: 0;
-  border-radius: var(--radius-glass-island) var(--radius-glass-island) 0 0;
-}
-
 .header__text {
   display: flex;
   flex: 1;
@@ -40,6 +30,33 @@
   min-width: 0;
   /* Two lines even without "Updated ...", so the header keeps its height across states. */
   min-height: calc(var(--leading-lg) + var(--leading-sm));
+}
+
+/* The search takes the title's place on the same line: nothing below moves. The title keeps its
+   height, and its heading for assistive tech. */
+.header:has(.header__search) > svg,
+.header:has(.header__search) > img {
+  display: none;
+}
+
+.header:has(.header__search) .header__text {
+  flex: 0;
+  margin-inline-end: calc(-1 * var(--space-2));
+  overflow: hidden;
+}
+
+.header__search {
+  flex: 1;
+  min-width: 0;
+}
+
+.header__search .ui-control {
+  border-radius: var(--radius-glass-field);
+}
+
+/* One row of icons with the actions, which sit closer together than the header's parts. */
+.header__search-button {
+  margin-inline-end: calc(var(--space-1) - var(--space-2));
 }
 
 .header__title {
@@ -78,7 +95,7 @@
   gap: var(--space-1);
 }
 
-.header__actions .ui-icon-button {
+.header .ui-icon-button {
   border-radius: var(--radius-full);
 }
 

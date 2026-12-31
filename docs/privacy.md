@@ -47,7 +47,8 @@ the interface sends no text to a translation service and requires no additional 
 ## Who Prowl talks to
 
 - **`api.github.com`:** on every poll, and when you act on a pull request. Prowl sends your token
-  in the `Authorization` header and the search queries built from your settings. An action you
+  in the `Authorization` header and the search queries built from your settings, and, when you use
+  the search field, what you type in it. An action you
   start, such as approving, is sent as you. Between polls, once a minute, Prowl also asks
   whether your GitHub notifications changed (`GET /notifications` with `If-Modified-Since`, no
   more often than GitHub's `X-Poll-Interval` allows); it only reads whether a pull request thread

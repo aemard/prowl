@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/preact';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildSnapshotOf } from '../../test/panel';
 import { prLocal, settings, snapshot } from '../state/store';
-import { filterQuery, ListView } from './List';
+import { ListView } from './List';
 import { cardTitles, NOW, observer, pr, withSections } from './List.test-support';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -83,22 +83,6 @@ describe('inactive pull requests', () => {
     // Closing it is the user's choice for the session.
     fireEvent.click(fold());
     expect(foldList()).toBeNull();
-  });
-
-  it('searches the fold with the quick filter and opens it on a match', () => {
-    render(<ListView />);
-    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'docs' } });
-    expect(filterQuery.value).toBe('docs');
-    expect(fold().textContent).toBe('No activity for 30 days (1)');
-    expect(fold().getAttribute('aria-expanded')).toBe('true');
-    expect(cardTitles()).toEqual(['Ancient docs']);
-    expect(screen.queryByText(/^No activity in the loaded/)).toBeNull();
-    // A filter that matches only the list leaves the fold out.
-    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'active' } });
-    expect(screen.queryByRole('button', { name: /^No activity/ })).toBeNull();
-    // Cleared, it is closed again.
-    fireEvent.input(screen.getByRole('searchbox'), { target: { value: '' } });
-    expect(fold().getAttribute('aria-expanded')).toBe('false');
   });
 
   it('follows the setting, and folds nothing when it is off', () => {

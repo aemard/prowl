@@ -34,6 +34,7 @@ import { Badge } from './ui/Badge';
 import { IconButton } from './ui/IconButton';
 
 const STATUS_ICONS: Record<StatusIcon, IconComponent> = {
+  closed: GitPullRequestClosedIcon,
   draft: GitPullRequestDraftIcon,
   check: CheckIcon,
   x: XIcon,
