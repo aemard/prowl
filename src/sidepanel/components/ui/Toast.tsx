@@ -8,7 +8,7 @@ import './Toast.css';
 
 type ToastTone = 'info' | 'success' | 'danger';
 
-interface ToastOptions {
+export interface ToastOptions {
   /** One short sentence: "Approved #42", "Merge failed: base branch was modified". */
   message: string;
   /** Sets the icon and accent color (default `info`). */

@@ -116,7 +116,7 @@ for (const groupByRepo of [false, true])
         .first()
         .getByRole('button', { name: /^More actions/ })
         .click();
-      await panel.getByRole('menuitem', { name: 'Snooze for 1 hour' }).click();
+      await panel.getByRole('menuitem', { name: 'Hide until tomorrow' }).click();
       await expect(cardOf(panel, /^Refactor checkout flow/)).toHaveCount(0);
       await expect(panel.locator('.pr-card__toggle:focus')).toHaveCount(1);
     });

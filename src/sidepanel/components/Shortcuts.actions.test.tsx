@@ -33,7 +33,7 @@ describe('card shortcuts', () => {
     settings.value = defaultSettings();
   });
 
-  it('s snoozes the focused pull request for an hour and moves on', async () => {
+  it('s hides the focused pull request until tomorrow and moves on', async () => {
     render(<Harness />);
     const last = screen.getByRole('button', { name: 'Details PR_2' });
     last.focus();
@@ -42,7 +42,7 @@ describe('card shortcuts', () => {
       const { snoozed } = normalizePrLocal(await getItem('prLocal'));
       expect(Object.keys(snoozed)).toEqual(['PR_2']);
     });
-    expect(toasts.value.at(-1)?.message).toBe('Snoozed for 1 hour: Title PR_2');
+    expect(toasts.value.at(-1)?.message).toBe('Hidden until tomorrow: Title PR_2');
     expect(document.activeElement?.textContent).toBe('Details PR_1');
   });
 

@@ -37,7 +37,7 @@ describe('manual language preference', () => {
       expect(t('settings')).toBe(messages.settings.message);
       expect(messageLocale()).toBe(messages.languageTag.message);
       expect(uiLocale()).toBe(language);
-      expect(t('copied', '$1 <b>$P1$</b>')).toContain('$1 <b>$P1$</b>');
+      expect(t('hiddenUntilTomorrow', '$1 <b>$P1$</b>')).toContain('$1 <b>$P1$</b>');
     },
   );
 
@@ -88,7 +88,7 @@ describe('manual language preference', () => {
       await setLanguage('ja');
       expect(t('settings')).toBe('Settings');
       expect(messageLocale()).toBe('en');
-      expect(t('copied', 'feature/$1')).toBe('Copied feature/$1');
+      expect(t('hiddenUntilTomorrow', 'feature/$1')).toBe('Hidden until tomorrow: feature/$1');
     },
   );
 

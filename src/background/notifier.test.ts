@@ -39,7 +39,7 @@ describe('notifyEvents', () => {
       title: 'hubot approved',
       message: 'Improve widget 2',
       contextMessage: 'acme/widgets#2',
-      buttons: [{ title: 'Open' }, { title: 'Snooze 1 h' }],
+      buttons: [{ title: 'Open' }, { title: 'Hide for 1 h' }],
     });
   });
 

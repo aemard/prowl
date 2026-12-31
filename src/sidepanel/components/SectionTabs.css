@@ -46,7 +46,9 @@
   background: transparent;
   color: var(--color-fg-muted);
   cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-standard);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 /* "More" is the fifth of five equal slots: the tab list holds the other four. */
@@ -56,7 +58,12 @@
 
 .section-tabs__item:hover,
 .section-tabs__item[aria-expanded="true"] {
+  background: var(--color-hover);
   color: var(--color-fg);
+}
+
+.section-tabs__item:active {
+  background: var(--color-press);
 }
 
 .section-tabs__item:focus-visible {

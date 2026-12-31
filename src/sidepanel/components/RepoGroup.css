@@ -17,6 +17,7 @@
   min-height: 36px;
   padding: var(--space-2) var(--space-4);
   border: 0;
+  border-radius: var(--radius-glass-field);
   background: transparent;
   color: var(--color-fg);
   font-size: var(--text-sm);
@@ -28,8 +29,11 @@
 }
 
 .repo-group__toggle:hover {
-  border-radius: var(--radius-md);
-  background: var(--color-bg-hover);
+  background: var(--color-hover);
+}
+
+.repo-group__toggle:active {
+  background: var(--color-press);
 }
 
 /* The panel's edge clips an outset ring. */

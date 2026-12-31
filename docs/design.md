@@ -96,7 +96,7 @@ background in dark). Primary buttons, a checked switch's thumb and solid accent 
 
 | Hue | Means in Prowl | Pair with | Light fg / solid | Dark fg / solid |
 |---|---|---|---|---|
-| `accent` | Primary action, links, focus, selection, unseen changes | | `#007467` / `#007a6d` | `#89ddcf` / `#89ddcf` |
+| `accent` | Primary action, focus, selection, unseen changes; never a hover, nor a text link | | `#007467` / `#007a6d` | `#89ddcf` / `#89ddcf` |
 | `success` | Checks passed, approved | check icon | `#1d7635` / `#217937` | `#60c473` / `#217937` |
 | `danger` | Checks failed, changes requested, closed, destructive actions | ✕ icon | `#be222a` / `#c2272d` | `#fb817a` / `#c2272d` |
 | `warning` | Merge conflicts, rate limited, offline, stale data | alert icon | `#a84811` / `#a84811` | `#f59569` / `#a84811` |
@@ -174,6 +174,20 @@ the filter and the section bar are opaque (`App.css`), since cards scroll under 
 `prefers-reduced-transparency` cards use the opaque `--glass-solid`. Menus, dialogs and expanded
 details keep opaque reading surfaces.
 There are no pointer-tracking reflections or hover lifts.
+
+### Hover and press
+
+One rule: what you can press turns grey, in `--duration-fast`. Green says "selected", never "hovered".
+`--color-hover` and `--color-press` are veils of the text color: they darken in light and lighten in
+dark on any ground, and add up when a button sits in a hovered card.
+
+| What | Hover | Press |
+|---|---|---|
+| Buttons (secondary, ghost), icon buttons, menu items, section tabs, settings rows, repository headers | `hover` | `press` |
+| A card's summary | `hover` | |
+| Primary and danger buttons | their `-solid-hover` | |
+| Text controls without a ground (segmented choices, a fold's summary) | text goes from `fg-muted` to `fg` | |
+| Text links / title links | a thicker underline / an underline | |
 
 ## Typography
 
@@ -263,11 +277,11 @@ Prowl's own artwork.
 | `GitPullRequestIcon`, `GitPullRequestDraftIcon`, `GitPullRequestClosedIcon`, `GitMergeIcon` | PR open, draft, closed, merged |
 | `CheckIcon`, `XIcon`, `DotFillIcon`, `SkipIcon` | Checks passed, failed, pending, skipped; approve; close |
 | `CheckCircleFillIcon`, `XCircleFillIcon`, `AlertIcon`, `AlertFillIcon`, `InfoIcon` | Toast and banner tones, conflicts, field errors |
-| `CommentIcon`, `CommentDiscussionIcon`, `EyeIcon`, `EyeClosedIcon`, `PersonIcon`, `PeopleIcon`, `MentionIcon`, `FileDiffIcon` | Comments, unresolved conversations, review required (and the Review section), an all-snoozed section, author (and Assigned), team reviews, mentioned, changes requested |
+| `CommentIcon`, `CommentDiscussionIcon`, `EyeIcon`, `EyeClosedIcon`, `PersonIcon`, `PeopleIcon`, `MentionIcon`, `FileDiffIcon` | Comments, unresolved conversations, review required (and the Review section), an all-hidden section, show again, author (and Assigned), team reviews, mentioned, changes requested |
 | `SyncIcon`, `GearIcon`, `KebabHorizontalIcon`, `ChevronDownIcon`, `ChevronUpIcon`, `ChevronRightIcon`, `ArrowLeftIcon` | Refresh, settings, more actions, expand, navigate, back |
 | `PulseIcon` | Last activity on GitHub, beside its age, so it is not taken for the opening date |
-| `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `CopyIcon` | Filter, custom section, notifications, muted, snooze (and the rate-limit and stale banners), open in GitHub, copy |
-| `ArchiveIcon` | The "No activity for 30 days (N)" fold, so it never looks like the snooze fold's clock |
+| `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `LinkIcon`, `CopyIcon` | Filter, custom section, notifications, muted, hide until tomorrow (and the rate-limit and stale banners), leads to GitHub, copy link, copy |
+| `ArchiveIcon` | The "No activity for 30 days (N)" fold, so it never looks like the hidden fold's clock |
 | `SignOutIcon`, `MarkGithubIcon`, `KeyIcon`, `PlusIcon`, `TrashIcon`, `PencilIcon`, `InboxIcon`, `CloudOfflineIcon` | Account, sign-in, token (and the rejected-token banner), add/remove/edit, empty list, offline (and the offline banner) |
 
 
@@ -365,7 +379,7 @@ in progress, draft) with a swatch, never "Ready / Blocked / In progress".
 - **Loading:** skeletons that match the final layout for first loads; refreshes keep the data and
   spin the refresh `IconButton`.
 - **Folds at a section's end:** PRs set aside stay counted in place: a ghost `sm` toggle with its
-  own icon and count ("No activity for 30 days (2)" with `ArchiveIcon`, then "Snoozed (1)" with
+  own icon and count ("No activity for 30 days (2)" with `ArchiveIcon`, then "Hidden (1)" with
   `ClockIcon`), `aria-expanded`, and a flat labelled list under it (each card names its
   repository). A fold never hides silently: the section's tab counts its main list only.
 - **Feedback:** a toast for action results, inline errors for validation and for a failed action

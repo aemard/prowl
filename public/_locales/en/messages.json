@@ -4,8 +4,8 @@
     "description": "Extension text: Open"
   },
   "snooze1H": {
-    "message": "Snooze 1 h",
-    "description": "Extension text: Snooze 1 h"
+    "message": "Hide for 1 h",
+    "description": "Extension text: Hide for 1 h"
   },
   "somethingWentWrongWhileRefreshing": {
     "message": "Something went wrong while refreshing.",
@@ -310,22 +310,6 @@
       }
     }
   },
-  "for1Hour": {
-    "message": "for 1 hour",
-    "description": "Extension text: for 1 hour"
-  },
-  "for4Hours": {
-    "message": "for 4 hours",
-    "description": "Extension text: for 4 hours"
-  },
-  "untilTomorrow": {
-    "message": "until tomorrow",
-    "description": "Extension text: until tomorrow"
-  },
-  "untilMonday": {
-    "message": "until Monday",
-    "description": "Extension text: until Monday"
-  },
   "pullRequests": {
     "message": "Pull requests",
     "description": "Extension text: Pull requests"
@@ -399,10 +383,6 @@
     "message": "Ready for review",
     "description": "Extension text: Ready for review"
   },
-  "convertToDraft": {
-    "message": "Convert to draft",
-    "description": "Extension text: Convert to draft"
-  },
   "reRunningFailedChecksOf": {
     "message": "Re-running failed checks of",
     "description": "Extension text: Re-running failed checks of"
@@ -410,10 +390,6 @@
   "markedReadyForReview": {
     "message": "Marked ready for review:",
     "description": "Extension text: Marked ready for review:"
-  },
-  "convertedToDraft": {
-    "message": "Converted to draft:",
-    "description": "Extension text: Converted to draft:"
   },
   "updateWithARebase": {
     "message": "Update with a rebase",
@@ -487,52 +463,46 @@
       }
     }
   },
-  "openInGithub": {
-    "message": "Open in GitHub",
-    "description": "Extension text: Open in GitHub"
+  "copyLink": {
+    "message": "Copy link",
+    "description": "Extension text: Copy link"
+  },
+  "linkCopied": {
+    "message": "Link copied",
+    "description": "Extension text: Link copied"
+  },
+  "branchNameCopied": {
+    "message": "Branch name copied",
+    "description": "Extension text: Branch name copied"
+  },
+  "couldNotCopy": {
+    "message": "Could not copy. Try again.",
+    "description": "Extension text: Could not copy. Try again."
   },
   "copyBranchName": {
     "message": "Copy branch name",
     "description": "Extension text: Copy branch name"
   },
-  "couldNotCopyTheBranchName": {
-    "message": "Could not copy the branch name.",
-    "description": "Extension text: Could not copy the branch name."
-  },
   "copiedButThisBranchNameContainsShellCharactersQuote": {
     "message": "Copied, but this branch name contains shell characters. Quote it before pasting it into a terminal.",
     "description": "Extension text: Copied, but this branch name contains shell characters. Quote it before pasting it into a terminal."
   },
-  "copied": {
-    "message": "Copied $P1$",
-    "description": "Extension text: Copied $1",
+  "hideUntilTomorrow": {
+    "message": "Hide until tomorrow",
+    "description": "Extension text: Hide until tomorrow"
+  },
+  "hiddenUntilTomorrow": {
+    "message": "Hidden until tomorrow: $P1$",
+    "description": "Extension text: Hidden until tomorrow: $1",
     "placeholders": {
       "p1": {
         "content": "$1"
       }
     }
   },
-  "unsnooze": {
-    "message": "Unsnooze",
-    "description": "Extension text: Unsnooze"
-  },
-  "snooze": {
-    "message": "Snooze $P1$",
-    "description": "Extension text: Snooze $1",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "snoozed": {
-    "message": "Snoozed $P1$",
-    "description": "Extension text: Snoozed $1",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "showAgain": {
+    "message": "Show again",
+    "description": "Extension text: Show again"
   },
   "unmuteNotifications": {
     "message": "Unmute notifications",
@@ -587,8 +557,8 @@
     "description": "Extension text: Notifications muted"
   },
   "snoozedUntil": {
-    "message": "Snoozed until $P1$",
-    "description": "Extension text: Snoozed until $1",
+    "message": "Hidden until $P1$",
+    "description": "Extension text: Hidden until $1",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1300,8 +1270,8 @@
     "description": "Extension text: Filter by title, repo, author or label"
   },
   "snoozedPullRequests": {
-    "message": "Snoozed $P1$ pull requests",
-    "description": "Extension text: Snoozed $1 pull requests",
+    "message": "Hidden $P1$ pull requests",
+    "description": "Extension text: Hidden $1 pull requests",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1670,8 +1640,8 @@
     "description": "Extension text: Sync settings with your Chrome profile"
   },
   "yourSettingsFollowYouToChromeOnYourOther": {
-    "message": "Your settings follow you to Chrome on your other computers through Chrome sync (your Google account). Your token and what you snoozed or muted stay on this device.",
-    "description": "Extension text: Your settings follow you to Chrome on your other computers through Chrome sync (your Google account). Your token and what you snoozed or muted stay on this device."
+    "message": "Your settings follow you to Chrome on your other computers through Chrome sync (your Google account). Your token and what you hid or muted stay on this device.",
+    "description": "Extension text: Your settings follow you to Chrome on your other computers through Chrome sync (your Google account). Your token and what you hid or muted stay on this device."
   },
   "whatProwlMayDo": {
     "message": "What Prowl may do",
@@ -1810,8 +1780,8 @@
     }
   },
   "snoozedCount": {
-    "message": "Snoozed ($P1$)",
-    "description": "Extension text: Snoozed ($1)",
+    "message": "Hidden ($P1$)",
+    "description": "Extension text: Hidden ($1)",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2521,16 +2491,16 @@
     "description": "Text in ListSections.tsx"
   },
   "allLoadedPullRequestsAreSnoozed": {
-    "message": "All loaded pull requests are snoozed",
-    "description": "Text in ListSections.tsx"
+    "message": "All loaded pull requests are hidden",
+    "description": "Extension text: All loaded pull requests are hidden"
   },
   "theyReturnHereWhenTheSnoozeEnds": {
-    "message": "They return here when the snooze ends.",
-    "description": "Text in ListSections.tsx"
+    "message": "They come back here on their own.",
+    "description": "Extension text: They come back here on their own."
   },
   "showSnoozed": {
-    "message": "Show snoozed",
-    "description": "Text in ListSections.tsx"
+    "message": "Show hidden",
+    "description": "Extension text: Show hidden"
   },
   "seeYourPullRequestsHere": {
     "message": "See your pull requests here",
@@ -2887,17 +2857,8 @@
     }
   },
   "shortcutSnooze": {
-    "message": "Snooze the focused pull request for 1 hour",
-    "description": "Extension text: Snooze the focused pull request for 1 hour"
-  },
-  "snoozedForAnHour": {
-    "message": "Snoozed for 1 hour: $P1$",
-    "description": "Extension text: Snoozed for 1 hour: $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+    "message": "Hide the focused pull request until tomorrow",
+    "description": "Extension text: Hide the focused pull request until tomorrow"
   },
   "addToMergeQueue": {
     "message": "Add to merge queue",

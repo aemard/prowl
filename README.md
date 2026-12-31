@@ -60,8 +60,8 @@ Details: [sign-in guide](docs/auth.md).
 - **Scope**: PRs you authored and reviews requested from you by default; add team reviews
   (requests to your teams, found with `read:org`), mentioned, assigned, custom GitHub
   searches, and repository include/exclude filters. Each section sits in a bar at the bottom of
-  the panel, with its count. Group a section's PRs by repository, and snooze a PR into a
-  "Snoozed" fold until the time you pick. PRs with no activity for 30 days (14 to 90, or off)
+  the panel, with its count. Group a section's PRs by repository, and hide a PR until
+  tomorrow: it waits in a counted "Hidden" fold. PRs with no activity for 30 days (14 to 90, or off)
   wait in a counted "No activity" fold at the end of their section, never one that needs you.
   Compact cards (Settings → Display → Card size) fit about twice as many on screen.
 - **What needs you**: the number on the toolbar icon counts reviews asked of you, and your own
@@ -91,15 +91,15 @@ Details: [sign-in guide](docs/auth.md).
   reviewers and what blocks the merge.
 - **Notifications**: review requested (new pull requests included), CI failed, CI
   passed after a failure, new review, approved, changes requested, new comment, ready to merge,
-  merged or closed by someone else, with Open and Snooze 1 h buttons. Per-event toggles and
+  merged or closed by someone else, with Open and Hide for 1 h buttons. Per-event toggles and
   quiet hours (what happens during them arrives as one digest afterwards, even after Chrome was
   closed). Notifications are off until you turn them on (the list offers it once); then only the events that ask something
   of you are (review requested, and on your own pull requests CI failed, changes requested, ready to merge), the others are one
   switch away under "More events".
 - **Actions**: approve, request changes, comment, merge (with confirmation, the methods the
   repository allows and GitHub's own commit title), turn auto-merge on or off, update a branch
-  that is behind, re-run failed checks, ready for review / convert to draft, snooze, mute, open
-  in GitHub, copy branch name.
+  that is behind, re-run failed checks, mark a draft ready, hide until tomorrow, mute, copy the
+  link or the branch name.
 - **Everywhere you work**: Alt+P (⌘⇧P on Mac) opens the panel (change it at
   chrome://extensions/shortcuts). Turn on settings sync to find your settings in Chrome on your
   other computers; the token and your local PR state never leave the device.
@@ -129,7 +129,7 @@ Details: [sign-in guide](docs/auth.md).
 content.** Chrome enforces that through the extension's permissions, and a test fails the build if
 they ever grow. Prowl only talks to `api.github.com` (and `github.com` for the optional
 device-flow sign-in). Settings, the token and the PR snapshot live in `chrome.storage.local`
-(settings go to Chrome sync only if you turn it on); snoozes and mutes never leave your machine.
+(settings go to Chrome sync only if you turn it on); what you hide or mute never leaves your machine.
 See the [privacy policy](docs/privacy.md).
 
 | Permission | What it allows | Chrome's install prompt |

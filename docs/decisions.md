@@ -196,7 +196,8 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-06 — The detail pages at most 5 × 100 check contexts, then links "N more checks on GitHub"; off-origin check links are plain text; passed and skipped checks fold.
 - 2026-10-06 — The detail has no headings (groups are `aria-labelledby` lists), so expanding a card never breaks the outline.
 - 2026-10-06 — Overflowing tabs scroll sideways with an edge fade and chevron, not a scrollbar or wrapping.
-- 2026-10-06 — Snooze presets in local time: 1 h, 4 h, tomorrow 09:00, next Monday 09:00 (next week on a Monday); no time picker.
+- 2026-12-31 — A card is hidden until tomorrow 09:00, local time, and nothing else (replaces four snooze presets, 2026-10-06): "Snooze" did not say what happens, and four lines of it filled the menu. The code and storage still say `snooze`. The notification keeps its one-hour button.
+- 2026-12-31 — The ⋯ menu holds only what the card does nowhere else: copy link, copy branch name (never the name itself, which can be long), hide, and mute while notifications are on. Open in GitHub went (the title does it), so did Convert to draft (rare, one click with no confirmation; GitHub's page has it).
 - 2026-10-06 — Row actions sit in one "More actions" menu per card; j/k move focus between expand buttons without a roving tabindex.
 - 2026-10-06 — The E2E 150 ms render budget takes the best of three opens: one-off runner pauses should not fail the build.
 - 2026-10-06 — The E2E fixture relaunches Chrome (fresh profile, twice at most) when the worker does not appear within 8 s, rather than retrying tests or raising timeouts that would hide real failures.
@@ -215,7 +216,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-07 — Repository grouping (US-036) is its own setting: groups sit where their first PR sorts, each an `h2` fold button and a named `ul`; folds are per section and repository for the panel session; folded groups render no cards; snoozed lists stay flat.
 - 2026-10-07 — `j` / `k` from a repository header go to the nearest card after or before it, by document position.
 - 2026-12-24 — The panel's key is on the toolbar icon's own command (`_execute_action`, Alt+P, ⌘⇧P on Mac). A command of Prowl's own (`open-panel`, 2026-10-07) stood beside the one Chrome lists for every extension: two entries for one thing. Tried in Chromium: with `openPanelOnActionClick` it opens the panel, and closes it. A key the user had chosen for the old command must be chosen again. Alt+P replaces Ctrl+Shift+P, which Chrome keeps for its print dialog: tried in Chromium, it never gives it to an extension, nor Alt+Shift+P.
-- 2026-12-24 — What changes page is a link (`IconLink`, `ButtonLink`, `GitHubLink`), what acts is a button; menu items stay menu items.
+- 2026-12-24 — What changes page is a link (`IconLink`, `ButtonLink`, `GitHubLink`), what acts is a button; since 2026-12-31 a menu item that leads somewhere is a link too.
 - 2026-11-01 — Written reviews and comments are kept per PR and kind for the panel session; a failed send stays open with an inline error and focus on the field (the toast is behind the modal). Cards link to GitHub's changed files.
 - 2026-11-01 — Local, account-scoped section and folds are restored, never the search; stable observed facts beside seen timestamps make CI-only changes new without flicker.
 - 2026-11-03 — The panel's mint/blue gradients and fixed background (PR #38) are removed: the solid `--color-bg` stays consistent across languages and full-page captures.
@@ -363,3 +364,4 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-12-05 — The maintenance mutations load on first use (`import()` in `MaintenanceActions.tsx`): `PrMenu`'s draft toggle kept them, and the PR mapping they import, in the startup chunk. Panel startup JS 59.9 → 56.8 KB gzip (58.6 before this round's notifications offer).
 - 2026-12-24 — Publishing to Edge Add-ons is postponed and its release job removed: focus on Chrome first (roadmap in `status.md`).
 - 2026-12-26 — The empty list shows the mascot asleep, rendered from a 3D model; the cat over an empty card read as a card in a list of cards. It wakes only when touched: a 14 KB still plus a strip of eyes, where a loop of it getting up cost 94 KB and moved next to the user's work.
+- 2026-12-31 — One hover rule (`design.md`, "Hover and press"): grey under the pointer, green only for what is selected. Text links take the color of their text: they were green here and black there.

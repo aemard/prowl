@@ -172,8 +172,8 @@ describe('grouped by repository', () => {
     render(<ListView />);
     expect(headers()).toEqual(['acme/api1 pull request', 'acme/web2 pull requests']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Snoozed (1)' }));
-    const snoozedList = screen.getByRole('list', { name: 'Snoozed Created by me pull requests' });
+    fireEvent.click(screen.getByRole('button', { name: 'Hidden (1)' }));
+    const snoozedList = screen.getByRole('list', { name: 'Hidden Created by me pull requests' });
     expect(within(snoozedList).queryAllByRole('heading')).toEqual([]);
     expect(within(snoozedList).getByText('acme/api')).toBeTruthy();
     // Snoozed PRs are outside groups and counts.
@@ -218,7 +218,7 @@ describe('grouped by repository', () => {
     };
     render(<ListView />);
     expect(headers()).toEqual([]);
-    expect(screen.getByRole('button', { name: 'Snoozed (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hidden (1)' })).toBeTruthy();
   });
 
   it('switches with the setting, while the list is open', () => {

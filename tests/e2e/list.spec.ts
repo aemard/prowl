@@ -155,12 +155,9 @@ test.describe('with a rich set of pull requests', () => {
     expect(menuBox.y + menuBox.height).toBeLessThanOrEqual((await box(trigger)).y);
 
     // Its outcome toast sits above the bar.
-    await menu
-      .getByRole('menuitem', { name: /^Snooze/ })
-      .first()
-      .click();
+    await menu.getByRole('menuitem', { name: 'Hide until tomorrow' }).click();
     const toast = panel.locator('.ui-toast');
-    await expect(toast).toContainText('Snoozed');
+    await expect(toast).toContainText('Hidden until tomorrow');
     const toastBox = await box(toast);
     expect(toastBox.y + toastBox.height).toBeLessThanOrEqual(top);
     // The snoozed card leaves the list once storage tells the panel. Until it has, the last toggle

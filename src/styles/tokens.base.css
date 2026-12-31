@@ -136,6 +136,9 @@
   --color-bg-subtle: var(--gray-2);
   --color-bg-hover: var(--gray-3);
   --color-bg-active: var(--gray-4);
+  /* Under the pointer, then pressed: a grey veil, so it reads the same on every ground. */
+  --color-hover: color-mix(in srgb, var(--color-fg) 4%, transparent);
+  --color-press: color-mix(in srgb, var(--color-fg) 9%, transparent);
   --color-surface: #ffffff;
   /* The chosen segment of a control: lighter than its track in both themes. */
   --color-raised: var(--color-surface);

@@ -38,11 +38,12 @@
   background: transparent;
   color: var(--color-fg);
   text-align: start;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .ui-menu__item:focus {
-  background: var(--color-bg-hover);
+  background: var(--color-hover);
   outline: none;
 }
 

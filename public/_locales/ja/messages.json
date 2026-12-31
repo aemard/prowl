@@ -3,7 +3,7 @@
     "message": "開く"
   },
   "snooze1H": {
-    "message": "1 時間スヌーズ"
+    "message": "1 時間非表示"
   },
   "somethingWentWrongWhileRefreshing": {
     "message": "更新中に問題が発生しました。"
@@ -258,18 +258,6 @@
       }
     }
   },
-  "for1Hour": {
-    "message": "1 時間"
-  },
-  "for4Hours": {
-    "message": "4 時間"
-  },
-  "untilTomorrow": {
-    "message": "明日まで"
-  },
-  "untilMonday": {
-    "message": "月曜日まで"
-  },
   "pullRequests": {
     "message": "プルリクエスト"
   },
@@ -326,17 +314,11 @@
   "readyForReview": {
     "message": "レビュー可能にする"
   },
-  "convertToDraft": {
-    "message": "ドラフトに変換"
-  },
   "reRunningFailedChecksOf": {
     "message": "失敗したチェックを再実行しています:"
   },
   "markedReadyForReview": {
     "message": "レビュー可能にしました:"
-  },
-  "convertedToDraft": {
-    "message": "ドラフトに変換しました:"
   },
   "updateWithARebase": {
     "message": "リベースで更新"
@@ -398,44 +380,37 @@
       }
     }
   },
-  "openInGithub": {
-    "message": "GitHub で開く"
+  "copyLink": {
+    "message": "リンクをコピー"
+  },
+  "linkCopied": {
+    "message": "リンクをコピーしました"
+  },
+  "branchNameCopied": {
+    "message": "ブランチ名をコピーしました"
+  },
+  "couldNotCopy": {
+    "message": "コピーできませんでした。もう一度お試しください。"
   },
   "copyBranchName": {
     "message": "ブランチ名をコピー"
   },
-  "couldNotCopyTheBranchName": {
-    "message": "ブランチ名をコピーできませんでした。"
-  },
   "copiedButThisBranchNameContainsShellCharactersQuote": {
     "message": "コピーしましたが、ブランチ名にシェルの特殊文字が含まれています。ターミナルに貼り付ける際は引用符で囲んでください。"
   },
-  "copied": {
-    "message": "$P1$ をコピーしました",
+  "hideUntilTomorrow": {
+    "message": "明日まで非表示"
+  },
+  "hiddenUntilTomorrow": {
+    "message": "明日まで非表示: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
       }
     }
   },
-  "unsnooze": {
-    "message": "スヌーズを解除"
-  },
-  "snooze": {
-    "message": "$P1$スヌーズ",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "snoozed": {
-    "message": "スヌーズしました: $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "showAgain": {
+    "message": "再表示"
   },
   "unmuteNotifications": {
     "message": "通知のミュートを解除"
@@ -482,7 +457,7 @@
     "message": "通知をミュート中"
   },
   "snoozedUntil": {
-    "message": "$P1$ までスヌーズ中",
+    "message": "$P1$ まで非表示",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1065,7 +1040,7 @@
     "message": "タイトル、リポジトリ、作成者、ラベルで絞り込み"
   },
   "snoozedPullRequests": {
-    "message": "スヌーズ中の $P1$ の PR",
+    "message": "非表示の PR: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1348,7 +1323,7 @@
     "message": "Chrome プロフィールで設定を同期"
   },
   "yourSettingsFollowYouToChromeOnYourOther": {
-    "message": "Chrome 同期（Google アカウント）を通じて、他のパソコンでも設定を使えます。トークンとスヌーズ・ミュートした PR の情報は、このデバイスにのみ保存されます。"
+    "message": "Chrome 同期（Google アカウント）を通じて、他のパソコンでも設定を使えます。トークンと非表示・ミュートした PR の情報は、このデバイスにのみ保存されます。"
   },
   "whatProwlMayDo": {
     "message": "Prowl に許可されている操作"
@@ -1462,7 +1437,7 @@
     }
   },
   "snoozedCount": {
-    "message": "スヌーズ中（$P1$）",
+    "message": "非表示（$P1$）",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2116,16 +2091,16 @@
     "description": "Text in ListSections.tsx"
   },
   "allLoadedPullRequestsAreSnoozed": {
-    "message": "読み込んだ PR はすべてスヌーズ中です",
-    "description": "Text in ListSections.tsx"
+    "message": "読み込んだ PR はすべて非表示です",
+    "description": "Extension text: All loaded pull requests are hidden"
   },
   "theyReturnHereWhenTheSnoozeEnds": {
-    "message": "スヌーズが終了すると、ここに再表示されます。",
-    "description": "Text in ListSections.tsx"
+    "message": "時間になると、ここに再表示されます。",
+    "description": "Extension text: They come back here on their own."
   },
   "showSnoozed": {
-    "message": "スヌーズ中の PR を表示",
-    "description": "Text in ListSections.tsx"
+    "message": "非表示の PR を表示",
+    "description": "Extension text: Show hidden"
   },
   "seeYourPullRequestsHere": {
     "message": "自分の PR をここで確認",
@@ -2450,15 +2425,7 @@
     }
   },
   "shortcutSnooze": {
-    "message": "選択中のプルリクエストを 1 時間スヌーズ"
-  },
-  "snoozedForAnHour": {
-    "message": "1 時間スヌーズしました: $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+    "message": "選択中のプルリクエストを明日まで非表示"
   },
   "addToMergeQueue": {
     "message": "マージキューに追加"
