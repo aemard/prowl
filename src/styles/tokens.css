@@ -30,8 +30,8 @@
     --color-bg-subtle: var(--gray-2);
     --color-bg-hover: var(--gray-3);
     --color-bg-active: var(--gray-4);
-    --color-hover: color-mix(in srgb, var(--color-fg) 8%, transparent);
-    --color-press: color-mix(in srgb, var(--color-fg) 13%, transparent);
+    --color-hover: color-mix(in srgb, var(--color-accent-bg) 22%, transparent);
+    --color-press: color-mix(in srgb, var(--color-accent-bg) 60%, transparent);
     --color-surface: #1b1b1f;
     --color-raised: var(--gray-6);
     --color-border-subtle: var(--gray-4);
@@ -122,8 +122,8 @@
   --color-bg-subtle: var(--gray-2);
   --color-bg-hover: var(--gray-3);
   --color-bg-active: var(--gray-4);
-  --color-hover: color-mix(in srgb, var(--color-fg) 8%, transparent);
-  --color-press: color-mix(in srgb, var(--color-fg) 13%, transparent);
+  --color-hover: color-mix(in srgb, var(--color-accent-bg) 22%, transparent);
+  --color-press: color-mix(in srgb, var(--color-accent-bg) 60%, transparent);
   --color-surface: #1b1b1f;
   --color-raised: var(--gray-6);
   --color-border-subtle: var(--gray-4);

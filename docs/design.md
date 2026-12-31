@@ -96,7 +96,7 @@ background in dark). Primary buttons, a checked switch's thumb and solid accent 
 
 | Hue | Means in Prowl | Pair with | Light fg / solid | Dark fg / solid |
 |---|---|---|---|---|
-| `accent` | Primary action, focus, selection, unseen changes; never a hover, nor a text link | | `#007467` / `#007a6d` | `#89ddcf` / `#89ddcf` |
+| `accent` | Primary action, hover, focus, selection, unseen changes; not text links | | `#007467` / `#007a6d` | `#89ddcf` / `#89ddcf` |
 | `success` | Checks passed, approved | check icon | `#1d7635` / `#217937` | `#60c473` / `#217937` |
 | `danger` | Checks failed, changes requested, closed, destructive actions | ✕ icon | `#be222a` / `#c2272d` | `#fb817a` / `#c2272d` |
 | `warning` | Merge conflicts, rate limited, offline, stale data | alert icon | `#a84811` / `#a84811` | `#f59569` / `#a84811` |
@@ -177,9 +177,10 @@ There are no pointer-tracking reflections or hover lifts.
 
 ### Hover and press
 
-One rule: what you can press turns grey, in `--duration-fast`. Green says "selected", never "hovered".
-`--color-hover` and `--color-press` are veils of the text color: they darken in light and lighten in
-dark on any ground, and add up when a button sits in a hovered card.
+One rule: what you can press takes the same very light green veil, in `--duration-fast`.
+`--color-hover` is 22 % of `accent-bg`, `--color-press` 60 %; what is selected has `accent-bg` in
+full with accent text, so hovered never looks selected. Do not add another hover color. The veil is
+faint on purpose: icons and tabs also darken, and keyboard focus has its own ring.
 
 | What | Hover | Press |
 |---|---|---|
