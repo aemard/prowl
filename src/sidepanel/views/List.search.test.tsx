@@ -1,9 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { prNode, searchNode, searchResponse } from '../../../tests/fixtures/github';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import { buildAuth, buildSnapshotOf } from '../../test/panel';
-import { foldedGroups } from '../state/listContext';
+import { foldedGroups, searchOpen } from '../state/listContext';
 import { found } from '../state/searchGitHub';
 import { auth, prLocal, snapshot } from '../state/store';
 import { ListView } from './List';
@@ -65,7 +65,13 @@ it('finds a match in every section at once, folded, inactive or hidden', async (
   expect(screen.queryByRole('tablist')).toBeNull();
   await status('4 pull requests');
 
+  // Nothing to look for: what can be typed, not the list.
   search('  ');
+  expect(screen.getByText(/such as is:closed/)).toBeTruthy();
+  expect(cardTitles()).toEqual([]);
+  act(() => {
+    searchOpen.value = false;
+  });
   expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Mine1');
   expect(cardTitles()).toEqual([]);
 });

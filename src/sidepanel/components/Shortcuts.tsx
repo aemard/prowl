@@ -7,7 +7,7 @@ import { refreshRequested, requestRefresh, SHORTCUTS, shortcutFor } from '../sta
 import { pollState, prLocal, settings, snapshot } from '../state/store';
 import { moveFocus } from './listFocus';
 import { hideUntilTomorrow } from './PrMenu';
-import { focusSearch } from './SearchField';
+import { openSearch } from './SearchField';
 import { Dialog } from './ui/Dialog';
 import './Shortcuts.css';
 
@@ -40,7 +40,7 @@ export function useShortcuts(enabled: boolean): void {
           ?.click();
       else if (shortcut === 'snooze') hideFocused();
       else if (shortcut === 'refresh') requestRefresh();
-      else if (shortcut === 'search') focusSearch();
+      else if (shortcut === 'search') openSearch();
       else shortcutsOpen.value = true;
     };
     document.addEventListener('keydown', onKeyDown);

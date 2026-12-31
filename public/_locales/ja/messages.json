@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "まだデータを取得していません。理由は上の通知をご確認ください。"
   },
-  "searchPlaceholder": {
-    "message": "タイトル、is:closed…"
+  "searchHint": {
+    "message": "キーワード、または is:closed や author:名前 などの GitHub フィルター"
   },
   "snoozedPullRequests": {
     "message": "非表示の PR: $P1$",

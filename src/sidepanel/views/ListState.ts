@@ -32,6 +32,7 @@ import {
   foldedGroups,
   foldKey,
   inactiveFolds,
+  searchOpen,
 } from '../state/listContext';
 
 const NOTHING: SectionParts = { shown: [], inactive: [], snoozed: [] };
@@ -79,12 +80,12 @@ const followedPullRequests = (enabled: Section[], snap: Snapshot | undefined) =>
   );
 
 /**
- * What the search finds among the loaded PRs; undefined without a search. None when it uses
+ * What the search finds among the loaded PRs; undefined while it is closed. None when it uses
  * GitHub's qualifiers: `SearchResults` asks GitHub.
  */
 function searchResults(followed: PullRequest[], query: string) {
-  if (!query.trim()) return undefined;
-  if (hasQualifier(query)) return [];
+  if (!searchOpen.value) return undefined;
+  if (!query.trim() || hasQualifier(query)) return [];
   return sortPullRequests(filterPullRequests(followed, query), settings.value.sort);
 }
 

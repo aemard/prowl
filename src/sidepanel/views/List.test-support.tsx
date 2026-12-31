@@ -3,7 +3,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import type { PullRequest, Settings } from '../../lib/model';
 import { defaultSettings } from '../../lib/storage/settings';
 import { buildPullRequest } from '../../test/panel';
-import { inactiveFolds } from '../state/listContext';
+import { inactiveFolds, searchOpen } from '../state/listContext';
 import { details, expandedIds } from '../state/prDetail';
 import { auth, pollState, prLocal, settings, snapshot } from '../state/store';
 import { activeSectionId, filterQuery, foldedGroups } from './List';
@@ -60,6 +60,7 @@ export const pr = (number: number, overrides: Partial<PullRequest> = {}) =>
 
 export const search = (text: string) =>
   act(() => {
+    searchOpen.value = true;
     filterQuery.value = text;
   });
 
@@ -88,6 +89,7 @@ afterEach(() => {
   prLocal.value = { snoozed: {}, muted: {}, seen: {} };
   activeSectionId.value = undefined;
   filterQuery.value = '';
+  searchOpen.value = false;
   foldedGroups.value = [];
   inactiveFolds.value = {};
   location.hash = '';

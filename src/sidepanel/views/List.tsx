@@ -1,5 +1,5 @@
 import type { RefObject } from 'preact';
-import { useId, useRef } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { sectionLabel } from '../../lib/sectionLabel';
 import { AlertIcon, InboxIcon } from '../components/icons';
@@ -11,7 +11,7 @@ import { ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useKeepFocus } from '../components/ui/focus';
 import { Skeleton } from '../components/ui/Skeleton';
-import { selectSection } from '../state/listContext';
+import { listScroll, selectSection } from '../state/listContext';
 import { settingsHref } from '../state/router';
 import { pollState } from '../state/store';
 import { SectionContent } from './ListSections';
@@ -109,6 +109,13 @@ function LoadedList({
   panel: RefObject<HTMLDivElement>;
   idPrefix: string;
 }) {
+  const searching = data.results !== undefined;
+  useLayoutEffect(() => {
+    if (!searching) return;
+    return () => {
+      document.documentElement.scrollTop = listScroll.current;
+    };
+  }, [searching]);
   // A search covers every section: none is selected, so the bar leaves with them.
   const tabs = data.results ? [] : sectionTabs(data);
   // A lone section has no tabs. The panel is named by the section's full name rather than by its
@@ -118,7 +125,7 @@ function LoadedList({
   return (
     <div class="list">
       <StatusBanner />
-      <NotifyOffer />
+      {!data.results && <NotifyOffer />}
       {/* Fixed at the bottom of the panel, but before the list in the DOM: the tabs come before the
           panel they control, and the keyboard reaches them without going through every card. */}
       {tabs.length > 1 && (

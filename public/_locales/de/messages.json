@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "Es wurden noch keine Daten geladen. Der Hinweis oben erklärt, warum."
   },
-  "searchPlaceholder": {
-    "message": "Titel, is:closed…"
+  "searchHint": {
+    "message": "Wörter oder GitHub-Filter wie is:closed und author:name"
   },
   "snoozedPullRequests": {
     "message": "Ausgeblendete PRs: $P1$",

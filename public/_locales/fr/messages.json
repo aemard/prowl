@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "Aucune donnée récupérée. Le message ci-dessus en explique la raison."
   },
-  "searchPlaceholder": {
-    "message": "Titre, is:closed…"
+  "searchHint": {
+    "message": "Des mots, ou les filtres de GitHub comme is:closed et author:nom"
   },
   "snoozedPullRequests": {
     "message": "PR masquées : $P1$",

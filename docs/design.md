@@ -220,7 +220,7 @@ with an ellipsis and keep the full text in `title`.
 - **Radius:** `--radius-xs` 3 (stack bar segments), `--radius-sm` 4 (skeleton lines),
   `--radius-md` 6 (buttons, inputs, menu items, chips), `--radius-lg` 10 (menus, dialogs, toasts,
   the header alone), `--radius-full` (badges, labels, switches, avatars). Glass surfaces are
-  rounder: `--radius-glass-field` 15 (the search field), `--radius-glass-card` 21 (PR
+  rounder: `--radius-glass-field` 15 (the search screen's field), `--radius-glass-card` 21 (PR
   cards and their expanded details, stack rows, section bar items), `--radius-glass-island` 23
   (the header), `--radius-glass-bar` 26 (the section bar). A unit test
   rejects any other raw radius, color or duration outside the token stylesheets.

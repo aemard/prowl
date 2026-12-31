@@ -1265,9 +1265,9 @@
     "message": "Nothing has been fetched yet. The notice above says why.",
     "description": "Extension text: Nothing has been fetched yet. The notice above says why."
   },
-  "searchPlaceholder": {
-    "message": "Title, is:closed…",
-    "description": "Placeholder of the search field: words, or GitHub's search syntax (keep is:closed). At most about 20 letters, for a 320 px panel"
+  "searchHint": {
+    "message": "Words, or GitHub’s filters such as is:closed and author:name",
+    "description": "Under the empty search field: what can be typed. Keep is:closed and author:"
   },
   "snoozedPullRequests": {
     "message": "Hidden $P1$ pull requests",

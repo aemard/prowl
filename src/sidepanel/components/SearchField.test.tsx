@@ -4,7 +4,7 @@ import { buildAuth, buildPullRequest, buildSnapshotOf } from '../../test/panel';
 import { filterQuery } from '../state/listContext';
 import { auth, snapshot } from '../state/store';
 import { Header } from './Header';
-import { focusSearch } from './SearchField';
+import { openSearch } from './SearchField';
 
 beforeEach(() => {
   auth.value = buildAuth();
@@ -21,54 +21,42 @@ const button = () => screen.queryByRole('button', { name: 'Search pull requests'
 const field = () => screen.queryByRole<HTMLInputElement>('searchbox');
 const type = (value: string) => fireEvent.input(field() as HTMLElement, { target: { value } });
 
-it('opens from its button with the cursor in it, and closes when left empty', () => {
+it('takes the header over, and gives it back with the focus on its button', () => {
   render(<Header />);
   expect(field()).toBeNull();
   fireEvent.click(button() as HTMLElement);
   expect(document.activeElement).toBe(field());
-  expect(button()).toBeNull();
+  expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+    'Back to pull requests',
+  ]);
   // The heading stays for assistive tech.
   expect(screen.getByRole('heading', { name: 'Prowl' })).toBeTruthy();
-  act(() => field()?.blur());
-  expect(field()).toBeNull();
-});
-
-it('stays while it holds text, and Escape empties and closes it', () => {
-  render(<Header />);
-  act(focusSearch);
+  // It is a screen: leaving the field does not close it, and `/` comes back to it.
   type('web');
-  expect(filterQuery.value).toBe('web');
   act(() => field()?.blur());
   expect(field()?.value).toBe('web');
-  act(focusSearch);
+  act(openSearch);
   expect(document.activeElement).toBe(field());
-  // Emptied by hand, it is still being typed in.
-  type('');
-  expect(field()).not.toBeNull();
-  fireEvent.keyDown(field() as HTMLElement, { key: 'Escape' });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Back to pull requests' }));
+  expect(field()).toBeNull();
   expect(filterQuery.value).toBe('');
   expect(document.activeElement).toBe(button());
 });
 
-it('keeps the text through Settings without taking the focus back', () => {
+it('closes on Escape, typed text or not', () => {
   render(<Header />);
-  act(focusSearch);
+  act(openSearch);
   type('web');
-  act(() => {
-    location.hash = '#/settings';
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-  });
+  fireEvent.keyDown(field() as HTMLElement, { key: 'Escape' });
   expect(field()).toBeNull();
-  act(() => {
-    location.hash = '';
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-  });
-  expect(field()?.value).toBe('web');
-  expect(document.activeElement).toBe(document.body);
+  expect(filterQuery.value).toBe('');
 });
 
 it('is not offered before the first list', () => {
   snapshot.value = undefined;
   render(<Header />);
   expect(button()).toBeNull();
+  act(openSearch);
+  expect(field()).toBeNull();
 });

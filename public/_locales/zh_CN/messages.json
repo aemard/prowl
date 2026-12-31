@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "尚未获取任何数据。原因见上方提示。"
   },
-  "searchPlaceholder": {
-    "message": "标题、is:closed…"
+  "searchHint": {
+    "message": "输入关键词，或 GitHub 筛选条件，例如 is:closed、author:用户名"
   },
   "snoozedPullRequests": {
     "message": "已隐藏的 PR：$P1$",

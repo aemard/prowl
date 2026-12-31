@@ -40,11 +40,17 @@ function useGitHubSearch(query: string) {
   return found.value?.text === query ? found.value : undefined;
 }
 
+/** The search screen's body: what to type until there is something to look for, then results. */
+export function SearchResults(props: { data: LoadedListData; results: PullRequest[] }) {
+  if (props.data.query.trim()) return <Results {...props} />;
+  return <p class="list__search-end">{t('searchHint')}</p>;
+}
+
 /**
  * What the search finds, in one flat list: the loaded pull requests of every section at once
  * (folds would hide them), then GitHub's, closed ones included.
  */
-export function SearchResults({ data, results }: { data: LoadedListData; results: PullRequest[] }) {
+function Results({ data, results }: { data: LoadedListData; results: PullRequest[] }) {
   const query = data.query.trim();
   const answer = useGitHubSearch(query);
   const loaded = new Map(results.map((pr) => [pr.id, pr]));

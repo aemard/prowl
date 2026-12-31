@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact
 import { afterEach, describe, expect, it } from 'vitest';
 import { emptyPrLocal } from '../../lib/storage/prLocal';
 import { buildPollState, buildPullRequest, buildSnapshotOf } from '../../test/panel';
+import { searchOpen } from '../state/listContext';
 import { refreshRequested } from '../state/shortcuts';
 import { pollState, prLocal, snapshot } from '../state/store';
 import { RepoGroup } from './RepoGroup';
@@ -11,9 +12,6 @@ function Harness({ enabled = true }: { enabled?: boolean }) {
   useShortcuts(enabled);
   return (
     <>
-      <div class="header__search">
-        <input type="search" aria-label="Filter" />
-      </div>
       <ul class="pr-list">
         {[1, 2, 3].map((n) => (
           <li class="pr-card" key={n}>
@@ -119,7 +117,7 @@ describe('useShortcuts', () => {
     expect(document.activeElement).toBe(header('acme/web'));
   });
 
-  it('opens the focused card, focuses the filter and shows the shortcuts', () => {
+  it('opens the focused card, opens the search and shows the shortcuts', () => {
     render(<Harness />);
     let opened = '';
     for (const link of document.querySelectorAll('a')) {
@@ -132,8 +130,10 @@ describe('useShortcuts', () => {
     press('j');
     press('o', document.activeElement as Element);
     expect(opened).toBe('PR 2');
+    snapshot.value = buildSnapshotOf({});
     press('/');
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Filter');
+    expect(searchOpen.value).toBe(true);
+    searchOpen.value = false;
     press('?');
     expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeTruthy();
     expect(screen.getAllByRole('definition').length).toBeGreaterThan(5);

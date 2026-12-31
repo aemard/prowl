@@ -37,13 +37,13 @@ test('searches every section and GitHub at once, from a button in the header', a
   await signIn();
   await poll();
   const panel = await openPanel();
-  const firstCard = panel.locator('.pr-card').first();
-  const before = await box(firstCard);
   await panel.getByRole('button', { name: 'Search pull requests' }).click();
   const search = panel.getByRole('searchbox', { name: 'Search pull requests' });
   await expect(search).toBeFocused();
-  // It takes the title's place: the list does not move.
-  expect(await box(firstCard)).toEqual(before);
+  // A screen of its own: nothing until something is typed.
+  await expect(panel.getByText(/such as is:closed/)).toBeVisible();
+  await expect(panel.getByRole('listitem')).toHaveCount(0);
+  await expectNoA11yViolations(panel);
 
   // Title, author, repository, label, number, link and branch, whichever section has it.
   for (const [query, title] of [
@@ -96,8 +96,18 @@ test('searches every section and GitHub at once, from a button in the header', a
   await expectNoA11yViolations(panel);
   await panel.setViewportSize({ width: 320, height: 760 });
   await expectNoA11yViolations(panel);
+  await panel.setViewportSize({ width: 400, height: 760 });
 
-  await panel.keyboard.press('Escape');
+  await panel.getByRole('button', { name: 'Back to pull requests' }).click();
   await expect(search).toHaveCount(0);
+
+  // Back to the list, where it was. By key: Playwright scrolls a sticky button before a click.
+  const last = panel.getByRole('listitem').last();
+  await last.scrollIntoViewIfNeeded();
+  const before = await box(last);
+  await panel.keyboard.press('/');
+  await expect(search).toBeFocused();
+  await panel.keyboard.press('Escape');
   await expect(panel.getByRole('listitem')).toHaveCount(8);
+  expect(await box(last)).toEqual(before);
 });

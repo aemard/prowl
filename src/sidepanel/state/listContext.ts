@@ -9,8 +9,10 @@ export const activeSectionId = signal<string | undefined>(undefined);
 export const foldedGroups = signal<string[]>([]);
 /** Search text never survives closing the panel or changing account. */
 export const filterQuery = signal('');
-/** The search field is in use: open even while empty (`SearchField`). */
-export const searchFocused = signal(false);
+/** The search screen is open, in place of the list. */
+export const searchOpen = signal(false);
+/** How far the list was scrolled when the search opened, to come back there. */
+export const listScroll = { current: 0 };
 /** Section id -> the user opened or closed its "No activity" fold. Panel session only. */
 export const inactiveFolds = signal<Record<string, boolean>>({});
 /** "Not now" on the notifications offer, for this account on this device (`PanelState`). */
@@ -27,7 +29,7 @@ effect(() => {
       activeSectionId.value = undefined;
       foldedGroups.value = [];
       filterQuery.value = '';
-      searchFocused.value = false;
+      searchOpen.value = false;
       inactiveFolds.value = {};
       notifyOfferDismissed.value = false;
     });
