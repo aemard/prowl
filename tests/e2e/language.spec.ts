@@ -85,8 +85,8 @@ test('language picker overrides Chrome in every language, follows open panels an
         page.getByRole('combobox', { name: catalog.language?.message, exact: true }),
       ).toHaveValue(language);
       await expect(
-        page.getByRole('combobox', { name: catalog.theme?.message, exact: true }),
-      ).toContainText(catalog.matchSystem?.message ?? '');
+        page.getByRole('radiogroup', { name: catalog.theme?.message, exact: true }),
+      ).toContainText(catalog.themeSystem?.message ?? '');
       expect(new URL(page.url()).hash).toBe('#/settings/display');
     }
     expect(

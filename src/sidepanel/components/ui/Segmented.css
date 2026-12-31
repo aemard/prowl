@@ -7,6 +7,17 @@
   gap: var(--space-1) var(--space-3);
 }
 
+.ui-segmented-field__label {
+  font-weight: var(--weight-medium);
+}
+
+.ui-segmented-field__hint {
+  flex-basis: 100%;
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
 .ui-segmented {
   display: flex;
   padding: var(--space-0-5);

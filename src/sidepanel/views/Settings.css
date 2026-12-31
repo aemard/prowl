@@ -6,8 +6,9 @@
   padding: var(--space-3) var(--space-3) var(--space-6);
 }
 
+/* On the edge of what the cards hold: their hairline and padding. */
 .settings__title {
-  padding-inline: var(--space-1);
+  padding-inline: calc(var(--space-4) + var(--border-width));
   font-size: var(--text-xl);
   line-height: var(--leading-xl);
   font-weight: var(--weight-semibold);
@@ -16,6 +17,10 @@
 /* A page's title: focused when the page opens, it is where the reader landed, not a control. */
 .settings__title:focus {
   outline: none;
+}
+
+.settings__bar .settings__title {
+  padding-inline: var(--space-1);
 }
 
 .settings__bar {

@@ -94,7 +94,7 @@ test('follows what the panel writes: snooze, unsnooze, seen, badge mode', async 
   // The panel marks the cards on screen seen. PR 3, idle since October, waits in the "No
   // activity" fold until the user opens it; PRs 1 and 2 need the viewer, so they never fold.
   await expect.poll(text).toBe('1');
-  await panel.getByRole('button', { name: /^No activity for 30 days/ }).click();
+  await panel.getByRole('button', { name: /^Inactive/ }).click();
   await expect.poll(text).toBe('');
 
   // Activity after the user looked brings the badge back with the next poll.

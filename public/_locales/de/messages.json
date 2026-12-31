@@ -1103,9 +1103,6 @@
   "createAFineGrainedToken": {
     "message": "Fein abgestuftes Token erstellen"
   },
-  "matchSystem": {
-    "message": "Systemeinstellung"
-  },
   "light": {
     "message": "Hell"
   },
@@ -1891,8 +1888,8 @@
     }
   },
   "viewChangesOnGitHub": {
-    "message": "Änderungen auf GitHub ansehen",
-    "description": "Extension text: View changes on GitHub"
+    "message": "Änderungen ansehen",
+    "description": "Extension text: View changes"
   },
   "offlineRetryTitle": {
     "message": "GitHub ist nicht erreichbar — $P1$",
@@ -2891,17 +2888,6 @@
       }
     }
   },
-  "noActivityForCount": {
-    "message": "$P1$ ohne Aktivität ($P2$)",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "inactivePullRequests": {
     "message": "PRs ohne Aktivität ($P2$): $P1$",
     "placeholders": {
@@ -2922,10 +2908,10 @@
     }
   },
   "foldInactiveLabel": {
-    "message": "PRs ohne Aktivität einklappen"
+    "message": "Inaktiv nach"
   },
   "foldInactiveHint": {
-    "message": "Sie bleiben in ihrem Bereich mitgezählt, eingeklappt am Ende; jede Aktivität holt sie zurück. PRs, die auf dich warten, werden nie eingeklappt."
+    "message": "Ohne Aktivität in dieser Zeit wandert ein PR nach „Inaktiv“ am Ende der Liste. Jede Aktivität holt ihn zurück. PRs, die auf dich warten, bleiben immer in der Liste."
   },
   "notificationsAndBadge": {
     "message": "Benachrichtigungen und Badge"
@@ -3288,6 +3274,14 @@
   "replyNotSent": {
     "message": "Die Unterhaltung zu $P1$ ist weg. Deine Antwort wurde nicht gesendet.",
     "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inactiveCount": {
+    "message": "Inaktiv ($P1$)",
     "placeholders": {
       "p1": {
         "content": "$1"

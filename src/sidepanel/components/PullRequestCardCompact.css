@@ -64,6 +64,7 @@
   }
 
   .pr-card__updated {
+    margin-left: 0;
     color: var(--color-fg-muted);
     font-size: var(--text-sm);
   }

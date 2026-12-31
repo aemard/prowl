@@ -125,8 +125,10 @@
 .pr-card__updated {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-0-5);
+  gap: var(--space-1);
   flex-shrink: 0;
+  /* The pulse icon has air of its own on the left. */
+  margin-left: calc(-1 * var(--space-0-5));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -181,18 +183,17 @@
 
 .pr-card__chips .ui-badge {
   height: auto;
-  padding: var(--space-0-5) var(--space-1-5);
-  border-radius: var(--radius-md);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
   background: var(--badge-bg);
 }
 
-/* Labels and counts share a line when they fit, else the counts wrap below. A card with neither
+/* Labels and counts always share a line: labels short of room join the "+N". A card with neither
    has no such row. */
 .pr-card__meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1-5) var(--space-3);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -202,11 +203,10 @@
 
 /* Labels keep to one line: past the first three, or the ones the row has no room for, they
    collapse into "+N"; the last one shown may shrink with an ellipsis (its tooltip and the card's
-   description name it whole). They take the rest of the row when they fit
-   beside the counts, else a row of their own. */
+   description name it whole). They take the room the counts leave. */
 .pr-card__labels {
   display: flex;
-  flex: 1000 1 auto;
+  flex: 1;
   gap: var(--space-1);
   min-width: 0;
   max-width: 100%;

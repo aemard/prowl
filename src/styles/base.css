@@ -53,6 +53,29 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* A native fold has the chevron of every other one, not the browser's triangle. */
+summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+summary::before {
+  content: "";
+  flex: none;
+  width: var(--space-1-5);
+  height: var(--space-1-5);
+  margin-inline: var(--space-1) var(--space-1-5);
+  border: solid currentColor;
+  border-width: 0 var(--border-width) var(--border-width) 0;
+  transform: rotate(-45deg);
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
 code,
 kbd {
   font-family: var(--font-mono);

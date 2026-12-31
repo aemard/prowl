@@ -1351,10 +1351,6 @@
     "message": "Create a fine-grained token",
     "description": "Extension text: Create a fine-grained token"
   },
-  "matchSystem": {
-    "message": "Match system",
-    "description": "Extension text: Match system"
-  },
   "light": {
     "message": "Light",
     "description": "Extension text: Light"
@@ -2293,8 +2289,8 @@
     }
   },
   "viewChangesOnGitHub": {
-    "message": "View changes on GitHub",
-    "description": "Extension text: View changes on GitHub"
+    "message": "View changes",
+    "description": "Extension text: View changes"
   },
   "offlineRetryTitle": {
     "message": "Could not reach GitHub — $P1$",
@@ -3396,18 +3392,6 @@
       }
     }
   },
-  "noActivityForCount": {
-    "message": "No activity for $P1$ ($P2$)",
-    "description": "Extension text: No activity for $P1$ ($P2$)",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "inactivePullRequests": {
     "message": "$P1$ pull requests with no activity for $P2$",
     "description": "Extension text: $P1$ pull requests with no activity for $P2$",
@@ -3430,12 +3414,12 @@
     }
   },
   "foldInactiveLabel": {
-    "message": "Fold pull requests with no activity for",
-    "description": "Extension text: Fold pull requests with no activity for"
+    "message": "Inactive after",
+    "description": "Extension text: Inactive after"
   },
   "foldInactiveHint": {
-    "message": "They stay in their section, counted, in a fold at the end; any activity brings them back. Pull requests waiting on you never fold.",
-    "description": "Extension text: They stay in their section, counted, in a fold at the end; any activity brings them back. Pull requests waiting on you never fold."
+    "message": "With no activity for that long, a pull request moves to “Inactive” at the end of the list. Any activity brings it back. The ones waiting on you never move.",
+    "description": "Extension text: With no activity for that long, a pull request moves to “Inactive” at the end of the list. Any activity brings it back. The ones waiting on you never move."
   },
   "notificationsAndBadge": {
     "message": "Notifications and badge",
@@ -3818,6 +3802,15 @@
   "replyNotSent": {
     "message": "The conversation on $P1$ is gone. Your reply was not sent.",
     "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inactiveCount": {
+    "message": "Inactive ($P1$)",
+    "description": "Extension text: Inactive ($P1$)",
     "placeholders": {
       "p1": {
         "content": "$1"

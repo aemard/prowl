@@ -8,8 +8,8 @@ import { stackMembers, stackSummary } from '../../lib/stacks';
 import { mergeDetailOf } from '../state/loadDetail';
 import { forPr, pendingActions, prRef, runPrAction } from '../state/prActions';
 import { auth, snapshot } from '../state/store';
-import { GitHubLink } from './GitHubLink';
-import { GitMergeIcon, LinkExternalIcon } from './icons';
+import { GitHubButtonLink } from './GitHubLink';
+import { GitMergeIcon } from './icons';
 import { MergeDialog } from './MergeDialog';
 import { type MergePlacement, type MergeTarget, mergePlan } from './mergeTarget';
 import { Button, type ButtonProps } from './ui/Button';
@@ -33,10 +33,7 @@ export function MergeAction({
   const { detail, failed } = mergeDetailOf(pr);
   if (!auth.value || !pr.viewerCanMerge || pr.state !== 'open' || pr.isDraft) return null;
   const link = placement !== 'auto' && (
-    <GitHubLink class="pr-actions__link" href={pr.url}>
-      {t('mergeOnGitHub')}
-      <LinkExternalIcon size={12} />
-    </GitHubLink>
+    <GitHubButtonLink href={pr.url}>{t('mergeOnGitHub')}</GitHubButtonLink>
   );
   const off = placement !== 'merge' && <TurnOffAutoMerge pr={pr} />;
   if (pr.stack)

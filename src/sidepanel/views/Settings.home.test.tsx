@@ -82,7 +82,7 @@ describe('settings home', () => {
 
   it('goes back to the home on Escape, except from a field', async () => {
     await open('display');
-    fireEvent.keyDown(screen.getByLabelText('Theme'), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByLabelText('Language'), { key: 'Escape' });
     expect(location.hash).toBe('#/settings/display');
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(location.hash).toBe('#/settings');

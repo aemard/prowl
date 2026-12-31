@@ -2,7 +2,7 @@
 
 Prowl lives in Chrome's side panel (360–500 px wide), next to whatever you are doing. It should
 feel like part of the browser: calm, quick to scan, and out of the way until something needs you.
-The look is minimal: neutral surfaces with a trace of the logo's ink, one mint accent, small type,
+The look is minimal: neutral surfaces with a trace of the cards' green, one mint accent, small type,
 and color only where it means something.
 
 ## Principles
@@ -55,13 +55,13 @@ contains a hex, `rgb()` or `hsl()` color.
 ### Themes
 
 The panel follows the system theme by default (the `theme` setting defaults to `system`, shown
-as "Match system"): light, or dark when the system prefers dark. Settings > Display can force one
+as "System"): light, or dark when the system prefers dark. Settings > Display can force one
 through `<html data-theme="light">` or `<html data-theme="dark">`. The two dark blocks in
 `tokens.css` must stay identical (tested). Each theme also sets `color-scheme`, so native
 controls, scrollbars and `<select>` pickers match.
 
-The palette is defined in OKLCH and written as hex: neutrals keep the logo ink's hue (285°) at a
-very low chroma, and every hue uses the same lightness steps per role, so tints look related.
+The palette is defined in OKLCH and written as hex: neutrals share the hue of the glass
+surfaces (165°) at a very low chroma, so a dialog, a button and a card are one material, and every hue uses the same lightness steps per role, so tints look related.
 
 ### Neutral scale
 
@@ -69,21 +69,21 @@ Steps follow one rule in both themes: 1 is the app background and 12 is high-con
 
 | Step | Use | Light | Dark |
 |---|---|---|---|
-| `--gray-1` | `bg`: panel background | `#ffffff` | `#121215` |
-| `--gray-2` | `bg-subtle`: insets (expanded card) | `#fafafb` | `#17171b` |
-| `--gray-3` | `bg-hover`, `neutral-bg` | `#f3f3f6` | `#1e1e22` |
-| `--gray-4` | `bg-active`, `border-subtle`, light skeleton | `#ececef` | `#242429` |
-| `--gray-5` | dark skeleton shine | `#e6e6e9` | `#2a2a30` |
-| `--gray-6` | `border`: cards, labels, menus, dialogs | `#dcdce0` | `#35353b` |
-| `--gray-7` | `scrollbar`, dark `neutral-solid` | `#c3c3c9` | `#47474e` |
-| `--gray-8` | `border-control` (3:1), `fg-disabled` | `#8b8b93` | `#6e6e76` |
-| `--gray-9` | reserve | `#7b7b83` | `#7f7f87` |
-| `--gray-10` | reserve | `#6f6f77` | `#919199` |
-| `--gray-11` | `fg-muted`, `neutral-fg` | `#5f6067` | `#b0b0b7` |
-| `--gray-12` | `fg` (light: the logo's ink) | `#1e1e24` | `#ececef` |
+| `--gray-1` | `bg`: panel background | `#ffffff` | `#101312` |
+| `--gray-2` | `bg-subtle`: insets (expanded card) | `#f9fafa` | `#141917` |
+| `--gray-3` | `bg-hover`, light `neutral-bg` | `#f1f4f3` | `#1b201e` |
+| `--gray-4` | `bg-active`, `border-subtle`, light skeleton | `#eaedec` | `#212623` |
+| `--gray-5` | dark skeleton shine and `neutral-bg` | `#e4e7e6` | `#262c29` |
+| `--gray-6` | `border`: cards, labels, menus, dialogs | `#d9dedc` | `#313734` |
+| `--gray-7` | `scrollbar`, dark `neutral-solid` | `#bfc5c2` | `#424a46` |
+| `--gray-8` | `border-control` (3:1), `fg-disabled` | `#868e8a` | `#69716d` |
+| `--gray-9` | reserve | `#767e7a` | `#7a827e` |
+| `--gray-10` | reserve | `#6a726e` | `#8c9490` |
+| `--gray-11` | `fg-muted`, `neutral-fg` | `#5b635f` | `#abb3af` |
+| `--gray-12` | `fg` (light: the logo's ink) | `#1a201d` | `#eaedec` |
 
 `--color-surface` is the overlay and button surface (menus, dialogs, toasts, secondary buttons):
-`#ffffff` in light, `#1b1b1f` in dark (a step lighter than the background, since shadows barely
+`#ffffff` in light, `#181d1b` in dark (a step lighter than the background, since shadows barely
 show on dark).
 
 ### State hues
@@ -102,7 +102,7 @@ background in dark). Primary buttons, a checked switch's thumb and solid accent 
 | `warning` | Merge conflicts, rate limited, offline, stale data | alert icon | `#a84811` / `#a84811` | `#f59569` / `#a84811` |
 | `attention` | Checks pending, review required | dot icon | `#825b0c` / `#825b0c` | `#e8af4f` / `#825b0c` |
 | `done` | Merged | merge icon | `#7447c8` / `#774bcb` | `#b49cf7` / `#774bcb` |
-| `neutral` | Draft, counts, skipped checks | draft icon or text | `#5f6067` / `#5f6067` | `#b0b0b7` / `#47474e` |
+| `neutral` | Draft, counts, skipped checks | draft icon or text | `#5b635f` / `#5b635f` | `#abb3af` / `#424a46` |
 
 The accent hue (182°) sits a little cooler than the logo's mint (177°) so it stays apart from
 `success` green (148°).
@@ -121,42 +121,42 @@ Text, 4.5:1 minimum. Each cell is `light / dark`.
 
 | Text token | `bg` | `bg-subtle` | `bg-hover` | `bg-active` | `surface` | `tint` |
 |---|---:|---:|---:|---:|---:|---:|
-| `fg` | 16.58 / 15.86 | 15.90 / 15.16 | 14.97 / 14.09 | 14.06 / 13.10 | 16.58 / 14.56 | 15.28 / 12.95 (`accent-bg`) |
-| `fg-muted` | 6.26 / 8.67 | 6.00 / 8.29 | 5.65 / 7.71 | 5.31 / 7.16 | 6.26 / 7.96 | 5.77 / 7.08 (`accent-bg`) |
-| `neutral-fg` | 6.26 / 8.67 | 6.00 / 8.29 | 5.65 / 7.71 | 5.31 / 7.16 | 6.26 / 7.96 | 5.65 / 7.71 (`neutral-bg`) |
-| `accent-fg` | 5.68 / 11.85 | 5.45 / 11.33 | 5.13 / 10.53 | 4.82 / 9.79 | 5.68 / 10.88 | 5.24 / 9.68 (`accent-bg`) |
-| `success-fg` | 5.68 / 8.58 | 5.45 / 8.21 | 5.13 / 7.63 | 4.82 / 7.09 | 5.68 / 7.88 | 5.17 / 7.15 (`success-bg`) |
-| `danger-fg` | 6.08 / 7.59 | 5.83 / 7.25 | 5.49 / 6.74 | 5.16 / 6.27 | 6.08 / 6.97 | 5.45 / 6.43 (`danger-bg`) |
-| `warning-fg` | 5.83 / 8.36 | 5.59 / 7.99 | 5.27 / 7.43 | 4.95 / 6.90 | 5.83 / 7.67 | 5.21 / 7.00 (`warning-bg`) |
-| `attention-fg` | 6.09 / 9.51 | 5.83 / 9.09 | 5.49 / 8.45 | 5.16 / 7.85 | 6.09 / 8.73 | 5.53 / 7.80 (`attention-bg`) |
-| `done-fg` | 6.04 / 8.05 | 5.79 / 7.69 | 5.45 / 7.15 | 5.12 / 6.65 | 6.04 / 7.39 | 5.43 / 6.75 (`done-bg`) |
+| `fg` | 16.56 / 15.86 | 15.83 / 15.09 | 14.96 / 14.01 | 14.05 / 13.05 | 16.56 / 14.49 | 15.25 / 12.96 (`accent-bg`) |
+| `fg-muted` | 6.19 / 8.72 | 5.92 / 8.30 | 5.59 / 7.70 | 5.25 / 7.17 | 6.19 / 7.96 | 5.70 / 7.13 (`accent-bg`) |
+| `neutral-fg` | 6.19 / 8.72 | 5.92 / 8.30 | 5.59 / 7.70 | 5.25 / 7.17 | 6.19 / 7.96 | 5.59 / 6.64 (`neutral-bg`) |
+| `accent-fg` | 5.68 / 11.84 | 5.44 / 11.27 | 5.14 / 10.46 | 4.82 / 9.74 | 5.68 / 10.82 | 5.24 / 9.68 (`accent-bg`) |
+| `success-fg` | 5.68 / 8.58 | 5.44 / 8.16 | 5.14 / 7.58 | 4.82 / 7.06 | 5.68 / 7.84 | 5.17 / 5.80 (`success-bg`) |
+| `danger-fg` | 6.08 / 7.58 | 5.82 / 7.22 | 5.50 / 6.70 | 5.16 / 6.24 | 6.08 / 6.93 | 5.45 / 6.43 (`danger-bg`) |
+| `warning-fg` | 5.83 / 8.35 | 5.58 / 7.95 | 5.27 / 7.38 | 4.95 / 6.87 | 5.83 / 7.63 | 5.21 / 7.00 (`warning-bg`) |
+| `attention-fg` | 6.09 / 9.50 | 5.82 / 9.04 | 5.50 / 8.39 | 5.16 / 7.81 | 6.09 / 8.68 | 5.53 / 7.80 (`attention-bg`) |
+| `done-fg` | 6.04 / 8.04 | 5.77 / 7.65 | 5.46 / 7.11 | 5.12 / 6.62 | 6.04 / 7.35 | 5.43 / 6.75 (`done-bg`) |
 
 Text on solid fills (`fg-on-accent` on the accent, `fg-on-solid` on the rest), 4.5:1 minimum.
 
 | Background | Light | Dark |
 |---|---:|---:|
-| `accent-solid` | 5.24 | 11.85 |
-| `accent-solid-hover` | 6.79 | 13.39 |
+| `accent-solid` | 5.24 | 11.84 |
+| `accent-solid-hover` | 6.79 | 13.38 |
 | `success-solid` | 5.45 | 5.45 |
 | `danger-solid` | 5.80 | 5.80 |
 | `danger-solid-hover` | 7.47 | 4.90 |
 | `warning-solid` | 5.83 | 5.83 |
 | `attention-solid` | 6.09 | 6.09 |
 | `done-solid` | 5.75 | 5.75 |
-| `neutral-solid` | 6.26 | 9.21 |
+| `neutral-solid` | 6.19 | 9.13 |
 
 UI components and graphics, 3:1 minimum.
 
 | Foreground | Background | Light | Dark |
 |---|---|---:|---:|
-| `border-control` | `bg` | 3.38 | 3.70 |
-| `border-control` | `bg-subtle` | 3.24 | 3.54 |
-| `border-control` | `surface` | 3.38 | 3.40 |
-| `focus` | `bg` | 5.24 | 11.85 |
-| `focus` | `bg-subtle` | 5.03 | 11.33 |
-| `focus` | `surface` | 5.24 | 10.88 |
-| `accent-solid` | `bg` | 5.24 | 11.85 |
-| `fg-on-solid` | `border-control` | 3.38 | 5.05 |
+| `border-control` | `bg` | 3.36 | 3.72 |
+| `border-control` | `bg-subtle` | 3.21 | 3.54 |
+| `border-control` | `surface` | 3.36 | 3.40 |
+| `focus` | `bg` | 5.24 | 11.84 |
+| `focus` | `bg-subtle` | 5.01 | 11.27 |
+| `focus` | `surface` | 5.24 | 10.82 |
+| `accent-solid` | `bg` | 5.24 | 11.84 |
+| `fg-on-solid` | `border-control` | 3.36 | 5.02 |
 <!-- contrast:end -->
 
 GitHub label colors are user-defined, so they never carry text: a label is an outlined pill
@@ -217,11 +217,14 @@ with an ellipsis and keep the full text in `title`.
 - **Controls:** `--control-sm` 24 px (dense rows), `--control-md` 28 px (default); 24 px is the
   WCAG 2.2 minimum target size, so nothing interactive is smaller. Icons `--icon-sm` 12,
   `--icon-md` 16 (also avatars), `--icon-lg` 20 px.
-- **Radius:** `--radius-xs` 3 (stack bar segments), `--radius-sm` 4 (skeleton lines),
-  `--radius-md` 6 (buttons, inputs, menu items, chips), `--radius-lg` 10 (menus, dialogs, toasts,
-  the header alone), `--radius-full` (badges, labels, switches, avatars). Glass surfaces are
-  rounder: `--radius-glass-field` 15 (the search screen's field), `--radius-glass-card` 21 (PR
-  cards and their expanded details, stack rows, section bar items), `--radius-glass-island` 23
+- **Radius:** three shapes. What holds content is a card: `--radius-glass-card` 21 (PR cards and
+  their expanded details, stack rows, dialogs, settings groups, section bar items). What you press
+  or type in is a control: `--radius-lg` 10 (buttons, fields, menu items, segmented controls). What
+  states a fact is a pill: `--radius-full` (chips, badges, labels; also switches, avatars and the
+  header's round buttons). What sits inside a card or floats over it is between the first two:
+  `--radius-glass-field` 15 (threads, AI answers, menus, toasts, the search field, hovered rows).
+  Small parts: `--radius-xs` 3 (stack bar segments), `--radius-sm` 4 (skeleton lines, keys),
+  `--radius-md` 8 (the chosen segment inside its control). The page's own chrome is rounder, `--radius-glass-island` 23
   (the header), `--radius-glass-bar` 26 (the section bar). A unit test
   rejects any other raw radius, color or duration outside the token stylesheets.
 - **Borders and focus:** `--border-width` 1 px. Focus: `--focus-width` 2 px solid
@@ -281,7 +284,7 @@ Prowl's own artwork.
 | `SyncIcon`, `GearIcon`, `KebabHorizontalIcon`, `ChevronDownIcon`, `ChevronUpIcon`, `ChevronRightIcon`, `ArrowLeftIcon` | Refresh, settings, more actions, expand, navigate, back |
 | `PulseIcon` | Last activity on GitHub, beside its age, so it is not taken for the opening date |
 | `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `LinkIcon`, `CopyIcon` | Search, custom section, notifications, muted, hide until tomorrow (and the rate-limit and stale banners), leads to GitHub, copy link, copy |
-| `ArchiveIcon` | The "No activity for 30 days (N)" fold, so it never looks like the hidden fold's clock |
+| `ArchiveIcon` | The "Inactive (N)" fold, so it never looks like the hidden fold's clock |
 | `SignOutIcon`, `MarkGithubIcon`, `KeyIcon`, `PlusIcon`, `TrashIcon`, `PencilIcon`, `InboxIcon`, `CloudOfflineIcon` | Account, sign-in, token (and the rejected-token banner), add/remove/edit, empty list, offline (and the offline banner) |
 
 
@@ -305,7 +308,7 @@ attributes (`data-variant`, `data-size`, `data-tone`) styled in the component's 
 | `TextField` | Text input and textarea | `label`, `value`, `onValueChange`, `type`, `multiline`, `hint`, `error`, `icon`, `hideLabel`, `inputRef` | Visible `<label>`; `aria-describedby` error + hint; `aria-invalid` and an icon on error |
 | `Select` | Short single-choice lists in forms | `label`, `value`, `options`, `onValueChange`, `hint`, `error` | Native `<select>`: keyboard and screen readers for free |
 | `ToastRegion`, `showToast`, `dismissToast` | Action outcomes ("Approved #42", "Copied") | `message`, `tone` info / success / danger, `action`, `durationMs` | One polite `aria-live` region, always mounted; max 3; 5 s (8 s for errors), paused on hover and focus; `durationMs: 0` stays until dismissed |
-| `Segmented` | A choice of two or three short words, all in view (quick settings) | `label`, `value`, `options`, `onValueChange` | Native radios in a labelled `radiogroup`; the choice is outlined in forced colors |
+| `Segmented` | A choice of two or three short words, all in view | `label`, `value`, `options`, `hint`, `onValueChange` | Native radios in a labelled `radiogroup`; the choice is outlined in forced colors |
 | `EmptyState` | Empty lists and searches | `title`, `description`, `icon` or `art`, `action`, `headingLevel` | Real heading at the level you choose |
 | `ProwlMark` | Logo in the header | `size` (20), `label` | An `<img>` of `logo.png`; decorative (`alt=""`) next to the word "Prowl", named by `label` alone |
 
@@ -318,7 +321,7 @@ Built from the components above, in `components/` (behaviour is in each file's h
 
 | Component | Look |
 |---|---|
-| `PullRequestCard` | A glass card, one thing per row: the author's avatar, repo#number and "Opened 9 d ago by alice" ("No activity for 40 days" in the inactive fold), last activity, menu and chevron; the title (link to GitHub, 2 lines, whole when expanded); the status chips; then labels and counts, a row left out when there are none. Short of room "by alice" drops out whole, then the age, and the counts wrap below the labels; labels keep to one line: at most three, the last ellipsized down to 4em, the rest counted in "+N" (`CardLabels`, measured) and named in tooltips and the description. 14 px padding, 8 px between rows. An accent dot in the gutter marks unseen changes; its tooltip says which (`prNews.ts`). With Card size on Compact, a collapsed card is two lines: title and controls, then number, last activity and unfilled chips, wrapping when short of room. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
+| `PullRequestCard` | A glass card, one thing per row: the author's avatar, repo#number and "Opened 9 d ago by alice" ("No activity for 40 days" in the inactive fold), last activity, menu and chevron; the title (link to GitHub, 2 lines, whole when expanded); the status chips; then labels and counts, a row left out when there are none. Short of room "by alice" drops out whole, then the age; labels share one line with the counts: at most three, the last ellipsized down to 4em, the rest counted in "+N" (`CardLabels`, measured) and named in tooltips and the description. 14 px padding, 8 px between rows. An accent dot in the gutter marks unseen changes; its tooltip says which (`prNews.ts`). With Card size on Compact, a collapsed card is two lines: title and controls, then number, last activity and unfilled chips, wrapping when short of room. The chevron is a sibling of the title link, never inside it, and its description lists every fact the card shows (`describePullRequest`). |
 | `PullRequestDetails` | The expanded part, each fact once: one "Actions for #N" fieldset first, then "Merge status" (one icon and line per blocker the rest of the card does not say: conflicts, behind, approvals missing, branch rules; left out when there is none), Checks (failures first, passed folded), conversations and Reviewers. "Required" marks the checks and conversations the base branch insists on. |
 | `StatusBanner` | A strip under the header: tone icon, semibold title, then `--text-sm` lines: what the user can do or why in plain words (never the title again, never GitHub's raw message, which is the line's tooltip), and "Showing the list updated 5 min ago." (outside the live region); at most one `sm` button. `danger` for a rejected token and GitHub errors, `warning` for rate limits, offline and stale data; text stays `--color-fg` on the tint, so icon and words carry the meaning. |
 | `NotifyOffer` | Laid out like `StatusBanner`, on the accent tint, under it: "Notify me when a pull request needs me?", one line on the default events, Enable (primary `sm`) and Not now (ghost). Shown once a list has loaded while notifications are off; both buttons hand focus to `main`, Enable confirms with a toast. |
@@ -372,6 +375,14 @@ in progress, draft) with a swatch, never "Ready / Blocked / In progress".
 
 ## Patterns
 
+- **One edge.** On a screen, titles, notes and what the cards hold start on the same line (the
+  card's hairline and `--space-4`), and controls end on the same one.
+- **Actions are buttons, references are links.** In a row of actions everything is a button, a
+  link to GitHub included (`GitHubButtonLink`, with the external icon). An underlined link belongs
+  in text or next to what it refers to.
+- **One control per setting.** A setting shown in two places (theme, card size) uses the same
+  control in both.
+- **No browser defaults showing:** a native `<summary>` has our chevron, a search field our cross.
 - **One primary button per view.** Destructive confirmations put Cancel first and a `danger`
   button last; `initialFocus` goes to the least destructive control.
 - **Rows** use `size="sm"` controls; rows that touch an edge draw their focus ring inside
@@ -379,7 +390,7 @@ in progress, draft) with a swatch, never "Ready / Blocked / In progress".
 - **Loading:** skeletons that match the final layout for first loads; refreshes keep the data and
   spin the refresh `IconButton`.
 - **Folds at a section's end:** PRs set aside stay counted in place: a ghost `sm` toggle with its
-  own icon and count ("No activity for 30 days (2)" with `ArchiveIcon`, then "Hidden (1)" with
+  own icon and count ("Inactive (2)" with `ArchiveIcon`, then "Hidden (1)" with
   `ClockIcon`), `aria-expanded`, and a flat labelled list under it (each card names its
   repository). A fold never hides silently: the section's tab counts its main list only.
 - **Feedback:** a toast for action results, inline errors for validation and for a failed action

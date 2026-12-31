@@ -115,6 +115,7 @@ function ListFold({
   kind,
   icon,
   label,
+  title,
   listLabel,
   open,
   setOpen,
@@ -123,6 +124,7 @@ function ListFold({
   kind: 'inactive' | 'snoozed';
   icon: ComponentChildren;
   label: string;
+  title?: string;
   listLabel: string;
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -136,6 +138,7 @@ function ListFold({
         size="sm"
         variant="ghost"
         icon={icon}
+        title={title}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -162,7 +165,8 @@ function InactiveRequests({ data }: { data: LoadedListData }) {
       <ListFold
         kind="inactive"
         icon={<ArchiveIcon size={12} />}
-        label={t('noActivityForCount', inactiveSpan(data), inactive.length)}
+        label={t('inactiveCount', inactive.length)}
+        title={t('noActivityFor', inactiveSpan(data))}
         listLabel={t('inactivePullRequests', sectionLabel(selected), inactiveSpan(data))}
         open={inactiveOpen}
         setOpen={(open) => setInactiveFoldOpen(selected.id, open)}

@@ -1103,9 +1103,6 @@
   "createAFineGrainedToken": {
     "message": "建立細緻權杖"
   },
-  "matchSystem": {
-    "message": "跟隨系統"
-  },
   "light": {
     "message": "淺色"
   },
@@ -1891,8 +1888,8 @@
     }
   },
   "viewChangesOnGitHub": {
-    "message": "在 GitHub 上檢視變更",
-    "description": "Extension text: View changes on GitHub"
+    "message": "檢視變更",
+    "description": "Extension text: View changes"
   },
   "offlineRetryTitle": {
     "message": "無法連線至 GitHub：$P1$",
@@ -2891,17 +2888,6 @@
       }
     }
   },
-  "noActivityForCount": {
-    "message": "$P1$無活動（$P2$）",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "inactivePullRequests": {
     "message": "$P1$ 中$P2$無活動的 PR",
     "placeholders": {
@@ -2922,10 +2908,10 @@
     }
   },
   "foldInactiveLabel": {
-    "message": "PR 無活動多久後摺疊"
+    "message": "多久後視為不活躍"
   },
   "foldInactiveHint": {
-    "message": "它們仍在各自的區段中計數，摺疊在末尾；有任何活動就會回到清單。等你處理的 PR 永遠不會摺疊。"
+    "message": "超過這段時間沒有活動的 PR 會移到清單末尾的「不活躍」。有任何活動就會回到清單。等你處理的 PR 永遠不會移動。"
   },
   "notificationsAndBadge": {
     "message": "通知和徽章"
@@ -3288,6 +3274,14 @@
   "replyNotSent": {
     "message": "$P1$ 上的對話已消失，你的回覆未傳送。",
     "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inactiveCount": {
+    "message": "不活躍（$P1$）",
     "placeholders": {
       "p1": {
         "content": "$1"

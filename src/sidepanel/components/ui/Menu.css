@@ -16,7 +16,7 @@
   overflow-y: auto;
   padding: var(--space-1);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-field);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
   animation: ui-menu-in var(--duration-fast) var(--ease-out);
@@ -34,7 +34,7 @@
   min-height: var(--control-md);
   padding: var(--space-1-5) var(--space-2);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--color-fg);
   text-align: start;

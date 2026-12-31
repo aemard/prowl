@@ -28,9 +28,10 @@
 }
 
 .ui-switch {
-  /* The button is the 40 x 24 hit target; the track inside is the visual. */
+  /* The button is the 40 x 24 hit target; the track inside is the visual, on the edge the other
+     controls share. */
   display: inline-grid;
-  place-items: center;
+  place-items: center end;
   flex-shrink: 0;
   width: 40px;
   height: var(--control-sm);

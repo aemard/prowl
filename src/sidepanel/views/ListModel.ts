@@ -74,7 +74,7 @@ export function groupByRepo(prs: PullRequest[]): RepoGroup[] {
 export interface SectionParts {
   /** Cards, and the section's count. */
   shown: PullRequest[];
-  /** Behind "No activity for N days (N)": idle for `afterDays`, not needing the viewer. */
+  /** Behind "Inactive (N)": idle for `afterDays`, not needing the viewer. */
   inactive: PullRequest[];
   /** Behind "Snoozed (N)". */
   snoozed: PullRequest[];

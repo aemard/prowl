@@ -36,7 +36,7 @@
 .device-flow__code {
   padding: var(--space-1) var(--space-3);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   font-family: var(--font-mono);
   font-size: var(--text-2xl);
