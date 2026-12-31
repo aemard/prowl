@@ -1265,9 +1265,9 @@
     "message": "Nothing has been fetched yet. The notice above says why.",
     "description": "Extension text: Nothing has been fetched yet. The notice above says why."
   },
-  "filterByTitleRepoAuthorOrLabel": {
-    "message": "Filter by title, repo, author or label",
-    "description": "Extension text: Filter by title, repo, author or label"
+  "filterPlaceholder": {
+    "message": "Title, repo, author, label…",
+    "description": "Placeholder of the filter field: what it searches. At most about 32 letters, for a 320 px panel"
   },
   "snoozedPullRequests": {
     "message": "Hidden $P1$ pull requests",
@@ -1301,6 +1301,18 @@
   "clearFilter": {
     "message": "Clear filter",
     "description": "Extension text: Clear filter"
+  },
+  "matchesInSection": {
+    "message": "$P1$ in $P2$",
+    "description": "Button when a filter matches nothing here but does in another section. $1 is a count, $2 a section name",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "Signing in from the browser is not available in this build.",
@@ -3709,6 +3721,10 @@
         "content": "$1"
       }
     }
+  },
+  "badgeOnly": {
+    "message": "Badge only",
+    "description": "Settings row: desktop notifications are off, the toolbar badge is on"
   },
   "everyMinutes": {
     "message": "Every $P1$ min",

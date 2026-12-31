@@ -1,6 +1,6 @@
 # Privacy
 
-*Last updated 1 November 2026.*
+*Last updated 31 December 2026.*
 
 Prowl is a browser extension that runs on your device. It has no server of its own, no account
 and no analytics. The only service it talks to is GitHub.

@@ -188,6 +188,8 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-06 — A card's title is its link ("Title, owner/name#n") and a sibling chevron expands it (`aria-expanded`, facts as `aria-describedby`): one link cannot hold a second control.
 - 2026-10-06 — Click-to-expand and Esc-to-collapse are native listeners on the card's `li`: Biome rejects handlers on non-interactive elements, and an overlay would eat tooltips and selection.
 - 2026-10-06 — "Unseen" is `updatedAt` newer than `prLocal.seen`; a card is marked seen after 1.5 s at rest on screen, restarted by any scroll.
+- 2026-12-31 — The quick filter opens what holds a match (folded repositories, inactive and hidden PRs) until its text changes, tab counts then cover those matches, and "No matches" offers the sections that have some: a match behind a fold or in another tab read as none.
+- 2026-12-31 — It also finds a pasted PR link, `owner/repo#12`, `@login` and a whole branch name. No qualifiers (`is:draft`) nor status words: custom sections take GitHub's syntax. It only covers loaded PRs, never GitHub.
 - 2026-10-06 — Tab counts follow the quick filter; filter and tab survive Settings, not a reload; a failed section shows a warning and a notice.
 - 2026-10-06 — The list is not virtualized: at most 100 small cards per section render in a few ms.
 - 2026-10-06 — A detail is refetched when `detailKey(pr)` changes (updatedAt, check counts, merge facts; head and base since 2026-11-01): a finished check does not always bump `updatedAt`.

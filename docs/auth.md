@@ -90,7 +90,7 @@ GitHub and authorize it for the organization, or its repositories will be missin
 2. Choose one **resource owner** (your account, or one organization) and the repositories to
    include.
 3. Under **Repository permissions**, grant:
-   - **Pull requests**: read and write (approve, request changes, comment, toggle draft)
+   - **Pull requests**: read and write (approve, request changes, comment, mark a draft ready)
    - **Contents**: read and write (merge)
    - **Actions**: read and write (re-run failed jobs)
    - **Commit statuses**: read (CI status from commit statuses)

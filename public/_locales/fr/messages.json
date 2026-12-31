@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "Aucune donnée récupérée. Le message ci-dessus en explique la raison."
   },
-  "filterByTitleRepoAuthorOrLabel": {
-    "message": "Filtrer par titre, dépôt, auteur ou étiquette"
+  "filterPlaceholder": {
+    "message": "Titre, dépôt, auteur, étiquette…"
   },
   "snoozedPullRequests": {
     "message": "PR masquées : $P1$",
@@ -1066,6 +1066,17 @@
   },
   "clearFilter": {
     "message": "Effacer le filtre"
+  },
+  "matchesInSection": {
+    "message": "$P1$ dans $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "La connexion via le navigateur n’est pas disponible dans cette version."
@@ -3182,6 +3193,9 @@
         "content": "$1"
       }
     }
+  },
+  "badgeOnly": {
+    "message": "Badge seul"
   },
   "everyMinutes": {
     "message": "Toutes les $P1$ min",

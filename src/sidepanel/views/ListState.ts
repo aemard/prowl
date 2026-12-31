@@ -17,9 +17,9 @@ import {
 export {
   activeSectionId,
   filterQuery,
+  foldChoices,
   foldedGroups,
   foldKey,
-  inactiveFolds,
   toggleFolded,
 } from '../state/listContext';
 
@@ -28,9 +28,9 @@ import { needsYouIds } from '../../lib/needsYou';
 import {
   activeSectionId,
   filterQuery,
+  foldChoices,
   foldedGroups,
   foldKey,
-  inactiveFolds,
 } from '../state/listContext';
 
 const NOTHING: SectionParts = { shown: [], inactive: [], snoozed: [] };
@@ -93,15 +93,16 @@ export function useListData() {
   const selected = enabled.find((section) => section.id === activeSectionId.value) ?? enabled[0];
   const parts = sectionParts(enabled, snap, query);
   const { shown, inactive, snoozed } = (selected && parts.get(selected.id)) || NOTHING;
-  const inactiveOpen = inactiveFoldOpen(selected?.id ?? '', shown, inactive, query);
+  const filtering = query.trim() !== '';
+  const folds = foldStates(selected?.id ?? '', shown.length === 0, filtering);
+  const inactiveOpen = inactive.length > 0 && folds.inactiveOpen;
   // Grouped, only the cards of open groups are rendered: a folded group is not on screen, so its
   // cards are not marked seen. Inactive and snoozed PRs stay flat, with their repository on the
   // card; inactive ones count as on screen only while their fold is open, snoozed ones never.
   const grouped = current.groupByRepo;
   const groups = grouped ? groupByRepo(shown) : [];
-  const isFolded = (repo: string) => foldedGroups.value.includes(foldKey(selected?.id ?? '', repo));
   const rendered = [
-    ...(grouped ? groups.filter(({ repo }) => !isFolded(repo)).flatMap((g) => g.prs) : shown),
+    ...(grouped ? groups.filter(({ repo }) => !folds.isFolded(repo)).flatMap((g) => g.prs) : shown),
     ...(inactiveOpen ? inactive : []),
   ];
   return {
@@ -110,6 +111,7 @@ export function useListData() {
     snap,
     local,
     query,
+    filtering,
     enabled,
     selected,
     parts,
@@ -118,35 +120,55 @@ export function useListData() {
     inactiveOpen,
     inactiveAfterDays: current.foldInactiveAfterDays,
     snoozed,
+    snoozedOpen: folds.snoozedOpen,
     grouped,
     groups,
-    isFolded,
+    isFolded: folds.isFolded,
     seeable: rendered,
   };
 }
 
-/**
- * Whether a section's "No activity" fold is open: as the user left it under the current filter
- * text, else open when the section has nothing else to show or a filter matches inside it.
- */
-function inactiveFoldOpen(
-  sectionId: string,
-  shown: readonly unknown[],
-  inactive: readonly unknown[],
-  query: string,
-) {
-  const choice = inactiveFolds.value[sectionId];
-  if (choice && choice.query === query) return choice.open;
-  return inactive.length > 0 && (shown.length === 0 || query.trim() !== '');
+/** The folds at the end of a section, named beside its repositories in `foldChoices`. */
+export const INACTIVE = 'inactive';
+export const SNOOZED = 'snoozed';
+
+/** As the user left this fold under the current filter text, else `otherwise`. */
+function foldOpen(sectionId: string, fold: string, otherwise: boolean) {
+  const choice = foldChoices.value[foldKey(sectionId, fold)];
+  return choice?.query === filterQuery.value ? choice.open : otherwise;
 }
 
-/** Opens or closes a section's "No activity" fold for this panel session. */
-export function setInactiveFoldOpen(sectionId: string, open: boolean) {
-  inactiveFolds.value = { ...inactiveFolds.value, [sectionId]: { open, query: filterQuery.value } };
+/** What is open in a section. A filter opens what holds its matches: behind a fold, they read as none. */
+function foldStates(sectionId: string, nothingShown: boolean, filtering: boolean) {
+  return {
+    inactiveOpen: foldOpen(sectionId, INACTIVE, filtering || nothingShown),
+    snoozedOpen: foldOpen(sectionId, SNOOZED, filtering),
+    isFolded: (repo: string) =>
+      filtering
+        ? !foldOpen(sectionId, repo, true)
+        : foldedGroups.value.includes(foldKey(sectionId, repo)),
+  };
+}
+
+/** Opens or closes a fold for this panel session, under the current filter text. */
+export function setFoldOpen(sectionId: string, fold: string, open: boolean) {
+  foldChoices.value = {
+    ...foldChoices.value,
+    [foldKey(sectionId, fold)]: { open, query: filterQuery.value },
+  };
 }
 
 type ListData = ReturnType<typeof useListData>;
 export type LoadedListData = ListData & { snap: Snapshot; selected: Section };
+
+/**
+ * A section's count: its cards, and under a filter every match, set aside or not, since the
+ * filter opens the folds.
+ */
+export function matchCount(data: LoadedListData, sectionId: string) {
+  const { shown, inactive, snoozed } = data.parts.get(sectionId) ?? NOTHING;
+  return shown.length + (data.filtering ? inactive.length + snoozed.length : 0);
+}
 
 /** Marked once when cards first render; the E2E performance budget measures this. */
 export const LIST_RENDERED_MARK = 'prowl:list-rendered';

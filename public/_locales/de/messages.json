@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "Es wurden noch keine Daten geladen. Der Hinweis oben erklärt, warum."
   },
-  "filterByTitleRepoAuthorOrLabel": {
-    "message": "Nach Titel, Repository, Autor oder Label filtern"
+  "filterPlaceholder": {
+    "message": "Titel, Repository, Autor, Label…"
   },
   "snoozedPullRequests": {
     "message": "Ausgeblendete PRs: $P1$",
@@ -1066,6 +1066,17 @@
   },
   "clearFilter": {
     "message": "Filter löschen"
+  },
+  "matchesInSection": {
+    "message": "$P1$ in $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "Die Anmeldung über den Browser ist in dieser Version nicht verfügbar."
@@ -3182,6 +3193,9 @@
         "content": "$1"
       }
     }
+  },
+  "badgeOnly": {
+    "message": "Nur Badge"
   },
   "everyMinutes": {
     "message": "Alle $P1$ Min.",

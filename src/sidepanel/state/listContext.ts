@@ -10,10 +10,10 @@ export const foldedGroups = signal<string[]>([]);
 /** Search text never survives closing the panel or changing account. */
 export const filterQuery = signal('');
 /**
- * Section id -> the user opened or closed its "No activity" fold, under that filter text. Panel
- * session only; another filter text goes back to the automatic state (`inactiveFoldOpen`).
+ * `foldKey` -> the user opened or closed that fold under that filter text. Panel session only;
+ * another filter text goes back to the automatic state (`useListData`).
  */
-export const inactiveFolds = signal<Record<string, { open: boolean; query: string }>>({});
+export const foldChoices = signal<Record<string, { open: boolean; query: string }>>({});
 /** "Not now" on the notifications offer, for this account on this device (`PanelState`). */
 export const notifyOfferDismissed = signal(false);
 
@@ -28,7 +28,7 @@ effect(() => {
       activeSectionId.value = undefined;
       foldedGroups.value = [];
       filterQuery.value = '';
-      inactiveFolds.value = {};
+      foldChoices.value = {};
       notifyOfferDismissed.value = false;
     });
   }

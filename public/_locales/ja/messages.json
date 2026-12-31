@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "まだデータを取得していません。理由は上の通知をご確認ください。"
   },
-  "filterByTitleRepoAuthorOrLabel": {
-    "message": "タイトル、リポジトリ、作成者、ラベルで絞り込み"
+  "filterPlaceholder": {
+    "message": "タイトル、リポジトリ、作成者…"
   },
   "snoozedPullRequests": {
     "message": "非表示の PR: $P1$",
@@ -1066,6 +1066,17 @@
   },
   "clearFilter": {
     "message": "絞り込みを解除"
+  },
+  "matchesInSection": {
+    "message": "$P2$に $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "このビルドはブラウザ経由のログインに対応していません。"
@@ -3182,6 +3193,9 @@
         "content": "$1"
       }
     }
+  },
+  "badgeOnly": {
+    "message": "バッジのみ"
   },
   "everyMinutes": {
     "message": "$P1$ 分ごと",

@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "Todavía no se han obtenido datos. El aviso de arriba indica el motivo."
   },
-  "filterByTitleRepoAuthorOrLabel": {
-    "message": "Filtrar por título, repositorio, autor o etiqueta"
+  "filterPlaceholder": {
+    "message": "Título, repositorio, autor…"
   },
   "snoozedPullRequests": {
     "message": "PR ocultas: $P1$",
@@ -1066,6 +1066,17 @@
   },
   "clearFilter": {
     "message": "Borrar filtro"
+  },
+  "matchesInSection": {
+    "message": "$P1$ en $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "Esta versión no permite iniciar sesión desde el navegador."
@@ -3182,6 +3193,9 @@
         "content": "$1"
       }
     }
+  },
+  "badgeOnly": {
+    "message": "Solo insignia"
   },
   "everyMinutes": {
     "message": "Cada $P1$ min",

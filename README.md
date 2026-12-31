@@ -11,7 +11,7 @@ Free to use, inspect and improve. [MIT licensed](LICENSE), with no backend and n
 
 Prowl shows the live state of the pull requests you care about (CI, reviews, conflicts, draft,
 labels, activity), notifies you when something changes, and lets you act (approve, request
-changes, comment, merge, re-run failed checks, toggle draft) without leaving the tab you are on.
+changes, comment, merge, re-run failed checks, mark a draft ready) without leaving the tab you are on.
 Your token stays in your browser and is only ever sent to GitHub.
 
 <p align="center">

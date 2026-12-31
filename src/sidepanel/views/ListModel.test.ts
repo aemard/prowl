@@ -14,6 +14,8 @@ const prs = [
   }),
   buildPullRequest({
     number: 22,
+    url: 'https://github.com/acme/api/pull/22',
+    headRefName: 'topic/dark-mode',
     title: 'Add dark mode',
     repo: { owner: 'acme', name: 'api', nameWithOwner: 'acme/api' },
     author: { login: 'bob', avatarUrl: '', isBot: false },
@@ -41,6 +43,15 @@ describe('filterPullRequests', () => {
     ['bob', [22]],
     ['bug', [1]],
     ['#22', [22]],
+    ['acme/api#22', [22]],
+    ['@bob', [22]],
+    ['https://github.com/acme/api/pull/22', [22]],
+    ['https://github.com/acme/api/pull/22/files?w=1#diff', [22]],
+    ['https://github.com/acme/api/pull/2', []],
+    // A branch matches whole; a word of it would keep pull requests for a reason no card shows.
+    ['Topic/dark-mode', [22]],
+    ['topic', []],
+    ['pull', []],
     ['api dark', [22]],
     ['api nothing', []],
   ])('"%s" keeps %j', (query, expected) => {

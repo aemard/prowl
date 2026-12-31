@@ -18,6 +18,7 @@ import { SectionContent } from './ListSections';
 import {
   filterQuery,
   type LoadedListData,
+  matchCount,
   pullRequestsOf,
   useListData,
   useListVisibility,
@@ -30,6 +31,7 @@ export {
   filterQuery,
   foldedGroups,
   LIST_RENDERED_MARK,
+  matchCount,
 } from './ListState';
 
 function ListSkeleton() {
@@ -98,7 +100,7 @@ function QuickFilter({ input }: { input: RefObject<HTMLElement> }) {
         hideLabel
         type="search"
         icon={<SearchIcon />}
-        placeholder={t('filterByTitleRepoAuthorOrLabel')}
+        placeholder={t('filterPlaceholder')}
         value={filterQuery.value}
         onValueChange={(value) => {
           filterQuery.value = value;
@@ -119,7 +121,7 @@ function sectionTabs(data: LoadedListData) {
       label: short ?? sectionLabel(section),
       fullLabel: sectionLabel(section),
       icon: <Icon />,
-      count: data.parts.get(section.id)?.shown.length ?? 0,
+      count: matchCount(data, section.id),
       failed: data.snap.sectionErrors?.[section.id] !== undefined,
     };
   });

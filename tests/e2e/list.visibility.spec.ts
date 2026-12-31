@@ -141,15 +141,16 @@ test.describe('with a rich set of pull requests', () => {
 
     await expectRepositoryKeyboardFolding(panel, header, rateLimit);
 
-    // The quick filter narrows the groups and their counts; a folded group stays folded.
+    // The quick filter narrows the groups and their counts; a folded group opens on its matches.
     const filter = panel.getByRole('searchbox', { name: 'Filter pull requests' });
     await filter.fill('acme/web');
     await expect(headers).toHaveText(['acme/web3 pull requests']);
     await filter.fill('rate limiting');
     await expect(headers).toHaveText(['acme/api1 pull request']);
-    await expect(header('acme/api')).toHaveAttribute('aria-expanded', 'false');
+    await expect(cardFor(panel, rateLimit)).toBeVisible();
     await filter.fill('');
     await expect(headers).toHaveCount(5);
+    await expect(header('acme/api')).toHaveAttribute('aria-expanded', 'false');
 
     // Folded state lasts for the session: through Settings and back.
     await panel.getByRole('link', { name: 'Settings', exact: true }).click();

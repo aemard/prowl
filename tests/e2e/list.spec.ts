@@ -269,6 +269,13 @@ test.describe('with a rich set of pull requests', () => {
     await expect(filter).toBeFocused();
     await expect(panel.getByRole('listitem')).toHaveCount(8);
 
+    // A match in another section is one click away.
+    await filter.fill('command palette');
+    await expectNoA11yViolations(panel);
+    await panel.getByRole('button', { name: '1 in Review requested' }).click();
+    await expect(cardFor(panel, /^Add keyboard shortcuts/)).toBeVisible();
+    await expect(filter).toBeFocused();
+
     // Author, repository, label and number are searched too.
     await panel.getByRole('tab', { name: /^Review/ }).click();
     for (const [query, title] of [

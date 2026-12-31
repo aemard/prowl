@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "尚未取得任何資料。原因請見上方提示。"
   },
-  "filterByTitleRepoAuthorOrLabel": {
-    "message": "依標題、儲存庫、作者或標籤篩選"
+  "filterPlaceholder": {
+    "message": "標題、儲存庫、作者、標籤…"
   },
   "snoozedPullRequests": {
     "message": "已隱藏的 PR：$P1$",
@@ -1066,6 +1066,17 @@
   },
   "clearFilter": {
     "message": "清除篩選"
+  },
+  "matchesInSection": {
+    "message": "$P2$中有 $P1$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "此版本不支援透過瀏覽器登入。"
@@ -3182,6 +3193,9 @@
         "content": "$1"
       }
     }
+  },
+  "badgeOnly": {
+    "message": "僅徽章"
   },
   "everyMinutes": {
     "message": "每 $P1$ 分鐘",

@@ -1,7 +1,6 @@
 import type { ComponentChildren, RefObject } from 'preact';
-import { useState } from 'preact/hooks';
 import { activityKey } from '../../lib/activity';
-import { t } from '../../lib/i18n';
+import { formatNumber, t } from '../../lib/i18n';
 import type { PullRequest } from '../../lib/model';
 import { sectionLabel } from '../../lib/sectionLabel';
 import { listItems, stackMembers } from '../../lib/stacks';
@@ -16,15 +15,19 @@ import { SectionCoverageNotice } from '../components/SectionCoverageNotice';
 import { SleepingCat } from '../components/SleepingCat';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { selectSection } from '../state/listContext';
 import { withDetailFacts } from '../state/prDetail';
 import { settingsHref } from '../state/router';
 import { pollState, settings } from '../state/store';
 import {
   filterQuery,
   foldKey,
+  INACTIVE,
   type LoadedListData,
+  matchCount,
   pullRequestsOf,
-  setInactiveFoldOpen,
+  SNOOZED,
+  setFoldOpen,
   toggleFolded,
 } from './ListState';
 import { KINDS } from './sectionKinds';
@@ -66,7 +69,7 @@ function ListCard({
 }
 
 function ShownRequests({ data }: { data: LoadedListData }) {
-  const { shown, selected, grouped, groups, isFolded } = data;
+  const { shown, selected, grouped, groups, isFolded, filtering } = data;
   const card = (pr: PullRequest) => <ListCard key={pr.id} pr={pr} data={data} grouped={grouped} />;
   // The stack's own header names the repository.
   const member = (pr: PullRequest) => <ListCard key={pr.id} pr={pr} data={data} grouped />;
@@ -94,7 +97,12 @@ function ShownRequests({ data }: { data: LoadedListData }) {
                 repo={repo}
                 count={prs.length}
                 expanded={!isFolded(repo)}
-                onToggle={() => toggleFolded(foldKey(selected.id, repo))}
+                onToggle={() =>
+                  // Under a filter the groups start open, and folding one is not for keeps.
+                  filtering
+                    ? setFoldOpen(selected.id, repo, isFolded(repo))
+                    : void toggleFolded(foldKey(selected.id, repo))
+                }
               >
                 {items(prs)}
               </RepoGroup>
@@ -163,7 +171,7 @@ function InactiveRequests({ data }: { data: LoadedListData }) {
         label={t('noActivityForCount', inactiveSpan(data), inactive.length)}
         listLabel={t('inactivePullRequests', sectionLabel(selected), inactiveSpan(data))}
         open={inactiveOpen}
-        setOpen={(open) => setInactiveFoldOpen(selected.id, open)}
+        setOpen={(open) => setFoldOpen(selected.id, INACTIVE, open)}
       >
         {inactive.map((pr) => (
           <ListCard key={pr.id} pr={pr} data={data} inactive />
@@ -173,16 +181,8 @@ function InactiveRequests({ data }: { data: LoadedListData }) {
   );
 }
 
-function SnoozedRequests({
-  data,
-  open,
-  setOpen,
-}: {
-  data: LoadedListData;
-  open: boolean;
-  setOpen: (open: boolean) => void;
-}) {
-  const { snoozed, selected } = data;
+function SnoozedRequests({ data }: { data: LoadedListData }) {
+  const { snoozed, selected, snoozedOpen } = data;
   return (
     snoozed.length > 0 && (
       <ListFold
@@ -190,14 +190,47 @@ function SnoozedRequests({
         icon={<ClockIcon size={12} />}
         label={t('snoozedCount', snoozed.length)}
         listLabel={t('snoozedPullRequests', sectionLabel(selected))}
-        open={open}
-        setOpen={setOpen}
+        open={snoozedOpen}
+        setOpen={(open) => setFoldOpen(selected.id, SNOOZED, open)}
       >
         {snoozed.map((pr) => (
           <ListCard key={pr.id} pr={pr} data={data} snoozed />
         ))}
       </ListFold>
     )
+  );
+}
+
+/** Where else the filter matches, and the way out of it. */
+function FilterActions({
+  data,
+  filterInput,
+}: {
+  data: LoadedListData;
+  filterInput: RefObject<HTMLElement>;
+}) {
+  const elsewhere = data.enabled.filter(({ id }) => matchCount(data, id) > 0);
+  // The button pressed goes away with the empty state: the filter takes the focus.
+  const act = (action: () => void) => () => {
+    action();
+    filterInput.current?.focus();
+  };
+  return (
+    <div class="list__filter-actions">
+      {elsewhere.map((section) => (
+        <Button key={section.id} onClick={act(() => void selectSection(section.id))}>
+          {t('matchesInSection', formatNumber(matchCount(data, section.id)), sectionLabel(section))}
+        </Button>
+      ))}
+      <Button
+        variant={elsewhere.length > 0 ? 'ghost' : 'secondary'}
+        onClick={act(() => {
+          filterQuery.value = '';
+        })}
+      >
+        {t('clearFilter')}
+      </Button>
+    </div>
   );
 }
 
@@ -241,14 +274,7 @@ function EmptySection({
       }
       action={
         filteredOut ? (
-          <Button
-            onClick={() => {
-              filterQuery.value = '';
-              filterInput.current?.focus();
-            }}
-          >
-            {t('clearFilter')}
-          </Button>
+          <FilterActions data={data} filterInput={filterInput} />
         ) : teamsOff ? (
           <ButtonLink href={settingsHref('sections')}>{t('openSettings')}</ButtonLink>
         ) : undefined
@@ -264,13 +290,12 @@ export function SectionContent({
   data: LoadedListData;
   filterInput: RefObject<HTMLElement>;
 }) {
-  const [snoozedOpen, setSnoozedOpen] = useState(false);
   const matches = data.shown.length + data.inactive.length + data.snoozed.length;
   const setAside =
     data.shown.length === 0 &&
     data.inactive.length === 0 &&
     matches > 0 &&
-    !snoozedOpen &&
+    !data.snoozedOpen &&
     pullRequestsOf(data.snap, data.selected).every((pr) => isSnoozed(data.local, pr.id, data.now));
   const error = data.snap.sectionErrors?.[data.selected.id];
   const coverage = data.snap.sectionCoverage?.[data.selected.id];
@@ -307,7 +332,7 @@ export function SectionContent({
           action={
             <Button
               onClick={() => {
-                setSnoozedOpen(true);
+                setFoldOpen(data.selected.id, SNOOZED, true);
                 // Keep keyboard focus on the fold after the empty-state button disappears.
                 filterInput.current
                   ?.closest('.list')
@@ -328,7 +353,7 @@ export function SectionContent({
       )}
       <ShownRequests data={data} />
       <InactiveRequests data={data} />
-      <SnoozedRequests data={data} open={snoozedOpen} setOpen={setSnoozedOpen} />
+      <SnoozedRequests data={data} />
       <EmptySection data={data} filterInput={filterInput} />
     </>
   );

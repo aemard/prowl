@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "尚未获取任何数据。原因见上方提示。"
   },
-  "filterByTitleRepoAuthorOrLabel": {
-    "message": "按标题、仓库、作者或标签筛选"
+  "filterPlaceholder": {
+    "message": "标题、仓库、作者、标签…"
   },
   "snoozedPullRequests": {
     "message": "已隐藏的 PR：$P1$",
@@ -1066,6 +1066,17 @@
   },
   "clearFilter": {
     "message": "清除筛选"
+  },
+  "matchesInSection": {
+    "message": "$P2$中有 $P1$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "此版本不支持通过浏览器登录。"
@@ -3182,6 +3193,9 @@
         "content": "$1"
       }
     }
+  },
+  "badgeOnly": {
+    "message": "仅徽章"
   },
   "everyMinutes": {
     "message": "每 $P1$ 分钟",
