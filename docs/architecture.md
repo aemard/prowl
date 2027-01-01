@@ -138,6 +138,9 @@ next snapshot replaces.
 - Hash routes (`state/router.ts`): `#/` list, `#/settings` (its home), `#/settings/<page>`
   (`SETTINGS_PAGES`), `#/onboarding`; signed out is always onboarding. After a route change
   `<main>` takes focus; between settings pages, the page's title or the row it came from.
+- Full page (`state/fullPage.ts`): the same document in a tab (`index.html?page`), opened from the
+  header. From 1100 px wide, `FullPage.css` lays the same components out in three columns and
+  `wide` keeps one card open (`toggleExpanded`, `useOpenCard`); narrower, it is the panel.
 - Panel state read for one sign-in resets at the next (`onAccountChange`, `state/store.ts`,
   keyed on `sameSignIn`'s login and `createdAt`, the rule loaders check): expanded cards and details (`state/prDetail.ts`), review threads, on-device
   AI. Written review drafts (`state/reviewDrafts.ts`) live in memory only, clear when the login

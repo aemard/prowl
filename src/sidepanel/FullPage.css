@@ -1,0 +1,121 @@
+/* The full page (`state/fullPage.ts`): the panel's own screens, laid out in three columns when
+   there is room. Sections on the left, the list, and the open card's details on the right. The
+   details stay in their card in the DOM, so focus, Escape and the reading order do not change. */
+@media (min-width: 1100px) {
+  :root:root {
+    --page-gutter: max(0px, (100% - 1440px) / 2);
+    --page-rail: 208px;
+    --page-list: clamp(380px, 34%, 480px);
+    --page-top: calc(var(--chrome-header-inset) + var(--space-1));
+    --app-inset-bottom: 0px;
+    scrollbar-gutter: stable;
+  }
+
+  .header {
+    margin-inline: calc(var(--page-gutter) + var(--space-3));
+  }
+
+  .app-main {
+    padding-bottom: var(--space-6);
+  }
+
+  .app-main:has(> .settings) {
+    width: min(100%, 640px);
+    margin-inline: auto;
+  }
+
+  .app-main > .list {
+    width: var(--page-list);
+    margin-left: calc(var(--page-gutter) + var(--page-rail));
+  }
+
+  /* The section bar, standing up: one row per section. */
+  .list > .section-tabs {
+    top: var(--page-top);
+    right: auto;
+    bottom: auto;
+    left: calc(var(--page-gutter) + var(--space-3));
+    width: calc(var(--page-rail) - var(--space-3));
+    height: auto;
+  }
+
+  .section-tabs .section-tabs__list {
+    flex-direction: column;
+  }
+
+  .section-tabs .section-tabs__item {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    height: 40px;
+    padding-inline: var(--space-3);
+  }
+
+  .section-tabs .section-tabs__top {
+    display: contents;
+  }
+
+  .section-tabs .section-tabs__label {
+    flex: 1;
+    order: 1;
+    font-size: var(--text-md);
+    text-align: start;
+  }
+
+  .section-tabs .section-tabs__top > :not(svg) {
+    order: 2;
+  }
+
+  /* The open card, and its details in the right column. */
+  .pr-card:has(.pr-detail) {
+    /* A transform would hold the details inside the card. */
+    animation: none;
+    border-color: var(--color-accent-border);
+  }
+
+  .pr-card:has(.pr-detail) .pr-card__summary {
+    background: var(--color-hover);
+  }
+
+  /* The chevron points at the column the details open in. */
+  .pr-card__toggle svg {
+    transform: rotate(-90deg);
+  }
+
+  .pr-card__toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+
+  .pr-card__body > .pr-detail {
+    position: fixed;
+    top: var(--page-top);
+    right: calc(var(--page-gutter) + var(--space-3));
+    bottom: var(--space-3);
+    left: calc(var(--page-gutter) + var(--page-rail) + var(--page-list));
+    gap: var(--space-5);
+    padding: var(--space-5);
+    overflow-y: auto;
+    border: var(--border-width) solid var(--glass-edge);
+    border-radius: var(--radius-glass-card);
+    box-shadow:
+      var(--glass-shadow),
+      inset 0 1px 0 var(--glass-rim);
+    cursor: auto;
+  }
+}
+
+.pr-detail__where {
+  overflow: hidden;
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr-detail__title {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}

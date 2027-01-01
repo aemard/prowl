@@ -1,5 +1,6 @@
 import type { ComponentChildren, TargetedKeyboardEvent } from 'preact';
 import { formatNumber, t } from '../../lib/i18n';
+import { wide } from '../state/fullPage';
 import { AlertIcon, KebabHorizontalIcon } from './icons';
 import { Badge } from './ui/Badge';
 import { Menu } from './ui/Menu';
@@ -37,21 +38,22 @@ const MAX_ITEMS = 5;
  * one tab stop, arrows / Home / End move and select. Each item is an icon with its count over a
  * short label. Past `MAX_ITEMS` sections, the last slot is a "More" menu button with the rest
  * (outside the tab list, which may only hold tabs), marked selected when the section shown is in
- * it. `data-bottom-bar` tells menus and the seen observer that the bar covers the page under it.
+ * it. On the full page the bar stands on the left, with every section. `data-bottom-bar` tells menus and the seen observer that the bar covers the page under it.
  */
 export function SectionTabs({ tabs, selectedId, onSelect, idPrefix }: SectionTabsProps) {
-  const overflow = tabs.length > MAX_ITEMS ? tabs.slice(MAX_ITEMS - 1) : [];
+  const overflow = tabs.length > MAX_ITEMS && !wide.value ? tabs.slice(MAX_ITEMS - 1) : [];
   const shown = overflow.length > 0 ? tabs.slice(0, MAX_ITEMS - 1) : tabs;
   const inMore = overflow.find((tab) => tab.id === selectedId);
   // The tab stop: the selected tab, or the first one while the selection is under "More".
   const stopId = inMore ? shown[0]?.id : selectedId;
 
   return (
-    <div class="section-tabs" data-bottom-bar="">
+    <div class="section-tabs" data-bottom-bar={wide.value ? undefined : ''}>
       <div
         class="section-tabs__list"
         role="tablist"
         aria-label={t('sections')}
+        aria-orientation={wide.value ? 'vertical' : undefined}
         onKeyDown={(event) => onTabKeyDown(event, shown, idPrefix, onSelect)}
       >
         {shown.map((tab) => (
@@ -80,8 +82,8 @@ function onTabKeyDown(
 ) {
   const at = shown.findIndex((tab) => tabId(idPrefix, tab.id) === (event.target as Element).id);
   const target = {
-    ArrowRight: (at + 1) % shown.length,
-    ArrowLeft: (at - 1 + shown.length) % shown.length,
+    [wide.value ? 'ArrowDown' : 'ArrowRight']: (at + 1) % shown.length,
+    [wide.value ? 'ArrowUp' : 'ArrowLeft']: (at - 1 + shown.length) % shown.length,
     Home: 0,
     End: shown.length - 1,
   }[event.key];

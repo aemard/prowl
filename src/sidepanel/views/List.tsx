@@ -11,7 +11,9 @@ import { ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useKeepFocus } from '../components/ui/focus';
 import { Skeleton } from '../components/ui/Skeleton';
+import { wide } from '../state/fullPage';
 import { listScroll, selectSection } from '../state/listContext';
+import { expandedIds } from '../state/prDetail';
 import { settingsHref } from '../state/router';
 import { pollState } from '../state/store';
 import { SectionContent } from './ListSections';
@@ -149,6 +151,17 @@ function LoadedList({
   );
 }
 
+/** The full page always shows a pull request beside the list: the first card, until one is chosen. */
+function useOpenCard(panel: RefObject<HTMLDivElement>) {
+  useLayoutEffect(() => {
+    const list = panel.current;
+    if (!wide.value || !list || list.querySelector('.pr-card__toggle[aria-expanded="true"]'))
+      return;
+    const first = list.querySelector<HTMLElement>('[data-pr-id]')?.dataset.prId;
+    if (first) expandedIds.value = [first];
+  });
+}
+
 /** The pull request list: one card per PR and the section bar at the bottom, or search results. */
 function ListBody() {
   const data = useListData();
@@ -156,6 +169,7 @@ function ListBody() {
   const panel = useRef<HTMLDivElement>(null);
   useListVisibility(panel, data);
   useKeepFocus(panel);
+  useOpenCard(panel);
   if (!data.selected) return <NoSections />;
   if (!data.snap) return <LoadingList />;
   return (

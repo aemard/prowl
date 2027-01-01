@@ -1253,6 +1253,10 @@
     "message": "Choose which pull requests Prowl follows in Settings.",
     "description": "Extension text: Choose which pull requests Prowl follows in Settings."
   },
+  "openFullPage": {
+    "message": "Open full page",
+    "description": "Extension text: Open full page"
+  },
   "openSettings": {
     "message": "Open settings",
     "description": "Extension text: Open settings"

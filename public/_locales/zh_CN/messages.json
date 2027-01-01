@@ -1027,6 +1027,9 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "请在设置中选择 Prowl 要跟踪的 PR。"
   },
+  "openFullPage": {
+    "message": "以整页打开"
+  },
   "openSettings": {
     "message": "打开设置"
   },

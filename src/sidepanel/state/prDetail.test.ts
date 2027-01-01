@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { stubDetailFetch } from '../../test/githubFetch';
 import { buildAuth, buildPullRequest } from '../../test/panel';
+import { wide } from './fullPage';
 import { loadDetail } from './loadDetail';
 import { collapse, detailKey, details, expandedIds, toggleExpanded } from './prDetail';
 import { auth, snapshot } from './store';
@@ -26,6 +27,19 @@ describe('expanded cards', () => {
     collapse('b');
     collapse('never-open');
     expect(expandedIds.value).toEqual([]);
+  });
+
+  it('are one at a time on the full page, which always shows one', () => {
+    toggleExpanded('a');
+    toggleExpanded('b');
+    wide.value = true;
+    expect(expandedIds.value).toEqual(['b']);
+    toggleExpanded('c');
+    toggleExpanded('c');
+    collapse('c');
+    expect(expandedIds.value).toEqual(['c']);
+    wide.value = false;
+    collapse('c');
   });
 
   it('are forgotten, with their details, when another account signs in or out', async () => {

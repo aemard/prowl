@@ -3,6 +3,7 @@ import { env } from '../../lib/env';
 import { t, uiLocale } from '../../lib/i18n';
 import { formatRelativeTime } from '../../lib/time/relative';
 import { openGitHubUrl } from '../openUrl';
+import { isFullPage, openFullPage } from '../state/fullPage';
 import { searchOpen } from '../state/listContext';
 import { route, routeHref } from '../state/router';
 import { requestRefresh } from '../state/shortcuts';
@@ -12,6 +13,7 @@ import {
   GearIcon,
   InfoIcon,
   LinkExternalIcon,
+  ScreenFullIcon,
   SignOutIcon,
   SyncIcon,
   XIcon,
@@ -92,6 +94,11 @@ export function Header() {
           >
             <SyncIcon />
           </IconButton>
+          {!isFullPage && (
+            <IconButton label={t('openFullPage')} onClick={() => void openFullPage()}>
+              <ScreenFullIcon />
+            </IconButton>
+          )}
           <IconLink
             label={inSettings ? t('backToPullRequests') : t('settings')}
             href={routeHref(inSettings ? 'list' : 'settings')}

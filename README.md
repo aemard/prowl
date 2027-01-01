@@ -106,12 +106,17 @@ Details: [sign-in guide](docs/auth.md).
   other computers; the token and your local PR state never leave the device.
 - **Polite polling**: every 2 minutes by default (2 minutes minimum), rate-limit aware, with
   backoff on errors.
+- **Full page**: the button in the header opens Prowl in a tab, with your sections, the list and
+  the open pull request side by side.
 - **For everyone**: light and dark themes, full keyboard support, and seven languages (English,
   Japanese, Simplified and Traditional Chinese, French, German, Spanish), following Chrome's
   language unless you pick one in Settings.
 
 ### A closer look
 
+<p align="center">
+  <img src="docs/screenshots/full-page.png" alt="Prowl in a tab: sections on the left, the list, and the open pull request's checks, conversations and reviewers on the right" width="800" height="507">
+</p>
 <p align="center">
   <img src="docs/screenshots/list-compact.png" alt="The list with compact cards: title, status chips and age on two lines each" width="400" height="760">
   <img src="docs/screenshots/local-ai.png" alt="An expanded card with a summary of the pull request written by Chrome's on-device AI" width="400" height="760">

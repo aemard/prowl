@@ -1027,6 +1027,9 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "Elige en Ajustes qué PR seguirá Prowl."
   },
+  "openFullPage": {
+    "message": "Abrir en página completa"
+  },
   "openSettings": {
     "message": "Abrir ajustes"
   },

@@ -1027,6 +1027,9 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "Choisissez les PR à suivre dans les paramètres."
   },
+  "openFullPage": {
+    "message": "Ouvrir en pleine page"
+  },
   "openSettings": {
     "message": "Ouvrir les paramètres"
   },

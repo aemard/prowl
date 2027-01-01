@@ -1027,6 +1027,9 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "設定で Prowl が追跡する PR を選択してください。"
   },
+  "openFullPage": {
+    "message": "ページ全体で開く"
+  },
   "openSettings": {
     "message": "設定を開く"
   },

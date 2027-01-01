@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import type { PullRequest } from '../../lib/model';
 import { sendToBackground } from '../state/background';
+import { wide } from '../state/fullPage';
 import { loadDetail } from '../state/loadDetail';
 import { detailKey, detailOf, details } from '../state/prDetail';
 import { settings } from '../state/store';
@@ -121,6 +122,14 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
   const waiting = !detail && !entry?.error;
   return (
     <div id={id} class="pr-detail">
+      {wide.value && (
+        <div>
+          <p class="pr-detail__where">
+            {pr.repo.nameWithOwner}#{pr.number} · {pr.headRefName} → {pr.baseRefName}
+          </p>
+          <h2 class="pr-detail__title">{pr.title}</h2>
+        </div>
+      )}
       <fieldset class="pr-actions" aria-label={t('actionsFor2', String(pr.number))}>
         <MergeAction pr={pr} placement="merge" />
         <MaintenanceActions pr={pr} />

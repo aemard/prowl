@@ -286,6 +286,8 @@ appending a newer one.
 
 ## Screenshots and site
 
+- The full page (`FullPage.css`) keeps details inside their card and fixes them on the right: a
+  `transform`, `filter` or `contain` on a card or its ancestors would trap them there.
 - Only `pnpm screenshots` writes `docs/screenshots/` (2x, through `saveScreenshot`);
   `PROWL_SCREENSHOT_NAMES=a,b` limits it. `tests/unit/images.test.ts` fails on a 1x file. Show them
   at 400 x 760 CSS px; `pnpm store-images` derives the store images.
