@@ -12,7 +12,8 @@ with [architecture.md](architecture.md); this page is for looking things up.
   (`stackMerge.ts`), `ProwlViewer` (`auth/pat.ts`). Every read but `ProwlFailedSuites`,
   `ProwlStackHeads` and `ProwlViewer` (one-off: a re-run, a stack merge, a sign-in) ends with `rateLimit { limit remaining resetAt cost }` (`RATE_LIMIT_FIELDS`).
 - GraphQL writes: see [Actions](#actions).
-- REST, where GraphQL has no equivalent: `GET /user` (scopes in `x-oauth-scopes`, token expiry),
+- REST, where GraphQL has no equivalent: `GET .../pulls/{n}/files` and `POST .../pulls/{n}/comments`
+  (`files.ts`, the full page's diff), `GET /user` (scopes in `x-oauth-scopes`, token expiry),
   `GET /user/teams` (GraphQL has no "my teams" across organizations), `GET /notifications`
   (conditional, the fast lane), `GET /repos/{o}/{r}/rules/branches/{branch}` (on expand),
   `POST .../actions/runs/{id}/rerun-failed-jobs` and `POST .../check-suites/{id}/rerequest`,
@@ -178,6 +179,8 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `rerunFailedChecks(client, prId, headSha)` | `ProwlFailedSuites`, then REST | `rerun-failed-jobs` per failed Actions run, `rerequest` for other failed suites; up to 5 pages of 50 suites before any restart; refused when the head is no longer `headSha` |
 | `markReady(client, prId)` | `ProwlMarkReady` | `markPullRequestReadyForReview` |
 | `updateBranch(client, prId, headSha, method)` | `ProwlUpdateBranch` | `updatePullRequestBranch`, `MERGE` or `REBASE`, `expectedHeadOid` |
+| `fetchChanges(client, pr)` | REST | the first 100 files with their patch, read by the full page only; `sha` is the head GitHub compared |
+| `commentOnLine(client, pr, at, body)` | REST | one published comment on a line of the diff read at `at.sha`; GraphQL's equivalent leaves a pending review |
 | `fetchReviewThreads(client, prId)` | `ProwlReviewThreads` | read on demand, up to 5 pages |
 | `resolveThread` / `replyToThread` | `ProwlResolveThread` / `ProwlReplyThread` | `resolveReviewThread` / `addPullRequestReviewThreadReply` |
 | `mergeStackUpTo(client, top, members, { method, queue })` | `ProwlStackHeads`, then REST (`stackMerge.ts`) | every listed head and the top's open run read first; `PUT .../pulls/{n}/merge-async` (API 2026-03-10), then polls the operation for a minute; `merged`, `enqueued` or `pending` |

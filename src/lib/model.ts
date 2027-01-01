@@ -228,6 +228,8 @@ export interface PullRequestDetail {
   warnings?: string[];
 }
 
+export type DiffSide = 'LEFT' | 'RIGHT';
+
 /** A review conversation on the diff, as an expanded card lists it (read on demand, never stored). */
 export interface ReviewThread {
   id: string;
@@ -236,6 +238,8 @@ export interface ReviewThread {
   outdated: boolean;
   path: string;
   line: number | null;
+  /** `line` counts in the file before (`LEFT`) or after the change. */
+  side: DiffSide;
   canResolve: boolean;
   canReply: boolean;
   /**

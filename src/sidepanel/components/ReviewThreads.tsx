@@ -1,8 +1,9 @@
 import { Fragment, type RefObject } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { replyToThread, resolveThread } from '../../lib/github/threads';
-import { countMessage, t } from '../../lib/i18n';
+import { countMessage, formatNumber, t } from '../../lib/i18n';
 import { listedPullRequests, type PullRequest, type ReviewThread } from '../../lib/model';
+import { threadsInDiff } from '../state/changes';
 import { pendingActions, runPrAction } from '../state/prActions';
 import { reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
 import { loadThreads, reviewThreads, threadsStale } from '../state/reviewThreads';
@@ -10,25 +11,25 @@ import { snapshot } from '../state/store';
 import { GitHubLink } from './GitHubLink';
 import { AlertIcon, LinkExternalIcon } from './icons';
 import { copy } from './PrMenu';
+import { ReplyBox } from './ReplyBox';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
 import { recoverFocus } from './ui/focus';
-import { TextField } from './ui/TextField';
 import { showToast } from './ui/Toast';
 import './ReviewThreads.css';
 
 const placeOf = ({ path, line }: ReviewThread) => (line ? `${path}:${line}` : path);
 
 /** The line it is on, whether the code moved on since, and its last comment on GitHub. */
-function Where({ thread }: { thread: ReviewThread }) {
+function Where({ thread, inDiff }: { thread: ReviewThread; inDiff: boolean }) {
   const last = thread.comments.at(-1);
   return (
     <p class="review-thread__where">
-      <code>{placeOf(thread)}</code>
+      {!inDiff && <code>{placeOf(thread)}</code>}
       {thread.outdated && <Badge size="sm">{t('outdated')}</Badge>}
       {last && (
         <GitHubLink class="review-thread__link" href={last.url}>
-          {t('viewInTheDiff')}
+          {t(inDiff ? 'viewOnGitHub' : 'viewInTheDiff')}
           <LinkExternalIcon size={12} />
         </GitHubLink>
       )}
@@ -56,70 +57,6 @@ function Comments({ thread }: { thread: ReviewThread }) {
         </Fragment>
       ))}
     </ul>
-  );
-}
-
-/**
- * The reply being written, focused when it opens. Escape and Cancel close it, not the card, and
- * keep the text for the next Reply.
- */
-function ReplyBox({
-  where,
-  text,
-  busy,
-  onText,
-  onClose,
-  onSend,
-}: {
-  where: string;
-  text: string;
-  busy: boolean;
-  onText: (text: string) => void;
-  onClose: () => void;
-  onSend: () => void;
-}) {
-  const box = useRef<HTMLElement>(null);
-  const group = useRef<HTMLDivElement>(null);
-  // Before the next key: a layout effect, or the first letters typed would go to shortcuts.
-  useLayoutEffect(() => box.current?.focus(), []);
-  const close = () => {
-    const thread = group.current?.closest<HTMLElement>('.review-thread');
-    onClose();
-    // The Reply button takes the box's place, and the focus it had.
-    requestAnimationFrame(() =>
-      thread?.querySelector<HTMLElement>('.review-thread__actions button')?.focus(),
-    );
-  };
-  return (
-    <div class="review-thread__reply" ref={group}>
-      <TextField
-        inputRef={box}
-        label={t('replyOn', where)}
-        multiline
-        rows={2}
-        value={text}
-        onValueChange={onText}
-        onKeyDown={(event) => {
-          if (event.key !== 'Escape' || event.isComposing) return;
-          event.preventDefault();
-          close();
-        }}
-      />
-      <div class="review-thread__send">
-        <Button
-          size="sm"
-          variant="primary"
-          aria-label={t('sendReplyOn', where)}
-          disabled={busy || text.trim() === ''}
-          onClick={onSend}
-        >
-          {t('replyAction')}
-        </Button>
-        <Button size="sm" onClick={close}>
-          {t('cancel')}
-        </Button>
-      </div>
-    </div>
   );
 }
 
@@ -171,7 +108,16 @@ function useKeepPlace(row: RefObject<HTMLLIElement>) {
  * and Resolve, both named by the place they act on. A failed reply or resolve says why under the
  * thread's buttons.
  */
-function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
+export function Thread({
+  pr,
+  thread,
+  inDiff = false,
+}: {
+  pr: PullRequest;
+  thread: ReviewThread;
+  /** Under its line, which says where it is. */
+  inDiff?: boolean;
+}) {
   const kind = `reply:${thread.id}` as const;
   // Kept with the panel's other drafts: folding the card or closing the box never loses it.
   const reply = reviewDrafts.value[pr.id]?.[kind] ?? '';
@@ -195,11 +141,13 @@ function Thread({ pr, thread }: { pr: PullRequest; thread: ReviewThread }) {
   };
   return (
     <li class="review-thread" ref={row}>
-      <Where thread={thread} />
+      <Where thread={thread} inDiff={inDiff} />
       <Comments thread={thread} />
       {writing && (
         <ReplyBox
-          where={where}
+          label={t('replyOn', where)}
+          send={t('replyAction')}
+          sendLabel={t('sendReplyOn', where)}
           text={reply}
           busy={busy}
           onText={(text) => {
@@ -260,6 +208,9 @@ export function ReviewThreads({
 }) {
   const entry = reviewThreads.value[pr.id];
   const stale = threadsStale(entry, pr);
+  // The full page shows a conversation once: in the diff, or here when its line is not there.
+  const inDiff = new Set([...threadsInDiff(pr.id).values()].flat());
+  const listed = entry?.threads?.filter((thread) => !inDiff.has(thread)) ?? [];
   useEffect(() => {
     if (stale) void loadThreads(pr);
   }, [stale, pr.updatedAt]);
@@ -290,9 +241,10 @@ export function ReviewThreads({
       {entry?.threads?.length === 0 && entry.complete !== false && (
         <p>{t('noOpenConversations')}</p>
       )}
-      {entry?.threads && entry.threads.length > 0 && (
-        <ul class="review-threads__list" aria-label={t('conversations')} aria-busy={entry.loading}>
-          {entry.threads.map((thread) => (
+      {inDiff.size > 0 && <p>{t('conversationsInTheChanges', formatNumber(inDiff.size))}</p>}
+      {listed.length > 0 && (
+        <ul class="review-threads__list" aria-label={t('conversations')} aria-busy={entry?.loading}>
+          {listed.map((thread) => (
             <Thread key={thread.id} pr={pr} thread={thread} />
           ))}
         </ul>

@@ -1027,6 +1027,20 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "Elige en Ajustes qué PR seguirá Prowl."
   },
+  "changes": {
+    "message": "Cambios"
+  },
+  "noTextDiff": {
+    "message": "Sin diff de texto: archivo binario o demasiado grande."
+  },
+  "conversationsInTheChanges": {
+    "message": "En los cambios de abajo: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "openFullPage": {
     "message": "Abrir en página completa"
   },

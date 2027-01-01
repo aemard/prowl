@@ -1027,6 +1027,20 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "請在設定中選擇 Prowl 要追蹤的 PR。"
   },
+  "changes": {
+    "message": "變更"
+  },
+  "noTextDiff": {
+    "message": "沒有文字差異：二進位檔案或檔案過大。"
+  },
+  "conversationsInTheChanges": {
+    "message": "在下方的變更中：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "openFullPage": {
     "message": "以整頁開啟"
   },

@@ -1,0 +1,130 @@
+/* The diff on the full page: one frame per file, its rows in the code font. */
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.diff {
+  flex: none;
+  overflow: clip;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-glass-field);
+  background: var(--color-surface);
+}
+
+.diff__file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.diff__file:hover {
+  background: var(--color-hover);
+}
+
+.diff[open] > .diff__file {
+  border-bottom: var(--border-width) solid var(--color-border-subtle);
+}
+
+.diff__path {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: inherit;
+}
+
+.diff__talks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-fg-muted);
+}
+
+.diff__added {
+  color: var(--color-success-fg);
+}
+
+.diff__removed {
+  color: var(--color-danger-fg);
+}
+
+.diff__hunk {
+  padding: var(--space-1) var(--space-3);
+  overflow: hidden;
+  color: var(--color-fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff__line {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+/* The line number comments on its line: a plus says so on hover. */
+.diff__number {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-lg);
+  cursor: pointer;
+}
+
+.diff__number::before {
+  content: "+";
+  color: var(--color-accent-fg);
+  font-weight: var(--weight-semibold);
+  opacity: 0;
+}
+
+.diff__line:hover > .diff__number::before,
+.diff__number:focus-visible::before {
+  opacity: 1;
+}
+
+.diff__number:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.diff__code {
+  padding-right: var(--space-2);
+  overflow-wrap: anywhere;
+  color: var(--color-fg);
+  font-size: var(--text-sm);
+  line-height: var(--leading-lg);
+  white-space: pre-wrap;
+}
+
+.diff__sign {
+  display: inline-block;
+  width: 2ch;
+  text-align: center;
+  user-select: none;
+}
+
+.diff__line[data-kind="add"] > .diff__code {
+  background: var(--color-success-bg);
+}
+
+.diff__line[data-kind="del"] > .diff__code {
+  background: var(--color-danger-bg);
+}
+
+/* Conversations and the comment being written, under their line. */
+.diff__line > .diff__aside {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+}

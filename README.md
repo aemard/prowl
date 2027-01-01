@@ -107,7 +107,8 @@ Details: [sign-in guide](docs/auth.md).
 - **Polite polling**: every 2 minutes by default (2 minutes minimum), rate-limit aware, with
   backoff on errors.
 - **Full page**: the button in the header opens Prowl in a tab, with your sections, the list and
-  the open pull request side by side.
+  the open pull request side by side, with its diff: read conversations on their lines, reply,
+  resolve, and comment on any line.
 - **For everyone**: light and dark themes, full keyboard support, and seven languages (English,
   Japanese, Simplified and Traditional Chinese, French, German, Spanish), following Chrome's
   language unless you pick one in Settings.
@@ -116,6 +117,7 @@ Details: [sign-in guide](docs/auth.md).
 
 <p align="center">
   <img src="docs/screenshots/full-page.png" alt="Prowl in a tab: sections on the left, the list, and the open pull request's checks, conversations and reviewers on the right" width="800" height="507">
+  <img src="docs/screenshots/full-page-diff.png" alt="The full page showing a diff, with a review conversation under the line it is about" width="800" height="507">
 </p>
 <p align="center">
   <img src="docs/screenshots/list-compact.png" alt="The list with compact cards: title, status chips and age on two lines each" width="400" height="760">

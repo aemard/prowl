@@ -1253,6 +1253,23 @@
     "message": "Choose which pull requests Prowl follows in Settings.",
     "description": "Extension text: Choose which pull requests Prowl follows in Settings."
   },
+  "changes": {
+    "message": "Changes",
+    "description": "Full page, the diff: Changes"
+  },
+  "noTextDiff": {
+    "message": "No text diff: a binary file, or one too large.",
+    "description": "Full page, the diff: No text diff: a binary file, or one too large."
+  },
+  "conversationsInTheChanges": {
+    "message": "In the changes below: $P1$",
+    "description": "Full page, the diff: In the changes below: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "openFullPage": {
     "message": "Open full page",
     "description": "Extension text: Open full page"

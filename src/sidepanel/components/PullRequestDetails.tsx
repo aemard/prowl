@@ -7,6 +7,7 @@ import { wide } from '../state/fullPage';
 import { loadDetail } from '../state/loadDetail';
 import { detailKey, detailOf, details } from '../state/prDetail';
 import { settings } from '../state/store';
+import { Changes } from './Changes';
 import { Deployments } from './Deployments';
 import { GitHubButtonLink, GitHubLink } from './GitHubLink';
 import { AlertIcon, DotFillIcon, GitMergeIcon, InfoIcon, XIcon } from './icons';
@@ -186,6 +187,7 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
           </Group>
         </>
       )}
+      {wide.value && <Changes pr={pr} id={id} />}
     </div>
   );
 }

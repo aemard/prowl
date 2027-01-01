@@ -5,8 +5,8 @@ import { auth } from './store';
 /** What `ReviewDialog` asks a message for. */
 export type Written = 'request_changes' | 'comment';
 
-/** A review message, a comment, or the reply to one conversation (by thread id). */
-export type ReviewDraftKind = Written | `reply:${string}`;
+/** A review message, a comment, the reply to one conversation (by thread id), or a new one on a line. */
+export type ReviewDraftKind = Written | `reply:${string}` | `line:${string}`;
 
 /** In-memory drafts outlive card/view mounts, and never leave the current panel session. */
 export const reviewDrafts = signal<Record<string, Partial<Record<ReviewDraftKind, string>>>>({});

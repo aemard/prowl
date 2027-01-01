@@ -8,6 +8,7 @@ export function threadNode(id: string, overrides: Record<string, unknown> = {}) 
     isOutdated: false,
     path: 'src/widget.ts',
     line: 12,
+    diffSide: 'RIGHT',
     viewerCanResolve: true,
     viewerCanReply: true,
     // GitHub's first comment: Prowl shows it only when the latest three leave it out.

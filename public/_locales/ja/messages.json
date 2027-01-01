@@ -1027,6 +1027,20 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "設定で Prowl が追跡する PR を選択してください。"
   },
+  "changes": {
+    "message": "変更"
+  },
+  "noTextDiff": {
+    "message": "テキストの差分はありません（バイナリまたは大きすぎるファイル）。"
+  },
+  "conversationsInTheChanges": {
+    "message": "下の変更内: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "openFullPage": {
     "message": "ページ全体で開く"
   },

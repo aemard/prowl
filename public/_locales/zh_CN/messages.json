@@ -1027,6 +1027,20 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "请在设置中选择 Prowl 要跟踪的 PR。"
   },
+  "changes": {
+    "message": "更改"
+  },
+  "noTextDiff": {
+    "message": "没有文本差异：二进制文件或文件过大。"
+  },
+  "conversationsInTheChanges": {
+    "message": "在下方的更改中：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "openFullPage": {
     "message": "以整页打开"
   },

@@ -1027,6 +1027,20 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "Choisissez les PR à suivre dans les paramètres."
   },
+  "changes": {
+    "message": "Modifications"
+  },
+  "noTextDiff": {
+    "message": "Pas de diff texte : fichier binaire ou trop volumineux."
+  },
+  "conversationsInTheChanges": {
+    "message": "Dans les modifications ci-dessous : $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "openFullPage": {
     "message": "Ouvrir en pleine page"
   },
