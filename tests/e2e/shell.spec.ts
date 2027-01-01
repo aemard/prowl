@@ -1,9 +1,7 @@
 import type { Page } from '@playwright/test';
-import { defaultSettings } from '../../src/lib/storage/settings';
 import { buildPullRequest, buildSnapshotOf } from '../../src/test/panel';
 import { searchResponse } from '../fixtures/github';
 import { expect, test } from './fixtures';
-import { box } from './helpers/listAssertions';
 import { MOCK_ORIGIN } from './mock-github/server';
 
 const DARK_BG = 'rgb(16, 19, 18)';
@@ -18,7 +16,6 @@ const auth = {
   viewer: { login: 'octocat', avatarUrl: avatar, name: 'The Octocat' },
   createdAt: '2026-10-06T08:00:00.000Z',
 };
-const onlyMine = defaultSettings().sections.map((s) => ({ ...s, enabled: s.id === 'authored' }));
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const snapshot = (fetchedAt: string) => ({
   fetchedAt,
@@ -64,54 +61,6 @@ test.describe('signed in', () => {
     await expectNoA11yViolations(panel);
     await panel.emulateMedia({ colorScheme: 'dark' });
     await expectNoA11yViolations(panel);
-  });
-
-  test('centers unseen dots beside the first row without moving card content', async ({
-    openPanel,
-    seedStorage,
-  }) => {
-    await seedStorage({
-      snapshot: buildSnapshotOf({
-        authored: [
-          buildPullRequest(),
-          buildPullRequest({ number: 2, title: 'A long '.repeat(30) }),
-        ],
-      }),
-    });
-    const panel = await openPanel();
-    // Pause a moment ahead of the installed clock: the page's clock can run ahead of the test's.
-    const start = Date.now();
-    await panel.clock.install({ time: start });
-    await panel.clock.pauseAt(start + 1_000);
-    for (const groupByRepo of [false, true]) {
-      for (const theme of ['light', 'dark']) {
-        await seedStorage({ settings: { groupByRepo, theme, sections: onlyMine } });
-        for (const width of [320, 400, 600]) {
-          await panel.setViewportSize({ width, height: 760 });
-          const cards = panel.locator('.pr-card__summary');
-          await expect(cards).toHaveCount(2);
-          for (const card of await cards.all()) {
-            const dot = card.getByTitle('Unseen changes');
-            await expect(dot).toHaveCount(1);
-            const before = await box(card.locator('.pr-card__title'));
-            const row = await box(card.locator('.pr-card__head'));
-            const avatar = await box(card.locator('.ui-avatar'));
-            const bounds = await box(card);
-            const mark = await box(dot);
-            expect(mark.y + mark.height / 2).toBeCloseTo(row.y + row.height / 2, 1);
-            expect(mark.y + mark.height / 2).toBeCloseTo(avatar.y + avatar.height / 2, 1);
-            expect(mark.x).toBeGreaterThan(bounds.x);
-            expect(mark.x + mark.width).toBeLessThan(avatar.x);
-            await dot.evaluate((element) => {
-              element.remove();
-            });
-            expect(await box(card.locator('.pr-card__title'))).toEqual(before);
-          }
-          // Restore the indicators after checking that removing them cannot change layout.
-          await panel.reload();
-        }
-      }
-    }
   });
 
   test('applies the theme from settings, live', async ({ openPanel, seedStorage }) => {

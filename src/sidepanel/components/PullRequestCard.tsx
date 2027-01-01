@@ -137,7 +137,7 @@ function CardFacts({
  * the button are siblings, never nested, and each has its own name: the button says what it
  * opens and describes the card with every fact it shows, so a screen reader gets the whole card
  * in one stop. On the full page it is a row that opens the pull request beside the
- * list. Chips pair color with an icon and a word; the unseen dot is also in the sentence.
+ * list. Chips pair color with an icon and a word; unseen changes are only in the sentence.
  */
 export function PullRequestCard({
   pr,
@@ -159,7 +159,7 @@ export function PullRequestCard({
   const teamRequest =
     teams && teams.length > 0 && t('reviewRequestedFrom', teams.map((t) => `@${t}`).join(', '));
 
-  const shown = { pr, unseen, news, expanded, detailId };
+  const shown = { pr, expanded, detailId };
   const Details = wide.value ? FullPageDetails : PullRequestDetails;
 
   return (

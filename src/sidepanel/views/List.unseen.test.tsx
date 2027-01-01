@@ -25,14 +25,14 @@ describe('unseen changes', () => {
     };
   });
 
-  it('puts a dot on cards changed since they were seen, as many as the unseen badge counts', () => {
+  it('flags the cards changed since they were seen, as many as the unseen badge counts', () => {
     render(<ListView />);
-    const dots = [...document.querySelectorAll('.pr-card__summary')].map((card) =>
+    const flags = [...document.querySelectorAll('.pr-card__summary')].map((card) =>
       card.getAttribute('data-unseen'),
     );
-    expect(dots).toEqual(['true', null, 'true']);
+    expect(flags).toEqual(['true', null, 'true']);
     const badge = computeBadge(snapshot.value, prLocal.value, 'unseen', NOW);
-    expect(badge.text).toBe(String(dots.filter(Boolean).length));
+    expect(badge.text).toBe(String(flags.filter(Boolean).length));
   });
 
   it('does not count a card behind the section bar as on screen', () => {
@@ -197,7 +197,7 @@ describe('unseen changes', () => {
     expect(markSeen(send)).toHaveLength(1);
   });
 
-  it('drops the dot once the worker has stored it as seen', () => {
+  it('drops the flag once the worker has stored it as seen', () => {
     render(<ListView />);
     act(() => {
       prLocal.value = { ...prLocal.value, seen: { ...prLocal.value.seen, [a.id]: a.updatedAt } };

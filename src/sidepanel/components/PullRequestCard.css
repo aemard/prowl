@@ -34,24 +34,6 @@
   background: var(--color-hover);
 }
 
-/* Unseen changes: a dot in the left gutter (the toggle's description says it too). */
-.pr-card__dot {
-  position: absolute;
-  top: calc(50% - var(--space-1-5) / 2);
-  right: calc(100% + var(--space-1));
-  width: var(--space-1-5);
-  height: var(--space-1-5);
-  border-radius: var(--radius-full);
-  background: var(--color-accent-solid);
-}
-
-@media (forced-colors: active) {
-  .pr-card__dot {
-    background: Highlight;
-    forced-color-adjust: none;
-  }
-}
-
 .pr-card__head {
   position: relative;
   display: flex;

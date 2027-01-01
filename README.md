@@ -69,8 +69,6 @@ Details: [sign-in guide](docs/auth.md).
   pull requests with failing CI, requested changes, conflicts or ready to merge. It states only
   what GitHub states; its tooltip gives the detail. Or count
   unseen changes, or nothing.
-- **What changed**: a dot marks a card that moved since you last looked; hover it for why
-  ("alice approved, CI failed").
 - **Deployments**: an expanded card lists where its head commit is deployed (preview, staging)
   and how that went.
 - **GitHub stacks**: a stack is one item of the list, with its progress (ready, in progress,
