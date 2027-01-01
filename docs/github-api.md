@@ -175,7 +175,7 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `setAutoMerge(client, prId, method \| null, headSha, title?)` | `ProwlEnableAutoMerge` / `ProwlDisableAutoMerge` | `enablePullRequestAutoMerge` (with `expectedHeadOid`) / `disablePullRequestAutoMerge` |
 | `enqueuePullRequest` / `dequeuePullRequest` | `ProwlEnqueue` / `ProwlDequeue` | `enqueuePullRequest` (with `expectedHeadOid`) / `dequeuePullRequest` |
 | `rerunFailedChecks(client, prId, headSha)` | `ProwlFailedSuites`, then REST | `rerun-failed-jobs` per failed Actions run, `rerequest` for other failed suites; up to 5 pages of 50 suites before any restart; refused when the head is no longer `headSha` |
-| `setDraft(client, prId, draft)` | `ProwlConvertToDraft` / `ProwlMarkReady` | `convertPullRequestToDraft` / `markPullRequestReadyForReview` |
+| `markReady(client, prId)` | `ProwlMarkReady` | `markPullRequestReadyForReview` |
 | `updateBranch(client, prId, headSha, method)` | `ProwlUpdateBranch` | `updatePullRequestBranch`, `MERGE` or `REBASE`, `expectedHeadOid` |
 | `fetchReviewThreads(client, prId)` | `ProwlReviewThreads` | read on demand, up to 5 pages |
 | `resolveThread` / `replyToThread` | `ProwlResolveThread` / `ProwlReplyThread` | `resolveReviewThread` / `addPullRequestReviewThreadReply` |

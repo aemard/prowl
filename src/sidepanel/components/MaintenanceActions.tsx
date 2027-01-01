@@ -3,14 +3,11 @@ import { sameLogin } from '../../lib/login';
 import type { PullRequest } from '../../lib/model';
 import { forPr, pendingActions, runPrAction } from '../state/prActions';
 import { auth } from '../state/store';
-import { GitPullRequestIcon, SyncIcon } from './icons';
+import { ChevronDownIcon, GitPullRequestIcon, SyncIcon } from './icons';
 import { Button } from './ui/Button';
 import { Menu } from './ui/Menu';
 
-/**
- * The GitHub calls load on first use: the card menu (`PrMenu`) is in the panel's startup bundle,
- * their mutations and the PR mapping they import need not be.
- */
+/** The GitHub calls, and the PR mapping they import, load on first use. */
 const github = () => import('../../lib/github/maintenanceActions');
 
 /**
@@ -20,9 +17,9 @@ const github = () => import('../../lib/github/maintenanceActions');
 const canRerun = (pr: PullRequest) =>
   pr.state === 'open' && (pr.checks.rerunnable ?? pr.checks.failed) > 0 && pr.viewerCanMerge;
 
-/** Whether the viewer may switch draft state: the author or anyone with write access. */
-export const canToggleDraft = (pr: PullRequest, viewer: string) =>
-  pr.state === 'open' && (pr.viewerCanMerge || sameLogin(pr.author?.login, viewer));
+/** Whether the viewer may mark the draft ready: its author or anyone with write access. */
+const canMarkReady = (pr: PullRequest, viewer: string) =>
+  pr.isDraft && pr.state === 'open' && (pr.viewerCanMerge || sameLogin(pr.author?.login, viewer));
 
 /** The base branch moved on: whoever may push to the PR can bring it in (GitHub's "behind"). */
 const canUpdateBranch = (pr: PullRequest) =>
@@ -33,28 +30,21 @@ const updateBranchWith = (pr: PullRequest, method: 'merge' | 'rebase') =>
     github().then((m) => m.updateBranch(client, pr.id, pr.headSha, method)),
   );
 
-export const draftActionName = (pr: PullRequest) =>
-  pr.isDraft ? t('readyForReview') : t('convertToDraft');
-
-export const rerun = (pr: PullRequest) =>
+const rerun = (pr: PullRequest) =>
   runPrAction(pr, t('reRunFailedChecks'), t('reRunningFailedChecksOf'), (client) =>
     github().then((m) => m.rerunFailedChecks(client, pr.id, pr.headSha)),
   );
 
-export const toggleDraft = (pr: PullRequest) =>
-  runPrAction(
-    pr,
-    draftActionName(pr),
-    pr.isDraft ? t('markedReadyForReview') : t('convertedToDraft'),
-    (client) => github().then((m) => m.setDraft(client, pr.id, !pr.isDraft)),
+const markReady = (pr: PullRequest) =>
+  runPrAction(pr, t('readyForReview'), t('markedReadyForReview'), (client) =>
+    github().then((m) => m.markReady(client, pr.id)),
   );
 
-/** Re-run failed checks and the draft toggle, for the Actions row of an expanded card. */
+/** Re-run failed checks, update the branch and "Ready for review", for an expanded card's actions. */
 export function MaintenanceActions({ pr }: { pr: PullRequest }) {
   const viewer = auth.value?.viewer.login;
   if (!viewer) return null;
   const pending = pendingActions.value[pr.id];
-  const draftName = draftActionName(pr);
   return (
     <>
       {canRerun(pr) && (
@@ -94,20 +84,21 @@ export function MaintenanceActions({ pr }: { pr: PullRequest }) {
               disabled={pending !== undefined && pending !== t('updateBranch')}
             >
               {t('updateBranch')}
+              <ChevronDownIcon size={12} />
             </Button>
           )}
         />
       )}
-      {pr.isDraft && canToggleDraft(pr, viewer) && (
+      {canMarkReady(pr, viewer) && (
         <Button
           size="sm"
           icon={<GitPullRequestIcon size={12} />}
-          aria-label={forPr(draftName, pr)}
-          loading={pending === draftName}
-          disabled={pending !== undefined && pending !== draftName}
-          onClick={() => void toggleDraft(pr)}
+          aria-label={forPr(t('readyForReview'), pr)}
+          loading={pending === t('readyForReview')}
+          disabled={pending !== undefined && pending !== t('readyForReview')}
+          onClick={() => void markReady(pr)}
         >
-          {draftName}
+          {t('readyForReview')}
         </Button>
       )}
     </>

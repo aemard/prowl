@@ -35,6 +35,11 @@
   text-overflow: ellipsis;
 }
 
+/* A trailing chevron: the button opens a menu. */
+.ui-button__label > .icon {
+  margin-inline-start: var(--space-1);
+}
+
 .ui-button[data-variant="primary"] {
   background: var(--color-accent-solid);
   color: var(--color-fg-on-accent);
@@ -51,7 +56,7 @@
 }
 
 .ui-button[data-variant="secondary"]:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--color-bg-hover);
+  background: var(--color-hover);
 }
 
 .ui-button[data-variant="danger"] {
@@ -69,14 +74,14 @@
 }
 
 .ui-button[data-variant="ghost"]:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--color-bg-hover);
+  background: var(--color-hover);
 }
 
 .ui-button:is([data-variant="secondary"], [data-variant="ghost"]):active:not(
   :disabled,
   [aria-disabled="true"]
 ) {
-  background: var(--color-bg-active);
+  background: var(--color-press);
 }
 
 .ui-button:disabled {

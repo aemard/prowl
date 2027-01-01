@@ -3,7 +3,7 @@
     "message": "Ouvrir"
   },
   "snooze1H": {
-    "message": "Reporter de 1 h"
+    "message": "Masquer 1 h"
   },
   "somethingWentWrongWhileRefreshing": {
     "message": "Une erreur est survenue lors de l’actualisation."
@@ -258,18 +258,6 @@
       }
     }
   },
-  "for1Hour": {
-    "message": "pendant 1 heure"
-  },
-  "for4Hours": {
-    "message": "pendant 4 heures"
-  },
-  "untilTomorrow": {
-    "message": "jusqu’à demain"
-  },
-  "untilMonday": {
-    "message": "jusqu’à lundi"
-  },
   "pullRequests": {
     "message": "PR"
   },
@@ -326,17 +314,11 @@
   "readyForReview": {
     "message": "Prêt pour la revue"
   },
-  "convertToDraft": {
-    "message": "Convertir en brouillon"
-  },
   "reRunningFailedChecksOf": {
     "message": "Relance des contrôles en échec pour"
   },
   "markedReadyForReview": {
     "message": "Marquée prête pour la revue :"
-  },
-  "convertedToDraft": {
-    "message": "Convertie en brouillon :"
   },
   "updateWithARebase": {
     "message": "Mettre à jour par rebase"
@@ -398,44 +380,37 @@
       }
     }
   },
-  "openInGithub": {
-    "message": "Ouvrir dans GitHub"
+  "copyLink": {
+    "message": "Copier le lien"
+  },
+  "linkCopied": {
+    "message": "Lien copié"
+  },
+  "branchNameCopied": {
+    "message": "Nom de branche copié"
+  },
+  "couldNotCopy": {
+    "message": "La copie a échoué. Réessayez."
   },
   "copyBranchName": {
     "message": "Copier le nom de branche"
   },
-  "couldNotCopyTheBranchName": {
-    "message": "Impossible de copier le nom de branche."
-  },
   "copiedButThisBranchNameContainsShellCharactersQuote": {
     "message": "Copié. Ce nom contient des caractères spéciaux du shell. Entourez-le de guillemets avant de le coller dans un terminal."
   },
-  "copied": {
-    "message": "$P1$ copié",
+  "hideUntilTomorrow": {
+    "message": "Masquer jusqu’à demain"
+  },
+  "hiddenUntilTomorrow": {
+    "message": "Masquée jusqu’à demain : $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
       }
     }
   },
-  "unsnooze": {
-    "message": "Annuler le report"
-  },
-  "snooze": {
-    "message": "Reporter $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "snoozed": {
-    "message": "Reporté $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "showAgain": {
+    "message": "Réafficher"
   },
   "unmuteNotifications": {
     "message": "Réactiver les notifications"
@@ -482,7 +457,7 @@
     "message": "Notifications coupées"
   },
   "snoozedUntil": {
-    "message": "Reporté jusqu’à $P1$",
+    "message": "Masquée jusqu’à $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1065,7 +1040,7 @@
     "message": "Filtrer par titre, dépôt, auteur ou étiquette"
   },
   "snoozedPullRequests": {
-    "message": "PR reportées : $P1$",
+    "message": "PR masquées : $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1348,7 +1323,7 @@
     "message": "Synchroniser les paramètres avec votre profil Chrome"
   },
   "yourSettingsFollowYouToChromeOnYourOther": {
-    "message": "Vos paramètres vous suivent sur vos autres ordinateurs via Chrome Sync (votre compte Google). Votre jeton, vos reports et vos mises en sourdine restent sur cet appareil."
+    "message": "Vos paramètres vous suivent sur vos autres ordinateurs via Chrome Sync (votre compte Google). Votre jeton et les PR masquées ou en sourdine restent sur cet appareil."
   },
   "whatProwlMayDo": {
     "message": "Ce que Prowl peut faire"
@@ -1462,7 +1437,7 @@
     }
   },
   "snoozedCount": {
-    "message": "Reportées ($P1$)",
+    "message": "Masquées ($P1$)",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2116,16 +2091,16 @@
     "description": "Text in ListSections.tsx"
   },
   "allLoadedPullRequestsAreSnoozed": {
-    "message": "Toutes les PR chargées sont reportées",
-    "description": "Text in ListSections.tsx"
+    "message": "Toutes les PR chargées sont masquées",
+    "description": "Extension text: All loaded pull requests are hidden"
   },
   "theyReturnHereWhenTheSnoozeEnds": {
-    "message": "Elles réapparaîtront ici à la fin du report.",
-    "description": "Text in ListSections.tsx"
+    "message": "Elles reviendront ici d’elles-mêmes.",
+    "description": "Extension text: They come back here on their own."
   },
   "showSnoozed": {
-    "message": "Afficher les PR reportées",
-    "description": "Text in ListSections.tsx"
+    "message": "Afficher les PR masquées",
+    "description": "Extension text: Show hidden"
   },
   "seeYourPullRequestsHere": {
     "message": "Retrouvez vos PR ici",
@@ -2450,15 +2425,7 @@
     }
   },
   "shortcutSnooze": {
-    "message": "Reporter d’1 heure la pull request sélectionnée"
-  },
-  "snoozedForAnHour": {
-    "message": "Reportée d’1 heure : $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+    "message": "Masquer jusqu’à demain la pull request sélectionnée"
   },
   "addToMergeQueue": {
     "message": "Ajouter à la file de fusion"

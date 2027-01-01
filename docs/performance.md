@@ -26,7 +26,7 @@ older than a minute the panel asks the service worker for a poll and renders whe
   framework, no icon font (inline SVG).
 - **Lazy chunks.** Settings, sign-in (onboarding, PAT and device flow), a card's expanded part
   (with the detail query), stack rows and the maintenance mutations (re-run,
-  update branch, draft toggle: `import()` on first use) load on first use
+  update branch, ready for review: `import()` on first use) load on first use
   (`src/sidepanel/components/lazy.tsx`). The service worker never
   uses `import()`.
 - **Cheap polling.** One GraphQL search per searched section (pages of 25), merge facts only for

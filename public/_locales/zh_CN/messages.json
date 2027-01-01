@@ -3,7 +3,7 @@
     "message": "打开"
   },
   "snooze1H": {
-    "message": "暂停 1 小时"
+    "message": "隐藏 1 小时"
   },
   "somethingWentWrongWhileRefreshing": {
     "message": "刷新时出了点问题。"
@@ -258,18 +258,6 @@
       }
     }
   },
-  "for1Hour": {
-    "message": "1 小时"
-  },
-  "for4Hours": {
-    "message": "4 小时"
-  },
-  "untilTomorrow": {
-    "message": "直到明天"
-  },
-  "untilMonday": {
-    "message": "直到周一"
-  },
   "pullRequests": {
     "message": "拉取请求"
   },
@@ -326,17 +314,11 @@
   "readyForReview": {
     "message": "标记为可审查"
   },
-  "convertToDraft": {
-    "message": "转换为草稿"
-  },
   "reRunningFailedChecksOf": {
     "message": "正在重新运行失败的检查："
   },
   "markedReadyForReview": {
     "message": "已标记为可审查："
-  },
-  "convertedToDraft": {
-    "message": "已转换为草稿："
   },
   "updateWithARebase": {
     "message": "通过变基更新"
@@ -398,44 +380,37 @@
       }
     }
   },
-  "openInGithub": {
-    "message": "在 GitHub 中打开"
+  "copyLink": {
+    "message": "复制链接"
+  },
+  "linkCopied": {
+    "message": "已复制链接"
+  },
+  "branchNameCopied": {
+    "message": "已复制分支名称"
+  },
+  "couldNotCopy": {
+    "message": "无法复制，请重试。"
   },
   "copyBranchName": {
     "message": "复制分支名称"
   },
-  "couldNotCopyTheBranchName": {
-    "message": "无法复制分支名称。"
-  },
   "copiedButThisBranchNameContainsShellCharactersQuote": {
     "message": "已复制，但分支名称包含 Shell 特殊字符。粘贴到终端前请用引号括起来。"
   },
-  "copied": {
-    "message": "已复制 $P1$",
+  "hideUntilTomorrow": {
+    "message": "隐藏到明天"
+  },
+  "hiddenUntilTomorrow": {
+    "message": "已隐藏到明天：$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
       }
     }
   },
-  "unsnooze": {
-    "message": "取消暂停"
-  },
-  "snooze": {
-    "message": "暂停 $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "snoozed": {
-    "message": "已暂停 $P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+  "showAgain": {
+    "message": "重新显示"
   },
   "unmuteNotifications": {
     "message": "取消静音通知"
@@ -482,7 +457,7 @@
     "message": "通知已静音"
   },
   "snoozedUntil": {
-    "message": "暂停至 $P1$",
+    "message": "隐藏至 $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1065,7 +1040,7 @@
     "message": "按标题、仓库、作者或标签筛选"
   },
   "snoozedPullRequests": {
-    "message": "已暂停的 $P1$ PR",
+    "message": "已隐藏的 PR：$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -1348,7 +1323,7 @@
     "message": "通过 Chrome 个人资料同步设置"
   },
   "yourSettingsFollowYouToChromeOnYourOther": {
-    "message": "设置将通过 Chrome 同步（你的 Google 账户）同步到其他电脑。令牌以及暂停或静音的 PR 信息保留在此设备上。"
+    "message": "设置将通过 Chrome 同步（你的 Google 账户）同步到其他电脑。令牌以及隐藏或静音的 PR 信息保留在此设备上。"
   },
   "whatProwlMayDo": {
     "message": "Prowl 可以做什么"
@@ -1462,7 +1437,7 @@
     }
   },
   "snoozedCount": {
-    "message": "已暂停（$P1$）",
+    "message": "已隐藏（$P1$）",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2116,16 +2091,16 @@
     "description": "Text in ListSections.tsx"
   },
   "allLoadedPullRequestsAreSnoozed": {
-    "message": "已加载的 PR 均已暂停",
-    "description": "Text in ListSections.tsx"
+    "message": "已加载的 PR 均已隐藏",
+    "description": "Extension text: All loaded pull requests are hidden"
   },
   "theyReturnHereWhenTheSnoozeEnds": {
-    "message": "暂停结束后，它们会重新显示在这里。",
-    "description": "Text in ListSections.tsx"
+    "message": "到时会自动重新显示在这里。",
+    "description": "Extension text: They come back here on their own."
   },
   "showSnoozed": {
-    "message": "显示已暂停的 PR",
-    "description": "Text in ListSections.tsx"
+    "message": "显示已隐藏的 PR",
+    "description": "Extension text: Show hidden"
   },
   "seeYourPullRequestsHere": {
     "message": "在这里查看你的 PR",
@@ -2450,15 +2425,7 @@
     }
   },
   "shortcutSnooze": {
-    "message": "将选中的拉取请求暂停提醒 1 小时"
-  },
-  "snoozedForAnHour": {
-    "message": "已暂停提醒 1 小时：$P1$",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
+    "message": "将选中的拉取请求隐藏到明天"
   },
   "addToMergeQueue": {
     "message": "加入合并队列"

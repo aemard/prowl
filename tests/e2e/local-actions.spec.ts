@@ -27,13 +27,16 @@ test.beforeEach(async ({ context, github, seedStorage, signIn, poll }) => {
   github.onGraphQL('ProwlSearch', (variables) => searchResponse(authored, variables));
   github.onGraphQL('ProwlNodes', (variables) => nodesResponse(variables.ids, []));
   mockDetail(github);
-  await seedStorage({ settings: { sections: sections() } });
+  const { notifications } = defaultSettings();
+  await seedStorage({
+    settings: { sections: sections(), notifications: { ...notifications, enabled: true } },
+  });
   await signIn();
   await poll();
   for (const page of context.pages()) if (page.url().includes('/sidepanel/')) await page.close();
 });
 
-test('snoozes a pull request out of the list and the badge, and back', async ({
+test('hides a pull request out of the list and the badge, and back', async ({
   openPanel,
   serviceWorker,
   expectNoA11yViolations,
@@ -47,9 +50,9 @@ test('snoozes a pull request out of the list and the badge, and back', async ({
   await expectNoA11yViolations(panel);
   // axe moves focus while it scans, which closes the menu (focus left it).
   if (!(await menu.isVisible())) menu = await menuOf(panel, API.title);
-  await menu.getByRole('menuitem', { name: 'Snooze for 4 hours' }).click();
+  await menu.getByRole('menuitem', { name: 'Hide until tomorrow' }).click();
   await expect(card(list(panel), API.title)).toHaveCount(0);
-  const snoozed = panel.getByRole('button', { name: 'Snoozed (1)' });
+  const snoozed = panel.getByRole('button', { name: 'Hidden (1)' });
   await expect(snoozed).toHaveAttribute('aria-expanded', 'false');
   // #912 is ready to merge, so it counted toward the badge.
   await expect
@@ -57,16 +60,15 @@ test('snoozes a pull request out of the list and the badge, and back', async ({
     .toBe(String(Number(before) - 1 || ''));
 
   await snoozed.click();
-  const hidden = panel.getByRole('list', { name: 'Snoozed Created by me pull requests' });
+  const hidden = panel.getByRole('list', { name: 'Hidden Created by me pull requests' });
   await expect(card(hidden, API.title)).toContainText(/\d{1,2}:\d{2}/);
   await expectNoA11yViolations(panel);
-  await (await menuOf(panel, API.title)).getByRole('menuitem', { name: 'Unsnooze' }).click();
+  await (await menuOf(panel, API.title)).getByRole('menuitem', { name: 'Show again' }).click();
   await expect(card(list(panel), API.title)).toHaveCount(1);
-  await expect(panel.getByRole('button', { name: /^Snoozed/ })).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: /^Hidden/ })).toHaveCount(0);
 });
 
-test('mutes a pull request, copies its branch and opens it on GitHub', async ({
-  context,
+test('mutes a pull request, and copies its link and its branch', async ({
   openPanel,
   serviceWorker,
 }) => {
@@ -78,14 +80,11 @@ test('mutes a pull request, copies its branch and opens it on GitHub', async ({
   const local = await serviceWorker.evaluate(() => chrome.storage.local.get('prLocal'));
   expect(local.prLocal).toMatchObject({ muted: { [API.id]: true } });
 
-  await (await menuOf(panel, API.title))
-    .getByRole('menuitem', { name: /^Copy branch name/ })
-    .click();
-  await expect(panel.getByRole('region', { name: 'Messages' })).toContainText(
-    /Copied |Could not copy/,
-  );
-
-  const opened = context.waitForEvent('page');
-  await (await menuOf(panel, API.title)).getByRole('menuitem', { name: 'Open in GitHub' }).click();
-  expect((await opened).url()).toMatch(/\/acme\/api\/pull\/912$/);
+  for (const [name, done] of [
+    ['Copy link', /Link copied|Could not copy/],
+    ['Copy branch name', /Branch name copied|Could not copy/],
+  ] as const) {
+    await (await menuOf(panel, API.title)).getByRole('menuitem', { name }).click();
+    await expect(panel.getByRole('region', { name: 'Messages' })).toContainText(done);
+  }
 });

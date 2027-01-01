@@ -43,7 +43,11 @@
 }
 
 .settings-nav__row:hover {
-  background: var(--color-bg-hover);
+  background: var(--color-hover);
+}
+
+.settings-nav__row:active {
+  background: var(--color-press);
 }
 
 .settings-nav__icon {
@@ -82,10 +86,6 @@
 
 .settings-quick .ui-segmented-field__label {
   font-weight: var(--weight-medium);
-}
-
-.settings-about .settings-link {
-  color: var(--color-fg);
 }
 
 .settings-about {

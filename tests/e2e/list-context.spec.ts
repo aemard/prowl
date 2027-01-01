@@ -84,18 +84,18 @@ test('an all-snoozed list opens its single fold and can unsnooze a PR', async ({
   await poll();
   const panel = await openPanel();
   await expect(
-    panel.getByRole('heading', { name: 'All loaded pull requests are snoozed' }),
+    panel.getByRole('heading', { name: 'All loaded pull requests are hidden' }),
   ).toBeVisible();
-  await expect(panel.getByText('They return here when the snooze ends.')).toBeVisible();
+  await expect(panel.getByText('They come back here on their own.')).toBeVisible();
   await expect(panel.getByRole('note')).toHaveCount(0);
-  await panel.getByRole('button', { name: 'Show snoozed', exact: true }).click();
-  const fold = panel.getByRole('button', { name: 'Snoozed (1)' });
+  await panel.getByRole('button', { name: 'Show hidden', exact: true }).click();
+  const fold = panel.getByRole('button', { name: 'Hidden (1)' });
   await expect(fold).toBeFocused();
   await expect(fold).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel.getByTitle(/^Snoozed until /)).toBeVisible();
+  await expect(panel.getByTitle(/^Hidden until /)).toBeVisible();
   await panel.getByRole('button', { name: 'More actions for Snoozed draft' }).click();
   await expect(panel.getByRole('menuitemcheckbox', { name: 'Always show this PR' })).toHaveCount(0);
-  await panel.getByRole('menuitem', { name: 'Unsnooze', exact: true }).click();
+  await panel.getByRole('menuitem', { name: 'Show again', exact: true }).click();
   await expect(
     panel
       .getByRole('list', { name: 'Created by me pull requests' })

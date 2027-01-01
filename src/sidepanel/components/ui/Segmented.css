@@ -22,6 +22,7 @@
   font-weight: var(--weight-medium);
   white-space: nowrap;
   cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 .ui-segmented__option:hover {

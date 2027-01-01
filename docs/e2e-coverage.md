@@ -27,9 +27,9 @@ Pure logic behind each row is also unit-tested (`src/**/*.test.ts`).
 | Comment | `review` › comments on your own pull request |
 | Merge, method picker limited to repo, confirm | `merge` (methods, default, branch rules, confirm, cancel/Escape, refusal, no button without write access); `automerge` (auto-merge on and off, merge queue); `stacks` (a stack's ready run, which the dialog hands to toasts once GitHub accepted it) |
 | Re-run failed checks | `maintenance` › re-runs failed Actions jobs and other failed check suites |
-| Ready for review / convert to draft | `maintenance` › marks a draft ready and converts a ready PR to draft |
-| Snooze (local), mute (local) | `local-actions` › snoozes out of the list and the badge, and back; mutes |
-| Open in GitHub, copy branch name | `local-actions` › mutes, copies its branch and opens it on GitHub; `list` › opens the PR |
+| Ready for review | `maintenance` › marks a draft ready for review |
+| Hide until tomorrow (local), mute (local) | `local-actions` › hides out of the list and the badge, and back; mutes |
+| Open in GitHub, copy link and branch name | `list` › opens the PR; `local-actions` › mutes, and copies its link and its branch |
 | **Auth**: OAuth device flow | `device-flow` (approve, denied, device flow disabled, cancel) |
 | PAT, classic or fine-grained | `auth` › classic, no-repo-scope warning, fine-grained warning, invalid token, sign-out |
 | **Privacy**: cannot read or change the pages visited | `permissions` (the loaded e2e and production builds hold exactly the locked permissions and hosts); `settings.preferences` › privacy and permissions (the promise, the rows Chrome reports, axe in light and dark, the privacy link, settings sync adopting another device’s copy and never its own) |
@@ -41,7 +41,7 @@ Pure logic behind each row is also unit-tested (`src/**/*.test.ts`).
 | Inactive fold (2026-12-05) | `list.visibility` › folds the pull requests with no activity for 30 days (counted fold, tab counts the list, "No activity for 41 days" card, `j` reaches it, filter opens it, axe, Settings → Off); `badge` › an unseen PR in the fold is seen once opened |
 | Card size (2026-12-23) | `settings.preferences` › compact cards show more pull requests, and open in full (height, hidden rows, menu and card opened, 320 px, axe, `list-compact` screenshot); `stacks` checks a stack's members in compact |
 | Group PRs by repository (US-036) | `list.visibility` › groups pull requests by repository with its own switch, and folds a group (switch in Settings apart from the sort, headers and counts, fold by keyboard, `j` / `k` across headers and past a folded group, quick filter, folds survive Settings, axe light/dark); does not mark the cards of a folded group as seen; `list` › looks right grouped (axe light/dark, `list-grouped` screenshot) |
-| Reading context and snooze (#50) | `list-context` › reopening restores the section and the folds but not the search; an all-snoozed list uses the approved empty-state copy, opens one fold with focus, shows its end date and restores a PR via Unsnooze (axe); a changed check is unseen without a new `updatedAt` |
+| Reading context and snooze (#50) | `list-context` › reopening restores the section and the folds but not the search; an all-hidden list uses the approved empty-state copy, opens one fold with focus, shows its end date and restores a PR via Unsnooze (axe); a changed check is unseen without a new `updatedAt` |
 | Performance budget | `performance` › first list render ≤ 150 ms from cache |
 | Sharp docs screenshots | `pnpm screenshots` saves every `saveScreenshot` at 2x (800 px wide); `tests/unit/images.test.ts` checks the committed sizes |
 

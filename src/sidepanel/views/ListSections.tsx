@@ -18,7 +18,7 @@ import { Button, ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { withDetailFacts } from '../state/prDetail';
 import { settingsHref } from '../state/router';
-import { pollState } from '../state/store';
+import { pollState, settings } from '../state/store';
 import {
   filterQuery,
   foldKey,
@@ -57,7 +57,7 @@ function ListCard({
       now={data.now}
       unseen={unseen}
       news={news}
-      muted={isMuted(data.local, pr.id)}
+      muted={settings.value.notifications.enabled && isMuted(data.local, pr.id)}
       teams={data.snap.teamRequests?.[pr.id]}
       grouped={grouped}
       inactive={inactive}

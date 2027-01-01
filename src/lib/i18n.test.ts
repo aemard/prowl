@@ -73,7 +73,7 @@ describe('Chrome internationalization', () => {
     fakeChrome().__state.locale = locale;
     expect(t('settings')).toBe(settings);
     expect(formatRelativeTime(0, 180_000)).toBe(relative);
-    expect(t('copied', '<script>$P1$</script>')).toContain('<script>$P1$</script>');
+    expect(t('hiddenUntilTomorrow', '<script>$P1$</script>')).toContain('<script>$P1$</script>');
   });
 
   it('uses the parent locale for a regional variant and English for unsupported languages', () => {
@@ -88,11 +88,11 @@ describe('Chrome internationalization', () => {
 
   it('falls back to English if Chrome returns an empty message or i18n is unavailable', () => {
     vi.spyOn(fakeChrome().i18n, 'getMessage').mockReturnValue('');
-    expect(t('copied', '$1 $&')).toBe('Copied $1 $&');
+    expect(t('hiddenUntilTomorrow', '$1 $&')).toBe('Hidden until tomorrow: $1 $&');
     vi.stubGlobal('chrome', undefined);
     expect(uiLocale()).toBe('en');
     expect(t('settings')).toBe('Settings');
-    expect(t('copied', 'main')).toBe('Copied main');
+    expect(t('hiddenUntilTomorrow', 'main')).toBe('Hidden until tomorrow: main');
   });
 
   it('formats numbers and plurals according to the browser language', () => {
