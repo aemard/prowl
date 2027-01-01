@@ -1033,8 +1033,68 @@
   "noTextDiff": {
     "message": "Sin diff de texto: archivo binario o demasiado grande."
   },
-  "conversationsInTheChanges": {
-    "message": "En los cambios de abajo: $P1$",
+  "overview": {
+    "message": "Resumen"
+  },
+  "description": {
+    "message": "Descripción"
+  },
+  "noDescription": {
+    "message": "Sin descripción."
+  },
+  "discussion": {
+    "message": "Debate"
+  },
+  "showAll": {
+    "message": "Mostrar todo"
+  },
+  "imageOnGitHub": {
+    "message": "Imagen en GitHub: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "Archivos"
+  },
+  "viewed": {
+    "message": "Visto"
+  },
+  "filesViewed": {
+    "message": "$P1$ de $P2$ vistos",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "Comentar (Mayús + clic en otra línea para abarcar varias)"
+  },
+  "addToReview": {
+    "message": "Añadir a la revisión"
+  },
+  "waitingInYourReview": {
+    "message": "Aún sin enviar"
+  },
+  "sendComments": {
+    "message": "Enviar comentarios"
+  },
+  "sendCommentsOne": {
+    "message": "Enviar $P1$ comentario",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "Enviar $P1$ comentarios",
     "placeholders": {
       "p1": {
         "content": "$1"

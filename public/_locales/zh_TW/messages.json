@@ -1033,8 +1033,68 @@
   "noTextDiff": {
     "message": "沒有文字差異：二進位檔案或檔案過大。"
   },
-  "conversationsInTheChanges": {
-    "message": "在下方的變更中：$P1$",
+  "overview": {
+    "message": "概覽"
+  },
+  "description": {
+    "message": "描述"
+  },
+  "noDescription": {
+    "message": "沒有描述。"
+  },
+  "discussion": {
+    "message": "討論"
+  },
+  "showAll": {
+    "message": "顯示全部"
+  },
+  "imageOnGitHub": {
+    "message": "GitHub 上的圖片：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "檔案"
+  },
+  "viewed": {
+    "message": "已檢視"
+  },
+  "filesViewed": {
+    "message": "已檢視 $P1$/$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "留言（按住 Shift 點選另一行可選取多行）"
+  },
+  "addToReview": {
+    "message": "加入審查"
+  },
+  "waitingInYourReview": {
+    "message": "尚未傳送"
+  },
+  "sendComments": {
+    "message": "傳送留言"
+  },
+  "sendCommentsOne": {
+    "message": "傳送 $P1$ 則留言",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "傳送 $P1$ 則留言",
     "placeholders": {
       "p1": {
         "content": "$1"

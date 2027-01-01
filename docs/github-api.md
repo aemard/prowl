@@ -179,8 +179,11 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `rerunFailedChecks(client, prId, headSha)` | `ProwlFailedSuites`, then REST | `rerun-failed-jobs` per failed Actions run, `rerequest` for other failed suites; up to 5 pages of 50 suites before any restart; refused when the head is no longer `headSha` |
 | `markReady(client, prId)` | `ProwlMarkReady` | `markPullRequestReadyForReview` |
 | `updateBranch(client, prId, headSha, method)` | `ProwlUpdateBranch` | `updatePullRequestBranch`, `MERGE` or `REBASE`, `expectedHeadOid` |
-| `fetchChanges(client, pr)` | REST | the first 100 files with their patch, read by the full page only; `sha` is the head GitHub compared |
-| `commentOnLine(client, pr, at, body)` | REST | one published comment on a line of the diff read at `at.sha`; GraphQL's equivalent leaves a pending review |
+| `fetchChanges(client, pr)` | REST | up to 1000 files with their patch, read by the full page's Changes only; `sha` is the head GitHub compared |
+| `commentOnLine(client, pr, sha, place, body)` | REST | one published comment on lines of the diff read at `sha`; GraphQL's equivalent leaves a pending review |
+| `sendComments(client, prId, headSha, comments)` | `ProwlSendComments` | `addPullRequestReview`, `COMMENT`, with `threads`; `approve` and `requestChanges` take them too |
+| `fetchViewed` / `markViewed` | `ProwlViewedFiles` / `ProwlMarkViewed`, `ProwlUnmarkViewed` | the person's viewed files; missing check marks are the only effect of a failed read |
+| `fetchDiscussion(client, prId)` | `ProwlDiscussion` | description, last 50 comments and last 50 reviews, as sanitized HTML (`GitHubHtml` builds elements from it) |
 | `fetchReviewThreads(client, prId)` | `ProwlReviewThreads` | read on demand, up to 5 pages |
 | `resolveThread` / `replyToThread` | `ProwlResolveThread` / `ProwlReplyThread` | `resolveReviewThread` / `addPullRequestReviewThreadReply` |
 | `mergeStackUpTo(client, top, members, { method, queue })` | `ProwlStackHeads`, then REST (`stackMerge.ts`) | every listed head and the top's open run read first; `PUT .../pulls/{n}/merge-async` (API 2026-03-10), then polls the operation for a minute; `merged`, `enqueued` or `pending` |

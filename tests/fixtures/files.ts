@@ -54,3 +54,13 @@ export const changedFiles = () => [
     previous_filename: 'docs/flow.png',
   }),
 ];
+
+/** The `data` of `ProwlViewedFiles`, with `paths` marked as viewed. */
+export const viewedResponse = (paths: string[], endCursor: string | null = null) => ({
+  node: {
+    files: {
+      pageInfo: { hasNextPage: endCursor !== null, endCursor },
+      nodes: paths.map((path) => ({ path, viewerViewedState: 'VIEWED' })),
+    },
+  },
+});

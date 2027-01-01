@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { changedFiles, DIFF_SHA } from '../../../tests/fixtures/files';
+import { changedFiles, DIFF_SHA, viewedResponse } from '../../../tests/fixtures/files';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import { buildPullRequest } from '../../test/panel';
 import { createGitHubClient } from './client';
-import { commentOnLine, fetchChanges, parsePatch } from './files';
+import { commentOnLine, fetchChanges, fetchViewed, markViewed, parsePatch } from './files';
 
 const pr = buildPullRequest();
 const clientFor = (body: unknown) => {
@@ -36,7 +36,7 @@ describe('fetchChanges', () => {
     const { client, fetch } = clientFor(changedFiles());
     const changes = await fetchChanges(client, pr);
     expect(fetch.mock.calls[0]?.[0]).toBe(
-      `https://api.test/repos/acme/widgets/pulls/${pr.number}/files?per_page=100`,
+      `https://api.test/repos/acme/widgets/pulls/${pr.number}/files?per_page=100&page=1`,
     );
     expect(changes).toMatchObject({ complete: true, sha: DIFF_SHA });
     expect(changes.files.map(({ path, rows }) => [path, rows.length > 0])).toEqual([
@@ -46,26 +46,52 @@ describe('fetchChanges', () => {
     ]);
   });
 
-  it('says when there are more files, falls back to the known head, and refuses anything else', async () => {
+  it('reads every page, says when there are more than a thousand files, falls back to the known head, and refuses anything else', async () => {
     const many = Array.from({ length: 100 }, (_, n) => ({
       filename: `f${n}`,
       additions: 0,
       deletions: 0,
     }));
-    expect(await fetchChanges(clientFor(many).client, pr)).toMatchObject({
-      complete: false,
-      sha: pr.headSha,
-    });
+    const { client, fetch } = clientFor(many);
+    const changes = await fetchChanges(client, pr);
+    expect(changes).toMatchObject({ complete: false, sha: pr.headSha });
+    expect(changes.files).toHaveLength(1000);
+    expect(fetch.mock.lastCall?.[0]).toMatch(/&page=10$/);
     await expect(fetchChanges(clientFor({}).client, pr)).rejects.toThrow(/no data/i);
   });
 });
 
+describe('viewed files', () => {
+  it('reads the files marked as viewed, page by page', async () => {
+    const { client, fetch } = clientFor({});
+    fetch.mockImplementationOnce(async () =>
+      jsonResponse({ data: viewedResponse(['a.ts'], 'next') }),
+    );
+    const last = viewedResponse(['b.ts']);
+    last.node.files.nodes.push({ path: 'c.ts', viewerViewedState: 'DISMISSED' });
+    fetch.mockImplementationOnce(async () => jsonResponse({ data: last }));
+    expect([...(await fetchViewed(client, 'PR_1'))]).toEqual(['a.ts', 'b.ts']);
+  });
+
+  it('marks a file, and takes the mark back', async () => {
+    const { client, fetch } = clientFor({ data: {} });
+    await markViewed(client, 'PR_1', 'a.ts', true);
+    await markViewed(client, 'PR_1', 'a.ts', false);
+    const sent = fetch.mock.calls.map(([, init]) => JSON.parse(String(init.body)));
+    expect(sent[0]).toMatchObject({ variables: { id: 'PR_1', path: 'a.ts' } });
+    expect(sent.map(({ query }) => /mutation (\w+)/.exec(query)?.[1])).toEqual([
+      'ProwlMarkViewed',
+      'ProwlUnmarkViewed',
+    ]);
+  });
+});
+
 describe('commentOnLine', () => {
-  const at = { sha: DIFF_SHA, path: 'a.ts', side: 'LEFT', line: 3 } as const;
+  const at = { path: 'a.ts', side: 'LEFT', line: 3 } as const;
 
   it('posts the trimmed comment on the commit that was read', async () => {
     const { client, fetch } = clientFor({ id: 5 });
-    await commentOnLine(client, pr, at, ' Why? ');
+    await commentOnLine(client, pr, DIFF_SHA, at, ' Why? ');
     const [url, init] = fetch.mock.calls[0] ?? [];
     expect(url).toMatch(/\/pulls\/\d+\/comments$/);
     expect(JSON.parse(String(init?.body))).toEqual({
@@ -77,8 +103,22 @@ describe('commentOnLine', () => {
     });
   });
 
+  it('takes in several lines', async () => {
+    const { client, fetch } = clientFor({ id: 5 });
+    await commentOnLine(client, pr, DIFF_SHA, { ...at, startLine: 1, startSide: 'LEFT' }, 'Why?');
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1].body))).toMatchObject({
+      line: 3,
+      start_line: 1,
+      start_side: 'LEFT',
+    });
+  });
+
   it('fails on an empty comment, and when GitHub does not confirm', async () => {
-    await expect(commentOnLine(clientFor({}).client, pr, at, ' ')).rejects.toThrow(/message/);
-    await expect(commentOnLine(clientFor({}).client, pr, at, 'x')).rejects.toThrow(/confirm/);
+    await expect(commentOnLine(clientFor({}).client, pr, DIFF_SHA, at, ' ')).rejects.toThrow(
+      /message/,
+    );
+    await expect(commentOnLine(clientFor({}).client, pr, DIFF_SHA, at, 'x')).rejects.toThrow(
+      /confirm/,
+    );
   });
 });

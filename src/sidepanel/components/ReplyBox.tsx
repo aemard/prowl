@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { Button } from './ui/Button';
@@ -16,6 +17,7 @@ export function ReplyBox({
   onText,
   onClose,
   onSend,
+  children,
 }: {
   label: string;
   /** What the button says, and its accessible name. */
@@ -26,6 +28,8 @@ export function ReplyBox({
   onText: (text: string) => void;
   onClose: () => void;
   onSend: () => void;
+  /** Another way to send it. */
+  children?: ComponentChildren;
 }) {
   const box = useRef<HTMLElement>(null);
   const group = useRef<HTMLDivElement>(null);
@@ -64,6 +68,7 @@ export function ReplyBox({
         >
           {send}
         </Button>
+        {children}
         <Button size="sm" onClick={close}>
           {t('cancel')}
         </Button>

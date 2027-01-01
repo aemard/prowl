@@ -11,6 +11,14 @@ const locales = ['en', 'ja', 'zh_CN', 'zh_TW', 'fr', 'de', 'es'] as const;
 type Message = { message: string; placeholders?: Record<string, { content: string }> };
 const root = resolve(import.meta.dirname, '../../public/_locales');
 
+it('falls back to the bundled English, whose texts are bare', async () => {
+  vi.resetModules();
+  const i18n = await import('./i18n');
+  i18n.bundleEnglish({ languageTag: 'en', remove: 'Take $P1$ away' });
+  await i18n.setLanguage('en');
+  expect(i18n.t('remove', 'it')).toBe('Take it away');
+});
+
 describe('shipped message catalogs', () => {
   it.each(locales)('%s has complete translations and compatible placeholders', (locale) => {
     const messages: Record<string, Message> = JSON.parse(

@@ -1,0 +1,139 @@
+/** The full page's Changes view: reading the diff, and reviewing it from there. */
+import type { Page } from '@playwright/test';
+import { defaultSettings } from '../../src/lib/storage/settings';
+import { discussionResponse } from '../fixtures/discussion';
+import { changedFiles, DIFF_SHA, viewedResponse } from '../fixtures/files';
+import { searchResponse } from '../fixtures/github';
+import { threadNode, threadsResponse } from '../fixtures/threads';
+import { expect, saveScreenshot, test } from './fixtures';
+import { mockDetail } from './helpers/detailData';
+import { nodesFor } from './helpers/listData';
+
+/** One on a changed line, one on code the diff no longer shows. */
+const THREADS = [
+  threadNode('1', { path: 'src/checkout/session.ts', line: 42 }),
+  threadNode('2', { path: 'src/checkout/legacy.ts', line: 8, isOutdated: true }),
+];
+
+test.beforeEach(async ({ github, seedStorage, signIn, poll }) => {
+  github.onGraphQL('ProwlSearch', (variables) =>
+    searchResponse(nodesFor(variables.query), variables),
+  );
+  mockDetail(github);
+  github.on('GET', /^\/repos\/.+\/pulls\/\d+\/files$/, () => ({ body: changedFiles() }));
+  github.onGraphQL('ProwlViewedFiles', () => viewedResponse(['docs/checkout.png']));
+  github.onGraphQL('ProwlDiscussion', () => discussionResponse());
+  github.onGraphQL('ProwlReviewThreads', () => threadsResponse(THREADS));
+  await seedStorage({ settings: { ...defaultSettings(), groupByRepo: false } });
+  await signIn();
+  await poll();
+});
+
+const SESSION = 'src/checkout/session.ts';
+const fileOf = (page: Page, path: string) =>
+  page.locator('.diff', { has: page.locator('.diff__path', { hasText: path }) });
+const lineOf = (page: Page, line: number) =>
+  fileOf(page, SESSION).getByRole('button', { name: `Comment on ${SESSION}:${line}`, exact: true });
+
+async function openChanges(page: Page, size = { width: 1440, height: 860 }) {
+  await page.setViewportSize(size);
+  await page.getByRole('tab', { name: 'Overview' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Changes' })).toBeFocused();
+  await expect(fileOf(page, SESSION).locator('[data-kind="add"]')).toHaveCount(3);
+}
+
+test('the changes take the room of the list, with conversations on their lines', async ({
+  github,
+  openPanel,
+  expectNoA11yViolations,
+}) => {
+  const marked: unknown[] = [];
+  github.onGraphQL('ProwlMarkViewed', ({ path }) => {
+    marked.push(path);
+    return { markFileAsViewed: { pullRequest: { id: 'x' } } };
+  });
+  const page = await openPanel('?page');
+  await openChanges(page);
+  await expect(page.locator('.pr-card__summary').first()).toBeHidden();
+  await expect(page.getByRole('tab', { name: /^Review/ })).toBeVisible();
+  await expect(page.locator('.review-thread')).toHaveCount(1);
+  await expect(
+    fileOf(page, SESSION).locator('.diff__line', { hasText: 'sessions.create({ cart' }),
+  ).toContainText('Should this be a constant?');
+  await expectNoA11yViolations(page);
+  // The pictures of the README, without the focus ring of the keyboard above.
+  await page.setViewportSize({ width: 1200, height: 760 });
+  await page.getByRole('heading', { level: 2 }).click();
+  await saveScreenshot(page, 'full-page-changes');
+
+  // Viewed folds the file, here and on GitHub; the index goes back to it.
+  await expect(page.getByText('1 of 3 viewed')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Viewed on src/checkout/reducers.ts' }).click();
+  await expect(page.getByText('2 of 3 viewed')).toBeVisible();
+  const reducers = fileOf(page, 'src/checkout/reducers.ts');
+  await expect(reducers.locator('.diff__line')).toHaveCount(0);
+  expect(marked).toEqual(['src/checkout/reducers.ts']);
+  await page.getByRole('navigation', { name: 'Files' }).getByText('reducers.ts').click();
+  await expect(reducers.locator('.diff__line').first()).toBeVisible();
+
+  // The list is back with the overview.
+  await page.getByRole('tab', { name: 'Overview' }).click();
+  await expect(page.locator('.pr-card__summary').first()).toBeVisible();
+});
+
+test('comments on lines: one sent at once, the others together as a review', async ({
+  github,
+  openPanel,
+  expectNoA11yViolations,
+}) => {
+  const sent: unknown[] = [];
+  github.on('POST', '/repos/acme/web/pulls/2481/comments', ({ body }) => {
+    sent.push(body);
+    return { status: 201, body: { id: 1 } };
+  });
+  github.onGraphQL('ProwlSendComments', (variables) => {
+    sent.push(variables);
+    return { addPullRequestReview: { pullRequestReview: { id: 'r' } } };
+  });
+  const page = await openPanel('?page');
+  await openChanges(page, { width: 1200, height: 760 });
+  const session = fileOf(page, SESSION);
+
+  // From the keyboard: down to a line, Enter, write, send.
+  await lineOf(page, 38).focus();
+  for (let n = 0; n < 5; n++) await page.keyboard.press('ArrowDown');
+  const added = lineOf(page, 41).last();
+  await expect(added).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Nice, one session per cart.');
+  await session.locator('.review-thread__send button').first().click();
+  await expect(page.getByText('Commented on acme/web#2481')).toBeVisible();
+  await expect(added).toBeFocused();
+  const place = { path: SESSION, side: 'RIGHT' };
+  expect(sent.splice(0)).toEqual([
+    { ...place, line: 41, commit_id: DIFF_SHA, body: 'Nice, one session per cart.' },
+  ]);
+
+  // Several lines, kept for the review.
+  await added.click();
+  await lineOf(page, 43).click({ modifiers: ['Shift'] });
+  await page
+    .getByRole('textbox', { name: `Comment on ${SESSION}:41-43` })
+    .fill('Abort on unmount?');
+  await page.getByRole('button', { name: 'Add to review' }).click();
+  await expect(session.getByText('Not sent yet')).toBeVisible();
+  await expectNoA11yViolations(page);
+  expect(sent).toEqual([]);
+  await page.getByRole('button', { name: 'Send 1 comment' }).click();
+  await expect(session.getByText('Not sent yet')).toHaveCount(0);
+  expect(sent).toEqual([
+    expect.objectContaining({
+      event: 'COMMENT',
+      oid: DIFF_SHA,
+      threads: [
+        { ...place, line: 43, startLine: 41, startSide: 'RIGHT', body: 'Abort on unmount?' },
+      ],
+    }),
+  ]);
+});

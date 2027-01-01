@@ -1,11 +1,12 @@
 /**
  * The changes of one pull request, file by file, read on demand by the full page, and comments
- * on their lines. GraphQL has neither the patch nor a comment that is not part of a review.
+ * on their lines. REST for both: GraphQL has neither the patch nor a comment outside a review.
  */
 import { t } from '../i18n';
 import type { DiffSide, PullRequest } from '../model';
 import type { GitHubClient } from './client';
 import { GitHubError } from './errors';
+import { RATE_LIMIT_FIELDS } from './rateLimit';
 import { messageOf } from './reviewActions';
 
 /** One row of a file's diff; `before` and `after` are its line numbers on each side. */
@@ -37,8 +38,29 @@ interface FileNode {
   contents_url?: string;
 }
 
-/** ponytail: one page of files; the panel links to GitHub for the rest. */
 const PER_PAGE = 100;
+/** ponytail: a thousand files at most; the page links to GitHub for the rest. */
+const MAX_PAGES = 10;
+
+export const VIEWED_QUERY = /* GraphQL */ `
+query ProwlViewedFiles($id: ID!, $after: String) {
+  node(id: $id) {
+    ... on PullRequest {
+      files(first: 100, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes { path viewerViewedState }
+      }
+    }
+  }
+  ${RATE_LIMIT_FIELDS}
+}`;
+
+const viewedMutation = (name: string, field: string) => /* GraphQL */ `
+mutation ${name}($id: ID!, $path: String!) {
+  ${field}(input: { pullRequestId: $id, path: $path }) { pullRequest { id } }
+}`;
+export const MARK_VIEWED_MUTATION = viewedMutation('ProwlMarkViewed', 'markFileAsViewed');
+export const UNMARK_VIEWED_MUTATION = viewedMutation('ProwlUnmarkViewed', 'unmarkFileAsViewed');
 
 const pullPath = ({ repo, number }: PullRequest) =>
   `/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/pulls/${number}`;
@@ -72,8 +94,15 @@ export interface Changes {
 }
 
 export async function fetchChanges(client: GitHubClient, pr: PullRequest): Promise<Changes> {
-  const nodes = await client.rest<FileNode[]>('GET', `${pullPath(pr)}/files?per_page=${PER_PAGE}`);
-  if (!Array.isArray(nodes)) throw new GitHubError('server', t('githubReturnedNoData'));
+  const nodes: FileNode[] = [];
+  let complete = false;
+  for (let page = 1; page <= MAX_PAGES && !complete; page++) {
+    const path = `${pullPath(pr)}/files?per_page=${PER_PAGE}&page=${page}`;
+    const read = await client.rest<FileNode[]>('GET', path);
+    if (!Array.isArray(read)) throw new GitHubError('server', t('githubReturnedNoData'));
+    nodes.push(...read);
+    complete = read.length < PER_PAGE;
+  }
   const sha = /[?&]ref=([0-9a-f]{40})\b/.exec(nodes[0]?.contents_url ?? '')?.[1];
   return {
     files: nodes.map((node) => ({
@@ -83,22 +112,62 @@ export async function fetchChanges(client: GitHubClient, pr: PullRequest): Promi
       deletions: node.deletions,
       rows: parsePatch(node.patch ?? ''),
     })),
-    complete: nodes.length < PER_PAGE,
+    complete,
     sha: sha ?? pr.headSha,
   };
 }
 
-/** Starts a conversation on one line of the diff read at `sha`, published at once. */
+interface ViewedData {
+  node: {
+    files?: {
+      pageInfo: { hasNextPage: boolean; endCursor: string | null };
+      nodes: ({ path: string; viewerViewedState: string } | null)[] | null;
+    } | null;
+  } | null;
+}
+
+/** The paths of the files the signed-in person marked as viewed, on GitHub or here. */
+export async function fetchViewed(client: GitHubClient, id: string): Promise<Set<string>> {
+  const viewed = new Set<string>();
+  let after: string | null = null;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const data: ViewedData = await client.graphql<ViewedData>(VIEWED_QUERY, { id, after });
+    const files = data.node?.files;
+    for (const node of files?.nodes ?? [])
+      if (node?.viewerViewedState === 'VIEWED') viewed.add(node.path);
+    after = files?.pageInfo.hasNextPage ? files.pageInfo.endCursor : null;
+    if (!after) break;
+  }
+  return viewed;
+}
+
+/** Marks a file as viewed, or not, for the signed-in person: GitHub's own page shows it too. */
+export async function markViewed(client: GitHubClient, id: string, path: string, viewed: boolean) {
+  await client.graphql(viewed ? MARK_VIEWED_MUTATION : UNMARK_VIEWED_MUTATION, { id, path });
+}
+
+/** Where a comment goes: a line, or the lines from `startLine` to it. */
+export interface DiffPlace {
+  path: string;
+  side: DiffSide;
+  line: number;
+  startLine?: number;
+  startSide?: DiffSide;
+}
+
+/** Starts a conversation on lines of the diff read at `sha`, published at once. */
 export async function commentOnLine(
   client: GitHubClient,
   pr: PullRequest,
-  at: { sha: string; path: string; side: DiffSide; line: number },
+  sha: string,
+  { startLine, startSide, ...place }: DiffPlace,
   body: string,
 ): Promise<void> {
-  const { sha: commit_id, ...place } = at;
   const data = await client.rest<{ id?: number } | undefined>('POST', `${pullPath(pr)}/comments`, {
     ...place,
-    commit_id,
+    start_line: startLine,
+    start_side: startSide,
+    commit_id: sha,
     body: messageOf(body),
   });
   if (!data?.id) throw new GitHubError('server', t('githubDidNotConfirmTheComment'));

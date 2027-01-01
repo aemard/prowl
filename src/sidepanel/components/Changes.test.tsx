@@ -1,24 +1,33 @@
-import { act, fireEvent, render, screen } from '@testing-library/preact';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changedFiles } from '../../../tests/fixtures/files';
+import { changedFiles, viewedResponse } from '../../../tests/fixtures/files';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import { threadNode, threadsResponse } from '../../../tests/fixtures/threads';
 import { buildAuth, buildPullRequest } from '../../test/panel';
-import { changes } from '../state/changes';
-import { wide } from '../state/fullPage';
+import { changes, viewedFiles } from '../state/changes';
+import { queuedReviews } from '../state/queuedReview';
 import { reviewDrafts } from '../state/reviewDrafts';
 import { reviewThreads } from '../state/reviewThreads';
 import { auth } from '../state/store';
 import { Changes } from './Changes';
-import { ReviewThreads } from './ReviewThreads';
+import { ReviewActions } from './ReviewActions';
 import { toasts } from './ui/Toast';
 
 const session = 'src/checkout/session.ts';
 let files: () => Response;
 let comment: () => Response;
-const fetch = vi.fn(async (url: string) => {
+let mark: () => Response;
+const approved = vi.fn();
+const fetch = vi.fn(async (url: string, init: RequestInit) => {
   if (url.endsWith('/comments')) return comment();
   if (url.includes('/files')) return files();
+  const { query, variables } = JSON.parse(String(init.body));
+  if (query.includes('ProwlViewedFiles')) return jsonResponse({ data: viewedResponse([]) });
+  if (query.includes('ProwlMarkViewed')) return mark();
+  if (query.includes('ProwlApprove')) {
+    approved(variables);
+    return jsonResponse({ data: { addPullRequestReview: { pullRequestReview: { id: 'r' } } } });
+  }
   return jsonResponse({
     data: threadsResponse([
       threadNode('1', { path: session, line: 42 }),
@@ -32,50 +41,45 @@ const pr = buildPullRequest({ unresolvedThreads: 3 });
 const show = () =>
   render(
     <>
-      <ReviewThreads pr={pr} id="d" />
+      <ReviewActions pr={pr} />
       <Changes pr={pr} id="d" />
     </>,
   );
+const numbers = (line: number) =>
+  screen.findAllByRole('button', { name: `Comment on ${session}:${line}` });
+const write = (text: string) => {
+  const box = screen.getByRole('textbox') as HTMLTextAreaElement;
+  fireEvent.input(box, { target: { value: text } });
+  return box;
+};
 
-describe('Changes', () => {
-  beforeEach(() => {
-    auth.value = buildAuth();
-    wide.value = true;
-    files = () => jsonResponse(changedFiles());
-    comment = () => jsonResponse({ id: 1 });
-    vi.stubGlobal('fetch', fetch);
-  });
-  afterEach(() => {
-    wide.value = false;
-    changes.value = {};
-    reviewThreads.value = {};
-    reviewDrafts.value = {};
-    toasts.value = [];
-    auth.value = undefined;
-    fetch.mockClear();
-    vi.unstubAllGlobals();
-  });
+beforeEach(() => {
+  auth.value = buildAuth();
+  files = () => jsonResponse(changedFiles());
+  comment = () => jsonResponse({ id: 1 });
+  mark = () => jsonResponse({ data: {} });
+  vi.stubGlobal('fetch', fetch);
+});
+afterEach(() => {
+  changes.value = {};
+  viewedFiles.value = {};
+  reviewThreads.value = {};
+  reviewDrafts.value = {};
+  queuedReviews.value = {};
+  toasts.value = [];
+  auth.value = undefined;
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+});
 
-  it('puts each conversation under its line, and the others in the list', async () => {
+describe('reading', () => {
+  it('puts each conversation under its line', async () => {
     show();
-    await screen.findByText('In the changes below: 2');
+    await waitFor(() => expect(document.querySelectorAll('.review-thread')).toHaveLength(2));
     const line = (kind: string) => document.querySelectorAll(`.diff__line[data-kind="${kind}"]`);
     expect(line('del')[0]?.querySelectorAll('.review-thread')).toHaveLength(1);
     expect(line('add')[1]?.querySelectorAll('.review-thread')).toHaveLength(1);
-    expect(document.querySelectorAll('.review-threads .review-thread')).toHaveLength(1);
     expect(screen.getByText('docs/flow.png → docs/checkout.png')).toBeTruthy();
-  });
-
-  it('keeps a comment GitHub refused, with the reason under it', async () => {
-    comment = () => jsonResponse({ message: 'line must be part of the diff' }, { status: 422 });
-    show();
-    const [number] = await screen.findAllByRole('button', { name: `Comment on ${session}:38` });
-    fireEvent.click(number as HTMLElement);
-    const box = screen.getByRole('textbox', { name: `Comment on ${session}:38` });
-    fireEvent.input(box, { target: { value: 'Why here?' } });
-    fireEvent.click(screen.getByText('Comment', { selector: '.ui-button__label' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('part of the diff');
-    expect((box as HTMLTextAreaElement).value).toBe('Why here?');
   });
 
   it('says why the diff did not load, and tries again', async () => {
@@ -87,19 +91,81 @@ describe('Changes', () => {
     expect(await screen.findByText(session)).toBeTruthy();
   });
 
-  it('leaves large files folded, and links to GitHub past the files it reads', async () => {
-    const patch = `@@ -0,0 +1,700 @@\n${'+x\n'.repeat(700)}`;
-    const [first] = changedFiles();
-    files = () =>
-      jsonResponse(Array.from({ length: 100 }, (_, n) => ({ ...first, filename: `f${n}`, patch })));
+  it('leaves large files folded', async () => {
+    const patch = `@@ -0,0 +1,1600 @@\n${'+x\n'.repeat(1600)}`;
+    files = () => jsonResponse([{ ...changedFiles()[0], patch }]);
     show();
-    expect(await screen.findByText(/only on GitHub/i)).toBeTruthy();
+    await screen.findByText(session);
     const file = document.querySelector('details') as HTMLDetailsElement;
     expect(file.open).toBe(false);
     act(() => {
       file.open = true;
       fireEvent(file, new Event('toggle'));
     });
-    expect(file.querySelectorAll('.diff__line')).toHaveLength(700);
+    expect(file.querySelectorAll('.diff__line')).toHaveLength(1600);
+  });
+
+  it('takes the viewed mark back when GitHub refuses it', async () => {
+    mark = () => jsonResponse({ errors: [{ message: 'Nope' }] });
+    show();
+    const box = (await screen.findByRole('checkbox', {
+      name: `Viewed on ${session}`,
+    })) as HTMLInputElement;
+    fireEvent.click(box);
+    expect(box.checked).toBe(true);
+    await waitFor(() => expect(box.checked).toBe(false));
+    expect(toasts.value[0]?.message).toMatch(/^Viewed failed: /);
+  });
+});
+
+describe('commenting', () => {
+  it('keeps a comment GitHub refused, with the reason under it', async () => {
+    comment = () => jsonResponse({ message: 'line must be part of the diff' }, { status: 422 });
+    show();
+    fireEvent.click((await numbers(38))[0] as HTMLElement);
+    const box = write('Why here?');
+    fireEvent.click(document.querySelector('.review-thread__send button') as HTMLElement);
+    expect((await screen.findByRole('alert')).textContent).toContain('part of the diff');
+    expect(box.value).toBe('Why here?');
+  });
+
+  it('sends the comments that wait with the approval, on the commit they are about', async () => {
+    show();
+    fireEvent.click((await numbers(43))[0] as HTMLElement);
+    write('First');
+    fireEvent.click((await numbers(42))[0] as HTMLElement, { shiftKey: true });
+    expect(screen.getByRole('textbox', { name: `Comment on ${session}:42-43` })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add to review' }));
+    const sha = queuedReviews.value[pr.id]?.sha;
+
+    // The code moves: the comment is still there, and another one cannot join it.
+    act(() => {
+      const entry = changes.value[pr.id];
+      if (entry) changes.value = { [pr.id]: { ...entry, sha: 'e'.repeat(40) } };
+    });
+    expect(screen.getByRole('list', { name: 'Not sent yet' }).textContent).toContain('First');
+    fireEvent.click((await numbers(38))[0] as HTMLElement);
+    expect(screen.queryByRole('button', { name: 'Add to review' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Approve/ }));
+    await waitFor(() => expect(queuedReviews.value).toEqual({}));
+    expect(approved.mock.calls[0]?.[0]).toMatchObject({
+      oid: sha,
+      threads: [{ path: session, line: 43, startLine: 42, startSide: 'LEFT', body: 'First' }],
+    });
+  });
+
+  it('asks before the tab closes on a comment that waits, and gives its text back', async () => {
+    const closing = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    show();
+    fireEvent.click((await numbers(38))[0] as HTMLElement);
+    write('Later');
+    expect(closing()).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Add to review' }));
+    expect(closing()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: `Remove ${session}:38` }));
+    expect(closing()).toBe(false);
+    fireEvent.click((await numbers(38))[0] as HTMLElement);
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Later');
   });
 });

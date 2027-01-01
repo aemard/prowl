@@ -1,9 +1,9 @@
 import { Fragment, type RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { replyToThread, resolveThread } from '../../lib/github/threads';
-import { countMessage, formatNumber, t } from '../../lib/i18n';
+import { countMessage, t } from '../../lib/i18n';
 import { listedPullRequests, type PullRequest, type ReviewThread } from '../../lib/model';
-import { threadsInDiff } from '../state/changes';
+import { wide } from '../state/fullPage';
 import { pendingActions, runPrAction } from '../state/prActions';
 import { reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
 import { loadThreads, reviewThreads, threadsStale } from '../state/reviewThreads';
@@ -208,12 +208,11 @@ export function ReviewThreads({
 }) {
   const entry = reviewThreads.value[pr.id];
   const stale = threadsStale(entry, pr);
-  // The full page shows a conversation once: in the diff, or here when its line is not there.
-  const inDiff = new Set([...threadsInDiff(pr.id).values()].flat());
-  const listed = entry?.threads?.filter((thread) => !inDiff.has(thread)) ?? [];
+  // The full page has room for them: no button to ask for them first.
+  const unread = wide.value && !entry && pr.unresolvedThreads > 0;
   useEffect(() => {
-    if (stale) void loadThreads(pr);
-  }, [stale, pr.updatedAt]);
+    if (stale || unread) void loadThreads(pr);
+  }, [stale, unread, pr.updatedAt]);
   if (pr.unresolvedThreads === 0 && !entry) return null;
   return (
     <div class="review-threads">
@@ -241,10 +240,9 @@ export function ReviewThreads({
       {entry?.threads?.length === 0 && entry.complete !== false && (
         <p>{t('noOpenConversations')}</p>
       )}
-      {inDiff.size > 0 && <p>{t('conversationsInTheChanges', formatNumber(inDiff.size))}</p>}
-      {listed.length > 0 && (
-        <ul class="review-threads__list" aria-label={t('conversations')} aria-busy={entry?.loading}>
-          {listed.map((thread) => (
+      {entry?.threads && entry.threads.length > 0 && (
+        <ul class="review-threads__list" aria-label={t('conversations')} aria-busy={entry.loading}>
+          {entry.threads.map((thread) => (
             <Thread key={thread.id} pr={pr} thread={thread} />
           ))}
         </ul>

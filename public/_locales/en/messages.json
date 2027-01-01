@@ -1261,9 +1261,83 @@
     "message": "No text diff: a binary file, or one too large.",
     "description": "Full page, the diff: No text diff: a binary file, or one too large."
   },
-  "conversationsInTheChanges": {
-    "message": "In the changes below: $P1$",
-    "description": "Full page, the diff: In the changes below: $P1$",
+  "overview": {
+    "message": "Overview",
+    "description": "Full page: Overview"
+  },
+  "description": {
+    "message": "Description",
+    "description": "Full page: Description"
+  },
+  "noDescription": {
+    "message": "No description.",
+    "description": "Full page: No description."
+  },
+  "discussion": {
+    "message": "Discussion",
+    "description": "Full page: Discussion"
+  },
+  "showAll": {
+    "message": "Show all",
+    "description": "Full page: Show all"
+  },
+  "imageOnGitHub": {
+    "message": "Image on GitHub: $P1$",
+    "description": "Full page: Image on GitHub: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "Files",
+    "description": "Full page: Files"
+  },
+  "viewed": {
+    "message": "Viewed",
+    "description": "Full page: Viewed"
+  },
+  "filesViewed": {
+    "message": "$P1$ of $P2$ viewed",
+    "description": "Full page: $P1$ of $P2$ viewed",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "Comment (Shift-click another line to take in several)",
+    "description": "Full page: Comment (Shift-click another line to take in several)"
+  },
+  "addToReview": {
+    "message": "Add to review",
+    "description": "Full page: Add to review"
+  },
+  "waitingInYourReview": {
+    "message": "Not sent yet",
+    "description": "Full page: Not sent yet"
+  },
+  "sendComments": {
+    "message": "Send comments",
+    "description": "Full page: Send comments"
+  },
+  "sendCommentsOne": {
+    "message": "Send $P1$ comment",
+    "description": "Full page: Send $P1$ comment",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "Send $P1$ comments",
+    "description": "Full page: Send $P1$ comments",
     "placeholders": {
       "p1": {
         "content": "$1"

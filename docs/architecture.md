@@ -140,9 +140,12 @@ next snapshot replaces.
   `<main>` takes focus; between settings pages, the page's title or the row it came from.
 - Full page (`state/fullPage.ts`): the same document in a tab (`index.html?page`), opened from the
   header. From 1100 px wide, `FullPage.css` lays the same components out in three columns and
-  `wide` keeps one card open (`toggleExpanded`, `useOpenCard`); narrower, it is the panel. Its
-  diff (`Changes.tsx`, `state/changes.ts`) is read when a pull request is shown there, and again
-  when its head or base changes; `threadsInDiff` puts each open conversation under its line.
+  `wide` keeps one card open (`toggleExpanded`, `useOpenCard`); narrower, it is the panel. There
+  the details have two views: the overview, with the description and discussion
+  (`state/discussion.ts`), and the changes (`Changes.tsx`, `state/changes.ts`), read when shown
+  and again when the head or base moves; `threadsInDiff` puts each open conversation under its
+  line. Comments that wait are in `state/queuedReview.ts`: every review goes through its
+  `sendReview`, which takes them along, on the commit they are about.
 - Panel state read for one sign-in resets at the next (`onAccountChange`, `state/store.ts`,
   keyed on `sameSignIn`'s login and `createdAt`, the rule loaders check): expanded cards and details (`state/prDetail.ts`), review threads, on-device
   AI. Written review drafts (`state/reviewDrafts.ts`) live in memory only, clear when the login

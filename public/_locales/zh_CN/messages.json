@@ -1033,8 +1033,68 @@
   "noTextDiff": {
     "message": "没有文本差异：二进制文件或文件过大。"
   },
-  "conversationsInTheChanges": {
-    "message": "在下方的更改中：$P1$",
+  "overview": {
+    "message": "概览"
+  },
+  "description": {
+    "message": "描述"
+  },
+  "noDescription": {
+    "message": "没有描述。"
+  },
+  "discussion": {
+    "message": "讨论"
+  },
+  "showAll": {
+    "message": "显示全部"
+  },
+  "imageOnGitHub": {
+    "message": "GitHub 上的图片：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "文件"
+  },
+  "viewed": {
+    "message": "已查看"
+  },
+  "filesViewed": {
+    "message": "已查看 $P1$/$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "评论（按住 Shift 点击另一行可选择多行）"
+  },
+  "addToReview": {
+    "message": "添加到审查"
+  },
+  "waitingInYourReview": {
+    "message": "尚未发送"
+  },
+  "sendComments": {
+    "message": "发送评论"
+  },
+  "sendCommentsOne": {
+    "message": "发送 $P1$ 条评论",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "发送 $P1$ 条评论",
     "placeholders": {
       "p1": {
         "content": "$1"

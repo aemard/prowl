@@ -1,0 +1,87 @@
+/* A description or a comment, as GitHub rendered it, in Prowl's type. */
+.gh-html {
+  display: flow-root;
+  overflow-wrap: anywhere;
+}
+
+.gh-html > * + *,
+.gh-html blockquote > * + *,
+.gh-html details > * + * {
+  margin-top: var(--space-2);
+}
+
+.gh-html .gh-html__heading {
+  margin-top: var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+
+.gh-html ul,
+.gh-html ol {
+  padding-left: var(--space-5);
+}
+
+.gh-html .gh-html__task {
+  list-style: none;
+}
+
+.gh-html blockquote {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-border);
+  color: var(--color-fg-muted);
+}
+
+.gh-html code,
+.gh-html kbd {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.gh-html pre {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-glass-field);
+  background: var(--color-neutral-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}
+
+.gh-html pre code {
+  padding: 0;
+  background: none;
+}
+
+.gh-html th,
+.gh-html td {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  text-align: start;
+}
+
+.gh-html table {
+  border-collapse: collapse;
+}
+
+.gh-html hr {
+  border: 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.gh-html summary {
+  cursor: pointer;
+}
+
+/* Code: words of the language, text and comments; in the diff too. */
+[data-code="k"] {
+  color: var(--color-done-fg);
+}
+
+[data-code="s"] {
+  color: var(--color-accent-fg);
+}
+
+[data-code="c"] {
+  color: var(--color-fg-muted);
+}

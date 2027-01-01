@@ -103,6 +103,71 @@
       inset 0 1px 0 var(--glass-rim);
     cursor: auto;
   }
+
+  /* The changes take the room of the list, which waits behind them. */
+  .list:has(.pr-detail[data-view="changes"]) {
+    visibility: hidden;
+  }
+
+  .list > .section-tabs,
+  .pr-detail[data-view="changes"] {
+    visibility: visible;
+  }
+
+  .pr-card__body > .pr-detail[data-view="changes"] {
+    left: calc(var(--page-gutter) + var(--page-rail) + var(--space-3));
+  }
+}
+
+.pr-detail__view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* The two views, and in the changes the review: in reach from anywhere in them. */
+.pr-detail__bar {
+  position: sticky;
+  z-index: 1;
+  top: calc(var(--space-5) * -1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-inline: calc(var(--space-5) * -1);
+  padding: var(--space-2) var(--space-5) 0;
+  border-bottom: var(--border-width) solid var(--color-border-subtle);
+  background: var(--glass-solid);
+}
+
+.pr-detail__bar .pr-actions {
+  padding-bottom: var(--space-2);
+}
+
+.pr-views {
+  display: flex;
+  align-self: flex-end;
+  gap: var(--space-4);
+}
+
+.pr-views__tab {
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-fg-muted);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.pr-views__tab:hover {
+  color: var(--color-fg);
+}
+
+.pr-views__tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent-fg);
+  color: var(--color-accent-fg);
 }
 
 .pr-detail__where {

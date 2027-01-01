@@ -1,12 +1,76 @@
-/* The diff on the full page: one frame per file, its rows in the code font. */
+/* The diff on the full page: the files to go to on the left, then one frame per file. */
 .changes {
   display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.changes__files {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-3);
+  min-width: 0;
+}
+
+.changes__index {
+  position: sticky;
+  top: 48px;
+  flex: none;
+  width: 200px;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+}
+
+.changes__index ul {
+  padding: 0;
+  list-style: none;
+}
+
+.changes__file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-glass-field);
+  background: none;
+  color: var(--color-fg);
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.changes__file:hover {
+  background: var(--color-hover);
+}
+
+.changes__file:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.changes__name,
+.changes__folder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.changes__folder {
+  grid-column: 1 / -1;
+  color: var(--color-fg-muted);
+  font-size: var(--text-xs);
+}
+
+.changes__viewed {
+  color: var(--color-success-fg);
 }
 
 .diff {
+  position: relative;
   flex: none;
+  scroll-margin-top: 48px;
   overflow: clip;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-glass-field);
@@ -18,6 +82,21 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
+  padding-right: 112px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* Beside the header, not in it: a check mark does not fold the file. */
+.diff__viewed {
+  position: absolute;
+  top: 0;
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 34px;
+  color: var(--color-fg-muted);
   font-size: var(--text-sm);
   cursor: pointer;
 }
@@ -26,7 +105,7 @@
   background: var(--color-hover);
 }
 
-.diff[open] > .diff__file {
+.diff > details[open] > .diff__file {
   border-bottom: var(--border-width) solid var(--color-border-subtle);
 }
 
@@ -127,4 +206,14 @@
   grid-column: 1 / -1;
   margin: 0;
   padding: var(--space-2) var(--space-3);
+}
+
+/* The lines the comment being written is about. */
+.diff__line[data-selected="true"] > .diff__number {
+  background: var(--color-hover);
+  box-shadow: inset 2px 0 0 var(--color-accent-fg);
+}
+
+.diff__viewed input {
+  accent-color: var(--color-accent-fg);
 }

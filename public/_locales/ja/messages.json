@@ -1033,8 +1033,68 @@
   "noTextDiff": {
     "message": "テキストの差分はありません（バイナリまたは大きすぎるファイル）。"
   },
-  "conversationsInTheChanges": {
-    "message": "下の変更内: $P1$",
+  "overview": {
+    "message": "概要"
+  },
+  "description": {
+    "message": "説明"
+  },
+  "noDescription": {
+    "message": "説明はありません。"
+  },
+  "discussion": {
+    "message": "ディスカッション"
+  },
+  "showAll": {
+    "message": "すべて表示"
+  },
+  "imageOnGitHub": {
+    "message": "GitHub 上の画像: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "ファイル"
+  },
+  "viewed": {
+    "message": "確認済み"
+  },
+  "filesViewed": {
+    "message": "$P2$ 件中 $P1$ 件を確認済み",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "コメント（別の行を Shift キーを押しながらクリックすると複数行）"
+  },
+  "addToReview": {
+    "message": "レビューに追加"
+  },
+  "waitingInYourReview": {
+    "message": "未送信"
+  },
+  "sendComments": {
+    "message": "コメントを送信"
+  },
+  "sendCommentsOne": {
+    "message": "$P1$ 件のコメントを送信",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "$P1$ 件のコメントを送信",
     "placeholders": {
       "p1": {
         "content": "$1"

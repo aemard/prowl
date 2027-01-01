@@ -286,6 +286,8 @@ appending a newer one.
 
 ## Screenshots and site
 
+- GitHub's `bodyHTML` renders through `GitHubHtml` only: `DOMParser` and `innerHTML` throw under the
+  CSP. New elements go in its allowlist, with a test that no attribute gets through.
 - The full page (`FullPage.css`) keeps details inside their card and fixes them on the right: a
   `transform`, `filter` or `contain` on a card or its ancestors would trap them there.
 - Only `pnpm screenshots` writes `docs/screenshots/` (2x, through `saveScreenshot`);
