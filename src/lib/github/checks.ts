@@ -92,8 +92,8 @@ export interface FullCheck extends CheckItem, CheckStep {
   /** What it said of its result, in one line. */
   title: string;
   steps: CheckStep[];
-  /** Errors and warnings; `at` is the file and line, when it is about one. */
-  reports: { at?: string; message: string; isError: boolean }[];
+  /** Errors and warnings; `path` is the file it is about, if any. */
+  reports: { path?: string; line?: number; message: string; isError: boolean }[];
 }
 export interface CheckGroup {
   /** The workflow, or the app that reports the checks; empty for commit statuses. */
@@ -124,7 +124,8 @@ function mapCheck(node: FullCheckRunNode | FullStatusNode): FullCheck {
     })),
     reports: present(node.annotations).map(({ path, message, annotationLevel, location }) => ({
       // Actions gives `.github` for what is about the job rather than a file.
-      at: path === '.github' ? undefined : [path, location?.start.line].filter(Boolean).join(':'),
+      path: path === '.github' ? undefined : path,
+      line: location?.start.line,
       message,
       isError: annotationLevel === 'FAILURE',
     })),

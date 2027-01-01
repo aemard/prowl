@@ -45,6 +45,56 @@ function placeBetween(path: string, first: DiffRow, last: DiffRow): DiffPlace {
   return first === last ? end : { ...end, startLine: start.line, startSide: start.side };
 }
 
+/** The code a suggestion would replace; none from or to a removed line, which is gone. */
+function codeBetween(rows: DiffRow[], first: DiffRow, last: DiffRow): string | undefined {
+  if (first.kind === 'del' || last.kind === 'del') return undefined;
+  return rows
+    .slice(rows.indexOf(first), rows.indexOf(last) + 1)
+    .filter(({ kind }) => kind !== 'del')
+    .map(({ text }) => text)
+    .join('\n');
+}
+
+/** GitHub's block for a change its author can take in one click, longer than any fence in it. */
+function suggestionOf(code: string): string {
+  const longest = Math.max(2, ...(code.match(/`{3,}/g) ?? []).map(({ length }) => length));
+  const fence = '`'.repeat(longest + 1);
+  return `${fence}suggestion\n${code}\n${fence}`;
+}
+
+/** Adds to the comment the code it is about, for the person to edit. Once per comment. */
+function SuggestButton({
+  code,
+  text,
+  onText,
+}: {
+  code: string | undefined;
+  text: string;
+  onText: (text: string) => void;
+}) {
+  if (code === undefined || text.includes('```suggestion')) return null;
+  return (
+    <Button
+      size="sm"
+      onClick={(event) => {
+        event.currentTarget.closest('.diff__aside')?.querySelector('textarea')?.focus();
+        onText(`${text && `${text}\n\n`}${suggestionOf(code)}`);
+      }}
+    >
+      {t('suggestChange')}
+    </Button>
+  );
+}
+
+function Refusal({ children }: { children: string }) {
+  return (
+    <p class="review-thread__error" role="alert">
+      <AlertIcon size={12} />
+      <span>{children}</span>
+    </p>
+  );
+}
+
 /**
  * The box under a line: its comment is published at once and starts a conversation there, or
  * waits for the review it is sent with.
@@ -110,6 +160,11 @@ export function LineComment({
         onClose={onClose}
         onSend={() => void send()}
       >
+        <SuggestButton
+          code={codeBetween(file.rows, first, last)}
+          text={text}
+          onText={(next) => setReviewDraft(pr.id, kind, next)}
+        />
         {/* A review is about one commit: once the code moved, the one begun is sent first. */}
         {(!queue || queue.sha === sha) && (
           <Button size="sm" disabled={busy || text.trim() === ''} onClick={addToReview}>
@@ -117,12 +172,7 @@ export function LineComment({
           </Button>
         )}
       </ReplyBox>
-      {error && (
-        <p class="review-thread__error" role="alert">
-          <AlertIcon size={12} />
-          <span>{error}</span>
-        </p>
-      )}
+      {error && <Refusal>{error}</Refusal>}
     </div>
   );
 }

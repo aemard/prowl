@@ -3,13 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { checks, checksResponse, fullRun } from '../../../tests/fixtures/checks';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import { buildAuth, buildPullRequest } from '../../test/panel';
+import { changes, changesKey } from '../state/changes';
 import { checkGroups } from '../state/checks';
 import { auth } from '../state/store';
 import { Actions } from './Actions';
 
 let answer: () => Response;
+const onLine = vi.fn();
 const pr = buildPullRequest();
-const show = () => render(<Actions pr={pr} id="d" />);
+const show = () => render(<Actions pr={pr} id="d" onLine={onLine} />);
 
 beforeEach(() => {
   auth.value = buildAuth();
@@ -18,6 +20,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   checkGroups.value = {};
+  changes.value = {};
   auth.value = undefined;
 });
 
@@ -32,6 +35,14 @@ describe('Actions', () => {
     );
     expect(ci.querySelector('.run')?.textContent).toMatch(/Failed.*build.*1m 15s.*Required/);
     expect(screen.getByRole('region', { name: 'Checks' }).textContent).toContain('Deployed to');
+  });
+
+  it('goes from an error to its line, when the pull request changes that file', async () => {
+    const file = { path: 'src/checkout/session.ts', additions: 0, deletions: 0, rows: [] };
+    changes.value = { [pr.id]: { key: changesKey(pr), loading: false, files: [file] } };
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'src/checkout/session.ts:41' }));
+    expect(onLine).toHaveBeenCalledWith({ path: file.path, line: 41 });
   });
 
   it.each([

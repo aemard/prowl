@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hideSpaces, isGenerated, shownRows } from './diffRows';
+import { changedWords, hideSpaces, isGenerated, shownRows } from './diffRows';
 import { type ChangedFile, parsePatch } from './github/files';
 
 const fileOf = (patch: string): ChangedFile => ({
@@ -80,5 +80,24 @@ describe('shownRows', () => {
     );
     const end = parsePatch('@@ -1,3 +1,4 @@\n a\n a\n+b\n a');
     expect(text(shownRows(end, undefined, {})).at(-1)).toBe('3/4');
+  });
+});
+
+describe('changedWords', () => {
+  const wordsOf = (patch: string) => {
+    const { rows } = fileOf(patch);
+    return [...changedWords(rows)].map(([row, [start, end]]) => row.text.slice(start, end));
+  };
+
+  it('marks what differs between a line and the one that replaces it', () => {
+    expect(
+      wordsOf('@@ -1,2 +1,2 @@\n-const a = one(b);\n-same()\n+const a = two(b);\n+same();'),
+    ).toEqual(['one', 'two', '', ';']);
+  });
+
+  it('marks nothing in lines with little in common, nor in those only added or removed', () => {
+    expect(wordsOf('@@ -1,1 +1,1 @@\n-return total;\n+const session = useSession();')).toEqual([]);
+    expect(wordsOf('@@ -1,2 +1,1 @@\n-a\n-b')).toEqual([]);
+    expect(wordsOf('@@ -1,1 +1,2 @@\n+a\n b')).toEqual([]);
   });
 });

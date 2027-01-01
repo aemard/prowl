@@ -1,9 +1,9 @@
 import type { TargetedKeyboardEvent, TargetedMouseEvent } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import { MORE, shownRows } from '../../lib/diffRows';
+import { type Changed, changedWords, MORE, type ShownRow, shownRows } from '../../lib/diffRows';
 import type { ChangedFile, DiffRow } from '../../lib/github/files';
 import type { QueuedComment } from '../../lib/github/reviewActions';
-import { highlight } from '../../lib/highlight';
+import { highlight, type MarkedPart, markParts } from '../../lib/highlight';
 import { formatNumber, t } from '../../lib/i18n';
 import type { PullRequest, ReviewThread } from '../../lib/model';
 import { readLines, setViewed, viewedFiles } from '../state/changes';
@@ -12,7 +12,8 @@ import { LineComment, WaitingComment } from './LineComment';
 import { Thread } from './ReviewThreads';
 import { recoverFocus } from './ui/focus';
 
-const SIGNS = { add: '+', del: '−', same: ' ' };
+const SIGNS = { add: '+', del: '−', same: ' ', hunk: '' };
+const signOf = ({ kind }: DiffRow) => SIGNS[kind];
 
 /** Up and down move between the lines of a file, which is a single tab stop. */
 function onLineKey(event: TargetedKeyboardEvent<HTMLButtonElement>) {
@@ -50,13 +51,21 @@ interface FileProps {
   on: OnLines;
 }
 
-function Code({ path, text }: { path: string; text: string }) {
+function Code({ path, row, changed }: { path: string; row: DiffRow; changed?: Changed }) {
+  const parts: MarkedPart[] = highlight(path, row.text);
   return (
-    <>
-      {highlight(path, text).map(({ kind, text: part }) =>
-        kind ? <span data-code={kind}>{part}</span> : part,
+    <code class="diff__code">
+      <span class="diff__sign">{signOf(row)}</span>
+      {(changed ? markParts(parts, changed) : parts).map(({ kind, text: part, marked }) =>
+        kind || marked ? (
+          <span data-code={kind} data-changed={marked}>
+            {part}
+          </span>
+        ) : (
+          part
+        ),
       )}
-    </>
+    </code>
   );
 }
 
@@ -98,7 +107,6 @@ function LineNumber({
   onWrite: (event: TargetedMouseEvent<HTMLElement>) => void;
 }) {
   const line = row.after ?? row.before ?? 0;
-  const sign = row.kind === 'hunk' ? '' : SIGNS[row.kind];
   return (
     <button
       type="button"
@@ -106,7 +114,7 @@ function LineNumber({
       tabIndex={first ? 0 : -1}
       aria-label={t('on', t('comment'), `${path}:${line}`)}
       // Which of two lines with one number (removed, added), and what it says.
-      aria-description={`${sign} ${row.text}`.trim()}
+      aria-description={`${signOf(row)} ${row.text}`.trim()}
       title={t('commentHint')}
       onKeyDown={onLineKey}
       onClick={onWrite}
@@ -147,8 +155,8 @@ function useShownRows(pr: PullRequest, { path, rows }: ChangedFile) {
   return { shown, more };
 }
 
-function Rows({ pr, file, on }: FileProps) {
-  const { shown, more } = useShownRows(pr, file);
+/** The lines the comment being written is about: a click starts on one, Shift takes in more. */
+function useWriting(shown: ShownRow[]) {
   /** The line the comment was started from, and the one it goes to, before or after it. */
   const [writing, setWriting] = useState<{ from: DiffRow; to: DiffRow }>();
   const ends = writing
@@ -156,7 +164,6 @@ function Rows({ pr, file, on }: FileProps) {
     : [-1];
   const top = Math.min(...ends);
   const bottom = Math.max(...ends);
-  const first = file.rows.find(({ kind }) => kind !== 'hunk');
   const write = (event: TargetedMouseEvent<HTMLElement>, index: number, to: DiffRow) => {
     const start = ends[0] ?? -1;
     const between = shown.slice(Math.min(start, index), Math.max(start, index));
@@ -165,6 +172,14 @@ function Rows({ pr, file, on }: FileProps) {
       event.shiftKey && writing && !between.some(({ row, extra }) => extra || row.kind === 'hunk');
     setWriting({ from: extend ? writing.from : to, to });
   };
+  return { writing, top, bottom, write, close: () => setWriting(undefined) };
+}
+
+function Rows({ pr, file, on }: FileProps) {
+  const { shown, more } = useShownRows(pr, file);
+  const { writing, top, bottom, write, close } = useWriting(shown);
+  const words = useMemo(() => changedWords(file.rows), [file.rows]);
+  const first = file.rows.find(({ kind }) => kind !== 'hunk');
   return (
     <div class="diff__rows">
       {shown.map(({ row, extra, gap }, index) => {
@@ -179,7 +194,13 @@ function Rows({ pr, file, on }: FileProps) {
           );
         const selected = index >= top && index <= bottom;
         return (
-          <div class="diff__line" data-kind={row.kind} data-selected={selected} key={key}>
+          <div
+            class="diff__line"
+            data-kind={row.kind}
+            data-selected={selected}
+            data-after={row.after}
+            key={key}
+          >
             {extra ? (
               <span class="diff__number">{row.after}</span>
             ) : (
@@ -190,17 +211,14 @@ function Rows({ pr, file, on }: FileProps) {
                 onWrite={(event) => write(event, index, row)}
               />
             )}
-            <code class="diff__code">
-              <span class="diff__sign">{SIGNS[row.kind]}</span>
-              <Code path={file.path} text={row.text} />
-            </code>
+            <Code path={file.path} row={row} changed={words.get(row)} />
             <Talks pr={pr} row={row} on={on} />
             {writing && index === bottom && (
               <LineComment
                 pr={pr}
                 file={file}
                 rows={[shown[top]?.row ?? row, row, writing.from]}
-                onClose={() => setWriting(undefined)}
+                onClose={close}
               />
             )}
           </div>
@@ -211,11 +229,17 @@ function Rows({ pr, file, on }: FileProps) {
 }
 
 /** One file: its path and counts, folded or not, and whether the person has viewed it. */
-export function FileChanges({ pr, file, on, openAtFirst }: FileProps & { openAtFirst: boolean }) {
+export function FileChanges({
+  pr,
+  file,
+  on,
+  openAtFirst,
+  wanted,
+}: FileProps & { openAtFirst: boolean; wanted: boolean }) {
   const [chosen, setChosen] = useState<boolean>();
   const viewed = viewedFiles.value[pr.id];
   const isViewed = viewed?.has(file.path) ?? false;
-  const open = chosen ?? (openAtFirst && !isViewed);
+  const open = chosen ?? (wanted || (openAtFirst && !isViewed));
   const talks = talksOn(file, on);
   return (
     <div class="diff">

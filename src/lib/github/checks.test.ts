@@ -25,8 +25,8 @@ describe('fetchChecks', () => {
       required: true,
       ms: 75_000,
       reports: [
-        { at: 'src/checkout/session.ts:41', message: expect.stringContaining('TS2304') },
-        { at: undefined, message: 'Process completed with exit code 2.', isError: true },
+        { path: 'src/checkout/session.ts', line: 41, message: expect.stringContaining('TS2304') },
+        { path: undefined, message: 'Process completed with exit code 2.', isError: true },
       ],
     });
     expect(build?.steps.map(({ state, ms }) => [state, ms])).toEqual([
@@ -56,7 +56,9 @@ describe('fetchChecks', () => {
       ['Codecov', 1],
       ['', 1],
     ]);
-    expect(groups[1]?.checks[0]?.reports).toEqual([{ at: 'a.ts', message: 'm', isError: false }]);
+    expect(groups[1]?.checks[0]?.reports).toEqual([
+      { path: 'a.ts', line: undefined, message: 'm', isError: false },
+    ]);
   });
 
   it('stops after five pages, and says so', async () => {

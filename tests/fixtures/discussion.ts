@@ -2,7 +2,7 @@
 import { MOCK_ORIGIN } from '../e2e/mock-github/server';
 
 const message = (author: string, bodyHTML: string, createdAt: string, n: number) => ({
-  author: { login: author },
+  author: { __typename: author.endsWith('-bot') ? 'Bot' : 'User', login: author },
   bodyHTML,
   createdAt,
   url: `${MOCK_ORIGIN}/acme/web/pull/2481#issuecomment-${n}`,

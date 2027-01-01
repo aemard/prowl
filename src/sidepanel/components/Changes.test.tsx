@@ -160,6 +160,25 @@ describe('many files', () => {
 });
 
 describe('commenting', () => {
+  it('suggests a change of the lines, which Ctrl and Enter send', async () => {
+    show();
+    fireEvent.click((await numbers(43))[0] as HTMLElement);
+    fireEvent.click((await numbers(41)).at(-1) as HTMLElement, { shiftKey: true });
+    write('Shorter:');
+    fireEvent.click(screen.getByRole('button', { name: 'Suggest a change' }));
+    const box = screen.getByRole('textbox') as HTMLTextAreaElement;
+    expect(box.value).toMatch(/^Shorter:\n\n```suggestion\n {2}useEffect\(.*\n.*\n.*\]\);\n```$/);
+    expect(screen.queryByRole('button', { name: 'Suggest a change' })).toBeNull();
+    fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true });
+    await waitFor(() => expect(toasts.value[0]?.message).toMatch(/^Commented on/));
+  });
+
+  it('suggests nothing for a removed line', async () => {
+    show();
+    fireEvent.click((await numbers(41))[0] as HTMLElement);
+    expect(screen.queryByRole('button', { name: 'Suggest a change' })).toBeNull();
+  });
+
   it('keeps a comment GitHub refused, with the reason under it', async () => {
     comment = () => jsonResponse({ message: 'line must be part of the diff' }, { status: 422 });
     show();

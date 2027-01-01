@@ -190,4 +190,9 @@ test('the actions show what failed, by workflow', async ({ openPanel, expectNoA1
   await expectNoA11yViolations(page);
   await page.getByRole('heading', { level: 2 }).click();
   await saveScreenshot(page, 'full-page-actions');
+
+  // From the error to its line.
+  await build.getByRole('button', { name: `${SESSION}:41` }).click();
+  await expect(page.getByRole('tab', { name: 'Changes' })).toHaveAttribute('aria-selected', 'true');
+  await expect(lineOf(page, 41).last()).toBeFocused();
 });

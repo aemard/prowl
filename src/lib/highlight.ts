@@ -9,6 +9,11 @@ export interface CodePart {
   kind?: 'k' | 's' | 'c';
 }
 
+/** A part that is, or not, in what changed of its line. */
+export interface MarkedPart extends CodePart {
+  marked?: boolean;
+}
+
 const KEYWORDS =
   'abstract as async await bool boolean break case catch class const continue def default defer del do elif else end enum except export extends extern false False final finally fn for foreach from func function go if impl implements import in instanceof int interface is lambda let match mod module mut namespace new nil None not null of or package pass private protected pub public raise readonly record return self static string struct super switch template this throw throws trait true True try type typedef typeof undefined union unsafe use using val var virtual void when where while with yield';
 const TEXT = '"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|`(?:\\\\.|[^`\\\\])*`';
@@ -27,6 +32,21 @@ const LANGUAGES: [RegExp, RegExp][] = [
     HASH,
   ],
 ];
+
+/** `parts` cut at `start` and `end`, with what is between them marked. */
+export function markParts(parts: CodePart[], [start, end]: [number, number]): MarkedPart[] {
+  let at = 0;
+  return parts.flatMap(({ text, kind }) => {
+    const from = at;
+    at += text.length;
+    const cut = (a: number, b: number) => text.slice(Math.max(0, a - from), Math.max(0, b - from));
+    return [
+      { text: cut(from, start), kind },
+      { text: cut(Math.max(from, start), end), kind, marked: true },
+      { text: cut(Math.max(from, end), at), kind },
+    ].filter((part) => part.text !== '');
+  });
+}
 
 /** The parts of `line`, of the file at `path`; one plain part for a language Prowl does not know. */
 export function highlight(path: string, line: string): CodePart[] {

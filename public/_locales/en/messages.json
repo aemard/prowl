@@ -3927,5 +3927,9 @@
   "showMoreLines": {
     "message": "Show more lines",
     "description": "Button between two parts of a diff: shows the unchanged lines above"
+  },
+  "suggestChange": {
+    "message": "Suggest a change",
+    "description": "Button under a comment on lines of code: puts the code in the comment for the reader to edit, as GitHub does"
   }
 }

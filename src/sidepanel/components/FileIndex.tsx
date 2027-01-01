@@ -1,3 +1,4 @@
+import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { hideSpaces } from '../../lib/diffRows';
 import type { ChangedFile } from '../../lib/github/files';
@@ -16,46 +17,17 @@ const FILTER_FROM = 8;
 /** Room for the bar that stays at the top: a file under it is the one being read. */
 const TOP = 60;
 
-/**
- * Where the reader is among the `count` files, and the keys that move there: `j` and `k` to the
- * next and previous file, `x` to mark it as viewed. On this view they replace the list's.
- */
-export function useFileKeys(count: number) {
-  const box = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useState(0);
-  // The keys read it from here: two typed in a row come before the next render.
-  const now = useRef(0);
-  const goTo = (index: number) => {
-    now.current = index;
-    setCurrent(index);
-  };
-  const files = () => [...(box.current?.querySelectorAll<HTMLElement>('.diff') ?? [])];
-  const show = (index: number, open = false) => {
-    const file = files()[index];
-    const details = file?.querySelector('details');
-    if (!details) return;
-    if (open) details.open = true;
-    file?.scrollIntoView();
-    file?.querySelector('summary')?.focus({ preventScroll: true });
-    goTo(index);
-  };
-  useEffect(() => {
-    const pane = box.current?.closest('.pr-detail');
-    if (!pane) return;
-    const follow = () => {
-      const { top, bottom } = pane.getBoundingClientRect();
-      const reading = (file: HTMLElement) => {
-        const at = file.getBoundingClientRect();
-        return at.bottom > top + TOP && at.top < bottom;
-      };
-      const all = files();
-      // The last files cannot scroll to the top: the one gone to counts while it is in view.
-      const focused = all.findIndex((f) => f.contains(document.activeElement) && reading(f));
-      goTo(Math.max(0, focused < 0 ? all.findIndex(reading) : focused));
-    };
-    pane.addEventListener('scroll', follow, { passive: true });
-    return () => pane.removeEventListener('scroll', follow);
-  }, [count]);
+/** A line of a changed file, after the change. */
+export interface LinePlace {
+  path: string;
+  line?: number;
+}
+
+/** `j`, `k` and `x`, in place of the list's keys while the changes are shown. */
+function useKeys(
+  box: RefObject<HTMLElement>,
+  { move, view }: { move: (step: number) => void; view: () => void },
+) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (document.querySelector('dialog[open]')) return;
@@ -66,8 +38,8 @@ export function useFileKeys(count: number) {
       if (!shortcutFor(like, settings.value.singleKeyShortcuts)) return;
       event.preventDefault();
       event.stopPropagation();
-      if (key !== 'x') show(now.current + (key === 'j' ? 1 : -1));
-      else files()[now.current]?.querySelector<HTMLElement>('.diff__viewed input')?.click();
+      if (key === 'x') view();
+      else move(key === 'j' ? 1 : -1);
     };
     // The arrows scroll: the list they move in is not there.
     const onArrow = (event: KeyboardEvent) => {
@@ -82,6 +54,61 @@ export function useFileKeys(count: number) {
       root?.removeEventListener('keydown', onArrow);
     };
   }, []);
+}
+
+/**
+ * Where the reader is among the files, on `goTo` at first, and the keys that move there: `j` and `k` to the
+ * next and previous file, `x` to mark it as viewed. On this view they replace the list's.
+ */
+export function useFileKeys(list: ChangedFile[] | undefined, goTo?: LinePlace) {
+  const count = list?.length ?? 0;
+  const box = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(0);
+  // The keys read it from here: two typed in a row come before the next render.
+  const now = useRef(0);
+  const setAt = (index: number) => {
+    now.current = index;
+    setCurrent(index);
+  };
+  const files = () => [...(box.current?.querySelectorAll<HTMLElement>('.diff') ?? [])];
+  const show = (index: number, open = false) => {
+    const file = files()[index];
+    const details = file?.querySelector('details');
+    if (!details) return;
+    if (open) details.open = true;
+    file?.scrollIntoView();
+    file?.querySelector('summary')?.focus({ preventScroll: true });
+    setAt(index);
+  };
+  useEffect(() => {
+    const index = list?.findIndex(({ path }) => path === goTo?.path) ?? -1;
+    if (index < 0) return;
+    show(index, true);
+    const line = files()[index]?.querySelector(`[data-after="${goTo?.line}"]`);
+    line?.scrollIntoView({ block: 'center' });
+    line?.querySelector<HTMLElement>('button.diff__number')?.focus({ preventScroll: true });
+  }, [count]);
+  useEffect(() => {
+    const pane = box.current?.closest('.pr-detail');
+    if (!pane) return;
+    const follow = () => {
+      const { top, bottom } = pane.getBoundingClientRect();
+      const reading = (file: HTMLElement) => {
+        const at = file.getBoundingClientRect();
+        return at.bottom > top + TOP && at.top < bottom;
+      };
+      const all = files();
+      // The last files cannot scroll to the top: the one gone to counts while it is in view.
+      const focused = all.findIndex((f) => f.contains(document.activeElement) && reading(f));
+      setAt(Math.max(0, focused < 0 ? all.findIndex(reading) : focused));
+    };
+    pane.addEventListener('scroll', follow, { passive: true });
+    return () => pane.removeEventListener('scroll', follow);
+  }, [count]);
+  useKeys(box, {
+    move: (step) => show(now.current + step),
+    view: () => files()[now.current]?.querySelector<HTMLElement>('.diff__viewed input')?.click(),
+  });
   return { box, current: Math.min(current, Math.max(0, count - 1)), show };
 }
 

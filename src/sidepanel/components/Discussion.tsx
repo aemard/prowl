@@ -67,13 +67,21 @@ export function Discussion({ pr, id }: { pr: PullRequest; id: string }) {
         </p>
       )}
       <ol class="pr-discussion">
-        {entry.messages.map(({ author, html, createdAt, url }) => (
+        {entry.messages.map(({ author, isBot, html, createdAt, url }) => (
           <li key={url} class="pr-discussion__message">
             <p class="pr-discussion__author">
               <strong>{author}</strong>{' '}
               <GitHubLink href={url}>{formatRelativeTime(createdAt)}</GitHubLink>
             </p>
-            <GitHubHtml html={html} url={url} />
+            {isBot ? (
+              // A bot's reports are long and seldom what one came to read.
+              <details class="pr-detail__more">
+                <summary>{t('message3')}</summary>
+                <GitHubHtml html={html} url={url} />
+              </details>
+            ) : (
+              <GitHubHtml html={html} url={url} />
+            )}
           </li>
         ))}
       </ol>

@@ -6,6 +6,7 @@ import { pendingActions, prRef, runPrAction } from '../state/prActions';
 import { sendReview } from '../state/queuedReview';
 import { reviewDrafts, setReviewDraft, type Written, writing } from '../state/reviewDrafts';
 import { snapshot } from '../state/store';
+import { isSend, sendKeys } from './ReplyBox';
 import { Button } from './ui/Button';
 import { Dialog } from './ui/Dialog';
 import { TextField } from './ui/TextField';
@@ -90,7 +91,12 @@ function WrittenDialog({ pr: opened, kind }: { pr: PullRequest; kind: Written })
           <Button disabled={pending !== undefined} onClick={close}>
             {t('cancel')}
           </Button>
-          <Button variant="primary" loading={pending !== undefined} onClick={() => void send()}>
+          <Button
+            variant="primary"
+            loading={pending !== undefined}
+            title={sendKeys()}
+            onClick={() => void send()}
+          >
             {name}
           </Button>
         </>
@@ -106,6 +112,9 @@ function WrittenDialog({ pr: opened, kind }: { pr: PullRequest; kind: Written })
         inputRef={field}
         error={error}
         readOnly={pending !== undefined}
+        onKeyDown={(event) => {
+          if (isSend(event) && pending === undefined) void send();
+        }}
         onValueChange={(text) => {
           setError('');
           setReviewDraft(pr.id, kind, text);

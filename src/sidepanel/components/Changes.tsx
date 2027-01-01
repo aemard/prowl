@@ -16,7 +16,7 @@ import {
 import { queuedReviews } from '../state/queuedReview';
 import { loadThreads, reviewThreads, threadsStale } from '../state/reviewThreads';
 import { FileChanges } from './FileChanges';
-import { FileIndex, useFileKeys } from './FileIndex';
+import { FileIndex, type LinePlace, useFileKeys } from './FileIndex';
 import { GitHubLink } from './GitHubLink';
 import { WaitingComment } from './LineComment';
 import { Button } from './ui/Button';
@@ -45,8 +45,9 @@ function waitingInDiff(prId: string) {
 /**
  * The full page's diff: each changed file with its open conversations on their lines, and a
  * comment on any line (its number is the button), sent at once or with the review.
+ * `goTo` is the line to open it on.
  */
-export function Changes({ pr }: { pr: PullRequest }) {
+export function Changes({ pr, goTo }: { pr: PullRequest; goTo?: LinePlace }) {
   const key = changesKey(pr);
   useEffect(() => {
     void loadChanges(pr);
@@ -60,7 +61,7 @@ export function Changes({ pr }: { pr: PullRequest }) {
   const files = shownFiles(pr.id);
   const { placed: waiting, lost } = waitingInDiff(pr.id);
   const on = { threads: threadsInDiff(pr.id), waiting };
-  const { box, current, show } = useFileKeys(files?.length ?? 0);
+  const { box, current, show } = useFileKeys(files, goTo);
   let rows = 0;
   return (
     <div class="changes" aria-busy={entry?.loading} ref={box}>
@@ -91,6 +92,7 @@ export function Changes({ pr }: { pr: PullRequest }) {
               pr={pr}
               file={file}
               on={on}
+              wanted={file.path === goTo?.path}
               openAtFirst={!generated && rows <= ROWS_OPEN}
             />
           );

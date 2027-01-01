@@ -58,3 +58,15 @@
 .run__report[data-error="true"] {
   border-left-color: var(--color-danger-fg);
 }
+
+.run__where {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-fg);
+  font-family: var(--font-mono);
+  font-size: inherit;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}

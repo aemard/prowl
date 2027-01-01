@@ -16,6 +16,7 @@ describe('fetchDiscussion', () => {
     const read = await fetchDiscussion(clientFor(discussionResponse()), 'PR_1');
     expect(read.description).toContain('payment session API');
     expect(read.messages.map(({ author }) => author)).toEqual(['bob', 'alice', 'octocat']);
+    expect(read.messages.some(({ isBot }) => isBot)).toBe(false);
     expect(read.complete).toBe(true);
   });
 
@@ -25,6 +26,14 @@ describe('fetchDiscussion', () => {
     const read = await fetchDiscussion(clientFor(discussionResponse({ comments })), 'PR_1');
     expect(read.complete).toBe(false);
     expect(read.messages[0]?.author).toBe('ghost');
+  });
+
+  it('tells a bot from a person', async () => {
+    const author = { __typename: 'Bot', login: 'codecov' };
+    const node = { author, bodyHTML: '<p>90%</p>', createdAt: '2026-10-05', url: 'u' };
+    const comments = { totalCount: 1, nodes: [node] };
+    const read = await fetchDiscussion(clientFor(discussionResponse({ comments })), 'PR_1');
+    expect(read.messages[0]).toMatchObject({ author: 'codecov', isBot: true });
   });
 
   it('fails on a pull request that is gone', async () => {

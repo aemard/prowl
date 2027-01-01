@@ -12,6 +12,7 @@ import { Actions } from './Actions';
 import { Changes } from './Changes';
 import { Deployments } from './Deployments';
 import { Description, Discussion } from './Discussion';
+import type { LinePlace } from './FileIndex';
 import { GitHubButtonLink, GitHubLink } from './GitHubLink';
 import { AlertIcon, DotFillIcon, GitMergeIcon, InfoIcon, XIcon } from './icons';
 import type { IconComponent } from './icons/Icon';
@@ -246,6 +247,7 @@ function Views({
  */
 export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
   const [view, setView] = useState<View>('overview');
+  const [goTo, setGoTo] = useState<LinePlace>();
   const pane = useRef<HTMLDivElement>(null);
   if (!wide.value)
     return (
@@ -267,6 +269,7 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
           label={prRef(pr)}
           view={view}
           onView={(next) => {
+            setGoTo(undefined);
             setView(next);
             pane.current?.scrollTo(0, 0);
           }}
@@ -284,8 +287,17 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
         aria-labelledby={`${id}-${view}-tab`}
       >
         {view === 'overview' && <Overview pr={pr} id={id} />}
-        {view === 'changes' && <Changes pr={pr} />}
-        {view === 'actions' && <Actions pr={pr} id={id} />}
+        {view === 'changes' && <Changes pr={pr} goTo={goTo} />}
+        {view === 'actions' && (
+          <Actions
+            pr={pr}
+            id={id}
+            onLine={(place) => {
+              setGoTo(place);
+              setView('changes');
+            }}
+          />
+        )}
       </div>
     </div>
   );

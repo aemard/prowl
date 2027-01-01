@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { highlight } from './highlight';
+import { highlight, markParts } from './highlight';
 
 const marked = (path: string, line: string) =>
   highlight(path, line)
@@ -19,4 +19,11 @@ describe('highlight', () => {
   ])('%s: %s', (path, line, expected) => {
     expect(marked(path, line)).toBe(expected);
   });
+});
+
+it('markParts cuts the parts where the change starts and ends', () => {
+  const parts = markParts(highlight('a.ts', "const a = 'b';"), [2, 12]);
+  expect(parts.map(({ text, kind = '', marked }) => `${kind}${marked ? '*' : ''}:${text}`)).toEqual(
+    ['k:co', 'k*:nst', '*: a = ', "s*:'b", "s:'", ':;'],
+  );
 });

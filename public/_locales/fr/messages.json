@@ -3376,5 +3376,8 @@
   },
   "showMoreLines": {
     "message": "Afficher plus de lignes"
+  },
+  "suggestChange": {
+    "message": "Suggérer une modification"
   }
 }

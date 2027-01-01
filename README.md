@@ -109,9 +109,10 @@ Details: [sign-in guide](docs/auth.md).
 - **Full page**: the button in the header opens Prowl in a tab, with your sections, the list and
   the open pull request side by side: its description, checks, conversations and discussion.
   **Changes** shows the diff in full width: comment on one or several lines, at once or together
-  as a review, reply, resolve, and tick the files you have viewed. Files are sorted by folder,
+  as a review, suggest a change, reply, resolve, and tick the files you have viewed. Files are sorted by folder,
   `j` `k` `x` go through them, whitespace changes can be hidden and the lines around shown.
-  **Actions** lists every job by workflow, with its steps, times and errors.
+  **Actions** lists every job by workflow, with its steps, times and errors, each error a click away from
+  its line.
 - **For everyone**: light and dark themes, full keyboard support, and seven languages (English,
   Japanese, Simplified and Traditional Chinese, French, German, Spanish), following Chrome's
   language unless you pick one in Settings.

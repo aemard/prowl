@@ -4,9 +4,14 @@ import { t } from '../../lib/i18n';
 import { Button } from './ui/Button';
 import { TextField } from './ui/TextField';
 
+/** Ctrl or ⌘ with Enter sends what is being written, as on GitHub. */
+export const isSend = ({ key, ctrlKey, metaKey }: KeyboardEvent) =>
+  key === 'Enter' && (ctrlKey || metaKey);
+export const sendKeys = () => `Ctrl / ⌘ + ${t('keyEnter')}`;
+
 /**
- * A reply, or a comment on a line, being written: focused when it opens. Escape and Cancel close it, not the card, and
- * keep the text for the next time.
+ * A reply, or a comment on a line, being written: focused when it opens. Escape and Cancel close
+ * it, not the card, and keep the text for the next time.
  */
 export function ReplyBox({
   label,
@@ -49,10 +54,11 @@ export function ReplyBox({
         inputRef={box}
         label={label}
         multiline
-        rows={2}
+        rows={Math.min(12, Math.max(2, text.split('\n').length))}
         value={text}
         onValueChange={onText}
         onKeyDown={(event) => {
+          if (isSend(event) && !busy && text.trim() !== '') onSend();
           if (event.key !== 'Escape' || event.isComposing) return;
           event.preventDefault();
           close();
@@ -63,6 +69,7 @@ export function ReplyBox({
           size="sm"
           variant="primary"
           aria-label={sendLabel}
+          title={sendKeys()}
           disabled={busy || text.trim() === ''}
           onClick={onSend}
         >

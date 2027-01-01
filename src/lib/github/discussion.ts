@@ -5,6 +5,8 @@
 import { t } from '../i18n';
 import type { GitHubClient } from './client';
 import { GitHubError } from './errors';
+import { isBot } from './mapPullRequest';
+import type { TypedLogin } from './queries';
 import { RATE_LIMIT_FIELDS } from './rateLimit';
 
 export const DISCUSSION_QUERY = /* GraphQL */ `
@@ -12,15 +14,15 @@ query ProwlDiscussion($id: ID!) {
   node(id: $id) {
     ... on PullRequest {
       bodyHTML
-      comments(last: 50) { totalCount nodes { author { login } bodyHTML createdAt url } }
-      reviews(last: 50) { totalCount nodes { author { login } bodyHTML createdAt url } }
+      comments(last: 50) { totalCount nodes { author { __typename login } bodyHTML createdAt url } }
+      reviews(last: 50) { totalCount nodes { author { __typename login } bodyHTML createdAt url } }
     }
   }
   ${RATE_LIMIT_FIELDS}
 }`;
 
 interface MessageNode {
-  author: { login: string } | null;
+  author: TypedLogin | null;
   bodyHTML: string;
   createdAt: string;
   url: string;
@@ -37,7 +39,7 @@ export interface Discussion {
   /** Empty when there is none. */
   description: string;
   /** Comments and review messages, oldest first. */
-  messages: { author: string; html: string; createdAt: string; url: string }[];
+  messages: { author: string; isBot: boolean; html: string; createdAt: string; url: string }[];
   /** False when GitHub has older ones. */
   complete: boolean;
 }
@@ -61,6 +63,7 @@ export async function fetchDiscussion(client: GitHubClient, id: string): Promise
           ? [
               {
                 author: m.author?.login ?? 'ghost',
+                isBot: m.author !== null && isBot(m.author),
                 html: m.bodyHTML,
                 createdAt: m.createdAt,
                 url: m.url,

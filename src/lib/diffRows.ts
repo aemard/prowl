@@ -140,3 +140,35 @@ export function shownRows(
   const end: ShownRow = { row: { kind: 'hunk', text: '' }, gap: rows.length };
   return [...shown, ...last.extra, ...(last.more ? [end] : [])];
 }
+
+/** The start and end of what changed in a line. */
+export type Changed = [number, number];
+
+/**
+ * What changed inside the lines that replace one another, to mark it in both: between the
+ * beginning and the end they share. Nothing for lines with little in common, all new.
+ */
+export function changedWords(rows: DiffRow[]): Map<DiffRow, Changed> {
+  const marks = new Map<DiffRow, Changed>();
+  rows.forEach((row, index) => {
+    if (row.kind !== 'del' || rows[index - 1]?.kind === 'del') return;
+    const block = rows.slice(index);
+    const size = block.findIndex(({ kind }) => kind !== 'del');
+    if (size < 1) return;
+    const added = block.slice(size, size * 2);
+    for (const [at, now] of added.entries()) {
+      const was = block[at];
+      if (now.kind !== 'add' || !was) break;
+      const shortest = Math.min(was.text.length, now.text.length);
+      let start = 0;
+      while (start < shortest && was.text[start] === now.text[start]) start++;
+      let end = 0;
+      while (end < shortest - start && was.text.at(-1 - end) === now.text.at(-1 - end)) end++;
+      const shared = bare(now.text.slice(0, start) + now.text.slice(now.text.length - end));
+      if (shared.length * 3 < bare(now.text).length) continue;
+      marks.set(was, [start, was.text.length - end]);
+      marks.set(now, [start, now.text.length - end]);
+    }
+  });
+  return marks;
+}
