@@ -3379,5 +3379,23 @@
   },
   "suggestChange": {
     "message": "変更を提案"
+  },
+  "backToPanel": {
+    "message": "サイドパネルに戻る"
+  },
+  "beta": {
+    "message": "ベータ"
+  },
+  "betaFeedback": {
+    "message": "このページはベータ版です。GitHub でご意見をお寄せください"
+  },
+  "hideList": {
+    "message": "一覧を隠す"
+  },
+  "showList": {
+    "message": "一覧を表示"
+  },
+  "about": {
+    "message": "詳細"
   }
 }

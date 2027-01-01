@@ -23,6 +23,8 @@ export interface PanelState {
   foldedGroups: string[];
   /** "Not now" on the first-run offer of notifications (`NotifyOffer`): it never shows again. */
   notifyOfferDismissed?: true;
+  /** The pull request to open in the next panel or full page (`state/handover.ts`). */
+  openPr?: string;
 }
 
 export interface QuietHours {

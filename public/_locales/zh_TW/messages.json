@@ -3379,5 +3379,23 @@
   },
   "suggestChange": {
     "message": "建議變更"
+  },
+  "backToPanel": {
+    "message": "返回側邊面板"
+  },
+  "beta": {
+    "message": "測試版"
+  },
+  "betaFeedback": {
+    "message": "此頁面為測試版：請在 GitHub 上提供意見"
+  },
+  "hideList": {
+    "message": "隱藏清單"
+  },
+  "showList": {
+    "message": "顯示清單"
+  },
+  "about": {
+    "message": "詳細資料"
   }
 }

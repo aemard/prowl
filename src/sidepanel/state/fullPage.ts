@@ -15,10 +15,7 @@ query.addEventListener('change', () => {
 /** This document is the full page, not the side panel. */
 export const isFullPage = location.search === '?page';
 
-/**
- * ponytail: always a new tab. Going back to one already open means acting on existing tabs, and
- * `docs/privacy.md` promises that Prowl only ever opens new ones.
- */
-export async function openFullPage(): Promise<void> {
-  await chrome.tabs.create({ url: chrome.runtime.getURL('sidepanel/index.html?page') });
-}
+/** The list leaves its room to the pull request: while reading changes, or as the user prefers. */
+export const listFolded = signal(false);
+/** The pull request's facts stand beside it. Closed until asked for, then kept from one to the next. */
+export const aboutOpen = signal(false);

@@ -252,7 +252,11 @@ export function createFakeChrome() {
       onChanged: storageOnChanged,
     },
     alarms: fakeAlarms(alarms),
-    windows: { WINDOW_ID_NONE: -1, onFocusChanged: new FakeEvent<[number]>() },
+    windows: {
+      WINDOW_ID_NONE: -1,
+      onFocusChanged: new FakeEvent<[number]>(),
+      getCurrent: async () => ({ id: 1 }) as chrome.windows.Window,
+    },
     notifications: fakeNotifications(notifications, state.notificationsCreated),
     action: fakeAction(badge),
     sidePanel: {

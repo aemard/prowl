@@ -21,6 +21,9 @@ export function normalizePanelState(raw: unknown): PanelState | undefined {
           ),
         ].slice(0, 1000)
       : [],
+    ...(typeof raw.openPr === 'string' && /^[\w=+/-]{1,128}$/.test(raw.openPr)
+      ? { openPr: raw.openPr }
+      : {}),
     ...(raw.notifyOfferDismissed === true ? { notifyOfferDismissed: true as const } : {}),
   };
 }

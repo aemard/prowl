@@ -19,7 +19,10 @@ function hideFocused() {
   const id = card?.querySelector<HTMLElement>('[data-pr-id]')?.dataset.prId;
   // A search also finds pull requests Prowl does not follow: there is nothing to hide.
   if (id && (!snapshot.value || snapshot.value.pullRequests[id]))
-    hideUntilTomorrow(id, card?.querySelector('.pr-card__title')?.textContent ?? '');
+    hideUntilTomorrow(
+      id,
+      card?.querySelector('.pr-row__title, .pr-card__title')?.textContent ?? '',
+    );
 }
 
 /** Wires the list shortcuts to the document while the shell is shown. */

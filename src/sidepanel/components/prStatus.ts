@@ -207,3 +207,16 @@ export function describePullRequest(
   ].filter(Boolean);
   return `${pr.repo.nameWithOwner}#${pr.number}${by}. ${facts.join('. ')}`;
 }
+
+/** The one a row with room for a single mark shows: what blocks, then what can be done. */
+export function mainStatus(statuses: Status[]): Status | undefined {
+  const rank = ({ id, tone }: Status) => {
+    if (id === 'state') return 0;
+    if (tone === 'danger') return 1;
+    if (tone === 'warning') return 2;
+    if (id === 'draft') return 3;
+    if (id === 'merge') return 4;
+    return tone === 'attention' ? 5 : 6;
+  };
+  return [...statuses].sort((a, b) => rank(a) - rank(b))[0];
+}

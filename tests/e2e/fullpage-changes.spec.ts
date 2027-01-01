@@ -58,7 +58,11 @@ test('the changes take the room of the list, with conversations on their lines',
   const page = await openPanel('?page');
   await openChanges(page);
   await expect(page.locator('.pr-card__summary').first()).toBeHidden();
-  await expect(page.getByRole('tab', { name: /^Review/ })).toBeVisible();
+  // The list is a button away.
+  await page.getByRole('button', { name: 'Show the list' }).click();
+  await expect(page.locator('.pr-card__summary').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Hide the list' }).click();
+  await expect(page.locator('.pr-card__summary').first()).toBeHidden();
   await expect(page.locator('.review-thread')).toHaveCount(1);
   await expect(
     fileOf(page, SESSION).locator('.diff__line', { hasText: 'sessions.create({ cart' }),

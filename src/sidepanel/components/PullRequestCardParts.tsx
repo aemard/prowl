@@ -4,6 +4,7 @@ import { formatRelativeTime } from '../../lib/time/relative';
 import { formatSnoozeEnd } from '../../lib/time/snooze';
 import { toggleExpanded } from '../state/prDetail';
 import { auth } from '../state/store';
+import { GitHubLink } from './GitHubLink';
 import {
   AlertIcon,
   BellSlashIcon,
@@ -57,6 +58,63 @@ function othersLogin(pr: PullRequestCardProps['pr']): string | null {
   return author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
 }
 
+function UnseenDot({ news }: { news: string[] }) {
+  return (
+    <span
+      class="pr-card__dot"
+      title={
+        news.length > 0 ? t('newSinceLastLook', news.join(t('listSeparator'))) : t('unseenChanges')
+      }
+    />
+  );
+}
+
+/**
+ * The card on the full page, where the pull request itself is beside it: one line, with the mark of
+ * its main status. The number goes to GitHub.
+ */
+export function CardRow({
+  pr,
+  unseen,
+  news = [],
+  status,
+  expanded,
+  detailId,
+}: Pick<CardHeadProps, 'pr' | 'unseen' | 'news' | 'expanded' | 'detailId'> & {
+  status: Statuses[number] | undefined;
+}) {
+  const Icon = status ? STATUS_ICONS[status.icon] : GitPullRequestIcon;
+  return (
+    <>
+      {unseen && <UnseenDot news={news} />}
+      <button
+        type="button"
+        class="pr-card__toggle pr-row"
+        aria-label={t('detailsFor', pr.title)}
+        aria-expanded={expanded}
+        aria-controls={expanded ? detailId : undefined}
+        aria-describedby={`${detailId}-facts`}
+        onClick={() => toggleExpanded(pr.id)}
+      >
+        <span class="pr-row__status" data-tone={status?.tone} title={status?.detail}>
+          <Icon size={12} />
+        </span>
+        <span class="pr-row__title" title={pr.title}>
+          {pr.title}
+        </span>
+      </button>
+      <GitHubLink
+        class="pr-card__title pr-row__number"
+        href={pr.url}
+        title={`${pr.repo.nameWithOwner}#${pr.number}`}
+        aria-label={`${pr.title}, ${pr.repo.nameWithOwner}#${pr.number}`}
+      >
+        #{pr.number}
+      </GitHubLink>
+    </>
+  );
+}
+
 /** One row: unseen dot (its tooltip says what changed; the chips already show it), avatar, repo#number and age, last activity, flags, menu, chevron. */
 export function CardHead({
   pr,
@@ -73,16 +131,7 @@ export function CardHead({
 }: CardHeadProps) {
   return (
     <span class="pr-card__head">
-      {unseen && (
-        <span
-          class="pr-card__dot"
-          title={
-            news.length > 0
-              ? t('newSinceLastLook', news.join(t('listSeparator')))
-              : t('unseenChanges')
-          }
-        />
-      )}
+      {unseen && <UnseenDot news={news} />}
       <Avatar src={pr.author?.avatarUrl} title={pr.author?.login} />
       <span class="pr-card__where">
         <span class="pr-card__repo" title={`${pr.repo.nameWithOwner}#${pr.number}`}>

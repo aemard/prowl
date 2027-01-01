@@ -1,186 +1,253 @@
-/* The full page (`state/fullPage.ts`): the panel's own screens, laid out in three columns when
-   there is room. Sections on the left, the list, and the open card's details on the right. The
-   details stay in their card in the DOM, so focus, Escape and the reading order do not change. */
+/* The full page (`state/fullPage.ts`): the panel's own screens with room to read. The list is a
+   column of one-line rows on the left, and the open card's details take the rest. The details stay
+   in their card in the DOM, so focus and the reading order do not change; nothing above them may
+   have a `transform`, which would hold them inside the list. */
 @media (min-width: 1100px) {
   :root:root {
-    --page-gutter: max(0px, (100% - 1440px) / 2);
-    --page-rail: 208px;
-    --page-list: clamp(380px, 34%, 480px);
-    --page-top: calc(var(--chrome-header-inset) + var(--space-1));
+    --page-gap: var(--space-3);
+    --page-list: 300px;
+    --page-top: 64px;
+    --app-inset-top: 0px;
     --app-inset-bottom: 0px;
-    scrollbar-gutter: stable;
+
+    background: var(--glass-canvas);
   }
 
+  :root:root body {
+    background: none;
+  }
+
+  /* The header is the page's own sky line: the rooftops, faint, behind what it says. */
   .header {
-    margin-inline: calc(var(--page-gutter) + var(--space-3));
+    top: 0;
+    height: var(--page-top);
+    margin: 0;
+    padding-inline: var(--space-5);
+    border: 0;
+    border-radius: 0;
+    background: var(--glass-canvas);
+    box-shadow: none;
   }
 
-  .app-main {
-    padding-bottom: var(--space-6);
+  .header::after {
+    content: none;
+  }
+
+  .header::before {
+    content: "";
+    position: absolute;
+    inset: var(--space-2) 0 0;
+    z-index: -1;
+    background: url("../assets/rooftops-day.avif") center top / 720px auto repeat-x;
+    filter: saturate(0.55);
+    opacity: 0.3;
+    /* None behind the age of the list, which is small text. */
+    mask-image: linear-gradient(90deg, transparent 180px, var(--color-fg) 420px);
+    pointer-events: none;
+  }
+
+  :root[data-theme="dark"] .header::before {
+    background-image: url("../assets/rooftops-night.avif");
+    opacity: 0.5;
   }
 
   .app-main:has(> .settings) {
     width: min(100%, 640px);
     margin-inline: auto;
+    padding-bottom: var(--space-6);
   }
 
   .app-main > .list {
-    width: var(--page-list);
-    margin-left: calc(var(--page-gutter) + var(--page-rail));
+    position: fixed;
+    top: var(--page-top);
+    bottom: 0;
+    left: 0;
+    width: calc(var(--page-list) + var(--page-gap));
+    padding: 0 var(--space-1) var(--space-4) var(--space-3);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    animation: page-arrive var(--duration-normal) var(--ease-out);
   }
 
-  /* The section bar, standing up: one row per section. */
+  /* Folded, the list keeps its place in the page, unseen; the pull request takes its room. */
+  .app-main > .list[data-folded="true"] {
+    --page-list: 0px;
+    visibility: hidden;
+  }
+
+  .list[data-folded="true"] .pr-page {
+    visibility: visible;
+  }
+
   .list > .section-tabs {
-    top: var(--page-top);
+    position: sticky;
+    top: 0;
     right: auto;
     bottom: auto;
-    left: calc(var(--page-gutter) + var(--space-3));
-    width: calc(var(--page-rail) - var(--space-3));
-    height: auto;
+    left: auto;
+    margin-bottom: var(--space-2);
+    box-shadow: none;
   }
 
-  .section-tabs .section-tabs__list {
-    flex-direction: column;
+  :root:root .pr-list {
+    gap: 1px;
   }
 
-  .section-tabs .section-tabs__item {
-    flex: none;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: var(--space-2);
-    height: 40px;
-    padding-inline: var(--space-3);
+  .pr-list:not(.stack-item__list) {
+    padding-inline: 0;
   }
 
-  .section-tabs .section-tabs__top {
-    display: contents;
+  .stack-item {
+    margin-block: var(--space-2);
   }
 
-  .section-tabs .section-tabs__label {
-    flex: 1;
-    order: 1;
-    font-size: var(--text-md);
-    text-align: start;
+  /* A member's position mark, level with its one line. */
+  .stack-item__list > .pr-card.pr-card::before {
+    top: 5px;
   }
 
-  .section-tabs .section-tabs__top > :not(svg) {
-    order: 2;
+  .pr-list > .repo-group {
+    margin-inline: 0;
   }
 
-  /* The open card, and its details in the right column. */
+  .repo-group__toggle {
+    padding-inline: var(--space-2);
+  }
+
+  .pr-list .pr-card {
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    box-shadow: none;
+  }
+
+  /* A transform would hold the details inside the card. */
   .pr-card:has(.pr-detail) {
-    /* A transform would hold the details inside the card. */
     animation: none;
-    border-color: var(--color-accent-border);
   }
 
-  .pr-card:has(.pr-detail) .pr-card__summary {
-    background: var(--color-hover);
+  :root:root .pr-card .pr-card__summary {
+    flex-flow: row nowrap;
+    align-items: center;
+    gap: 0;
+    padding: 0;
   }
 
-  /* The chevron points at the column the details open in. */
-  .pr-card__toggle svg {
-    transform: rotate(-90deg);
-  }
-
-  .pr-card__toggle[aria-expanded="true"] svg {
-    transform: rotate(90deg);
+  /* The open one is never color alone: its edge, and a heavier title. */
+  :root:root .pr-card:has(.pr-detail) .pr-card__summary {
+    background: var(--color-bg-active);
+    box-shadow: inset 3px 0 0 var(--color-accent-fg);
   }
 
   .pr-card__body > .pr-detail {
     position: fixed;
     top: var(--page-top);
-    right: calc(var(--page-gutter) + var(--space-3));
-    bottom: var(--space-3);
-    left: calc(var(--page-gutter) + var(--page-rail) + var(--page-list));
-    gap: var(--space-5);
-    padding: var(--space-5);
+    right: var(--page-gap);
+    bottom: var(--page-gap);
+    left: calc(var(--page-list) + 2 * var(--page-gap));
+    padding: var(--space-4) var(--space-6) var(--space-6);
     overflow-y: auto;
     border: var(--border-width) solid var(--glass-edge);
     border-radius: var(--radius-glass-card);
-    box-shadow:
-      var(--glass-shadow),
-      inset 0 1px 0 var(--glass-rim);
     cursor: auto;
+    animation: page-arrive var(--duration-normal) var(--ease-out);
   }
 
-  /* The changes take the room of the list, which waits behind them. */
-  .list:has(.pr-detail[data-view="changes"]) {
-    visibility: hidden;
-  }
-
-  .list > .section-tabs,
-  .pr-detail[data-view="changes"] {
-    visibility: visible;
-  }
-
-  .pr-card__body > .pr-detail[data-view="changes"] {
-    left: calc(var(--page-gutter) + var(--page-rail) + var(--space-3));
+  .list[data-folded="true"] .pr-card__body > .pr-detail {
+    left: var(--page-gap);
   }
 }
 
-.pr-detail__view {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
+@media (min-width: 1100px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .header::before {
+    background-image: url("../assets/rooftops-night.avif");
+    opacity: 0.5;
+  }
 }
 
-/* The two views, and in the changes the review: in reach from anywhere in them. */
-.pr-detail__bar {
-  position: sticky;
-  z-index: 1;
-  top: calc(var(--space-5) * -1);
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* One pull request of the list, on one line. */
+.pr-row {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
-  margin-inline: calc(var(--space-5) * -1);
-  padding: var(--space-2) var(--space-5) 0;
-  border-bottom: var(--border-width) solid var(--color-border-subtle);
-  background: var(--glass-solid);
-}
-
-.pr-detail__bar .pr-actions {
-  padding-bottom: var(--space-2);
-}
-
-.pr-views {
-  display: flex;
-  align-self: flex-end;
-  gap: var(--space-4);
-}
-
-.pr-views__tab {
-  padding: var(--space-2) 0;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1-5) var(--space-1) var(--space-1-5) var(--space-3);
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: inherit;
   background: none;
-  color: var(--color-fg-muted);
-  font-weight: var(--weight-medium);
+  color: var(--color-fg);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  text-align: start;
   cursor: pointer;
 }
 
-.pr-views__tab:hover {
-  color: var(--color-fg);
+.pr-row[aria-expanded="true"] {
+  font-weight: var(--weight-semibold);
 }
 
-.pr-views__tab[aria-selected="true"] {
-  border-bottom-color: var(--color-accent-fg);
-  color: var(--color-accent-fg);
-}
-
-.pr-detail__where {
-  overflow: hidden;
+.pr-row__status {
+  display: inline-flex;
+  flex: none;
   color: var(--color-fg-muted);
-  font-size: var(--text-sm);
+}
+
+.pr-row__status[data-tone="danger"] {
+  color: var(--color-danger-fg);
+}
+
+.pr-row__status[data-tone="warning"] {
+  color: var(--color-warning-fg);
+}
+
+.pr-row__status[data-tone="attention"] {
+  color: var(--color-attention-fg);
+}
+
+.pr-row__status[data-tone="success"] {
+  color: var(--color-success-fg);
+}
+
+.pr-row__status[data-tone="done"] {
+  color: var(--color-done-fg);
+}
+
+.pr-row__title {
+  flex: 1;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pr-detail__title {
-  font-size: var(--text-xl);
-  line-height: var(--leading-xl);
-  font-weight: var(--weight-semibold);
-  overflow-wrap: anywhere;
+.pr-card__summary > .pr-row__number {
+  flex: none;
+  align-self: center;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.header__beta {
+  padding: 1px var(--space-2);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.header__beta:hover {
+  background: var(--color-hover);
+  color: var(--color-fg);
 }

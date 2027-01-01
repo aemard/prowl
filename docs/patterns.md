@@ -290,6 +290,8 @@ appending a newer one.
   signal and the loader (`state/checks.ts` is the example).
 - GitHub's `bodyHTML` renders through `GitHubHtml` only: `DOMParser` and `innerHTML` throw under the
   CSP. New elements go in its allowlist, with a test that no attribute gets through.
+- `DetailParts.tsx` has what the open card (`PullRequestDetails`) and the full page
+  (`FullPageDetails`) share; `useDetail` reads the detail for both.
 - The full page (`FullPage.css`) keeps details inside their card and fixes them on the right: a
   `transform`, `filter` or `contain` on a card or its ancestors would trap them there.
 - Only `pnpm screenshots` writes `docs/screenshots/` (2x, through `saveScreenshot`);

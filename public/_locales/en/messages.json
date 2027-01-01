@@ -3931,5 +3931,29 @@
   "suggestChange": {
     "message": "Suggest a change",
     "description": "Button under a comment on lines of code: puts the code in the comment for the reader to edit, as GitHub does"
+  },
+  "backToPanel": {
+    "message": "Back to the side panel",
+    "description": "Button of the full page's header: closes the page and opens the side panel on the same pull request"
+  },
+  "beta": {
+    "message": "Beta",
+    "description": "Mark beside the name on the full page, which is not finished. Links to where to give feedback"
+  },
+  "betaFeedback": {
+    "message": "This page is in beta: give feedback on GitHub",
+    "description": "Tooltip of the Beta mark"
+  },
+  "hideList": {
+    "message": "Hide the list",
+    "description": "Button of the full page: folds the list of pull requests to give its room to the open one"
+  },
+  "showList": {
+    "message": "Show the list",
+    "description": "Button of the full page: brings back the list of pull requests"
+  },
+  "about": {
+    "message": "Details",
+    "description": "Button of the full page, and name of the column it opens: reviewers, what blocks the merge, deployments, labels"
   }
 }

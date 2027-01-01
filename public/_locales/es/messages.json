@@ -3379,5 +3379,23 @@
   },
   "suggestChange": {
     "message": "Sugerir un cambio"
+  },
+  "backToPanel": {
+    "message": "Volver al panel lateral"
+  },
+  "beta": {
+    "message": "Beta"
+  },
+  "betaFeedback": {
+    "message": "Esta página está en beta: comparte tu opinión en GitHub"
+  },
+  "hideList": {
+    "message": "Ocultar la lista"
+  },
+  "showList": {
+    "message": "Mostrar la lista"
+  },
+  "about": {
+    "message": "Detalles"
   }
 }

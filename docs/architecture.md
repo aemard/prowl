@@ -139,9 +139,11 @@ next snapshot replaces.
   (`SETTINGS_PAGES`), `#/onboarding`; signed out is always onboarding. After a route change
   `<main>` takes focus; between settings pages, the page's title or the row it came from.
 - Full page (`state/fullPage.ts`): the same document in a tab (`index.html?page`), opened from the
-  header. From 1100 px wide, `FullPage.css` lays the same components out in three columns and
-  `wide` keeps one card open (`toggleExpanded`, `useOpenCard`); narrower, it is the panel. There
-  the details have three views: the overview, with the description and discussion
+  header or an open card. `state/handover.ts` closes one for the other, on the same pull request.
+  From 1100 px wide, `FullPage.css` lays the same components out, the list as one-line rows and the
+  open card (`FullPageDetails`) beside it, and `wide` keeps one card open (`toggleExpanded`,
+  `useOpenCard`); narrower, it is the panel. `listFolded` and `aboutOpen` say what else shows. There
+  are three views: the overview, with the description and discussion
   (`state/discussion.ts`), the actions (`Actions.tsx`, `state/checks.ts`) and the changes (`Changes.tsx`, `state/changes.ts`), read when shown
   and again when the head or base moves; `threadsInDiff` puts each open conversation under its
   line. `lib/diffRows.ts` decides which rows show (white space,

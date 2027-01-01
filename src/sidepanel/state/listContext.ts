@@ -18,6 +18,9 @@ export const inactiveFolds = signal<Record<string, boolean>>({});
 /** "Not now" on the notifications offer, for this account on this device (`PanelState`). */
 export const notifyOfferDismissed = signal(false);
 
+/** The pull request the panel, or the full page, had open when the other took over (`handOver`). */
+export const handedOver: { current?: string } = {};
+
 let account: string | undefined;
 let restored = false;
 effect(() => {
@@ -45,6 +48,9 @@ effect(() => {
     foldedGroups.value = matching?.foldedGroups ?? [];
     notifyOfferDismissed.value = matching?.notifyOfferDismissed === true;
   });
+  handedOver.current = matching?.openPr;
+  // Once: the next panel opened starts from its list.
+  if (matching?.openPr) void handOver(undefined);
 });
 
 async function updateContext(change: (current: PanelState) => PanelState): Promise<void> {
@@ -63,6 +69,10 @@ export async function selectSection(id: string): Promise<void> {
   activeSectionId.value = id;
   await updateContext((current) => ({ ...current, activeSectionId: id }));
 }
+
+/** Leaves `prId` to open to the next panel or full page that starts. */
+export const handOver = (prId: string | undefined): Promise<void> =>
+  updateContext(({ openPr: _, ...current }) => ({ ...current, ...(prId && { openPr: prId }) }));
 
 export const foldKey = (sectionId: string, repo: string) => `${sectionId}\n${repo}`;
 

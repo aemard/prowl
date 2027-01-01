@@ -187,6 +187,8 @@ test.describe('expanding a card', () => {
     await panel.keyboard.press('Tab');
     await expect(checkout.getByRole('button', { name: /^Comment on / })).toBeFocused();
     await panel.keyboard.press('Tab');
+    await expect(checkout.getByRole('button', { name: /^Open full page/ })).toBeFocused();
+    await panel.keyboard.press('Tab');
     await expect(checkout.getByRole('link', { name: 'View changes' })).toBeFocused();
     await panel.keyboard.press('Tab');
     await expect(checkout.getByRole('link', { name: 'build' })).toBeFocused();

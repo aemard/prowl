@@ -3379,5 +3379,23 @@
   },
   "suggestChange": {
     "message": "建议更改"
+  },
+  "backToPanel": {
+    "message": "返回侧边栏"
+  },
+  "beta": {
+    "message": "测试版"
+  },
+  "betaFeedback": {
+    "message": "此页面为测试版：请在 GitHub 上提供反馈"
+  },
+  "hideList": {
+    "message": "隐藏列表"
+  },
+  "showList": {
+    "message": "显示列表"
+  },
+  "about": {
+    "message": "详情"
   }
 }

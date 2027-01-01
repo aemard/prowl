@@ -36,19 +36,24 @@ test('the header opens the full page: sections, list and one pull request side b
   expectNoA11yViolations,
 }) => {
   const panel = await openPanel();
+  await panel.getByRole('button', { name: /^Details for Add rate limiting/ }).click();
   const opened = context.waitForEvent('page');
-  await panel.getByRole('button', { name: 'Open full page' }).click();
+  await panel.getByRole('button', { name: 'Open full page', exact: true }).click();
   const page = await opened;
   await page.setViewportSize({ width: 1200, height: 760 });
   await expect(page.getByRole('button', { name: 'Open full page' })).toHaveCount(0);
 
-  // The first pull request is shown beside the list, not inside it.
+  // On the same pull request, in the panel's place.
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Add rate limiting middleware');
+  await expect.poll(() => panel.isClosed()).toBe(true);
+  await page.getByRole('button', { name: /^Details for Refactor checkout/ }).click();
+
+  // It is shown beside the list, not inside it.
   await expect(openCard(page)).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(/^Refactor checkout flow/);
   const list = await page.locator('.pr-list').first().boundingBox();
   const detail = await page.locator('.pr-detail').boundingBox();
   expect(detail?.x).toBeGreaterThanOrEqual((list?.x ?? 0) + (list?.width ?? 0));
-  await expect(page.getByRole('list', { name: 'Reviewers' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Description' })).toContainText('☑ Pay with');
   await expect(page.getByRole('region', { name: 'Discussion' }).getByRole('listitem')).toHaveCount(
     3,
@@ -56,6 +61,14 @@ test('the header opens the full page: sections, list and one pull request side b
   await expect(page.locator('.review-threads .review-thread')).toHaveCount(2);
   await expectNoA11yViolations(page);
   await saveScreenshot(page, 'full-page');
+
+  // What surrounds it waits behind a button.
+  const reviewers = page.getByRole('list', { name: 'Reviewers' });
+  await expect(reviewers).toHaveCount(0);
+  await page.getByRole('button', { name: 'Details', exact: true }).click();
+  await expect(reviewers).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByRole('button', { name: 'Details', exact: true }).click();
 
   // Another card takes its place; Escape and a second click keep it.
   await page.getByRole('button', { name: /^Details for Add rate limiting/ }).click();
@@ -65,9 +78,9 @@ test('the header opens the full page: sections, list and one pull request side b
   await page.getByRole('button', { name: /^Details for Add rate limiting/ }).click();
   await expect(openCard(page)).toHaveCount(1);
 
-  // The sections stand in a column: down goes to the next one, and its first card is shown.
+  // The sections are above the list; the first card of the next one is shown.
   await page.getByRole('tab', { name: /^Mine/ }).focus();
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: /^Review/ })).toBeFocused();
   await expect(openCard(page)).toHaveCount(1);
 
@@ -75,4 +88,17 @@ test('the header opens the full page: sections, list and one pull request side b
   await page.setViewportSize({ width: 600, height: 900 });
   await expect(page.locator('.pr-detail')).toHaveCSS('position', 'static');
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0);
+});
+
+test('goes back to the side panel, and the page closes', async ({ openPanel, serviceWorker }) => {
+  const page = await openPanel('?page');
+  await page.setViewportSize({ width: 1200, height: 760 });
+  await expect(openCard(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Back to the side panel' }).click();
+  await expect.poll(() => page.isClosed()).toBe(true);
+  const panels = () =>
+    serviceWorker.evaluate(
+      async () => (await chrome.runtime.getContexts({ contextTypes: ['SIDE_PANEL'] })).length,
+    );
+  await expect.poll(panels).toBe(1);
 });

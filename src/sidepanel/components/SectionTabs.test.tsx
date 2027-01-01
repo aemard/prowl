@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/preact';
 import { useState } from 'preact/hooks';
 import { describe, expect, it } from 'vitest';
-import { wide } from '../state/fullPage';
 import { EyeIcon, FilterIcon, GitPullRequestIcon } from './icons';
 import { type SectionTab, SectionTabs } from './SectionTabs';
 
@@ -49,19 +48,6 @@ const press = (key: string) => fireEvent.keyDown(document.activeElement ?? docum
 const more = () => screen.getByRole('button', { name: /^More sections/ });
 
 describe('SectionTabs', () => {
-  it('stands on the left of the full page: every section, up and down between them', () => {
-    wide.value = true;
-    render(<Harness tabs={MANY} />);
-    expect(screen.getAllByRole('tab')).toHaveLength(MANY.length);
-    expect(screen.queryByRole('button', { name: /^More sections/ })).toBeNull();
-    screen.getByRole('tab', { name: /^Mine/ }).focus();
-    press('ArrowRight');
-    expect(document.activeElement?.textContent).toMatch(/^Mine/);
-    press('ArrowDown');
-    expect(document.activeElement?.textContent).toMatch(/^Review/);
-    wide.value = false;
-  });
-
   it('is a tab list with the selected tab as the only tab stop, short names and counts', () => {
     render(<Harness />);
     expect(screen.getByRole('tablist', { name: 'Sections' })).toBeTruthy();
