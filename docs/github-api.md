@@ -183,6 +183,8 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `commentOnLine(client, pr, sha, place, body)` | REST | one published comment on lines of the diff read at `sha`; GraphQL's equivalent leaves a pending review |
 | `sendComments(client, prId, headSha, comments)` | `ProwlSendComments` | `addPullRequestReview`, `COMMENT`, with `threads`; `approve` and `requestChanges` take them too |
 | `fetchViewed` / `markViewed` | `ProwlViewedFiles` / `ProwlMarkViewed`, `ProwlUnmarkViewed` | the person's viewed files; missing check marks are the only effect of a failed read |
+| `fetchLines(client, pr, path, sha)` | REST | `contents` of a file, for the lines a diff leaves out; refused past 1 MB |
+| `fetchChecks(client, prId)` | `ProwlChecks` | up to 250 checks by workflow, with 50 steps and 10 annotations each |
 | `fetchDiscussion(client, prId)` | `ProwlDiscussion` | description, last 50 comments and last 50 reviews, as sanitized HTML (`GitHubHtml` builds elements from it) |
 | `fetchReviewThreads(client, prId)` | `ProwlReviewThreads` | read on demand, up to 5 pages |
 | `resolveThread` / `replyToThread` | `ProwlResolveThread` / `ProwlReplyThread` | `resolveReviewThread` / `addPullRequestReviewThreadReply` |

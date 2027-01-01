@@ -3911,5 +3911,21 @@
         "content": "$1"
       }
     }
+  },
+  "actions": {
+    "message": "Actions",
+    "description": "Tab of the full page: the checks of a pull request, by GitHub Actions workflow. Keep GitHub’s name"
+  },
+  "filterFiles": {
+    "message": "Filter files",
+    "description": "Field above the list of changed files"
+  },
+  "hideWhitespace": {
+    "message": "Hide whitespace",
+    "description": "Check box: lines whose only change is white space are shown as unchanged"
+  },
+  "showMoreLines": {
+    "message": "Show more lines",
+    "description": "Button between two parts of a diff: shows the unchanged lines above"
   }
 }

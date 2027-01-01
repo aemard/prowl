@@ -1,6 +1,7 @@
 /** The full page's Changes view: reading the diff, and reviewing it from there. */
 import type { Page } from '@playwright/test';
 import { defaultSettings } from '../../src/lib/storage/settings';
+import { checksResponse } from '../fixtures/checks';
 import { discussionResponse } from '../fixtures/discussion';
 import { changedFiles, DIFF_SHA, viewedResponse } from '../fixtures/files';
 import { searchResponse } from '../fixtures/github';
@@ -23,6 +24,7 @@ test.beforeEach(async ({ github, seedStorage, signIn, poll }) => {
   github.on('GET', /^\/repos\/.+\/pulls\/\d+\/files$/, () => ({ body: changedFiles() }));
   github.onGraphQL('ProwlViewedFiles', () => viewedResponse(['docs/checkout.png']));
   github.onGraphQL('ProwlDiscussion', () => discussionResponse());
+  github.onGraphQL('ProwlChecks', () => checksResponse());
   github.onGraphQL('ProwlReviewThreads', () => threadsResponse(THREADS));
   await seedStorage({ settings: { ...defaultSettings(), groupByRepo: false } });
   await signIn();
@@ -136,4 +138,56 @@ test('comments on lines: one sent at once, the others together as a review', asy
       ],
     }),
   ]);
+});
+
+test('the files answer to keys, and show the lines the diff leaves out', async ({
+  github,
+  openPanel,
+  expectNoA11yViolations,
+}) => {
+  const source = Array.from({ length: 60 }, (_, index) => `// line ${index + 1}`).join('\n');
+  const asked: string[] = [];
+  github.on('GET', /^\/repos\/.+\/contents\/.+$/, ({ path }) => {
+    asked.push(path);
+    return { body: { encoding: 'base64', content: Buffer.from(source).toString('base64') } };
+  });
+  github.onGraphQL('ProwlMarkViewed', () => ({ markFileAsViewed: { pullRequest: { id: 'x' } } }));
+  const page = await openPanel('?page');
+  await openChanges(page, { width: 1200, height: 760 });
+  const index = page.getByRole('navigation', { name: 'Files' });
+  const current = index.locator('[aria-current]');
+  await expect(current).toContainText('session.ts');
+
+  await page.keyboard.press('j');
+  await expect(fileOf(page, 'src/checkout/reducers.ts').locator('summary')).toBeFocused();
+  await expect(current).toContainText('reducers.ts');
+  await page.keyboard.press('x');
+  await expect(page.getByText('2 of 3 viewed')).toBeVisible();
+  await page.keyboard.press('j');
+  await expect(current).toContainText('checkout.png');
+  await page.keyboard.press('k');
+  await page.keyboard.press('k');
+  await expect(current).toContainText('session.ts');
+
+  const session = fileOf(page, SESSION);
+  await session.getByRole('button', { name: 'Show more lines' }).first().click();
+  await expect(session.locator('.diff__line').first()).toContainText('// line 8');
+  await session.getByRole('button', { name: 'Show more lines' }).first().click();
+  await expect(session.locator('.diff__line').first()).toContainText('// line 1');
+  await expectNoA11yViolations(page);
+  expect(asked).toHaveLength(1);
+});
+
+test('the actions show what failed, by workflow', async ({ openPanel, expectNoA11yViolations }) => {
+  const page = await openPanel('?page');
+  await page.setViewportSize({ width: 1200, height: 760 });
+  await page.getByRole('tab', { name: 'Actions' }).click();
+  const build = page.locator('.run', { hasText: 'build' });
+  await expect(build.getByText("Cannot find name 'useEffect'")).toBeVisible();
+  await expect(build.getByRole('listitem').filter({ hasText: 'Install' })).toContainText('21s');
+  await expect(page.getByText('Deployed to staging')).toBeHidden();
+  await expect(page.getByRole('button', { name: /^Re-run failed/ })).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByRole('heading', { level: 2 }).click();
+  await saveScreenshot(page, 'full-page-actions');
 });

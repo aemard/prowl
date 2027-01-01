@@ -3364,5 +3364,17 @@
         "content": "$1"
       }
     }
+  },
+  "actions": {
+    "message": "Actions"
+  },
+  "filterFiles": {
+    "message": "Filtrer les fichiers"
+  },
+  "hideWhitespace": {
+    "message": "Masquer les espaces"
+  },
+  "showMoreLines": {
+    "message": "Afficher plus de lignes"
   }
 }

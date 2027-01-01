@@ -117,6 +117,25 @@ export async function fetchChanges(client: GitHubClient, pr: PullRequest): Promi
   };
 }
 
+/** The lines of a file at `sha`, for what the diff leaves out. */
+export async function fetchLines(
+  client: GitHubClient,
+  { repo }: PullRequest,
+  path: string,
+  sha: string,
+): Promise<string[]> {
+  const where = [repo.owner, repo.name, 'contents', ...path.split('/')];
+  const file = await client.rest<{ content?: string; encoding?: string }>(
+    'GET',
+    `/repos/${where.map(encodeURIComponent).join('/')}?ref=${sha}`,
+  );
+  // GitHub leaves the content out past 1 MB.
+  if (file.encoding !== 'base64' || !file.content)
+    throw new GitHubError('server', t('githubReturnedNoData'));
+  const bytes = Uint8Array.from(atob(file.content), (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes).replace(/\n$/, '').split('\n');
+}
+
 interface ViewedData {
   node: {
     files?: {

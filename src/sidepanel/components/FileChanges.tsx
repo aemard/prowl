@@ -1,14 +1,16 @@
 import type { TargetedKeyboardEvent, TargetedMouseEvent } from 'preact';
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
+import { MORE, shownRows } from '../../lib/diffRows';
 import type { ChangedFile, DiffRow } from '../../lib/github/files';
 import type { QueuedComment } from '../../lib/github/reviewActions';
 import { highlight } from '../../lib/highlight';
 import { formatNumber, t } from '../../lib/i18n';
 import type { PullRequest, ReviewThread } from '../../lib/model';
-import { setViewed, viewedFiles } from '../state/changes';
+import { readLines, setViewed, viewedFiles } from '../state/changes';
 import { CommentDiscussionIcon } from './icons';
 import { LineComment, WaitingComment } from './LineComment';
 import { Thread } from './ReviewThreads';
+import { recoverFocus } from './ui/focus';
 
 const SIGNS = { add: '+', del: '−', same: ' ' };
 
@@ -21,7 +23,7 @@ function onLineKey(event: TargetedKeyboardEvent<HTMLButtonElement>) {
   event.preventDefault();
   event.stopPropagation();
   const file = from.closest('.diff__rows');
-  const lines = [...(file?.querySelectorAll<HTMLElement>('.diff__number') ?? [])];
+  const lines = [...(file?.querySelectorAll<HTMLElement>('button.diff__number') ?? [])];
   const next = lines[lines.indexOf(from) + step];
   if (!next) return;
   from.tabIndex = -1;
@@ -34,6 +36,13 @@ export interface OnLines {
   threads: Map<DiffRow, ReviewThread[]>;
   waiting: Map<DiffRow, QueuedComment[]>;
 }
+
+/** How many conversations a file has in the diff, with the comments that wait. */
+export const talksOn = ({ rows }: ChangedFile, { threads, waiting }: OnLines) =>
+  rows.reduce(
+    (sum, row) => sum + (threads.get(row)?.length ?? 0) + (waiting.get(row)?.length ?? 0),
+    0,
+  );
 
 interface FileProps {
   pr: PullRequest;
@@ -51,70 +60,146 @@ function Code({ path, text }: { path: string; text: string }) {
   );
 }
 
+/** The cut between two parts of the diff, which shows the lines above it. */
+function Cut({ text, onMore }: { text: string; onMore?: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div class="diff__hunk">
+      <span class="diff__where">{text || '⋯'}</span>
+      {onMore && (
+        <button
+          type="button"
+          class="diff__more"
+          disabled={busy}
+          onClick={async (event) => {
+            const file = event.currentTarget.closest('.diff');
+            setBusy(true);
+            await onMore();
+            setBusy(false);
+            recoverFocus(() => file?.querySelector<HTMLElement>('summary') ?? null);
+          }}
+        >
+          {t('showMoreLines')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function LineNumber({
+  path,
+  row,
+  first,
+  onWrite,
+}: {
+  path: string;
+  row: DiffRow;
+  first: boolean;
+  onWrite: (event: TargetedMouseEvent<HTMLElement>) => void;
+}) {
+  const line = row.after ?? row.before ?? 0;
+  const sign = row.kind === 'hunk' ? '' : SIGNS[row.kind];
+  return (
+    <button
+      type="button"
+      class="diff__number"
+      tabIndex={first ? 0 : -1}
+      aria-label={t('on', t('comment'), `${path}:${line}`)}
+      // Which of two lines with one number (removed, added), and what it says.
+      aria-description={`${sign} ${row.text}`.trim()}
+      title={t('commentHint')}
+      onKeyDown={onLineKey}
+      onClick={onWrite}
+    >
+      {line}
+    </button>
+  );
+}
+
+/** The conversations on a line, and the comments that wait there. */
+function Talks({ pr, row, on }: { pr: PullRequest; row: DiffRow; on: OnLines }) {
+  const threads = on.threads.get(row);
+  const waiting = on.waiting.get(row);
+  if (!threads && !waiting) return null;
+  return (
+    <ul class="diff__aside review-threads__list" aria-label={t('conversations')}>
+      {threads?.map((thread) => (
+        <Thread key={thread.id} pr={pr} thread={thread} inDiff />
+      ))}
+      {waiting?.map((comment) => (
+        <WaitingComment key={comment} pr={pr} comment={comment} />
+      ))}
+    </ul>
+  );
+}
+
+/** The rows to show, and what shows more of those the diff leaves out. */
+function useShownRows(pr: PullRequest, { path, rows }: ChangedFile) {
+  const [lines, setLines] = useState<string[]>();
+  const [counts, setCounts] = useState<Record<number, number>>({});
+  const shown = useMemo(() => shownRows(rows, lines, counts), [rows, lines, counts]);
+  const more = async (gap: number) => {
+    const read = lines ?? (await readLines(pr, path));
+    if (!read) return;
+    setLines(read);
+    setCounts((now) => ({ ...now, [gap]: (now[gap] ?? 0) + MORE }));
+  };
+  return { shown, more };
+}
+
 function Rows({ pr, file, on }: FileProps) {
+  const { shown, more } = useShownRows(pr, file);
   /** The line the comment was started from, and the one it goes to, before or after it. */
-  const [writing, setWriting] = useState<{ from: number; to: number }>();
-  const first = file.rows.findIndex(({ kind }) => kind !== 'hunk');
-  const top = writing ? Math.min(writing.from, writing.to) : -1;
-  const bottom = writing ? Math.max(writing.from, writing.to) : -1;
-  const write = (event: TargetedMouseEvent<HTMLElement>, index: number) => {
-    const from = writing?.from ?? index;
-    const between = file.rows.slice(Math.min(from, index), Math.max(from, index));
-    // GitHub takes lines that follow each other only.
-    const extend = event.shiftKey && !between.some(({ kind }) => kind === 'hunk');
-    setWriting({ from: extend ? from : index, to: index });
+  const [writing, setWriting] = useState<{ from: DiffRow; to: DiffRow }>();
+  const ends = writing
+    ? [writing.from, writing.to].map((end) => shown.findIndex(({ row }) => row === end))
+    : [-1];
+  const top = Math.min(...ends);
+  const bottom = Math.max(...ends);
+  const first = file.rows.find(({ kind }) => kind !== 'hunk');
+  const write = (event: TargetedMouseEvent<HTMLElement>, index: number, to: DiffRow) => {
+    const start = ends[0] ?? -1;
+    const between = shown.slice(Math.min(start, index), Math.max(start, index));
+    // GitHub takes lines of one part of the diff only.
+    const extend =
+      event.shiftKey && writing && !between.some(({ row, extra }) => extra || row.kind === 'hunk');
+    setWriting({ from: extend ? writing.from : to, to });
   };
   return (
     <div class="diff__rows">
-      {file.rows.map((row, index) => {
+      {shown.map(({ row, extra, gap }, index) => {
+        const key = `${row.kind}:${row.before}:${row.after}:${gap}`;
         if (row.kind === 'hunk')
           return (
-            <p class="diff__hunk" key={index}>
-              {row.text || '⋯'}
-            </p>
+            <Cut
+              key={key}
+              text={row.text}
+              onMore={gap === undefined ? undefined : () => more(gap)}
+            />
           );
-        const line = row.after ?? row.before ?? 0;
-        const threads = on.threads.get(row);
-        const waiting = on.waiting.get(row);
+        const selected = index >= top && index <= bottom;
         return (
-          <div
-            class="diff__line"
-            data-kind={row.kind}
-            data-selected={index >= top && index <= bottom}
-            key={index}
-          >
-            <button
-              type="button"
-              class="diff__number"
-              tabIndex={index === first ? 0 : -1}
-              aria-label={t('on', t('comment'), `${file.path}:${line}`)}
-              // Which of two lines with one number (removed, added), and what it says.
-              aria-description={`${SIGNS[row.kind]} ${row.text}`.trim()}
-              title={t('commentHint')}
-              onKeyDown={onLineKey}
-              onClick={(event) => write(event, index)}
-            >
-              {line}
-            </button>
+          <div class="diff__line" data-kind={row.kind} data-selected={selected} key={key}>
+            {extra ? (
+              <span class="diff__number">{row.after}</span>
+            ) : (
+              <LineNumber
+                path={file.path}
+                row={row}
+                first={row === first}
+                onWrite={(event) => write(event, index, row)}
+              />
+            )}
             <code class="diff__code">
               <span class="diff__sign">{SIGNS[row.kind]}</span>
               <Code path={file.path} text={row.text} />
             </code>
-            {(threads || waiting) && (
-              <ul class="diff__aside review-threads__list" aria-label={t('conversations')}>
-                {threads?.map((thread) => (
-                  <Thread key={thread.id} pr={pr} thread={thread} inDiff />
-                ))}
-                {waiting?.map((comment) => (
-                  <WaitingComment key={comment} pr={pr} comment={comment} />
-                ))}
-              </ul>
-            )}
+            <Talks pr={pr} row={row} on={on} />
             {writing && index === bottom && (
               <LineComment
                 pr={pr}
                 file={file}
-                rows={[file.rows[top] ?? row, row, file.rows[writing.from] ?? row]}
+                rows={[shown[top]?.row ?? row, row, writing.from]}
                 onClose={() => setWriting(undefined)}
               />
             )}
@@ -126,23 +211,28 @@ function Rows({ pr, file, on }: FileProps) {
 }
 
 /** One file: its path and counts, folded or not, and whether the person has viewed it. */
-export function FileChanges({
-  id,
-  pr,
-  file,
-  on,
-  openAtFirst,
-}: FileProps & { id: string; openAtFirst: boolean }) {
+export function FileChanges({ pr, file, on, openAtFirst }: FileProps & { openAtFirst: boolean }) {
   const [chosen, setChosen] = useState<boolean>();
   const viewed = viewedFiles.value[pr.id];
   const isViewed = viewed?.has(file.path) ?? false;
   const open = chosen ?? (openAtFirst && !isViewed);
-  const talks = file.rows.reduce(
-    (sum, row) => sum + (on.threads.get(row)?.length ?? 0) + (on.waiting.get(row)?.length ?? 0),
-    0,
-  );
+  const talks = talksOn(file, on);
   return (
-    <div class="diff" id={id}>
+    <div class="diff">
+      {viewed && (
+        <label class="diff__viewed">
+          <input
+            type="checkbox"
+            aria-label={t('on', t('viewed'), file.path)}
+            checked={isViewed}
+            onChange={() => {
+              setChosen(isViewed);
+              void setViewed(pr, file.path, !isViewed);
+            }}
+          />
+          {t('viewed')}
+        </label>
+      )}
       <details
         open={open}
         onToggle={(event) => {
@@ -169,20 +259,6 @@ export function FileChanges({
             <p class="diff__hunk">{t('noTextDiff')}</p>
           ))}
       </details>
-      {viewed && (
-        <label class="diff__viewed">
-          <input
-            type="checkbox"
-            aria-label={t('on', t('viewed'), file.path)}
-            checked={isViewed}
-            onChange={() => {
-              setChosen(isViewed);
-              void setViewed(pr, file.path, !isViewed);
-            }}
-          />
-          {t('viewed')}
-        </label>
-      )}
     </div>
   );
 }

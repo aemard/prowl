@@ -141,10 +141,11 @@ next snapshot replaces.
 - Full page (`state/fullPage.ts`): the same document in a tab (`index.html?page`), opened from the
   header. From 1100 px wide, `FullPage.css` lays the same components out in three columns and
   `wide` keeps one card open (`toggleExpanded`, `useOpenCard`); narrower, it is the panel. There
-  the details have two views: the overview, with the description and discussion
-  (`state/discussion.ts`), and the changes (`Changes.tsx`, `state/changes.ts`), read when shown
+  the details have three views: the overview, with the description and discussion
+  (`state/discussion.ts`), the actions (`Actions.tsx`, `state/checks.ts`) and the changes (`Changes.tsx`, `state/changes.ts`), read when shown
   and again when the head or base moves; `threadsInDiff` puts each open conversation under its
-  line. Comments that wait are in `state/queuedReview.ts`: every review goes through its
+  line. `lib/diffRows.ts` decides which rows show (white space,
+  hidden lines). Comments that wait are in `state/queuedReview.ts`: every review goes through its
   `sendReview`, which takes them along, on the commit they are about.
 - Panel state read for one sign-in resets at the next (`onAccountChange`, `state/store.ts`,
   keyed on `sameSignIn`'s login and `createdAt`, the rule loaders check): expanded cards and details (`state/prDetail.ts`), review threads, on-device

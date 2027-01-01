@@ -8,6 +8,7 @@ import { loadDetail } from '../state/loadDetail';
 import { prRef } from '../state/prActions';
 import { detailKey, detailOf, details } from '../state/prDetail';
 import { settings } from '../state/store';
+import { Actions } from './Actions';
 import { Changes } from './Changes';
 import { Deployments } from './Deployments';
 import { Description, Discussion } from './Discussion';
@@ -193,10 +194,11 @@ function Overview({ pr, id }: PullRequestDetailsProps) {
 const VIEWS = [
   ['overview', t('overview')],
   ['changes', t('changes')],
+  ['actions', t('actions')],
 ] as const;
 type View = (typeof VIEWS)[number][0];
 
-/** The two sides of a pull request on the full page. Arrow keys go from one to the other. */
+/** The sides of a pull request on the full page. Arrow keys go from one to the next. */
 function Views({
   id,
   label,
@@ -210,7 +212,7 @@ function Views({
 }) {
   return (
     <div class="pr-views" role="tablist" aria-label={label}>
-      {VIEWS.map(([name, label]) => (
+      {VIEWS.map(([name, label], index) => (
         <button
           key={name}
           type="button"
@@ -225,7 +227,8 @@ function Views({
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
             event.preventDefault();
             event.stopPropagation();
-            const other = name === 'overview' ? 'changes' : 'overview';
+            const step = event.key === 'ArrowRight' ? 1 : VIEWS.length - 1;
+            const [other] = VIEWS[(index + step) % VIEWS.length] ?? VIEWS[0];
             onView(other);
             document.getElementById(`${id}-${other}-tab`)?.focus();
           }}
@@ -238,8 +241,8 @@ function Views({
 }
 
 /**
- * The open card. On the full page, a heading and two views: the overview, and the changes, which
- * take the room of the list (`FullPage.css`).
+ * The open card. On the full page, a heading and three views: the overview, the changes, which
+ * take the room of the list (`FullPage.css`), and the checks.
  */
 export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
   const [view, setView] = useState<View>('overview');
@@ -280,7 +283,9 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
         role="tabpanel"
         aria-labelledby={`${id}-${view}-tab`}
       >
-        {view === 'overview' ? <Overview pr={pr} id={id} /> : <Changes pr={pr} id={id} />}
+        {view === 'overview' && <Overview pr={pr} id={id} />}
+        {view === 'changes' && <Changes pr={pr} />}
+        {view === 'actions' && <Actions pr={pr} id={id} />}
       </div>
     </div>
   );

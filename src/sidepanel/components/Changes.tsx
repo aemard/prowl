@@ -1,21 +1,23 @@
 import { useEffect } from 'preact/hooks';
-import type { ChangedFile, DiffRow } from '../../lib/github/files';
+import { isGenerated } from '../../lib/diffRows';
+import type { DiffRow } from '../../lib/github/files';
 import type { QueuedComment } from '../../lib/github/reviewActions';
-import { formatNumber, t } from '../../lib/i18n';
+import { t } from '../../lib/i18n';
 import type { PullRequest } from '../../lib/model';
 import {
   changes,
   changesKey,
   isAt,
   loadChanges,
+  shownFiles,
+  spacesHidden,
   threadsInDiff,
-  viewedFiles,
 } from '../state/changes';
 import { queuedReviews } from '../state/queuedReview';
 import { loadThreads, reviewThreads, threadsStale } from '../state/reviewThreads';
 import { FileChanges } from './FileChanges';
+import { FileIndex, useFileKeys } from './FileIndex';
 import { GitHubLink } from './GitHubLink';
-import { CheckIcon } from './icons';
 import { WaitingComment } from './LineComment';
 import { Button } from './ui/Button';
 import { Skeleton } from './ui/Skeleton';
@@ -24,49 +26,10 @@ import './Changes.css';
 /** Files open on arrival until this many rows are on the page; the others open on a click. */
 const ROWS_OPEN = 1500;
 
-/** Every file, to go to one: its name first, then its folder. */
-function FileIndex({ pr, files, id }: { pr: PullRequest; files: ChangedFile[]; id: string }) {
-  const viewed = viewedFiles.value[pr.id];
-  const show = (index: number) => {
-    const file = document.getElementById(`${id}-file-${index}`);
-    const details = file?.querySelector('details');
-    if (details) details.open = true;
-    file?.scrollIntoView();
-    file?.querySelector('summary')?.focus({ preventScroll: true });
-  };
-  return (
-    <nav class="changes__index" aria-label={t('files')}>
-      {viewed && (
-        <p class="pr-detail__label">
-          {t('filesViewed', formatNumber(viewed.size), formatNumber(files.length))}
-        </p>
-      )}
-      <ul>
-        {files.map(({ path }, index) => {
-          const cut = path.lastIndexOf('/') + 1;
-          return (
-            <li key={path}>
-              <button type="button" class="changes__file" title={path} onClick={() => show(index)}>
-                <span class="changes__name">{path.slice(cut)}</span>
-                {viewed?.has(path) && (
-                  <span class="changes__viewed" title={t('viewed')}>
-                    <CheckIcon size={12} />
-                    <span class="sr-only">{t('viewed')}</span>
-                  </span>
-                )}
-                <span class="changes__folder">{path.slice(0, cut)}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
 /** The comments that wait, by the row they are on, and those of a commit no longer shown. */
 function waitingInDiff(prId: string) {
-  const { files, sha } = changes.value[prId] ?? {};
+  const files = shownFiles(prId);
+  const sha = changes.value[prId]?.sha;
   const queue = queuedReviews.value[prId];
   const placed = new Map<DiffRow, QueuedComment[]>();
   const lost: QueuedComment[] = [];
@@ -83,7 +46,7 @@ function waitingInDiff(prId: string) {
  * The full page's diff: each changed file with its open conversations on their lines, and a
  * comment on any line (its number is the button), sent at once or with the review.
  */
-export function Changes({ pr, id }: { pr: PullRequest; id: string }) {
+export function Changes({ pr }: { pr: PullRequest }) {
   const key = changesKey(pr);
   useEffect(() => {
     void loadChanges(pr);
@@ -94,13 +57,14 @@ export function Changes({ pr, id }: { pr: PullRequest; id: string }) {
     if (unread) void loadThreads(pr);
   }, [unread]);
   const entry = changes.value[pr.id];
-  const files = entry?.files;
+  const files = shownFiles(pr.id);
   const { placed: waiting, lost } = waitingInDiff(pr.id);
   const on = { threads: threadsInDiff(pr.id), waiting };
+  const { box, current, show } = useFileKeys(files?.length ?? 0);
   let rows = 0;
   return (
-    <div class="changes" aria-busy={entry?.loading}>
-      {files && files.length > 1 && <FileIndex pr={pr} files={files} id={id} />}
+    <div class="changes" aria-busy={entry?.loading} ref={box}>
+      {files && <FileIndex pr={pr} files={files} on={on} current={current} onShow={show} />}
       <div class="changes__files">
         {entry?.error && (
           <p role="alert">
@@ -118,16 +82,16 @@ export function Changes({ pr, id }: { pr: PullRequest; id: string }) {
             ))}
           </ul>
         )}
-        {files?.map((file, index) => {
-          rows += file.rows.length;
+        {files?.map((file) => {
+          const generated = isGenerated(file.path);
+          if (!generated) rows += file.rows.length;
           return (
             <FileChanges
-              key={`${entry?.sha}:${file.path}`}
-              id={`${id}-file-${index}`}
+              key={`${entry?.sha}:${spacesHidden.value}:${file.path}`}
               pr={pr}
               file={file}
               on={on}
-              openAtFirst={rows <= ROWS_OPEN}
+              openAtFirst={!generated && rows <= ROWS_OPEN}
             />
           );
         })}

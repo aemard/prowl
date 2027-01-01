@@ -1,12 +1,15 @@
 /** The changed files of the pull request open on the full page: read on demand, never stored. */
 import { signal } from '@preact/signals';
+import { hideSpaces } from '../../lib/diffRows';
 import { env } from '../../lib/env';
 import { createGitHubClient } from '../../lib/github/client';
 import { GitHubError } from '../../lib/github/errors';
 import {
+  type ChangedFile,
   type Changes,
   type DiffRow,
   fetchChanges,
+  fetchLines,
   fetchViewed,
   markViewed,
 } from '../../lib/github/files';
@@ -27,6 +30,15 @@ interface ChangesEntry extends Partial<Changes> {
 
 /** PR id -> its changes. */
 export const changes = signal<Readonly<Record<string, ChangesEntry>>>({});
+
+/** Whether changes of white space only are shown as unchanged: until the page closes. */
+export const spacesHidden = signal(false);
+
+/** The files of a pull request as the page shows them. */
+export function shownFiles(prId: string): ChangedFile[] | undefined {
+  const files = changes.value[prId]?.files;
+  return files && spacesHidden.value ? hideSpaces(files) : files;
+}
 
 /** PR id -> the paths marked as viewed; absent when GitHub did not say. */
 export const viewedFiles = signal<Readonly<Record<string, ReadonlySet<string>>>>({});
@@ -67,6 +79,20 @@ export async function loadChanges(pr: PullRequest, again = false): Promise<void>
   }
 }
 
+/** The lines of a file at the commit its diff was read at; says so when they cannot be read. */
+export async function readLines(pr: PullRequest, path: string): Promise<string[] | undefined> {
+  const session = auth.value;
+  if (!session) return undefined;
+  try {
+    const sha = changes.value[pr.id]?.sha ?? pr.headSha;
+    return await fetchLines(readClient(session.token), pr, path, sha);
+  } catch (error) {
+    const reason = error instanceof GitHubError ? error.message : t('somethingWentWrong');
+    showToast({ message: t('failed3', t('showMoreLines'), reason), tone: 'danger' });
+    return undefined;
+  }
+}
+
 /** Marks a file as viewed or not: at once here, taken back with a message if GitHub refuses. */
 export async function setViewed(pr: PullRequest, path: string, viewed: boolean): Promise<void> {
   const session = auth.value;
@@ -98,7 +124,7 @@ export const isAt = ({ side, line }: { side: DiffSide; line: number | null }) =>
  */
 export function threadsInDiff(prId: string): Map<DiffRow, ReviewThread[]> {
   const placed = new Map<DiffRow, ReviewThread[]>();
-  const files = changes.value[prId]?.files;
+  const files = shownFiles(prId);
   for (const thread of (files && reviewThreads.value[prId]?.threads) ?? []) {
     if (thread.outdated || thread.line === null) continue;
     const row = files?.find(({ path }) => path === thread.path)?.rows.find(isAt(thread));

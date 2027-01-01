@@ -3364,5 +3364,17 @@
         "content": "$1"
       }
     }
+  },
+  "actions": {
+    "message": "Actions"
+  },
+  "filterFiles": {
+    "message": "筛选文件"
+  },
+  "hideWhitespace": {
+    "message": "隐藏空白更改"
+  },
+  "showMoreLines": {
+    "message": "显示更多行"
   }
 }

@@ -286,6 +286,8 @@ appending a newer one.
 
 ## Screenshots and site
 
+- Something the full page reads when shown: `onDemand(keyOf, read)` (`state/onDemand.ts`) gives the
+  signal and the loader (`state/checks.ts` is the example).
 - GitHub's `bodyHTML` renders through `GitHubHtml` only: `DOMParser` and `innerHTML` throw under the
   CSP. New elements go in its allowlist, with a test that no attribute gets through.
 - The full page (`FullPage.css`) keeps details inside their card and fixes them on the right: a

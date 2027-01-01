@@ -16,23 +16,52 @@
 .changes__index {
   position: sticky;
   top: 48px;
+  display: flex;
   flex: none;
-  width: 200px;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 220px;
   max-height: calc(100vh - 220px);
   overflow-y: auto;
 }
 
-.changes__index ul {
+.changes__index > .pr-detail__label {
+  margin: 0;
+}
+
+.changes__spaces {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.changes__folder > summary {
+  overflow: hidden;
+  color: var(--color-fg-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.changes__folder > summary:hover {
+  color: var(--color-fg);
+}
+
+.changes__folder > ul {
   padding: 0;
   list-style: none;
 }
 
 .changes__file {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
   border: 0;
   border-radius: var(--radius-glass-field);
   background: none;
@@ -46,29 +75,46 @@
   background: var(--color-hover);
 }
 
-.changes__file:focus-visible {
+/* The file being read; those already viewed step back. */
+.changes__file[data-viewed="true"] {
+  color: var(--color-fg-muted);
+}
+
+.changes__file[aria-current] {
+  background: var(--color-hover);
+  color: var(--color-accent-fg);
+  font-weight: var(--weight-medium);
+}
+
+.changes__file:focus-visible,
+.changes__folder > summary:focus-visible {
   outline-offset: calc(var(--focus-width) * -1);
 }
 
-.changes__name,
-.changes__folder {
+.changes__name {
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.changes__folder {
-  grid-column: 1 / -1;
-  color: var(--color-fg-muted);
-  font-size: var(--text-xs);
 }
 
 .changes__viewed {
   color: var(--color-success-fg);
 }
 
+.changes__keys {
+  color: var(--color-fg-muted);
+  font-size: var(--text-xs);
+}
+
+.changes__keys kbd {
+  padding: 1px var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+}
+
 .diff {
-  position: relative;
   flex: none;
   scroll-margin-top: 48px;
   overflow: clip;
@@ -77,28 +123,39 @@
   background: var(--color-surface);
 }
 
+/* Each file's header stays in view with it, under the bar. */
 .diff__file {
+  position: sticky;
+  z-index: 1;
+  top: 48px;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   padding-right: 112px;
+  background: var(--color-surface);
   font-size: var(--text-sm);
   cursor: pointer;
 }
 
 /* Beside the header, not in it: a check mark does not fold the file. */
 .diff__viewed {
-  position: absolute;
-  top: 0;
-  right: var(--space-3);
+  position: sticky;
+  z-index: 2;
+  top: 48px;
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  width: fit-content;
   height: 34px;
+  margin: 0 var(--space-3) -34px auto;
   color: var(--color-fg-muted);
   font-size: var(--text-sm);
   cursor: pointer;
+}
+
+.diff__file:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
 }
 
 .diff__file:hover {
@@ -132,13 +189,34 @@
 }
 
 .diff__hunk {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
   padding: var(--space-1) var(--space-3);
-  overflow: hidden;
   color: var(--color-fg-muted);
-  font-family: var(--font-mono);
   font-size: var(--text-sm);
+}
+
+.diff__where {
+  flex: 1;
+  overflow: hidden;
+  font-family: var(--font-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.diff__more {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-fg);
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.diff__more:hover {
+  text-decoration: underline;
 }
 
 .diff__line {
@@ -158,6 +236,9 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   line-height: var(--leading-lg);
+}
+
+button.diff__number {
   cursor: pointer;
 }
 
@@ -168,7 +249,7 @@
   opacity: 0;
 }
 
-.diff__line:hover > .diff__number::before,
+.diff__line:hover > button.diff__number::before,
 .diff__number:focus-visible::before {
   opacity: 1;
 }

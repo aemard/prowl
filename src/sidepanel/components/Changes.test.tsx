@@ -4,7 +4,7 @@ import { changedFiles, viewedResponse } from '../../../tests/fixtures/files';
 import { jsonResponse } from '../../../tests/fixtures/http';
 import { threadNode, threadsResponse } from '../../../tests/fixtures/threads';
 import { buildAuth, buildPullRequest } from '../../test/panel';
-import { changes, viewedFiles } from '../state/changes';
+import { changes, spacesHidden, viewedFiles } from '../state/changes';
 import { queuedReviews } from '../state/queuedReview';
 import { reviewDrafts } from '../state/reviewDrafts';
 import { reviewThreads } from '../state/reviewThreads';
@@ -42,7 +42,7 @@ const show = () =>
   render(
     <>
       <ReviewActions pr={pr} />
-      <Changes pr={pr} id="d" />
+      <Changes pr={pr} />
     </>,
   );
 const numbers = (line: number) =>
@@ -63,6 +63,7 @@ beforeEach(() => {
 afterEach(() => {
   changes.value = {};
   viewedFiles.value = {};
+  spacesHidden.value = false;
   reviewThreads.value = {};
   reviewDrafts.value = {};
   queuedReviews.value = {};
@@ -115,6 +116,46 @@ describe('reading', () => {
     expect(box.checked).toBe(true);
     await waitFor(() => expect(box.checked).toBe(false));
     expect(toasts.value[0]?.message).toMatch(/^Viewed failed: /);
+  });
+});
+
+describe('many files', () => {
+  const many = () =>
+    Array.from({ length: 9 }, (_, n) => ({
+      ...changedFiles()[1],
+      filename: n ? `src/part${n}/file${n}.ts` : 'pnpm-lock.yaml',
+      patch: n === 1 ? '@@ -1,1 +1,1 @@\n-a\n+  a' : changedFiles()[1]?.patch,
+    }));
+
+  it('finds a file by its name, and folds what a tool wrote', async () => {
+    files = () => jsonResponse(many());
+    show();
+    const field = await screen.findByRole('searchbox', { name: 'Filter files' });
+    const open = [...document.querySelectorAll<HTMLDetailsElement>('.diff details')];
+    expect(open.map((file) => file.open).slice(0, 2)).toEqual([false, true]);
+    fireEvent.input(field, { target: { value: 'PART3' } });
+    const names = [...document.querySelectorAll('.changes__name')].map((n) => n.textContent);
+    expect(names).toEqual(['file3.ts']);
+    expect(document.querySelectorAll('.diff')).toHaveLength(9);
+  });
+
+  it('hides the changes of white space on demand', async () => {
+    files = () => jsonResponse(many());
+    show();
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Hide whitespace' }));
+    const file = document.querySelectorAll('.diff')[1];
+    expect(file?.querySelectorAll('[data-kind="same"]')).toHaveLength(1);
+    expect(file?.querySelector('[data-kind="add"], [data-kind="del"]')).toBeNull();
+  });
+
+  it('says when the hidden lines cannot be read', async () => {
+    files = () => jsonResponse(changedFiles().slice(0, 1));
+    show();
+    const [more] = await screen.findAllByRole('button', { name: 'Show more lines' });
+    fetch.mockImplementationOnce(async () => jsonResponse({ encoding: 'none', content: '' }));
+    fireEvent.click(more as HTMLElement);
+    await waitFor(() => expect(toasts.value[0]?.message).toMatch(/^Show more lines failed: /));
+    expect(screen.queryByRole('checkbox', { name: 'Hide whitespace' })).toBeNull();
   });
 });
 

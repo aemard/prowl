@@ -109,7 +109,9 @@ Details: [sign-in guide](docs/auth.md).
 - **Full page**: the button in the header opens Prowl in a tab, with your sections, the list and
   the open pull request side by side: its description, checks, conversations and discussion.
   **Changes** shows the diff in full width: comment on one or several lines, at once or together
-  as a review, reply, resolve, and tick the files you have viewed.
+  as a review, reply, resolve, and tick the files you have viewed. Files are sorted by folder,
+  `j` `k` `x` go through them, whitespace changes can be hidden and the lines around shown.
+  **Actions** lists every job by workflow, with its steps, times and errors.
 - **For everyone**: light and dark themes, full keyboard support, and seven languages (English,
   Japanese, Simplified and Traditional Chinese, French, German, Spanish), following Chrome's
   language unless you pick one in Settings.
@@ -119,6 +121,7 @@ Details: [sign-in guide](docs/auth.md).
 <p align="center">
   <img src="docs/screenshots/full-page.png" alt="Prowl in a tab: sections on the left, the list, and the open pull request's description, checks and conversations on the right" width="800" height="507">
   <img src="docs/screenshots/full-page-changes.png" alt="The changes in full width: the files on the left, the diff on the right, with a review conversation under the line it is about" width="800" height="507">
+  <img src="docs/screenshots/full-page-actions.png" alt="The actions of a pull request by workflow: the failed job is open on its errors and steps" width="800" height="507">
 </p>
 <p align="center">
   <img src="docs/screenshots/list-compact.png" alt="The list with compact cards: title, status chips and age on two lines each" width="400" height="760">

@@ -3364,5 +3364,17 @@
         "content": "$1"
       }
     }
+  },
+  "actions": {
+    "message": "Actions"
+  },
+  "filterFiles": {
+    "message": "ファイルを絞り込む"
+  },
+  "hideWhitespace": {
+    "message": "空白の変更を隠す"
+  },
+  "showMoreLines": {
+    "message": "さらに行を表示"
   }
 }
