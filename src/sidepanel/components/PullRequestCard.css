@@ -168,24 +168,18 @@
   margin: calc(var(--space-1) * -1) calc(var(--space-1-5) * -1) calc(var(--space-1) * -1) 0;
 }
 
-/* What is going on, on its own row: filled chips in each fact's hue. */
+/* What is going on, on its own row: an icon and a word per fact, no fill. */
 .pr-card__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-1) var(--space-3);
   min-width: 0;
 }
 
-/* Neutral chips (draft, merge queue, auto-merge) state a fact in plain ink, no hue. */
-.pr-card__chips .ui-badge[data-tone="neutral"] {
-  --badge-fg: var(--color-fg);
-}
-
-.pr-card__chips .ui-badge {
-  height: auto;
-  padding: var(--space-0-5) var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--badge-bg);
+/* What asks nothing (passing, pending, a draft) is muted, its icon alone keeps the hue: a
+   failure, a conflict or "Ready to merge" stands out. */
+.pr-card__calm > .ui-badge__label {
+  color: var(--color-fg-muted);
 }
 
 /* Labels and counts always share a line: labels short of room join the "+N". A card with neither
@@ -207,7 +201,7 @@
 .pr-card__labels {
   display: flex;
   flex: 1;
-  gap: var(--space-1);
+  gap: var(--space-2);
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
@@ -218,10 +212,7 @@
 .pr-label {
   flex: 0 0 auto;
   max-width: 12em;
-  padding: 0 var(--space-1-5);
   overflow: hidden;
-  border: var(--border-width) solid var(--glass-edge);
-  border-radius: var(--radius-full);
   color: var(--color-fg-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);

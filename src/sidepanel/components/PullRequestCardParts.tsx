@@ -218,13 +218,25 @@ export function CardChips({
   );
 }
 
+/** States that ask for nothing. Problems, "Ready to merge" and how it ended keep their color. */
+const isCalm = ({ id, tone }: Statuses[number]) =>
+  tone === 'neutral' || tone === 'attention' || (tone === 'success' && id !== 'merge');
+
 function StatusBadges({ statuses }: { statuses: Statuses }) {
   return (
     <>
-      {statuses.map(({ id, tone, icon, label, detail }) => {
+      {statuses.map((status) => {
+        const { id, tone, icon, label, detail } = status;
         const Icon = STATUS_ICONS[icon];
         return (
-          <Badge key={id} tone={tone} icon={<Icon size={12} />} title={detail}>
+          <Badge
+            key={id}
+            class={isCalm(status) ? 'pr-card__calm' : undefined}
+            variant="plain"
+            tone={tone}
+            icon={<Icon size={12} />}
+            title={detail}
+          >
             {label}
           </Badge>
         );

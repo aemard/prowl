@@ -159,8 +159,8 @@ UI components and graphics, 3:1 minimum.
 | `fg-on-solid` | `border-control` | 3.36 | 5.02 |
 <!-- contrast:end -->
 
-GitHub label colors are user-defined, so they never carry text: a label is an outlined pill
-with its name in `fg-muted` after a 6 px dot of the label's color (`--label-color`). The name
+GitHub label colors are user-defined, so they never carry text: a label is its
+name in `fg-muted` after a 6 px dot of the label's color (`--label-color`). The name
 carries the meaning, so the dot needs no contrast; a faint `--color-fg` ring keeps near-white and
 near-black dots visible in both themes. An E2E test checks every rendered dot against its label.
 
@@ -220,7 +220,7 @@ with an ellipsis and keep the full text in `title`.
 - **Radius:** three shapes. What holds content is a card: `--radius-glass-card` 21 (PR cards and
   their expanded details, stack rows, dialogs, settings groups, section bar items). What you press
   or type in is a control: `--radius-lg` 10 (buttons, fields, menu items, segmented controls). What
-  states a fact is a pill: `--radius-full` (chips, badges, labels; also switches, avatars and the
+  states a fact is a pill: `--radius-full` (badges, counts; also switches, avatars and the
   header's round buttons). What sits inside a card or floats over it is between the first two:
   `--radius-glass-field` 15 (threads, AI answers, menus, toasts, the search field, hovered rows).
   Small parts: `--radius-xs` 3 (stack bar segments), `--radius-sm` 4 (skeleton lines, keys),
@@ -333,10 +333,12 @@ Built from the components above, in `components/` (behaviour is in each file's h
 | `RepoFilter`, `NumberField`, `SettingsGroup` | Settings building blocks: mono chips with a remove button; a number field that saves as you type; one glass card of a settings page, titled (`h3`) only when the page's title does not name it. |
 | `ReviewThreads`, `LocalAi`, `Deployments`, `SignOutDialog` | Expanded-card extras; a URL off GitHub is shown as text, never a link. |
 
-**Status chips** (`prStatus.ts`): filled chips in the tone's `-bg` and `-fg`, icon and word:
+**Status chips** (`prStatus.ts`): an icon and a word, no fill. Only what matters is in color: problems
+(failing, changes requested, conflicts), Ready to merge, and how it ended. The rest (passed,
+pending, approved, review required, draft, auto-merge) is muted and only its icon keeps the hue:
 Draft (neutral); CI "2 failing" / "3 pending" / "8 passed" (none without
 checks); Approved / Changes requested / Review required (hidden on drafts); Conflicts (warning),
-In merge queue, Auto-merge, or Ready to merge (success, replacing Approved and passing checks). The first two, Draft and the stack icon are plain ink: they state a fact, no hue.
+In merge queue, Auto-merge, or Ready to merge (success, replacing Approved and passing checks).
 Chips state facts, never orders, one per fact, and none for a fact another chip already says.
 
 ### Glossary

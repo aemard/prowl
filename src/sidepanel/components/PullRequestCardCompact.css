@@ -51,16 +51,13 @@
     color: var(--color-fg-muted);
   }
 
-  /* The chips flow after the number and the time, each whole on the next line when short of room.
-     Their color and icon are enough here, without the fill. */
+  /* The chips flow after the number and the time, each whole on the next line when short of room. */
   .pr-card__chips {
     display: contents;
   }
 
   .pr-card__chips .ui-badge {
     order: 3;
-    padding: 0;
-    background: none;
   }
 
   .pr-card__updated {
