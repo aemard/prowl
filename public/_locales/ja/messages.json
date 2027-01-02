@@ -3397,5 +3397,41 @@
   },
   "about": {
     "message": "詳細"
+  },
+  "sideBySide": {
+    "message": "左右に並べて表示"
+  },
+  "expandAllFiles": {
+    "message": "すべてのファイルを展開"
+  },
+  "collapseAllFiles": {
+    "message": "すべてのファイルを折りたたむ"
+  },
+  "changesToShow": {
+    "message": "表示する変更"
+  },
+  "allChanges": {
+    "message": "すべての変更"
+  },
+  "sinceYourReview": {
+    "message": "前回の自分のレビュー以降"
+  },
+  "commentFromAllChanges": {
+    "message": "コメントするには、すべての変更を表示してください。"
+  },
+  "fileAdded": {
+    "message": "追加"
+  },
+  "fileRemoved": {
+    "message": "削除"
+  },
+  "fileRenamed": {
+    "message": "名前変更"
+  },
+  "copyPath": {
+    "message": "パスをコピー"
+  },
+  "pathCopied": {
+    "message": "パスをコピーしました"
   }
 }

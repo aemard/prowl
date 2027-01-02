@@ -1,12 +1,21 @@
 import type { TargetedKeyboardEvent, TargetedMouseEvent } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import { type Changed, changedWords, MORE, type ShownRow, shownRows } from '../../lib/diffRows';
+import {
+  type Changed,
+  changedWords,
+  MORE,
+  type ShownRow,
+  shownRows,
+  sideBySide,
+} from '../../lib/diffRows';
 import type { ChangedFile, DiffRow } from '../../lib/github/files';
 import type { QueuedComment } from '../../lib/github/reviewActions';
 import { highlight, type MarkedPart, markParts } from '../../lib/highlight';
 import { formatNumber, t } from '../../lib/i18n';
 import type { PullRequest, ReviewThread } from '../../lib/model';
 import { readLines, setViewed, viewedFiles } from '../state/changes';
+import { splitDiff } from '../state/listContext';
+import { FileMenu } from './FileMenu';
 import { CommentDiscussionIcon } from './icons';
 import { LineComment, WaitingComment } from './LineComment';
 import { Thread } from './ReviewThreads';
@@ -49,6 +58,8 @@ interface FileProps {
   pr: PullRequest;
   file: ChangedFile;
   on: OnLines;
+  /** One part of the changes: GitHub takes comments and marks on all of them only. */
+  readOnly: boolean;
 }
 
 function Code({ path, row, changed }: { path: string; row: DiffRow; changed?: Changed }) {
@@ -70,10 +81,18 @@ function Code({ path, row, changed }: { path: string; row: DiffRow; changed?: Ch
 }
 
 /** The cut between two parts of the diff, which shows the lines above it. */
-function Cut({ text, onMore }: { text: string; onMore?: () => Promise<void> }) {
+function Cut({
+  text,
+  place,
+  onMore,
+}: {
+  text: string;
+  place?: number;
+  onMore?: () => Promise<void>;
+}) {
   const [busy, setBusy] = useState(false);
   return (
-    <div class="diff__hunk">
+    <div class="diff__hunk" style={{ gridRow: place }}>
       <span class="diff__where">{text || '⋯'}</span>
       {onMore && (
         <button
@@ -175,13 +194,25 @@ function useWriting(shown: ShownRow[]) {
   return { writing, top, bottom, write, close: () => setWriting(undefined) };
 }
 
-function Rows({ pr, file, on }: FileProps) {
+/** An unchanged line in the other version, beside it. The one that can be commented on is read out. */
+function Before({ path, row }: { path: string; row: DiffRow }) {
+  return (
+    <div class="diff__before" aria-hidden="true">
+      <span class="diff__number">{row.before}</span>
+      <Code path={path} row={row} />
+    </div>
+  );
+}
+
+function Rows({ pr, file, on, readOnly }: FileProps) {
   const { shown, more } = useShownRows(pr, file);
   const { writing, top, bottom, write, close } = useWriting(shown);
   const words = useMemo(() => changedWords(file.rows), [file.rows]);
   const first = file.rows.find(({ kind }) => kind !== 'hunk');
+  const split = splitDiff.value;
+  const places = useMemo(() => (split ? sideBySide(shown) : []), [split, shown]);
   return (
-    <div class="diff__rows">
+    <div class="diff__rows" data-split={split}>
       {shown.map(({ row, extra, gap }, index) => {
         const key = `${row.kind}:${row.before}:${row.after}:${gap}`;
         if (row.kind === 'hunk')
@@ -189,7 +220,8 @@ function Rows({ pr, file, on }: FileProps) {
             <Cut
               key={key}
               text={row.text}
-              onMore={gap === undefined ? undefined : () => more(gap)}
+              place={places[index]}
+              onMore={gap === undefined || readOnly ? undefined : () => more(gap)}
             />
           );
         const selected = index >= top && index <= bottom;
@@ -199,10 +231,12 @@ function Rows({ pr, file, on }: FileProps) {
             data-kind={row.kind}
             data-selected={selected}
             data-after={row.after}
+            style={{ gridRow: places[index] }}
             key={key}
           >
-            {extra ? (
-              <span class="diff__number">{row.after}</span>
+            {split && row.kind === 'same' && <Before path={file.path} row={row} />}
+            {extra || readOnly ? (
+              <span class="diff__number">{row.after ?? row.before}</span>
             ) : (
               <LineNumber
                 path={file.path}
@@ -233,30 +267,34 @@ export function FileChanges({
   pr,
   file,
   on,
+  readOnly,
   openAtFirst,
   wanted,
 }: FileProps & { openAtFirst: boolean; wanted: boolean }) {
   const [chosen, setChosen] = useState<boolean>();
-  const viewed = viewedFiles.value[pr.id];
+  const viewed = readOnly ? undefined : viewedFiles.value[pr.id];
   const isViewed = viewed?.has(file.path) ?? false;
   const open = chosen ?? (wanted || (openAtFirst && !isViewed));
   const talks = talksOn(file, on);
   return (
     <div class="diff">
-      {viewed && (
-        <label class="diff__viewed">
-          <input
-            type="checkbox"
-            aria-label={t('on', t('viewed'), file.path)}
-            checked={isViewed}
-            onChange={() => {
-              setChosen(isViewed);
-              void setViewed(pr, file.path, !isViewed);
-            }}
-          />
-          {t('viewed')}
-        </label>
-      )}
+      <div class="diff__tools">
+        {viewed && (
+          <label class="diff__viewed">
+            <input
+              type="checkbox"
+              aria-label={t('on', t('viewed'), file.path)}
+              checked={isViewed}
+              onChange={() => {
+                setChosen(isViewed);
+                void setViewed(pr, file.path, !isViewed);
+              }}
+            />
+            {t('viewed')}
+          </label>
+        )}
+        <FileMenu pr={pr} file={file} />
+      </div>
       <details
         open={open}
         onToggle={(event) => {
@@ -278,7 +316,7 @@ export function FileChanges({
         </summary>
         {open &&
           (file.rows.length > 0 ? (
-            <Rows pr={pr} file={file} on={on} />
+            <Rows pr={pr} file={file} on={on} readOnly={readOnly} />
           ) : (
             <p class="diff__hunk">{t('noTextDiff')}</p>
           ))}

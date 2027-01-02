@@ -25,5 +25,6 @@ export function normalizePanelState(raw: unknown): PanelState | undefined {
       ? { openPr: raw.openPr }
       : {}),
     ...(raw.notifyOfferDismissed === true ? { notifyOfferDismissed: true as const } : {}),
+    ...(raw.splitDiff === true ? { splitDiff: true as const } : {}),
   };
 }

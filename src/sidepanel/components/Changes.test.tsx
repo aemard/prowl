@@ -47,6 +47,10 @@ const show = () =>
   );
 const numbers = (line: number) =>
   screen.findAllByRole('button', { name: `Comment on ${session}:${line}` });
+const display = (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name: 'Display' }));
+  fireEvent.click(screen.getByText(name));
+};
 const write = (text: string) => {
   const box = screen.getByRole('textbox') as HTMLTextAreaElement;
   fireEvent.input(box, { target: { value: text } });
@@ -97,7 +101,7 @@ describe('reading', () => {
     files = () => jsonResponse([{ ...changedFiles()[0], patch }]);
     show();
     await screen.findByText(session);
-    const file = document.querySelector('details') as HTMLDetailsElement;
+    const file = document.querySelector('.diff details') as HTMLDetailsElement;
     expect(file.open).toBe(false);
     act(() => {
       file.open = true;
@@ -142,7 +146,8 @@ describe('many files', () => {
   it('hides the changes of white space on demand', async () => {
     files = () => jsonResponse(many());
     show();
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'Hide whitespace' }));
+    await screen.findByRole('searchbox');
+    display('Hide whitespace');
     const file = document.querySelectorAll('.diff')[1];
     expect(file?.querySelectorAll('[data-kind="same"]')).toHaveLength(1);
     expect(file?.querySelector('[data-kind="add"], [data-kind="del"]')).toBeNull();
@@ -155,7 +160,8 @@ describe('many files', () => {
     fetch.mockImplementationOnce(async () => jsonResponse({ encoding: 'none', content: '' }));
     fireEvent.click(more as HTMLElement);
     await waitFor(() => expect(toasts.value[0]?.message).toMatch(/^Show more lines failed: /));
-    expect(screen.queryByRole('checkbox', { name: 'Hide whitespace' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Display' }));
+    expect(screen.queryByRole('menuitemcheckbox', { name: 'Hide whitespace' })).toBeNull();
   });
 });
 

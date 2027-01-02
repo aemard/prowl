@@ -22,14 +22,17 @@ export interface ChangedFile {
   path: string;
   /** Before a rename. */
   previousPath?: string;
+  /** Absent when it was only edited. */
+  status?: 'added' | 'removed' | 'renamed';
   additions: number;
   deletions: number;
   /** Empty when GitHub gives no text diff: a binary file, or one too large. */
   rows: DiffRow[];
 }
 
-interface FileNode {
+export interface FileNode {
   filename: string;
+  status?: string;
   previous_filename?: string;
   additions: number;
   deletions: number;
@@ -85,6 +88,18 @@ export function parsePatch(patch: string): DiffRow[] {
   });
 }
 
+const STATUSES = ['added', 'removed', 'renamed'] as const;
+
+export const filesOf = (nodes: FileNode[]): ChangedFile[] =>
+  nodes.map((node) => ({
+    path: node.filename,
+    previousPath: node.previous_filename,
+    status: STATUSES.find((status) => status === node.status),
+    additions: node.additions,
+    deletions: node.deletions,
+    rows: parsePatch(node.patch ?? ''),
+  }));
+
 /** What the files were read at: GitHub's head then, which may be newer than the list's. */
 export interface Changes {
   files: ChangedFile[];
@@ -105,13 +120,7 @@ export async function fetchChanges(client: GitHubClient, pr: PullRequest): Promi
   }
   const sha = /[?&]ref=([0-9a-f]{40})\b/.exec(nodes[0]?.contents_url ?? '')?.[1];
   return {
-    files: nodes.map((node) => ({
-      path: node.filename,
-      previousPath: node.previous_filename,
-      additions: node.additions,
-      deletions: node.deletions,
-      rows: parsePatch(node.patch ?? ''),
-    })),
+    files: filesOf(nodes),
     complete,
     sha: sha ?? pr.headSha,
   };

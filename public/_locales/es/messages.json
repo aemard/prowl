@@ -3397,5 +3397,41 @@
   },
   "about": {
     "message": "Detalles"
+  },
+  "sideBySide": {
+    "message": "Lado a lado"
+  },
+  "expandAllFiles": {
+    "message": "Expandir todos los archivos"
+  },
+  "collapseAllFiles": {
+    "message": "Contraer todos los archivos"
+  },
+  "changesToShow": {
+    "message": "Cambios que mostrar"
+  },
+  "allChanges": {
+    "message": "Todos los cambios"
+  },
+  "sinceYourReview": {
+    "message": "Desde tu última revisión"
+  },
+  "commentFromAllChanges": {
+    "message": "Para comentar, muestra todos los cambios."
+  },
+  "fileAdded": {
+    "message": "Añadido"
+  },
+  "fileRemoved": {
+    "message": "Eliminado"
+  },
+  "fileRenamed": {
+    "message": "Renombrado"
+  },
+  "copyPath": {
+    "message": "Copiar ruta"
+  },
+  "pathCopied": {
+    "message": "Ruta copiada"
   }
 }

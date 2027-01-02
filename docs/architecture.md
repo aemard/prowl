@@ -147,7 +147,8 @@ next snapshot replaces.
   (`state/discussion.ts`), the actions (`Actions.tsx`, `state/checks.ts`) and the changes (`Changes.tsx`, `state/changes.ts`), read when shown
   and again when the head or base moves; `threadsInDiff` puts each open conversation under its
   line. `lib/diffRows.ts` decides which rows show (white space,
-  hidden lines). Comments that wait are in `state/queuedReview.ts`: every review goes through its
+  hidden lines) and where (side by side). `state/parts.ts` reads one commit, or what came since
+  one's own review, to show alone: read only, as comments and marks are about all the changes. Comments that wait are in `state/queuedReview.ts`: every review goes through its
   `sendReview`, which takes them along, on the commit they are about.
 - Panel state read for one sign-in resets at the next (`onAccountChange`, `state/store.ts`,
   keyed on `sameSignIn`'s login and `createdAt`, the rule loaders check): expanded cards and details (`state/prDetail.ts`), review threads, on-device

@@ -85,6 +85,13 @@ describe('Menu placement and dialogs', () => {
       expect(menu()).toBeNull();
     });
 
+    it('takes no account of a bar that ends before its trigger', () => {
+      withBar({ trigger: rect(360, 560, 32, 32) });
+      render(<div data-bottom-bar="" />);
+      fireEvent.click(setup().trigger);
+      expect(menu()).not.toBeNull();
+    });
+
     it('opens above its trigger when the trigger is in the bar, and stays open on scroll', () => {
       const at = { trigger: rect(296, 551, 64, 49) };
       withBar(at);

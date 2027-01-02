@@ -141,6 +141,22 @@ export function shownRows(
   return [...shown, ...last.extra, ...(last.more ? [end] : [])];
 }
 
+/**
+ * The line of the page each row is on when the two versions are side by side: a removed one faces
+ * the one that replaces it, and the others take both sides.
+ */
+export function sideBySide(shown: ShownRow[]): number[] {
+  let left = 1;
+  let right = 1;
+  return shown.map(({ row: { kind } }) => {
+    if (kind === 'del') return left++;
+    if (kind === 'add') return right++;
+    const at = Math.max(left, right);
+    left = right = at + 1;
+    return at;
+  });
+}
+
 /** The start and end of what changed in a line. */
 export type Changed = [number, number];
 

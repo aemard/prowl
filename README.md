@@ -109,7 +109,8 @@ Details: [sign-in guide](docs/auth.md).
   Reviewers, labels and deployments are behind **Details**. Another button brings the panel back.
   **Changes** shows the diff in full width: comment on one or several lines, at once or together
   as a review, suggest a change, reply, resolve, and tick the files you have viewed. Files are sorted by folder,
-  `j` `k` `x` go through them, whitespace changes can be hidden and the lines around shown.
+  `j` `k` `n` `p` `x` go through files and conversations. Read it side by side, one commit at a time or
+  only what changed since your last review; hide whitespace, show the lines around.
   **Actions** lists every job by workflow, with its steps, times and errors, each error a click away from
   its line.
 - **For everyone**: light and dark themes, full keyboard support, and seven languages (English,
@@ -119,8 +120,9 @@ Details: [sign-in guide](docs/auth.md).
 ### A closer look
 
 <p align="center">
-  <img src="docs/screenshots/full-page.png" alt="Prowl in a tab: sections on the left, the list, and the open pull request's description, checks and conversations on the right" width="800" height="507">
+  <img src="docs/screenshots/full-page.png" alt="Prowl in a tab: the list with the sections under it on the left, and the open pull request's description, checks and conversations on the right" width="800" height="507">
   <img src="docs/screenshots/full-page-changes.png" alt="The changes in full width: the files on the left, the diff on the right, with a review conversation under the line it is about" width="800" height="507">
+  <img src="docs/screenshots/full-page-split.png" alt="The same changes side by side, the old version on the left and the new one on the right, with the conversation on the line it is about" width="800" height="507">
   <img src="docs/screenshots/full-page-actions.png" alt="The actions of a pull request by workflow: the failed job is open on its errors and steps" width="800" height="507">
 </p>
 <p align="center">

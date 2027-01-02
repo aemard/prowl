@@ -3397,5 +3397,41 @@
   },
   "about": {
     "message": "详情"
+  },
+  "sideBySide": {
+    "message": "并排显示"
+  },
+  "expandAllFiles": {
+    "message": "展开所有文件"
+  },
+  "collapseAllFiles": {
+    "message": "折叠所有文件"
+  },
+  "changesToShow": {
+    "message": "要显示的更改"
+  },
+  "allChanges": {
+    "message": "所有更改"
+  },
+  "sinceYourReview": {
+    "message": "自你上次审查以来"
+  },
+  "commentFromAllChanges": {
+    "message": "要评论，请显示所有更改。"
+  },
+  "fileAdded": {
+    "message": "已添加"
+  },
+  "fileRemoved": {
+    "message": "已删除"
+  },
+  "fileRenamed": {
+    "message": "已重命名"
+  },
+  "copyPath": {
+    "message": "复制路径"
+  },
+  "pathCopied": {
+    "message": "已复制路径"
   }
 }

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { defaultSettings } from '../../src/lib/storage/settings';
 import { checksResponse } from '../fixtures/checks';
 import { discussionResponse } from '../fixtures/discussion';
-import { changedFiles, DIFF_SHA, viewedResponse } from '../fixtures/files';
+import { changedFiles, commitsResponse, DIFF_SHA, viewedResponse } from '../fixtures/files';
 import { searchResponse } from '../fixtures/github';
 import { threadNode, threadsResponse } from '../fixtures/threads';
 import { expect, saveScreenshot, test } from './fixtures';
@@ -23,6 +23,7 @@ test.beforeEach(async ({ github, seedStorage, signIn, poll }) => {
   mockDetail(github);
   github.on('GET', /^\/repos\/.+\/pulls\/\d+\/files$/, () => ({ body: changedFiles() }));
   github.onGraphQL('ProwlViewedFiles', () => viewedResponse(['docs/checkout.png']));
+  github.onGraphQL('ProwlCommits', () => commitsResponse());
   github.onGraphQL('ProwlDiscussion', () => discussionResponse());
   github.onGraphQL('ProwlChecks', () => checksResponse());
   github.onGraphQL('ProwlReviewThreads', () => threadsResponse(THREADS));
@@ -199,4 +200,51 @@ test('the actions show what failed, by workflow', async ({ openPanel, expectNoA1
   await build.getByRole('button', { name: `${SESSION}:41` }).click();
   await expect(page.getByRole('tab', { name: 'Changes' })).toHaveAttribute('aria-selected', 'true');
   await expect(lineOf(page, 41).last()).toBeFocused();
+});
+
+test('side by side, one commit alone, and the conversations by key', async ({
+  github,
+  openPanel,
+  expectNoA11yViolations,
+}) => {
+  const asked: string[] = [];
+  github.on('GET', /^\/repos\/acme\/web\/(commits|compare)\/.+$/, ({ path }) => {
+    asked.push(path);
+    return { body: { files: changedFiles().slice(1, 2) } };
+  });
+  const page = await openPanel('?page');
+  await openChanges(page);
+  const session = fileOf(page, SESSION);
+
+  await page.getByRole('button', { name: 'Display' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Side by side' }).click();
+  const box = (kind: string) => session.locator(`[data-kind="${kind}"]`).first().boundingBox();
+  const [before, after] = [await box('del'), await box('add')];
+  expect(before?.y).toBe(after?.y);
+  expect((before?.x ?? 0) + (before?.width ?? 0)).toBeLessThanOrEqual((after?.x ?? 0) + 1);
+  await expectNoA11yViolations(page);
+
+  await page.keyboard.press('n');
+  await expect(page.getByRole('button', { name: /^Reply on/ })).toBeFocused();
+  await page.setViewportSize({ width: 1200, height: 760 });
+  await page.getByRole('heading', { level: 2 }).click();
+  await saveScreenshot(page, 'full-page-split');
+
+  const picker = page.getByRole('combobox', { name: 'Changes to show' });
+  await picker.selectOption('Since your last review');
+  await expect(page.locator('.diff')).toHaveCount(1);
+  await expect(page.getByText('To comment, show all changes.')).toBeVisible();
+  await expect(page.locator('button.diff__number')).toHaveCount(0);
+  await picker.selectOption('Remove the cart reducers');
+  await expect(page.locator('.diff')).toHaveCount(1);
+  const [a, b] = ['a'.repeat(40), 'b'.repeat(40)];
+  expect(asked).toEqual([
+    `/repos/acme/web/compare/${a}...${DIFF_SHA}`,
+    `/repos/acme/web/commits/${b}`,
+  ]);
+
+  // Side by side stays for the next time.
+  await page.reload();
+  await openChanges(page);
+  await expect(session.locator('[data-split="true"]')).toBeVisible();
 });

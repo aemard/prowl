@@ -44,7 +44,7 @@ export async function copy(text: string): Promise<boolean> {
 }
 
 /** Copies `text` and says what it was, not the text: a long branch name would fill the toast. */
-async function copyAndSay(text: string, done: ToastOptions) {
+export async function copyAndSay(text: string, done: ToastOptions) {
   showToast((await copy(text)) ? done : { message: t('couldNotCopy'), tone: 'danger' });
 }
 

@@ -5,7 +5,7 @@
 @media (min-width: 1100px) {
   :root:root {
     --page-gap: var(--space-3);
-    --page-list: 300px;
+    --page-list: 340px;
     --page-top: 64px;
     --app-inset-top: 0px;
     --app-inset-bottom: 0px;
@@ -17,7 +17,7 @@
     background: none;
   }
 
-  /* The header is the page's own sky line: the rooftops, faint, behind what it says. */
+  /* The header has no island here: it is the page's own top. */
   .header {
     top: 0;
     height: var(--page-top);
@@ -33,22 +33,20 @@
     content: none;
   }
 
+  /* Prowl after its ball of yarn, faint. It runs once, when the page opens, then watches it. */
   .header::before {
     content: "";
     position: absolute;
-    inset: var(--space-2) 0 0;
+    bottom: 0;
+    left: 50%;
     z-index: -1;
-    background: url("../assets/rooftops-day.avif") center top / 720px auto repeat-x;
-    filter: saturate(0.55);
-    opacity: 0.3;
-    /* None behind the age of the list, which is small text. */
-    mask-image: linear-gradient(90deg, transparent 180px, var(--color-fg) 420px);
+    width: 324px;
+    height: 64px;
+    margin-left: -162px;
+    background: url("../assets/yarn-chase-end.avif") 0 0 / 100% 100% no-repeat;
+    opacity: 0.45;
+    animation: yarn-chase var(--duration-yarn-chase) step-end;
     pointer-events: none;
-  }
-
-  :root[data-theme="dark"] .header::before {
-    background-image: url("../assets/rooftops-night.avif");
-    opacity: 0.5;
   }
 
   .app-main:has(> .settings) {
@@ -63,8 +61,9 @@
     bottom: 0;
     left: 0;
     width: calc(var(--page-list) + var(--page-gap));
-    padding: 0 var(--space-1) var(--space-4) var(--space-3);
+    padding: 0 var(--space-1) var(--chrome-bar-inset) var(--space-3);
     overflow-y: auto;
+    scroll-padding-bottom: var(--chrome-bar-inset);
     scrollbar-width: thin;
     animation: page-arrive var(--duration-normal) var(--ease-out);
   }
@@ -79,14 +78,10 @@
     visibility: visible;
   }
 
+  /* At the bottom of the list, as in the panel. */
   .list > .section-tabs {
-    position: sticky;
-    top: 0;
     right: auto;
-    bottom: auto;
-    left: auto;
-    margin-bottom: var(--space-2);
-    box-shadow: none;
+    width: calc(var(--page-list) - var(--space-1));
   }
 
   :root:root .pr-list {
@@ -158,10 +153,29 @@
   }
 }
 
+/* A white cat stands out more on a dark page. */
+@media (min-width: 1100px) {
+  :root[data-theme="dark"] .header::before {
+    opacity: 0.25;
+  }
+}
+
 @media (min-width: 1100px) and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .header::before {
-    background-image: url("../assets/rooftops-night.avif");
-    opacity: 0.5;
+    opacity: 0.25;
+  }
+}
+
+/* The last picture of the chase is the still one, which takes its place. */
+@keyframes yarn-chase {
+  from {
+    background-image: url("../assets/yarn-chase.avif");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header::before {
+    animation: none;
   }
 }
 

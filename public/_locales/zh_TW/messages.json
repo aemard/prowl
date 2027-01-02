@@ -3397,5 +3397,41 @@
   },
   "about": {
     "message": "詳細資料"
+  },
+  "sideBySide": {
+    "message": "並排顯示"
+  },
+  "expandAllFiles": {
+    "message": "展開所有檔案"
+  },
+  "collapseAllFiles": {
+    "message": "收合所有檔案"
+  },
+  "changesToShow": {
+    "message": "要顯示的變更"
+  },
+  "allChanges": {
+    "message": "所有變更"
+  },
+  "sinceYourReview": {
+    "message": "自你上次審查以來"
+  },
+  "commentFromAllChanges": {
+    "message": "要留言，請顯示所有變更。"
+  },
+  "fileAdded": {
+    "message": "已新增"
+  },
+  "fileRemoved": {
+    "message": "已移除"
+  },
+  "fileRenamed": {
+    "message": "已重新命名"
+  },
+  "copyPath": {
+    "message": "複製路徑"
+  },
+  "pathCopied": {
+    "message": "已複製路徑"
   }
 }

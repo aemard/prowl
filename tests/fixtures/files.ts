@@ -64,3 +64,17 @@ export const viewedResponse = (paths: string[], endCursor: string | null = null)
     },
   },
 });
+
+/** The `data` of `ProwlCommits`: three commits, the first one reviewed. */
+export const commitsResponse = (reviewed: string | null = 'a'.repeat(40)) => ({
+  node: {
+    commits: {
+      nodes: [
+        { commit: { oid: 'a'.repeat(40), messageHeadline: 'Read totals from the API' } },
+        { commit: { oid: 'b'.repeat(40), messageHeadline: 'Remove the cart reducers' } },
+        { commit: { oid: DIFF_SHA, messageHeadline: 'Create the session once' } },
+      ],
+    },
+    viewerLatestReview: reviewed && { commit: { oid: reviewed } },
+  },
+});

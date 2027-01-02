@@ -17,6 +17,8 @@ export const listScroll = { current: 0 };
 export const inactiveFolds = signal<Record<string, boolean>>({});
 /** "Not now" on the notifications offer, for this account on this device (`PanelState`). */
 export const notifyOfferDismissed = signal(false);
+/** The full page shows the two versions of a file side by side (`PanelState`). */
+export const splitDiff = signal(false);
 
 /** The pull request the panel, or the full page, had open when the other took over (`handOver`). */
 export const handedOver: { current?: string } = {};
@@ -35,6 +37,7 @@ effect(() => {
       searchOpen.value = false;
       inactiveFolds.value = {};
       notifyOfferDismissed.value = false;
+      splitDiff.value = false;
     });
   }
   // Once per account: later storage events are this panel's own writes coming back, and
@@ -47,6 +50,7 @@ effect(() => {
     activeSectionId.value = matching?.activeSectionId;
     foldedGroups.value = matching?.foldedGroups ?? [];
     notifyOfferDismissed.value = matching?.notifyOfferDismissed === true;
+    splitDiff.value = matching?.splitDiff === true;
   });
   handedOver.current = matching?.openPr;
   // Once: the next panel opened starts from its list.
@@ -91,4 +95,12 @@ export async function toggleFolded(key: string): Promise<void> {
 export async function dismissNotifyOffer(): Promise<void> {
   notifyOfferDismissed.value = true;
   await updateContext((current) => ({ ...current, notifyOfferDismissed: true }));
+}
+
+export async function setSplitDiff(on: boolean): Promise<void> {
+  splitDiff.value = on;
+  await updateContext(({ splitDiff: _, ...current }) => ({
+    ...current,
+    ...(on && { splitDiff: true as const }),
+  }));
 }

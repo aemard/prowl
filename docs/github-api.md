@@ -13,7 +13,8 @@ with [architecture.md](architecture.md); this page is for looking things up.
   `ProwlStackHeads` and `ProwlViewer` (one-off: a re-run, a stack merge, a sign-in) ends with `rateLimit { limit remaining resetAt cost }` (`RATE_LIMIT_FIELDS`).
 - GraphQL writes: see [Actions](#actions).
 - REST, where GraphQL has no equivalent: `GET .../pulls/{n}/files` and `POST .../pulls/{n}/comments`
-  (`files.ts`, the full page's diff), `GET /user` (scopes in `x-oauth-scopes`, token expiry),
+  (`files.ts`, the full page's diff), `GET .../commits/{sha}` and `GET .../compare/{a}...{b}`
+  (`commits.ts`, one part of it), `GET /user` (scopes in `x-oauth-scopes`, token expiry),
   `GET /user/teams` (GraphQL has no "my teams" across organizations), `GET /notifications`
   (conditional, the fast lane), `GET /repos/{o}/{r}/rules/branches/{branch}` (on expand),
   `POST .../actions/runs/{id}/rerun-failed-jobs` and `POST .../check-suites/{id}/rerequest`,
@@ -180,6 +181,8 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `markReady(client, prId)` | `ProwlMarkReady` | `markPullRequestReadyForReview` |
 | `updateBranch(client, prId, headSha, method)` | `ProwlUpdateBranch` | `updatePullRequestBranch`, `MERGE` or `REBASE`, `expectedHeadOid` |
 | `fetchChanges(client, pr)` | REST | up to 1000 files with their patch, read by the full page's Changes only; `sha` is the head GitHub compared |
+| `fetchCommits(client, prId)` | `ProwlCommits` | the last 100 commits and the one the signed-in person last reviewed |
+| `fetchPart(client, pr, part)` | REST | the files of one commit, or between two: 300 at most, and the page says so |
 | `commentOnLine(client, pr, sha, place, body)` | REST | one published comment on lines of the diff read at `sha`; GraphQL's equivalent leaves a pending review |
 | `sendComments(client, prId, headSha, comments)` | `ProwlSendComments` | `addPullRequestReview`, `COMMENT`, with `threads`; `approve` and `requestChanges` take them too |
 | `fetchViewed` / `markViewed` | `ProwlViewedFiles` / `ProwlMarkViewed`, `ProwlUnmarkViewed` | the person's viewed files; missing check marks are the only effect of a failed read |

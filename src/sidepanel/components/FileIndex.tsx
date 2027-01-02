@@ -1,15 +1,24 @@
 import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { hideSpaces } from '../../lib/diffRows';
+import type { PartPath } from '../../lib/github/commits';
 import type { ChangedFile } from '../../lib/github/files';
 import { formatNumber, t } from '../../lib/i18n';
 import type { PullRequest } from '../../lib/model';
-import { changes, spacesHidden, viewedFiles } from '../state/changes';
+import { viewedFiles } from '../state/changes';
 import { shortcutFor } from '../state/shortcuts';
 import { settings } from '../state/store';
+import { DisplayMenu, PartPicker } from './DiffOptions';
 import { type OnLines, talksOn } from './FileChanges';
-import { CheckIcon, CommentDiscussionIcon, SearchIcon } from './icons';
+import {
+  CheckIcon,
+  CommentDiscussionIcon,
+  DiffAddedIcon,
+  DiffRemovedIcon,
+  DiffRenamedIcon,
+  SearchIcon,
+} from './icons';
 import { TextField } from './ui/TextField';
+import './FileIndex.css';
 
 /** From this many files on, a field finds one by its name. */
 const FILTER_FROM = 8;
@@ -23,23 +32,20 @@ export interface LinePlace {
   line?: number;
 }
 
-/** `j`, `k` and `x`, in place of the list's keys while the changes are shown. */
-function useKeys(
-  box: RefObject<HTMLElement>,
-  { move, view }: { move: (step: number) => void; view: () => void },
-) {
+/** `j`, `k`, `n`, `p` and `x`, in place of the list's keys while the changes are shown. */
+function useKeys(box: RefObject<HTMLElement>, keys: Record<string, () => void>) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (document.querySelector('dialog[open]')) return;
       const { key, ctrlKey, metaKey, altKey, target } = event;
-      if (key !== 'j' && key !== 'k' && key !== 'x') return;
-      // `x` is a shortcut where `j` is one: not in a field, nor with single keys turned off.
+      const act = Object.hasOwn(keys, key) && keys[key];
+      if (!act) return;
+      // They are shortcuts where `j` is one: not in a field, nor with single keys turned off.
       const like = { key: 'j', ctrlKey, metaKey, altKey, target };
       if (!shortcutFor(like, settings.value.singleKeyShortcuts)) return;
       event.preventDefault();
       event.stopPropagation();
-      if (key === 'x') view();
-      else move(key === 'j' ? 1 : -1);
+      act();
     };
     // The arrows scroll: the list they move in is not there.
     const onArrow = (event: KeyboardEvent) => {
@@ -56,9 +62,21 @@ function useKeys(
   }, []);
 }
 
+/** To the next conversation of the diff, or the one before, from the one in focus or in view. */
+function goToTalk(box: HTMLElement | null, step: 1 | -1) {
+  const talks = [...(box?.querySelectorAll<HTMLElement>('.diff .review-thread') ?? [])];
+  const from = (box?.closest('.pr-detail')?.getBoundingClientRect().top ?? 0) + TOP;
+  const here = talks.findIndex((talk) => talk.contains(document.activeElement));
+  const below = talks.findIndex((talk) => talk.getBoundingClientRect().top > from);
+  const next = below < 0 ? talks.length : below;
+  const talk = talks[here >= 0 ? here + step : step > 0 ? next : next - 1];
+  talk?.scrollIntoView({ block: 'center' });
+  talk?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
+}
+
 /**
  * Where the reader is among the files, on `goTo` at first, and the keys that move there: `j` and `k` to the
- * next and previous file, `x` to mark it as viewed. On this view they replace the list's.
+ * next and previous file, `n` and `p` to the conversations, `x` to mark the file as viewed. On this view they replace the list's.
  */
 export function useFileKeys(list: ChangedFile[] | undefined, goTo?: LinePlace) {
   const count = list?.length ?? 0;
@@ -106,8 +124,11 @@ export function useFileKeys(list: ChangedFile[] | undefined, goTo?: LinePlace) {
     return () => pane.removeEventListener('scroll', follow);
   }, [count]);
   useKeys(box, {
-    move: (step) => show(now.current + step),
-    view: () => files()[now.current]?.querySelector<HTMLElement>('.diff__viewed input')?.click(),
+    j: () => show(now.current + 1),
+    k: () => show(now.current - 1),
+    n: () => goToTalk(box.current, 1),
+    p: () => goToTalk(box.current, -1),
+    x: () => files()[now.current]?.querySelector<HTMLElement>('.diff__tools input')?.click(),
   });
   return { box, current: Math.min(current, Math.max(0, count - 1)), show };
 }
@@ -119,6 +140,24 @@ interface IndexProps {
   /** The file being read. */
   current: number;
   onShow: (index: number, open: boolean) => void;
+  part: PartPath | '';
+  onPart: (part: PartPath | '') => void;
+}
+
+/** What happened to the file, when it was not only edited. */
+function FileStatus({ status }: Pick<ChangedFile, 'status'>) {
+  if (!status) return null;
+  const [Icon, name] = {
+    added: [DiffAddedIcon, t('fileAdded')] as const,
+    removed: [DiffRemovedIcon, t('fileRemoved')] as const,
+    renamed: [DiffRenamedIcon, t('fileRenamed')] as const,
+  }[status];
+  return (
+    <span class="changes__status" data-status={status} title={name}>
+      <Icon size={12} />
+      <span class="sr-only">{name}</span>
+    </span>
+  );
 }
 
 function FileLink({
@@ -149,6 +188,7 @@ function FileLink({
       onClick={onShow}
     >
       <span class="changes__name">{file.path.slice(file.path.lastIndexOf('/') + 1)}</span>
+      <FileStatus status={file.status} />
       {talks > 0 && (
         <span class="diff__talks" title={t('conversations')}>
           <CommentDiscussionIcon size={12} /> {formatNumber(talks)}
@@ -175,20 +215,47 @@ function byFolder(files: ChangedFile[], words: string) {
   return [...folders];
 }
 
+/** The keys of this view that have something to do. */
+function Keys({ files, talks, viewed }: { files: boolean; talks: boolean; viewed: boolean }) {
+  return (
+    <p class="changes__keys">
+      {files && (
+        <span>
+          <kbd>j</kbd> <kbd>k</kbd> {t('files')}
+        </span>
+      )}
+      {talks && (
+        <span>
+          <kbd>n</kbd> <kbd>p</kbd> {t('conversations')}
+        </span>
+      )}
+      {viewed && (
+        <span>
+          <kbd>x</kbd> {t('viewed')}
+        </span>
+      )}
+    </p>
+  );
+}
+
 /** Every file, by folder, to go to one; and how the changes are shown. */
-export function FileIndex({ pr, files, on, current, onShow }: IndexProps) {
+export function FileIndex({ pr, files, on, current, onShow, part, onPart }: IndexProps) {
   const [words, setWords] = useState('');
-  const viewed = viewedFiles.value[pr.id];
-  const all = changes.value[pr.id]?.files;
-  const spaces = all !== undefined && hideSpaces(all) !== all;
-  if (files.length < 2 && !spaces) return null;
+  // The marks are for all the changes of a file.
+  const viewed = part ? undefined : viewedFiles.value[pr.id];
+  const talks = on.threads.size > 0;
   return (
     <nav class="changes__index" aria-label={t('files')}>
-      {viewed && (
+      <div class="changes__options">
         <p class="pr-detail__label">
-          {t('filesViewed', formatNumber(viewed.size), formatNumber(files.length))}
+          {viewed
+            ? t('filesViewed', formatNumber(viewed.size), formatNumber(files.length))
+            : t('files')}
         </p>
-      )}
+        <DisplayMenu pr={pr} />
+      </div>
+      <PartPicker pr={pr} part={part} onPart={onPart} />
+      {part && <p class="pr-detail__hint">{t('commentFromAllChanges')}</p>}
       {files.length >= FILTER_FROM && (
         <TextField
           label={t('filterFiles')}
@@ -201,18 +268,6 @@ export function FileIndex({ pr, files, on, current, onShow }: IndexProps) {
           autoComplete="off"
           spellcheck={false}
         />
-      )}
-      {spaces && (
-        <label class="changes__spaces">
-          <input
-            type="checkbox"
-            checked={spacesHidden.value}
-            onChange={() => {
-              spacesHidden.value = !spacesHidden.value;
-            }}
-          />
-          {t('hideWhitespace')}
-        </label>
       )}
       {byFolder(files, words.trim().toLowerCase()).map(([folder, inside]) => (
         <details key={folder} class="changes__folder" open>
@@ -232,16 +287,8 @@ export function FileIndex({ pr, files, on, current, onShow }: IndexProps) {
           </ul>
         </details>
       ))}
-      {settings.value.singleKeyShortcuts && files.length > 1 && (
-        <p class="changes__keys">
-          <kbd>j</kbd> <kbd>k</kbd> {t('files')}
-          {viewed && (
-            <>
-              {' '}
-              <kbd>x</kbd> {t('viewed')}
-            </>
-          )}
-        </p>
+      {settings.value.singleKeyShortcuts && (
+        <Keys files={files.length > 1} talks={talks} viewed={!!viewed} />
       )}
     </nav>
   );

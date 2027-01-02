@@ -3955,5 +3955,53 @@
   "about": {
     "message": "Details",
     "description": "Button of the full page, and name of the column it opens: reviewers, what blocks the merge, deployments, labels"
+  },
+  "sideBySide": {
+    "message": "Side by side",
+    "description": "Display menu of the changes: the old and new versions of a file in two columns"
+  },
+  "expandAllFiles": {
+    "message": "Expand all files",
+    "description": "Display menu of the changes"
+  },
+  "collapseAllFiles": {
+    "message": "Collapse all files",
+    "description": "Display menu of the changes"
+  },
+  "changesToShow": {
+    "message": "Changes to show",
+    "description": "Name of the list that picks all the changes or one commit"
+  },
+  "allChanges": {
+    "message": "All changes",
+    "description": "Choice of changes to show: every commit of the pull request together"
+  },
+  "sinceYourReview": {
+    "message": "Since your last review",
+    "description": "Choice of changes to show: the commits pushed after the person's own review"
+  },
+  "commentFromAllChanges": {
+    "message": "To comment, show all changes.",
+    "description": "Above the files of one commit, which can only be read"
+  },
+  "fileAdded": {
+    "message": "Added",
+    "description": "Mark of a file the pull request adds"
+  },
+  "fileRemoved": {
+    "message": "Removed",
+    "description": "Mark of a file the pull request removes"
+  },
+  "fileRenamed": {
+    "message": "Renamed",
+    "description": "Mark of a file the pull request renames"
+  },
+  "copyPath": {
+    "message": "Copy path",
+    "description": "Menu of a changed file: copies its path"
+  },
+  "pathCopied": {
+    "message": "Path copied",
+    "description": "Shown after the path of a file was copied"
   }
 }

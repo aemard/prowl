@@ -34,11 +34,12 @@ export const changes = signal<Readonly<Record<string, ChangesEntry>>>({});
 /** Whether changes of white space only are shown as unchanged: until the page closes. */
 export const spacesHidden = signal(false);
 
-/** The files of a pull request as the page shows them. */
-export function shownFiles(prId: string): ChangedFile[] | undefined {
-  const files = changes.value[prId]?.files;
-  return files && spacesHidden.value ? hideSpaces(files) : files;
-}
+/** `files` as the page shows them. */
+export const asShown = (files: ChangedFile[] | undefined) =>
+  files && spacesHidden.value ? hideSpaces(files) : files;
+
+/** All the files of a pull request as the page shows them. */
+export const shownFiles = (prId: string) => asShown(changes.value[prId]?.files);
 
 /** PR id -> the paths marked as viewed; absent when GitHub did not say. */
 export const viewedFiles = signal<Readonly<Record<string, ReadonlySet<string>>>>({});

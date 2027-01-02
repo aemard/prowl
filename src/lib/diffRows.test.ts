@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedWords, hideSpaces, isGenerated, shownRows } from './diffRows';
+import { changedWords, hideSpaces, isGenerated, shownRows, sideBySide } from './diffRows';
 import { type ChangedFile, parsePatch } from './github/files';
 
 const fileOf = (patch: string): ChangedFile => ({
@@ -99,5 +99,12 @@ describe('changedWords', () => {
     expect(wordsOf('@@ -1,1 +1,1 @@\n-return total;\n+const session = useSession();')).toEqual([]);
     expect(wordsOf('@@ -1,2 +1,1 @@\n-a\n-b')).toEqual([]);
     expect(wordsOf('@@ -1,1 +1,2 @@\n+a\n b')).toEqual([]);
+  });
+});
+
+describe('sideBySide', () => {
+  it('puts a removed line in front of the one that replaces it', () => {
+    const shown = parsePatch('@@ -1,4 +1,3 @@\n a\n-b\n-c\n-d\n+e\n f\n+g').map((row) => ({ row }));
+    expect(sideBySide(shown)).toEqual([1, 2, 3, 4, 5, 3, 6, 7]);
   });
 });

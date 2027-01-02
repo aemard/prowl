@@ -71,7 +71,7 @@ Gemini Nano, the model Chrome runs on your device. Chrome downloads the model on
 click "Download the model"; the text and the answer stay on your device and are not stored.
 
 When you show a pull request on the full page, Prowl also reads its description, its
-discussion and, under Changes, the files it changes and which ones you viewed (and a file's other lines when you ask for them), and under
+discussion and, under Changes, the files it changes and which ones you viewed, its commits (and the changes of one, or a file's other lines, when you ask for them), and under
 Actions its jobs with their steps and errors, all from
 `api.github.com`. They stay in that tab's memory, like comments you have not sent yet, and are never
 stored. Images in them are not loaded: they are links to GitHub.
