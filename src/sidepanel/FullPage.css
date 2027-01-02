@@ -84,12 +84,12 @@
     width: calc(var(--page-list) - var(--space-1));
   }
 
-  :root:root .pr-list {
-    gap: 1px;
-  }
-
   .pr-list:not(.stack-item__list) {
     padding-inline: 0;
+  }
+
+  :root:root .pr-list {
+    gap: 1px;
   }
 
   .stack-item {
