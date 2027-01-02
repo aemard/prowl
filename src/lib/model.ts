@@ -48,11 +48,7 @@ export interface CheckItem {
 
 /** `none`: no review required (null). `unknown`: not read for this commit, or not recognized. */
 export type ReviewDecision =
-  | 'approved'
-  | 'changes_requested'
-  | 'review_required'
-  | 'none'
-  | 'unknown';
+  'approved' | 'changes_requested' | 'review_required' | 'none' | 'unknown';
 
 export type ReviewState = 'approved' | 'changes_requested' | 'commented' | 'dismissed';
 
@@ -81,14 +77,7 @@ export type Mergeable = 'mergeable' | 'conflicting' | 'unknown';
 
 /** GitHub's `mergeStateStatus`, lower-cased. `clean` means ready to merge. */
 export type MergeStateStatus =
-  | 'clean'
-  | 'blocked'
-  | 'behind'
-  | 'dirty'
-  | 'draft'
-  | 'has_hooks'
-  | 'unstable'
-  | 'unknown';
+  'clean' | 'blocked' | 'behind' | 'dirty' | 'draft' | 'has_hooks' | 'unstable' | 'unknown';
 
 export type MergeMethod = 'merge' | 'squash' | 'rebase';
 
@@ -255,12 +244,7 @@ export interface ReviewThread {
  * team the viewer belongs to (one viewer-team search, filtered by `Settings.unfollowedTeams`).
  */
 export type SectionKind =
-  | 'authored'
-  | 'review_requested'
-  | 'team_review_requested'
-  | 'mentioned'
-  | 'assigned'
-  | 'custom';
+  'authored' | 'review_requested' | 'team_review_requested' | 'mentioned' | 'assigned' | 'custom';
 
 export interface Section {
   id: string;

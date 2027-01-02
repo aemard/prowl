@@ -12,15 +12,7 @@ import { formatDuration, formatRelativeTime } from '../../lib/time/relative';
 import type { Tone } from './ui/cx';
 
 export type StatusIcon =
-  | 'closed'
-  | 'draft'
-  | 'check'
-  | 'x'
-  | 'dot'
-  | 'diff'
-  | 'eye'
-  | 'alert'
-  | 'merge';
+  'closed' | 'draft' | 'check' | 'x' | 'dot' | 'diff' | 'eye' | 'alert' | 'merge';
 
 interface Status {
   id: 'state' | 'draft' | 'ci' | 'review' | 'merge';

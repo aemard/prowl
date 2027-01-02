@@ -47,10 +47,6 @@
   opacity: 1;
 }
 
-.ui-control:hover:not(:disabled, :focus) {
-  border-color: var(--color-fg-muted);
-}
-
 /* Inputs show focus for mouse users too (a caret alone is easy to miss). The second line sits
    just inside the border, so a dialog or scroller that clips its children cannot thin it. */
 .ui-control:focus {
@@ -63,6 +59,10 @@
   background: var(--color-bg-subtle);
   color: var(--color-fg-disabled);
   cursor: not-allowed;
+}
+
+.ui-control:hover:not(:disabled, :focus) {
+  border-color: var(--color-fg-muted);
 }
 
 .ui-field[data-invalid] .ui-control {

@@ -26,6 +26,15 @@
   border-color: var(--color-border);
 }
 
+.ui-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.ui-icon-button[aria-busy="true"] {
+  cursor: progress;
+}
+
 .ui-icon-button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--color-hover);
   color: var(--color-fg);
@@ -35,13 +44,4 @@
 .ui-icon-button[aria-pressed="true"] {
   background: var(--color-press);
   color: var(--color-fg);
-}
-
-.ui-icon-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.ui-icon-button[aria-busy="true"] {
-  cursor: progress;
 }

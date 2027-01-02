@@ -173,8 +173,7 @@ export interface StateCount {
 
 /** A `RequestedReviewer` as selected: `{}` for a team outside `TEAM_SEARCH_QUERY`. */
 export type RequestedReviewerNode =
-  | (Partial<Login> & { slug?: string; organization?: Login | null })
-  | null;
+  (Partial<Login> & { slug?: string; organization?: Login | null }) | null;
 
 export interface PullRequestNode {
   id: string;
