@@ -366,7 +366,7 @@ state is not repeated here. Ids such as `US-037` name stories of the original bu
 - 2026-10-30 — Biome skips Markdown and YAML (2.6 would rewrite every doc); `codeql-action*` updates come as one group.
 - 2026-11-01 — Biome enforces 300-line files and 50-line functions as errors (tests: file limit only); code is split by responsibility, never suppressed.
 - 2026-11-09 — CI shards E2E across three runners with one final `Verify` check: CI time was the merge bottleneck.
-- 2026-11-22 — Perf budget: panel startup JS 60 KB gzip (62 since 2027-01-01), CSS 12 KB (12.5 since 2027-01-02, for the full page's layout), worker 36 KB, zip 400 KB, first render ≤ 150 ms. History: 60/30 KB (2026-10-06), 72/36 (2026-11-21), panel back to 60 after lazy chunks (2026-11-22).
+- 2026-11-22 — Perf budget: panel startup JS 60 KB gzip (62 since 2027-01-01), CSS 12 KB, worker 36 KB, zip 400 KB, first render ≤ 150 ms. History: 60/30 KB (2026-10-06), 72/36 (2026-11-21), panel back to 60 after lazy chunks (2026-11-22).
 - 2026-11-22 — Dependabot auto-merge: only `test-tooling` npm patch/minor updates with an unchanged build chain (`scripts/build-chain.mjs`), and Actions in workflows without release permissions or secrets.
 - 2026-11-22 — Auto-merged Dependabot commits start no workflow on `main` (`GITHUB_TOKEN`); accepted and documented in `releasing.md`.
 - 2026-11-22 — No workflow that deploys, releases or holds a secret restores a cache (any branch can write it), guarded by `workflows.test.ts`.
