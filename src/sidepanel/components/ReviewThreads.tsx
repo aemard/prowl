@@ -11,6 +11,7 @@ import { snapshot } from '../state/store';
 import { GitHubLink } from './GitHubLink';
 import { AlertIcon, LinkExternalIcon } from './icons';
 import { copy } from './PrMenu';
+import { Reactions } from './Reactions';
 import { ReplyBox } from './ReplyBox';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
@@ -46,7 +47,8 @@ function Comments({ thread }: { thread: ReviewThread }) {
         <Fragment key={comment.url}>
           <li>
             <strong>{comment.author}</strong>{' '}
-            <span class="review-thread__text">{comment.text}</span>
+            <span class="review-thread__text">{comment.text}</span>{' '}
+            <Reactions to={comment.reactable} />
           </li>
           {/* Between the opening comment and the latest ones. */}
           {index === 0 && earlier > 0 && (

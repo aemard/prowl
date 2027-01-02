@@ -3433,5 +3433,32 @@
   },
   "pathCopied": {
     "message": "パスをコピーしました"
+  },
+  "addReaction": {
+    "message": "リアクションを追加"
+  },
+  "reactionThumbsUp": {
+    "message": "いいね"
+  },
+  "reactionThumbsDown": {
+    "message": "よくないね"
+  },
+  "reactionLaugh": {
+    "message": "笑い"
+  },
+  "reactionHooray": {
+    "message": "お祝い"
+  },
+  "reactionConfused": {
+    "message": "困惑"
+  },
+  "reactionHeart": {
+    "message": "ハート"
+  },
+  "reactionRocket": {
+    "message": "ロケット"
+  },
+  "reactionEyes": {
+    "message": "目"
   }
 }

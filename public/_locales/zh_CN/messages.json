@@ -3433,5 +3433,32 @@
   },
   "pathCopied": {
     "message": "已复制路径"
+  },
+  "addReaction": {
+    "message": "添加回应"
+  },
+  "reactionThumbsUp": {
+    "message": "赞"
+  },
+  "reactionThumbsDown": {
+    "message": "踩"
+  },
+  "reactionLaugh": {
+    "message": "大笑"
+  },
+  "reactionHooray": {
+    "message": "欢呼"
+  },
+  "reactionConfused": {
+    "message": "困惑"
+  },
+  "reactionHeart": {
+    "message": "爱心"
+  },
+  "reactionRocket": {
+    "message": "火箭"
+  },
+  "reactionEyes": {
+    "message": "眼睛"
   }
 }

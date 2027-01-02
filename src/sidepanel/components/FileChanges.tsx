@@ -15,6 +15,7 @@ import { formatNumber, t } from '../../lib/i18n';
 import type { PullRequest, ReviewThread } from '../../lib/model';
 import { readLines, setViewed, viewedFiles } from '../state/changes';
 import { splitDiff } from '../state/listContext';
+import { FileIcon } from './FileIcon';
 import { FileMenu } from './FileMenu';
 import { CommentDiscussionIcon } from './icons';
 import { LineComment, WaitingComment } from './LineComment';
@@ -302,6 +303,7 @@ export function FileChanges({
         }}
       >
         <summary class="diff__file">
+          <FileIcon path={file.path} />
           <code class="diff__path">
             {file.previousPath && `${file.previousPath} → `}
             {file.path}

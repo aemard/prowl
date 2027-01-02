@@ -3433,5 +3433,32 @@
   },
   "pathCopied": {
     "message": "Chemin copié"
+  },
+  "addReaction": {
+    "message": "Ajouter une réaction"
+  },
+  "reactionThumbsUp": {
+    "message": "Pouce en l’air"
+  },
+  "reactionThumbsDown": {
+    "message": "Pouce en bas"
+  },
+  "reactionLaugh": {
+    "message": "Rire"
+  },
+  "reactionHooray": {
+    "message": "Hourra"
+  },
+  "reactionConfused": {
+    "message": "Perplexe"
+  },
+  "reactionHeart": {
+    "message": "Cœur"
+  },
+  "reactionRocket": {
+    "message": "Fusée"
+  },
+  "reactionEyes": {
+    "message": "Yeux"
   }
 }

@@ -3,25 +3,27 @@
  * sanitized HTML: `GitHubHtml` builds elements from it, it never reaches the page as markup.
  */
 import { t } from '../i18n';
+import type { Reactable } from '../model';
 import type { GitHubClient } from './client';
 import { GitHubError } from './errors';
 import { isBot } from './mapPullRequest';
 import type { TypedLogin } from './queries';
 import { RATE_LIMIT_FIELDS } from './rateLimit';
+import { REACTABLE_FIELDS, type ReactableNode, reactableOf } from './reactions';
 
 export const DISCUSSION_QUERY = /* GraphQL */ `
 query ProwlDiscussion($id: ID!) {
   node(id: $id) {
     ... on PullRequest {
-      bodyHTML
-      comments(last: 50) { totalCount nodes { author { __typename login } bodyHTML createdAt url } }
-      reviews(last: 50) { totalCount nodes { author { __typename login } bodyHTML createdAt url } }
+      bodyHTML ${REACTABLE_FIELDS}
+      comments(last: 50) { totalCount nodes { author { __typename login } bodyHTML createdAt url ${REACTABLE_FIELDS} } }
+      reviews(last: 50) { totalCount nodes { author { __typename login } bodyHTML createdAt url ${REACTABLE_FIELDS} } }
     }
   }
   ${RATE_LIMIT_FIELDS}
 }`;
 
-interface MessageNode {
+interface MessageNode extends ReactableNode {
   author: TypedLogin | null;
   bodyHTML: string;
   createdAt: string;
@@ -32,14 +34,29 @@ interface Messages {
   nodes: (MessageNode | null)[] | null;
 }
 interface DiscussionData {
-  node: { bodyHTML?: string; comments?: Messages | null; reviews?: Messages | null } | null;
+  node:
+    | ({
+        bodyHTML?: string;
+        comments?: Messages | null;
+        reviews?: Messages | null;
+      } & ReactableNode)
+    | null;
 }
 
 export interface Discussion {
   /** Empty when there is none. */
   description: string;
+  /** To the description. */
+  reactable?: Reactable;
   /** Comments and review messages, oldest first. */
-  messages: { author: string; isBot: boolean; html: string; createdAt: string; url: string }[];
+  messages: {
+    author: string;
+    isBot: boolean;
+    html: string;
+    createdAt: string;
+    url: string;
+    reactable?: Reactable;
+  }[];
   /** False when GitHub has older ones. */
   complete: boolean;
 }
@@ -55,6 +72,7 @@ export async function fetchDiscussion(client: GitHubClient, id: string): Promise
   const lists = [node.comments, node.reviews];
   return {
     description: node.bodyHTML,
+    reactable: reactableOf(node),
     messages: lists
       .flatMap((list) => list?.nodes ?? [])
       // A review without a message says nothing that the list of reviewers does not.
@@ -67,6 +85,7 @@ export async function fetchDiscussion(client: GitHubClient, id: string): Promise
                 html: m.bodyHTML,
                 createdAt: m.createdAt,
                 url: m.url,
+                reactable: reactableOf(m),
               },
             ]
           : [],

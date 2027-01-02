@@ -236,7 +236,32 @@ export interface ReviewThread {
    * opening one when they leave it out.
    */
   commentCount: number;
-  comments: { author: string; text: string; createdAt: string; url: string }[];
+  comments: {
+    author: string;
+    text: string;
+    createdAt: string;
+    url: string;
+    reactable?: Reactable;
+  }[];
+}
+
+/** GitHub's eight reactions. */
+export type ReactionContent =
+  'THUMBS_UP' | 'THUMBS_DOWN' | 'LAUGH' | 'HOORAY' | 'CONFUSED' | 'HEART' | 'ROCKET' | 'EYES';
+
+export interface Reaction {
+  content: ReactionContent;
+  count: number;
+  /** The viewer's is among them. */
+  mine: boolean;
+}
+
+/** What one can react to: a description, a comment, a review. */
+export interface Reactable {
+  id: string;
+  canReact: boolean;
+  /** Those someone used, in GitHub's order. */
+  reactions: Reaction[];
 }
 
 /**

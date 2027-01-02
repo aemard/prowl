@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { defaultSettings } from '../../src/lib/storage/settings';
 import { discussionResponse } from '../fixtures/discussion';
 import { searchResponse } from '../fixtures/github';
+import { reactionGroups } from '../fixtures/reactions';
 import { threadNode, threadsResponse } from '../fixtures/threads';
 import { expect, saveScreenshot, test } from './fixtures';
 import { mockDetail } from './helpers/detailData';
@@ -32,6 +33,7 @@ test.beforeEach(async ({ github, seedStorage, signIn, poll }) => {
 
 test('the header opens the full page: sections, list and one pull request side by side', async ({
   context,
+  github,
   openPanel,
   expectNoA11yViolations,
 }) => {
@@ -61,6 +63,17 @@ test('the header opens the full page: sections, list and one pull request side b
   await expect(page.locator('.review-threads .review-thread')).toHaveCount(2);
   await expectNoA11yViolations(page);
   await saveScreenshot(page, 'full-page');
+
+  // A reaction to a comment, from the keyboard.
+  github.onGraphQL('ProwlReact', () => ({
+    addReaction: { reactionGroups: reactionGroups({ THUMBS_UP: [1], EYES: [1, true] }) },
+  }));
+  const comment = page.locator('.pr-discussion__message').last();
+  await comment.getByRole('button', { name: 'Add reaction' }).press('Enter');
+  await page.keyboard.press('e');
+  await expectNoA11yViolations(page);
+  await page.keyboard.press('Enter');
+  await expect(comment.getByRole('button', { name: 'Eyes, 1', pressed: true })).toBeVisible();
 
   // What surrounds it waits behind a button.
   const reviewers = page.getByRole('list', { name: 'Reviewers' });

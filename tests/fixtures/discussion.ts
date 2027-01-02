@@ -1,7 +1,9 @@
 /** `ProwlDiscussion` data, for unit tests and the E2E mock. */
 import { MOCK_ORIGIN } from '../e2e/mock-github/server';
+import { reactableNode } from './reactions';
 
 const message = (author: string, bodyHTML: string, createdAt: string, n: number) => ({
+  ...reactableNode(`IC_${n}`, n === 3 ? { THUMBS_UP: [1] } : {}),
   author: { __typename: author.endsWith('-bot') ? 'Bot' : 'User', login: author },
   bodyHTML,
   createdAt,
@@ -10,6 +12,7 @@ const message = (author: string, bodyHTML: string, createdAt: string, n: number)
 
 export const discussionResponse = (overrides: Record<string, unknown> = {}) => ({
   node: {
+    ...reactableNode('PR_1', { ROCKET: [2] }),
     bodyHTML: `<p>The cart reducers computed totals twice. Checkout now asks the
 <a href="${MOCK_ORIGIN}/acme/api/pull/912">payment session API</a> for them.</p>
 <h2>How to test</h2>

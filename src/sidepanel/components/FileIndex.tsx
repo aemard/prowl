@@ -9,6 +9,7 @@ import { shortcutFor } from '../state/shortcuts';
 import { settings } from '../state/store';
 import { DisplayMenu, PartPicker } from './DiffOptions';
 import { type OnLines, talksOn } from './FileChanges';
+import { FileIcon } from './FileIcon';
 import {
   CheckIcon,
   CommentDiscussionIcon,
@@ -71,7 +72,11 @@ function goToTalk(box: HTMLElement | null, step: 1 | -1) {
   const next = below < 0 ? talks.length : below;
   const talk = talks[here >= 0 ? here + step : step > 0 ? next : next - 1];
   talk?.scrollIntoView({ block: 'center' });
-  talk?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
+  // On Reply, when one can.
+  const control =
+    talk?.querySelector<HTMLElement>('.review-thread__actions button') ??
+    talk?.querySelector<HTMLElement>('a, button');
+  control?.focus({ preventScroll: true });
 }
 
 /**
@@ -187,6 +192,7 @@ function FileLink({
       ref={item}
       onClick={onShow}
     >
+      <FileIcon path={file.path} />
       <span class="changes__name">{file.path.slice(file.path.lastIndexOf('/') + 1)}</span>
       <FileStatus status={file.status} />
       {talks > 0 && (

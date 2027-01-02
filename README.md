@@ -105,7 +105,7 @@ Details: [sign-in guide](docs/auth.md).
 - **Polite polling**: every 2 minutes by default (2 minutes minimum), rate-limit aware, with
   backoff on errors.
 - **Full page** (beta): the button in the header, or on an open card, opens the pull request you
-  are looking at in a tab, beside your list: its description, conversations and discussion.
+  are looking at in a tab, beside your list: its description, conversations and discussion, with their reactions.
   Reviewers, labels and deployments are behind **Details**. Another button brings the panel back.
   **Changes** shows the diff in full width: comment on one or several lines, at once or together
   as a review, suggest a change, reply, resolve, and tick the files you have viewed. Files are sorted by folder,

@@ -4003,5 +4003,41 @@
   "pathCopied": {
     "message": "Path copied",
     "description": "Shown after the path of a file was copied"
+  },
+  "addReaction": {
+    "message": "Add reaction",
+    "description": "Button that opens the list of emoji reactions"
+  },
+  "reactionThumbsUp": {
+    "message": "Thumbs up",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionThumbsDown": {
+    "message": "Thumbs down",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionLaugh": {
+    "message": "Laugh",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionHooray": {
+    "message": "Hooray",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionConfused": {
+    "message": "Confused",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionHeart": {
+    "message": "Heart",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionRocket": {
+    "message": "Rocket",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionEyes": {
+    "message": "Eyes",
+    "description": "Name of an emoji reaction"
   }
 }

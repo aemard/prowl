@@ -3433,5 +3433,32 @@
   },
   "pathCopied": {
     "message": "Ruta copiada"
+  },
+  "addReaction": {
+    "message": "Añadir reacción"
+  },
+  "reactionThumbsUp": {
+    "message": "Pulgar arriba"
+  },
+  "reactionThumbsDown": {
+    "message": "Pulgar abajo"
+  },
+  "reactionLaugh": {
+    "message": "Risa"
+  },
+  "reactionHooray": {
+    "message": "Hurra"
+  },
+  "reactionConfused": {
+    "message": "Confusión"
+  },
+  "reactionHeart": {
+    "message": "Corazón"
+  },
+  "reactionRocket": {
+    "message": "Cohete"
+  },
+  "reactionEyes": {
+    "message": "Ojos"
   }
 }

@@ -5,6 +5,7 @@ import { formatRelativeTime } from '../../lib/time/relative';
 import { discussions, loadDiscussion } from '../state/discussion';
 import { GitHubHtml } from './GitHubHtml';
 import { GitHubLink } from './GitHubLink';
+import { Reactions } from './Reactions';
 import { Button } from './ui/Button';
 import { Skeleton } from './ui/Skeleton';
 import './Discussion.css';
@@ -42,6 +43,7 @@ export function Description({ pr, id }: { pr: PullRequest; id: string }) {
           <GitHubHtml html={entry.description} url={pr.url} />
         </div>
       )}
+      <Reactions to={entry?.reactable} />
       {cut && !whole && (
         <Button size="sm" class="pr-description__more" onClick={() => setWhole(true)}>
           {t('showAll')}
@@ -67,7 +69,7 @@ export function Discussion({ pr, id }: { pr: PullRequest; id: string }) {
         </p>
       )}
       <ol class="pr-discussion">
-        {entry.messages.map(({ author, isBot, html, createdAt, url }) => (
+        {entry.messages.map(({ author, isBot, html, createdAt, url, reactable }) => (
           <li key={url} class="pr-discussion__message">
             <p class="pr-discussion__author">
               <strong>{author}</strong>{' '}
@@ -82,6 +84,7 @@ export function Discussion({ pr, id }: { pr: PullRequest; id: string }) {
             ) : (
               <GitHubHtml html={html} url={url} />
             )}
+            <Reactions to={reactable} />
           </li>
         ))}
       </ol>

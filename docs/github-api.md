@@ -189,6 +189,7 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `fetchLines(client, pr, path, sha)` | REST | `contents` of a file, for the lines a diff leaves out; refused past 1 MB |
 | `fetchChecks(client, prId)` | `ProwlChecks` | up to 250 checks by workflow, with 50 steps and 10 annotations each |
 | `fetchDiscussion(client, prId)` | `ProwlDiscussion` | description, last 50 comments and last 50 reviews, as sanitized HTML (`GitHubHtml` builds elements from it) |
+| `setReaction(client, id, content, on)` | `ProwlReact` / `ProwlUnreact` (`reactions.ts`) | `addReaction` / `removeReaction`; `REACTABLE_FIELDS` and `reactableOf` read them with what they are on |
 | `fetchReviewThreads(client, prId)` | `ProwlReviewThreads` | read on demand, up to 5 pages |
 | `resolveThread` / `replyToThread` | `ProwlResolveThread` / `ProwlReplyThread` | `resolveReviewThread` / `addPullRequestReviewThreadReply` |
 | `mergeStackUpTo(client, top, members, { method, queue })` | `ProwlStackHeads`, then REST (`stackMerge.ts`) | every listed head and the top's open run read first; `PUT .../pulls/{n}/merge-async` (API 2026-03-10), then polls the operation for a minute; `merged`, `enqueued` or `pending` |
@@ -222,7 +223,7 @@ by what it returns. `rateLimit.cost` in each response gives the real figure.
 | `ProwlNodes`, 100 ids | 1 + 100 (timelineItems) = 101 | 1 |
 | `ProwlStackHeads`, before a stack merge | 1 + 1 (the top's stack entries) = 2 | 1 |
 | `ProwlPullRequestDetail`, one page, on expand | 1 + 6 (latestReviews, reviewRequests, firstCommit, commits, contexts, deployments) = 7 | 1 |
-| `ProwlReviewThreads`, one page, on demand | 1 + 1 + 100 (latest comments) + 100 (opening comment) = 202 | about 2 |
+| `ProwlReviewThreads`, one page, on demand | 1 + 1 + 100 (latest comments) + 100 (opening comment) + 400 (who reacted to each) = 602 | about 6 (an estimate) |
 | `ProwlPullRequestText`, on demand | 1 + 4 (comments, reviews, commits, contexts) + 50 (annotations) = 55 | 1 |
 
 Reading the last 20 comments instead of 1 costs nothing: the price counts connections, not nodes.
