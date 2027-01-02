@@ -7,11 +7,7 @@ import { awaitsMerge, failingChecksBlock } from './mergeEligibility';
 import { listedPullRequests, type PullRequest, type Snapshot } from './model';
 
 export type Need =
-  | 'review_requested'
-  | 'ci_failed'
-  | 'changes_requested'
-  | 'conflicts'
-  | 'ready_to_merge';
+  'review_requested' | 'ci_failed' | 'changes_requested' | 'conflicts' | 'ready_to_merge';
 
 /**
  * Whether changes are requested, as GitHub decides it. Where no review is required it decides
