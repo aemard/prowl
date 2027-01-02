@@ -86,6 +86,7 @@ function LoadingList() {
   );
 }
 
+const KeptCard = lazy(() => import('./KeptCard').then((m) => m.KeptCard));
 const SearchResults = lazy(() => import('./SearchResults').then((m) => m.SearchResults));
 
 function sectionTabs(data: LoadedListData) {
@@ -135,11 +136,14 @@ function LoadedList({
           tabs={tabs}
           selectedId={data.selected.id}
           onSelect={(id) => {
+            // The full page opens the first card of the section asked for.
+            if (wide.value && id !== data.selected.id) expandedIds.value = [];
             void selectSection(id);
           }}
           idPrefix={idPrefix}
         />
       )}
+      {wide.value && <KeptCard data={data} />}
       <div id={panelId(idPrefix)} ref={panel} {...panelProps}>
         {data.results ? (
           <SearchResults data={data} results={data.results} />
@@ -153,7 +157,8 @@ function LoadedList({
 
 /**
  * Opens the pull request the panel or the full page left to the other. The full page always shows
- * one beside the list: the first card, until one is chosen.
+ * one beside the list: the first card, until one is chosen. Never another in its place: one that the
+ * list does not have, or no more, is a `KeptCard`.
  */
 function useOpenCard(panel: RefObject<HTMLDivElement>) {
   useLayoutEffect(() => {
@@ -161,14 +166,14 @@ function useOpenCard(panel: RefObject<HTMLDivElement>) {
     if (!list) return;
     const cards = [...list.querySelectorAll<HTMLElement>('[data-pr-id]')];
     const { current: wanted } = handedOver;
-    const handed = wanted && cards.find(({ dataset }) => dataset.prId === wanted);
     if (cards.length > 0) handedOver.current = undefined;
-    if (handed) {
+    const handed = wanted && cards.find(({ dataset }) => dataset.prId === wanted);
+    if (wanted && (handed || (wide.value && cards.length > 0))) {
       expandedIds.value = [wanted];
-      handed.scrollIntoView({ block: 'center' });
+      if (handed) handed.scrollIntoView({ block: 'center' });
       return;
     }
-    if (!wide.value || list.querySelector('.pr-card__toggle[aria-expanded="true"]')) return;
+    if (!wide.value || expandedIds.value.length > 0) return;
     const first = cards[0]?.dataset.prId;
     if (first) expandedIds.value = [first];
   });

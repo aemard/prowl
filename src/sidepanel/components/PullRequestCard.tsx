@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'preact';
-import { useEffect, useId, useRef } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatNumber, t } from '../../lib/i18n';
 import type { PullRequest } from '../../lib/model';
 import { stackState } from '../../lib/stacks';
-import { wide } from '../state/fullPage';
+import { openInList, wide } from '../state/fullPage';
 import type { ActivityKind } from '../state/prActivity';
 import { collapse, expandedIds, toggleExpanded } from '../state/prDetail';
 import { pollState } from '../state/store';
@@ -46,6 +46,8 @@ export interface PullRequestCardProps {
   snoozedUntil?: string | null;
   /** The card sits under its repository's header, so its own row shows only `#number`. */
   grouped?: boolean;
+  /** Beside the list, which does not have it (`KeptCard`). */
+  kept?: boolean;
   /** The viewer's teams (`org/slug`) asked to review it, from `snapshot.teamRequests`. */
   teams?: readonly string[];
 }
@@ -80,6 +82,17 @@ function useCardInteractions(id: string) {
   }, [id]);
 
   return card;
+}
+
+/** Says that the list has the open card, for the full page to keep the one that leaves. */
+function useOpenInList(id: string | false) {
+  useLayoutEffect(() => {
+    if (!id) return;
+    openInList.value = id;
+    return () => {
+      if (openInList.peek() === id) openInList.value = undefined;
+    };
+  }, [id]);
 }
 
 /** Under the head: the title, which goes to GitHub, what is going on, labels and counts. */
@@ -149,11 +162,13 @@ export function PullRequestCard({
   inactive = false,
   snoozedUntil,
   grouped,
+  kept = false,
   teams,
 }: PullRequestCardProps) {
   const detailId = useId();
   const card = useCardInteractions(pr.id);
   const expanded = expandedIds.value.includes(pr.id);
+  useOpenInList(expanded && !kept && pr.id);
   const statuses = pullRequestStatuses(pr);
   const refreshingMerge = pollState.value?.mergePending?.includes(pr.id) === true;
   const teamRequest =
@@ -169,7 +184,8 @@ export function PullRequestCard({
       data-stack-position={pr.stack?.position}
       data-state={pr.stack ? stackState(pr) : undefined}
       data-activity={activity}
-      inert={activity !== undefined && activity !== 'new'}
+      // Not the one open on the full page: it stays (`KeptCard`), maybe with text being written.
+      inert={activity !== undefined && activity !== 'new' && !(wide.value && expanded)}
     >
       <div class="pr-card__body">
         <div class="pr-card__summary" data-pr-id={pr.id} data-unseen={unseen ? 'true' : undefined}>

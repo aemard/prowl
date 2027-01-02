@@ -31,18 +31,8 @@ const STACK_ENTRIES = 20;
 const STACK_ENTRY = `stackEntry { position stack { id number size baseRefName
   entries(first: ${STACK_ENTRIES}) { totalCount nodes { position pullRequest { state } } } } }`;
 
-/**
- * One page of a section's search, without the merge facts of `MERGE_STATE_QUERY`. Team reviewers
- * are left out on purpose: every `Team` field needs the `read:org` scope, and selecting one fails
- * the whole query for a `repo`-only token.
- */
-export const SEARCH_QUERY = /* GraphQL */ `
-query ProwlSearch($query: String!, $first: Int!, $after: String) {
-  search(query: $query, type: ISSUE, first: $first, after: $after) {
-    issueCount
-    pageInfo { hasNextPage endCursor }
-    nodes {
-      ... on PullRequest {
+/** A pull request as the list shows it. */
+const PULL_REQUEST = `... on PullRequest {
         id
         number
         title
@@ -98,7 +88,20 @@ query ProwlSearch($query: String!, $first: Int!, $after: String) {
             }
           }
         }
-      }
+      }`;
+
+/**
+ * One page of a section's search, without the merge facts of `MERGE_STATE_QUERY`. Team reviewers
+ * are left out on purpose: every `Team` field needs the `read:org` scope, and selecting one fails
+ * the whole query for a `repo`-only token.
+ */
+export const SEARCH_QUERY = /* GraphQL */ `
+query ProwlSearch($query: String!, $first: Int!, $after: String) {
+  search(query: $query, type: ISSUE, first: $first, after: $after) {
+    issueCount
+    pageInfo { hasNextPage endCursor }
+    nodes {
+      ${PULL_REQUEST}
     }
   }
   ${RATE_LIMIT_FIELDS}
@@ -112,6 +115,15 @@ export const TEAM_SEARCH_QUERY = SEARCH_QUERY.replace(
 
 /** `query` without its stack selection: pull requests then read as outside any stack. */
 export const withoutStacks = (query: string) => query.replace(STACK_ENTRY, '');
+
+/** One pull request by id, for the full page when no section has it. */
+export const PULL_REQUEST_QUERY = /* GraphQL */ `
+query ProwlPullRequest($id: ID!) {
+  node(id: $id) {
+    ${PULL_REQUEST}
+  }
+  ${RATE_LIMIT_FIELDS}
+}`;
 
 /** The merge facts of open PRs: what GitHub computes per PR on every read (see the top). */
 export const MERGE_STATE_QUERY = /* GraphQL */ `

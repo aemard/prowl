@@ -67,12 +67,15 @@ export async function loadChanges(pr: PullRequest, again = false): Promise<void>
   };
   const client = readClient(session.token);
   // Only the check marks are missing when this fails.
-  fetchViewed(client, pr.id)
-    .then((viewed) => {
-      if (sameSignIn(auth.value, session))
-        viewedFiles.value = { ...viewedFiles.value, [pr.id]: viewed };
-    })
-    .catch(() => {});
+  const readViewed = async (): Promise<void> => {
+    const before = viewedFiles.value[pr.id];
+    const viewed = await fetchViewed(client, pr.id);
+    if (!sameSignIn(auth.value, session)) return;
+    // A file was marked meanwhile, which this read may not know.
+    if (viewedFiles.value[pr.id] !== before) return readViewed();
+    viewedFiles.value = { ...viewedFiles.value, [pr.id]: viewed };
+  };
+  readViewed().catch(() => {});
   try {
     put(await fetchChanges(client, pr));
   } catch (error) {

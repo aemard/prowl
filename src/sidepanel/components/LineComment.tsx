@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import {
   type ChangedFile,
   commentOnLine,
@@ -14,10 +14,12 @@ import { dropQueued, queueComment, queuedReviews } from '../state/queuedReview';
 import { reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
 import { loadThreads } from '../state/reviewThreads';
 import { AlertIcon } from './icons';
+import { copy } from './PrMenu';
 import { ReplyBox } from './ReplyBox';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
 import { recoverFocus } from './ui/focus';
+import { showToast } from './ui/Toast';
 
 const placeOf = (row: DiffRow) =>
   row.kind === 'del'
@@ -27,6 +29,47 @@ const placeOf = (row: DiffRow) =>
 /** The text being written, by the line it was started from: it stays when more are taken in. */
 const draftKind = (path: string, { side, line }: Pick<DiffPlace, 'side' | 'line'>) =>
   `line:${side}:${line}:${path}` as const;
+
+/** Where the lines of a comment being written end, by its pull request and the line it started on. */
+const ends = new Map<string, DiffPlace>();
+export const keepEnd = (prId: string, path: string, from: DiffRow, to: DiffRow) =>
+  ends.set(`${prId} ${draftKind(path, placeOf(from))}`, { path, ...placeOf(to) });
+
+/** The lines of `file` a comment is being written on: a box that went (a push, a fold) comes back. */
+export function draftedLines(prId: string, { path, rows }: ChangedFile) {
+  const drafts = reviewDrafts.peek()[prId];
+  if (!drafts || !Object.keys(drafts).some((kind) => kind.endsWith(`:${path}`))) return undefined;
+  const isOn = (place: string) => (row: DiffRow) =>
+    row.kind !== 'hunk' && draftKind(path, placeOf(row)) === place;
+  const from = rows.find((row) => row.kind !== 'hunk' && drafts[draftKind(path, placeOf(row))]);
+  if (!from) return undefined;
+  const end = ends.get(`${prId} ${draftKind(path, placeOf(from))}`);
+  return { from, to: (end && rows.find(isOn(draftKind(path, end)))) ?? from };
+}
+
+/** Where a comment goes. A line that leaves the changes hands back the one being written on it. */
+function usePlace(prId: string, path: string, [first, last, anchor]: [DiffRow, DiffRow, DiffRow]) {
+  const place = placeBetween(path, first, last);
+  useEffect(
+    () => () => {
+      const kind = draftKind(place.path, placeOf(anchor));
+      const text = reviewDrafts.peek()[prId]?.[kind]?.trim();
+      const files = changes.peek()[prId]?.files;
+      const isHere = (row: DiffRow) =>
+        row.kind !== 'hunk' && draftKind(place.path, placeOf(row)) === kind;
+      if (!text || !files || files.find(({ path }) => path === place.path)?.rows.some(isHere))
+        return;
+      setReviewDraft(prId, kind, '');
+      showToast({
+        message: t('commentNotSent', nameOf(place)),
+        action: { label: t('copy'), onClick: () => void copy(text) },
+        durationMs: 0,
+      });
+    },
+    [],
+  );
+  return place;
+}
 
 /** `src/a.ts:41` or `src/a.ts:41-43`. */
 const nameOf = ({ path, startLine, line }: DiffPlace) =>
@@ -112,7 +155,7 @@ export function LineComment({
   onClose: () => void;
 }) {
   const [error, setError] = useState<string>();
-  const place = placeBetween(file.path, first, last);
+  const place = usePlace(pr.id, file.path, [first, last, anchor]);
   const sha = changes.value[pr.id]?.sha ?? pr.headSha;
   const queue = queuedReviews.value[pr.id];
   const kind = draftKind(file.path, placeOf(anchor));
@@ -194,7 +237,9 @@ export function WaitingComment({ pr, comment }: { pr: PullRequest; comment: Queu
           disabled={pendingActions.value[pr.id] !== undefined}
           onClick={() => {
             dropQueued(pr.id, [comment]);
-            setReviewDraft(pr.id, draftKind(comment.path, comment), body);
+            const kind = draftKind(comment.path, comment);
+            const written = reviewDrafts.value[pr.id]?.[kind];
+            setReviewDraft(pr.id, kind, written ? `${written}\n\n${body}` : body);
           }}
         >
           {t('remove2')}

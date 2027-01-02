@@ -3460,5 +3460,22 @@
   },
   "reactionEyes": {
     "message": "目"
+  },
+  "keptOpenUnsent": {
+    "message": "未送信のテキストがあるため、この画面は開いたままです。",
+    "description": "Toast after opening the full page or the side panel, when this one holds text not sent and so does not close"
+  },
+  "notInThisList": {
+    "message": "表示中（このリストにはありません）",
+    "description": "Label, on the full page, over the open pull request when the list does not have it (any more)"
+  },
+  "commentNotSent": {
+    "message": "$P1$ は変更に含まれなくなりました。コメントは送信されていません。",
+    "description": "Toast when the line a comment was being written on leaves the changes. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

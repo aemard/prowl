@@ -22,7 +22,9 @@ Done since 1.5.0 (next release): merge queues
 (add, position, remove); GitHub stacks as one list item with "Merge K of N"; review
 conversations (reply, resolve); deployments of the head commit; optional on-device AI
 (summaries, failing-check explanations); fast updates (notifications check every minute,
-catch-up on open, CI watch); and the quiet-hours digest.
+catch-up on open, CI watch); the quiet-hours digest; search across sections and GitHub, closed pull
+requests included; and the full page (beta): description, discussion, diff, grouped review and
+checks in a tab.
 
 1. Verify against live GitHub what the mock cannot, the newest first: GitHub stacks
    (`stackEntry` and the asynchronous `merge-async` API, both recent; a refused `stackEntry`

@@ -27,3 +27,8 @@ it('markParts cuts the parts where the change starts and ends', () => {
     ['k:co', 'k*:nst', '*: a = ', "s*:'b", "s:'", ':;'],
   );
 });
+
+it('leaves a very long line plain: one made to be slow would freeze the page', () => {
+  const line = '"a\\'.repeat(1000);
+  expect(highlight('a.ts', line)).toEqual([{ text: line }]);
+});

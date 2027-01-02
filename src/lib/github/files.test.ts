@@ -46,6 +46,18 @@ describe('fetchChanges', () => {
     ]);
   });
 
+  it('takes the commit from a file still there: a removed one links to the base', async () => {
+    const removed = {
+      ...changedFiles()[0],
+      filename: '.a/gone.ts',
+      status: 'removed',
+      contents_url: `https://api.github.com/x?ref=${'b'.repeat(40)}`,
+    };
+    const { client } = clientFor([removed, ...changedFiles()]);
+    expect((await fetchChanges(client, pr)).sha).toBe(DIFF_SHA);
+    expect((await fetchChanges(clientFor([removed]).client, pr)).sha).toBe(pr.headSha);
+  });
+
   it('reads every page, says when there are more than a thousand files, falls back to the known head, and refuses anything else', async () => {
     const many = Array.from({ length: 100 }, (_, n) => ({
       filename: `f${n}`,

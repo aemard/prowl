@@ -6,7 +6,8 @@ with [architecture.md](architecture.md); this page is for looking things up.
 ## Operations
 
 - GraphQL reads, each a named operation: `ProwlSearch` (`TEAM_SEARCH_QUERY` adds team fields for
-  the team section), `ProwlMergeState`, `ProwlNodes` (`queries.ts`), `ProwlPullRequestDetail`
+  the team section), `ProwlPullRequest` (one by id, for the full page when no section has it),
+  `ProwlMergeState`, `ProwlNodes` (`queries.ts`), `ProwlPullRequestDetail`
   (`detailQuery.ts`), `ProwlReviewThreads` (`threads.ts`), `ProwlPullRequestText`
   (`fetchPullRequestText.ts`), `ProwlFailedSuites` (`maintenanceActions.ts`), `ProwlStackHeads`
   (`stackMerge.ts`), `ProwlViewer` (`auth/pat.ts`). Every read but `ProwlFailedSuites`,
@@ -219,6 +220,7 @@ by what it returns. `rateLimit.cost` in each response gives the real figure.
 | Query | Requests | Points |
 |---|---|---|
 | `ProwlSearch`, page of 25 | 1 + 25 × 8 connections (labels, latestReviews, reviewRequests, reviewThreads, comments, commits, contexts, stack entries) = 201 | about 2 |
+| `ProwlPullRequest`, a search result opened on the full page | 1 + 8 connections = 9 | 1 |
 | `ProwlMergeState`, 10 ids | 1 (no connection) | 1 |
 | `ProwlNodes`, 100 ids | 1 + 100 (timelineItems) = 101 | 1 |
 | `ProwlStackHeads`, before a stack merge | 1 + 1 (the top's stack entries) = 2 | 1 |

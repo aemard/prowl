@@ -38,6 +38,7 @@ export function ListCard({
   inactive = false,
   snoozed = false,
   followed = true,
+  kept = false,
 }: {
   pr: PullRequest;
   data: LoadedListData;
@@ -46,6 +47,8 @@ export function ListCard({
   snoozed?: boolean;
   /** In a section. A search also finds others, which are never new to the viewer. */
   followed?: boolean;
+  /** Not in the list, beside it (`KeptCard`). */
+  kept?: boolean;
 }) {
   const unseen = followed && !snoozed && !isSeen(data.local, pr.id, pr.updatedAt, activityKey(pr));
   const news = unseen ? newsSince(pr, data.local.seenFacts?.[pr.id], data.snap.viewer.login) : [];
@@ -62,6 +65,7 @@ export function ListCard({
       teams={data.snap.teamRequests?.[pr.id]}
       grouped={grouped}
       inactive={inactive}
+      kept={kept}
       snoozedUntil={snoozed ? data.local.snoozed[pr.id] : undefined}
     />
   );

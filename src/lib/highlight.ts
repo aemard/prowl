@@ -48,9 +48,13 @@ export function markParts(parts: CodePart[], [start, end]: [number, number]): Ma
   });
 }
 
+/** Longer is not code to read, and an unfinished text there takes the square of its length. */
+const MAX_LENGTH = 2000;
+
 /** The parts of `line`, of the file at `path`; one plain part for a language Prowl does not know. */
 export function highlight(path: string, line: string): CodePart[] {
-  const words = LANGUAGES.find(([file]) => file.test(path))?.[1];
+  const words =
+    line.length > MAX_LENGTH ? undefined : LANGUAGES.find(([file]) => file.test(path))?.[1];
   if (!words) return [{ text: line }];
   const parts: CodePart[] = [];
   let end = 0;
