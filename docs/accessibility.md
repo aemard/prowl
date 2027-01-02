@@ -12,7 +12,7 @@ Everything is reachable with Tab and operable with Enter/Space. In the list:
 | `k` / `↑` | Previous pull request |
 | `Enter` / `Space` | Expand or collapse the focused pull request |
 | `o` | Open the focused pull request on GitHub |
-| `s` | Snooze the focused pull request for an hour (Undo in its toast) |
+| `s` | Hide the focused pull request until tomorrow (Undo in its toast) |
 | `r` | Refresh now |
 | `/` | Filter pull requests |
 | `?` | Show keyboard shortcuts (also in the account menu) |
@@ -24,7 +24,7 @@ The keys also show where their action is: the refresh button's tooltip and the m
 Shortcuts never fire while typing in a field, inside a menu or a dialog, or with Ctrl, Cmd or
 Alt held. Arrows, `o` and `s` only act inside the list, so they keep their normal meaning
 elsewhere. Settings → Keyboard shortcuts lists them all; its "Single-key shortcuts" switch (on by default, synced) turns every
-character key above off (WCAG 2.1.4): speech input or a stray key then cannot move, snooze or
+character key above off (WCAG 2.1.4): speech input or a stray key then cannot move, hide or
 refresh; the arrows, Enter, Space and Esc keep working, and the `?` dialog (still in the account
 menu) says the shortcuts are off.
 Grouped by repository (a setting), each repository header is a button in an `h2` (Tab, then
@@ -37,7 +37,11 @@ trap focus and return it to the control that opened them.
 
 - What takes the user somewhere is a link: settings and their pages, going back, signing in again,
   every GitHub page. What does something is a button. A link may look like a button (`ButtonLink`,
-  `IconLink`), never the reverse.
+  `IconLink`), never the reverse. In a menu too: an item with an `href` is a link
+  (`role="menuitem"`), and Space opens it like the others.
+- A text link is underlined in the color of its text, everywhere; one that stands alone and leaves
+  for GitHub ends with `LinkExternalIcon`. A title link underlines on hover. A button that opens a menu
+  or a list ends with a chevron, unless it is an icon (`⋯`, the avatar).
 - Links to GitHub say "Opens in a new tab" as their description; Ctrl, Cmd or Shift with a click
   keep Chrome's own behavior.
 

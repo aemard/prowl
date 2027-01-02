@@ -9,16 +9,16 @@ import { isMuted, isSeen, isSnoozed } from '../../lib/storage/prLocal';
 import { formatDuration } from '../../lib/time/relative';
 import { AlertIcon, ArchiveIcon, ClockIcon, EyeClosedIcon, SearchIcon } from '../components/icons';
 import { lazy } from '../components/lazy';
-import { PeekingCat } from '../components/PeekingCat';
 import { PullRequestCard } from '../components/PullRequestCard';
 import { newsSince } from '../components/prNews';
 import { RepoGroup } from '../components/RepoGroup';
 import { SectionCoverageNotice } from '../components/SectionCoverageNotice';
+import { SleepingCat } from '../components/SleepingCat';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { withDetailFacts } from '../state/prDetail';
 import { settingsHref } from '../state/router';
-import { pollState } from '../state/store';
+import { pollState, settings } from '../state/store';
 import {
   filterQuery,
   foldKey,
@@ -56,7 +56,7 @@ function ListCard({
       now={data.now}
       unseen={unseen}
       news={news}
-      muted={isMuted(data.local, pr.id)}
+      muted={settings.value.notifications.enabled && isMuted(data.local, pr.id)}
       teams={data.snap.teamRequests?.[pr.id]}
       grouped={grouped}
       inactive={inactive}
@@ -224,7 +224,7 @@ function EmptySection({
   return (
     <EmptyState
       icon={filteredOut && <SearchIcon size={24} />}
-      art={!filteredOut && <PeekingCat />}
+      art={!filteredOut && <SleepingCat />}
       title={t(filteredOut ? 'noMatches' : teamsOff ? 'noPullRequests' : 'nothingToDo')}
       description={
         filteredOut

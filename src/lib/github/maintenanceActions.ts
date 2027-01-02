@@ -1,5 +1,5 @@
 /**
- * Keeping a pull request moving: re-running failed checks, the draft toggle and bringing the base
+ * Keeping a pull request moving: re-running failed checks, marking a draft ready and bringing the base
  * branch in. Conventions as in `reviewActions.ts`.
  */
 import { t } from '../i18n';
@@ -133,21 +133,12 @@ mutation ProwlMarkReady($id: ID!) {
   markPullRequestReadyForReview(input: { pullRequestId: $id }) { pullRequest { isDraft } }
 }`;
 
-export const CONVERT_TO_DRAFT_MUTATION = /* GraphQL */ `
-mutation ProwlConvertToDraft($id: ID!) {
-  convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft } }
-}`;
-
-type DraftPayload = { pullRequest: { isDraft: boolean } | null } | null;
-
-/** Converts the pull request to a draft (`draft: true`) or marks it ready for review. */
-export async function setDraft(client: GitHubClient, prId: string, draft: boolean): Promise<void> {
+/** Marks the draft pull request ready for review. */
+export async function markReady(client: GitHubClient, prId: string): Promise<void> {
   const data = await client.graphql<{
-    markPullRequestReadyForReview?: DraftPayload;
-    convertPullRequestToDraft?: DraftPayload;
-  }>(draft ? CONVERT_TO_DRAFT_MUTATION : MARK_READY_MUTATION, { id: prId });
-  const payload = draft ? data.convertPullRequestToDraft : data.markPullRequestReadyForReview;
-  if (payload?.pullRequest?.isDraft !== draft) {
+    markPullRequestReadyForReview: { pullRequest: { isDraft: boolean } | null } | null;
+  }>(MARK_READY_MUTATION, { id: prId });
+  if (data.markPullRequestReadyForReview?.pullRequest?.isDraft !== false) {
     throw new GitHubError('server', t('githubDidNotConfirmChange'));
   }
 }

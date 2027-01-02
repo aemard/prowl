@@ -8,7 +8,7 @@ import { reviewDrafts, setReviewDraft } from '../state/reviewDrafts';
 import { loadThreads, reviewThreads, threadsStale } from '../state/reviewThreads';
 import { snapshot } from '../state/store';
 import { GitHubLink } from './GitHubLink';
-import { AlertIcon } from './icons';
+import { AlertIcon, LinkExternalIcon } from './icons';
 import { copy } from './PrMenu';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
@@ -29,6 +29,7 @@ function Where({ thread }: { thread: ReviewThread }) {
       {last && (
         <GitHubLink class="review-thread__link" href={last.url}>
           {t('viewInTheDiff')}
+          <LinkExternalIcon size={12} />
         </GitHubLink>
       )}
     </p>

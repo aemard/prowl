@@ -8,10 +8,6 @@
 
 /* Theme-independent tokens */
 :root {
-  /* The mascot keeps the logo's own colors in both themes. */
-  --cat-fur: #fdfbf5;
-  --cat-ink: #14201f;
-
   --color-brand-mint: #a8dacd;
   --color-brand-ink: #1e1e24;
   --color-brand-surface: color-mix(in srgb, var(--color-brand-mint) 22%, var(--color-bg));
@@ -102,6 +98,9 @@
   --duration-card-mark: 500ms;
   --duration-card-arrive: 700ms;
   --duration-card-activity: 1100ms;
+  /* The sleeping cat of an empty list: one breath, and one look when touched. */
+  --duration-cat-breath: 3200ms;
+  --duration-cat-peek: 3400ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -137,6 +136,9 @@
   --color-bg-subtle: var(--gray-2);
   --color-bg-hover: var(--gray-3);
   --color-bg-active: var(--gray-4);
+  /* Under the pointer, then pressed: a light veil of the selected mint, the same everywhere. */
+  --color-hover: color-mix(in srgb, var(--color-accent-bg) 22%, transparent);
+  --color-press: color-mix(in srgb, var(--color-accent-bg) 60%, transparent);
   --color-surface: #ffffff;
   /* The chosen segment of a control: lighter than its track in both themes. */
   --color-raised: var(--color-surface);

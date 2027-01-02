@@ -36,10 +36,14 @@ and color only where it means something.
 - **Artwork:** the approved cat artwork is stored in `src/assets/logo.png` with an alpha channel.
   `pnpm icons` resizes it without adding a background. The full-resolution transparent artwork
   is kept in `docs/brand/prowl-logo-transparent.png` for future marketing assets.
-- **Icons:** `pnpm icons` rasterizes the artwork to `public/icons/icon-{16,32,48,128}.png` and `cat-176.png` (the empty list's cat). 16–48 px
+- **Icons:** `pnpm icons` rasterizes the artwork to `public/icons/icon-{16,32,48,128}.png`. 16–48 px
   use the full canvas; 128 px has 16 px of transparent padding around 96 px of artwork, as the
   Chrome Web Store asks. The panel shows the same artwork through `ProwlMark` (an `<img>`), and the
   website uses it as its favicon and header logo.
+- **Sleeping cat:** the empty list's picture is a 3D render of the same cat with a transparent
+  background (`SleepingCat`). It breathes, and opens its eyes for a moment when the pointer touches it;
+  `prefers-reduced-motion` keeps it still. `docs/brand/sleeping-cat.py` models and renders its two files,
+  `public/icons/sleeping-cat.avif` and `sleeping-cat-eyes.avif`, with Blender.
 - Use the word "Prowl" next to the mark in the panel header; don't recolor, outline or stretch it.
 
 ## Color
@@ -92,7 +96,7 @@ background in dark). Primary buttons, a checked switch's thumb and solid accent 
 
 | Hue | Means in Prowl | Pair with | Light fg / solid | Dark fg / solid |
 |---|---|---|---|---|
-| `accent` | Primary action, links, focus, selection, unseen changes | | `#007467` / `#007a6d` | `#89ddcf` / `#89ddcf` |
+| `accent` | Primary action, hover, focus, selection, unseen changes; not text links | | `#007467` / `#007a6d` | `#89ddcf` / `#89ddcf` |
 | `success` | Checks passed, approved | check icon | `#1d7635` / `#217937` | `#60c473` / `#217937` |
 | `danger` | Checks failed, changes requested, closed, destructive actions | ✕ icon | `#be222a` / `#c2272d` | `#fb817a` / `#c2272d` |
 | `warning` | Merge conflicts, rate limited, offline, stale data | alert icon | `#a84811` / `#a84811` | `#f59569` / `#a84811` |
@@ -170,6 +174,21 @@ the filter and the section bar are opaque (`App.css`), since cards scroll under 
 `prefers-reduced-transparency` cards use the opaque `--glass-solid`. Menus, dialogs and expanded
 details keep opaque reading surfaces.
 There are no pointer-tracking reflections or hover lifts.
+
+### Hover and press
+
+One rule: what you can press takes the same very light green veil, in `--duration-fast`.
+`--color-hover` is 22 % of `accent-bg`, `--color-press` 60 %; what is selected has `accent-bg` in
+full with accent text, so hovered never looks selected. Do not add another hover color. The veil is
+faint on purpose: icons and tabs also darken, and keyboard focus has its own ring.
+
+| What | Hover | Press |
+|---|---|---|
+| Buttons (secondary, ghost), icon buttons, menu items, section tabs, settings rows, repository headers | `hover` | `press` |
+| A card's summary | `hover` | |
+| Primary and danger buttons | their `-solid-hover` | |
+| Text controls without a ground (segmented choices, a fold's summary) | text goes from `fg-muted` to `fg` | |
+| Text links / title links | a thicker underline / an underline | |
 
 ## Typography
 
@@ -259,11 +278,11 @@ Prowl's own artwork.
 | `GitPullRequestIcon`, `GitPullRequestDraftIcon`, `GitPullRequestClosedIcon`, `GitMergeIcon` | PR open, draft, closed, merged |
 | `CheckIcon`, `XIcon`, `DotFillIcon`, `SkipIcon` | Checks passed, failed, pending, skipped; approve; close |
 | `CheckCircleFillIcon`, `XCircleFillIcon`, `AlertIcon`, `AlertFillIcon`, `InfoIcon` | Toast and banner tones, conflicts, field errors |
-| `CommentIcon`, `CommentDiscussionIcon`, `EyeIcon`, `EyeClosedIcon`, `PersonIcon`, `PeopleIcon`, `MentionIcon`, `FileDiffIcon` | Comments, unresolved conversations, review required (and the Review section), an all-snoozed section, author (and Assigned), team reviews, mentioned, changes requested |
+| `CommentIcon`, `CommentDiscussionIcon`, `EyeIcon`, `EyeClosedIcon`, `PersonIcon`, `PeopleIcon`, `MentionIcon`, `FileDiffIcon` | Comments, unresolved conversations, review required (and the Review section), an all-hidden section, show again, author (and Assigned), team reviews, mentioned, changes requested |
 | `SyncIcon`, `GearIcon`, `KebabHorizontalIcon`, `ChevronDownIcon`, `ChevronUpIcon`, `ChevronRightIcon`, `ArrowLeftIcon` | Refresh, settings, more actions, expand, navigate, back |
 | `PulseIcon` | Last activity on GitHub, beside its age, so it is not taken for the opening date |
-| `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `CopyIcon` | Filter, custom section, notifications, muted, snooze (and the rate-limit and stale banners), open in GitHub, copy |
-| `ArchiveIcon` | The "No activity for 30 days (N)" fold, so it never looks like the snooze fold's clock |
+| `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `LinkIcon`, `CopyIcon` | Filter, custom section, notifications, muted, hide until tomorrow (and the rate-limit and stale banners), leads to GitHub, copy link, copy |
+| `ArchiveIcon` | The "No activity for 30 days (N)" fold, so it never looks like the hidden fold's clock |
 | `SignOutIcon`, `MarkGithubIcon`, `KeyIcon`, `PlusIcon`, `TrashIcon`, `PencilIcon`, `InboxIcon`, `CloudOfflineIcon` | Account, sign-in, token (and the rejected-token banner), add/remove/edit, empty list, offline (and the offline banner) |
 
 
@@ -306,7 +325,6 @@ Built from the components above, in `components/` (behaviour is in each file's h
 | `NotifyOffer` | Laid out like `StatusBanner`, on the accent tint, under it: "Notify me when a pull request needs me?", one line on the default events, Enable (primary `sm`) and Not now (ghost). Shown once a list has loaded while notifications are off; both buttons hand focus to `main`, Enable confirms with a toast. |
 | `SectionTabs` | The floating bar at the bottom: up to five equal slots (icon, count `Badge`, short label; the selected one on an accent tint), past five a "More" `Menu`. The first section is the default tab; a tab chosen before is restored. APG tabs with one tab stop. Icons and short names per kind are in `KINDS` (`views/sectionKinds.ts`). |
 | `RepoGroup` | A repository's header in a grouped list: chevron, `owner/name` in `--text-sm` semibold, count badge; folded, its cards are not rendered. |
-| `PeekingCat` | An empty section: the logo's cat over an empty card, above "Nothing to do". Decorative; a filter with no match keeps the search icon. |
 | `StackItem` | A GitHub stack as one item: stack icon, name and base, progress bar with its legend (fact counts, see [Glossary](#glossary)) and Merge; opened, its cards on a numbered rail. |
 | `MergeAction`, `MergeDialog` | Every merge (now, auto-merge, merge queue, a stack's run): emphasized only when ready; the dialog repeats the blockers, the method and the commit title. |
 | `SettingsHome` | One screen: quick settings (notifications, theme, card size), then one row per page (black icon, name, what it is set to now, chevron), the account, About. Each opens a short page (`SETTINGS_PAGES`) with a back button beside its title. On a page, a label and its select or number share a line. |
@@ -362,7 +380,7 @@ in progress, draft) with a swatch, never "Ready / Blocked / In progress".
 - **Loading:** skeletons that match the final layout for first loads; refreshes keep the data and
   spin the refresh `IconButton`.
 - **Folds at a section's end:** PRs set aside stay counted in place: a ghost `sm` toggle with its
-  own icon and count ("No activity for 30 days (2)" with `ArchiveIcon`, then "Snoozed (1)" with
+  own icon and count ("No activity for 30 days (2)" with `ArchiveIcon`, then "Hidden (1)" with
   `ClockIcon`), `aria-expanded`, and a flat labelled list under it (each card names its
   repository). A fold never hides silently: the section's tab counts its main list only.
 - **Feedback:** a toast for action results, inline errors for validation and for a failed action

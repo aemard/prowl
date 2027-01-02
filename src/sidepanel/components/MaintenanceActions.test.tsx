@@ -60,7 +60,7 @@ describe('MaintenanceActions', () => {
     );
   });
 
-  it('labels the draft toggle by state, for the author or a writer', () => {
+  it('offers Ready for review on a draft, to its author or a writer', () => {
     show({
       isDraft: true,
       viewerCanMerge: false,
@@ -72,7 +72,6 @@ describe('MaintenanceActions', () => {
       viewerCanMerge: true,
       author: { login: 'someone', avatarUrl: '', isBot: false },
     });
-    expect(screen.queryByRole('button', { name: /^Convert to draft acme/ })).toBeNull();
     show({ viewerCanMerge: false, author: { login: 'someone', avatarUrl: '', isBot: false } });
     expect(screen.getAllByRole('button', { name: /draft|review/ })).toHaveLength(1);
   });

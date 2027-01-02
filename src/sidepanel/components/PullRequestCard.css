@@ -31,7 +31,7 @@
 }
 
 .pr-card__summary:hover {
-  background: color-mix(in srgb, var(--color-accent-bg) 22%, transparent);
+  background: var(--color-hover);
 }
 
 /* Unseen changes: a dot in the left gutter (the toggle's description says it too). */

@@ -1,5 +1,6 @@
 import type { ComponentChildren, TargetedKeyboardEvent, TargetedMouseEvent } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { t } from '../../../lib/i18n';
 import { CheckIcon } from '../icons';
 import { cx } from './cx';
 import './Menu.css';
@@ -8,6 +9,8 @@ interface MenuItem {
   id: string;
   label: string;
   onSelect: () => void;
+  /** Where it leads: the item is then a link, and Ctrl, Cmd or Shift open it Chrome's way. */
+  href?: string;
   /** Decorative leading icon. */
   icon?: ComponentChildren;
   /** Muted trailing text, e.g. "Tomorrow 9:00". */
@@ -61,17 +64,17 @@ function floorFor(trigger: HTMLElement): number {
  * a bottom bar. Returns false when the trigger has scrolled out of view (or behind that bar).
  */
 function place(menu: HTMLElement, trigger: HTMLElement, align: 'start' | 'end'): boolean {
-  const t = trigger.getBoundingClientRect();
+  const at = trigger.getBoundingClientRect();
   const floor = floorFor(trigger);
-  if (t.bottom < 0 || t.top > floor) return false;
+  if (at.bottom < 0 || at.top > floor) return false;
   const m = menu.getBoundingClientRect();
   // Floating bars inset their buttons: menus must clear the whole bar, including its padding.
   const bar = trigger.closest('[data-bottom-bar]');
-  const anchorTop = bar ? Math.min(t.top, bar.getBoundingClientRect().top) : t.top;
-  const fitsBelow = t.bottom + GAP + m.height <= floor - MARGIN;
+  const anchorTop = bar ? Math.min(at.top, bar.getBoundingClientRect().top) : at.top;
+  const fitsBelow = at.bottom + GAP + m.height <= floor - MARGIN;
   const top =
-    fitsBelow || anchorTop - GAP - m.height < MARGIN ? t.bottom + GAP : anchorTop - GAP - m.height;
-  const preferred = align === 'end' ? t.right - m.width : t.left;
+    fitsBelow || anchorTop - GAP - m.height < MARGIN ? at.bottom + GAP : anchorTop - GAP - m.height;
+  const preferred = align === 'end' ? at.right - m.width : at.left;
   const left = Math.max(MARGIN, Math.min(preferred, window.innerWidth - MARGIN - m.width));
   menu.style.top = `${Math.round(top)}px`;
   menu.style.left = `${Math.round(left)}px`;
@@ -162,6 +165,9 @@ function onMenuKeyDown(
   } else if (key === 'Tab') {
     hide(true);
     return;
+  } else if (key === ' ' && event.target instanceof HTMLAnchorElement) {
+    // Space activates a button natively, not a link; in a menu both do.
+    event.target.click();
   } else if (key.length === 1 && /\S/.test(key)) {
     const start = enabled.indexOf(active);
     const order = [...enabled.slice(start + 1), ...enabled.slice(0, start + 1)];
@@ -199,7 +205,6 @@ function menuEntry(item: MenuEntry, index: number, state: ReturnType<typeof useM
   }
   const common = {
     key: item.id,
-    type: 'button',
     tabIndex: -1,
     'data-index': index,
     'aria-disabled': item.disabled || undefined,
@@ -223,16 +228,33 @@ function menuEntry(item: MenuEntry, index: number, state: ReturnType<typeof useM
       )}
     </>
   );
+  if (item.href) {
+    return (
+      <a
+        role="menuitem"
+        {...common}
+        href={item.href}
+        aria-description={t('opensInANewTab')}
+        onClick={(event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey) return state.hide(true);
+          event.preventDefault();
+          state.select(item);
+        }}
+      >
+        {content}
+      </a>
+    );
+  }
   return item.checked === undefined ? (
-    <button role="menuitem" {...common}>
+    <button type="button" role="menuitem" {...common}>
       {content}
     </button>
   ) : item.checkRole === 'menuitemcheckbox' ? (
-    <button role="menuitemcheckbox" aria-checked={item.checked} {...common}>
+    <button type="button" role="menuitemcheckbox" aria-checked={item.checked} {...common}>
       {content}
     </button>
   ) : (
-    <button role="menuitemradio" aria-checked={item.checked} {...common}>
+    <button type="button" role="menuitemradio" aria-checked={item.checked} {...common}>
       {content}
     </button>
   );

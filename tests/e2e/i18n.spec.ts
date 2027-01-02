@@ -25,12 +25,14 @@ for (const locale of ['ja', 'zh-CN', 'zh-TW', 'fr', 'de', 'es', 'it']) {
         locale: chrome.i18n.getUILanguage(),
         settings: chrome.i18n.getMessage('settings'),
         description: chrome.runtime.getManifest().description,
-        formatted: chrome.i18n.getMessage('copied', ['feature/$1']),
+        formatted: chrome.i18n.getMessage('hiddenUntilTomorrow', ['feature/$1']),
       }));
       expect(native.locale.toLowerCase()).toBe(locale.toLowerCase());
       expect(native.settings).toBe(messages.settings?.message);
       expect(native.description).toBe(messages.extensionDescription?.message);
-      expect(native.formatted).toBe(messages.copied?.message.replace('$P1$', 'feature/$1'));
+      expect(native.formatted).toBe(
+        messages.hiddenUntilTomorrow?.message.replace('$P1$', 'feature/$1'),
+      );
 
       const onboarding = await openPanel();
       await expect(

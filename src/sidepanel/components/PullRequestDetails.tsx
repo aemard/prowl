@@ -8,7 +8,7 @@ import { detailKey, detailOf, details } from '../state/prDetail';
 import { settings } from '../state/store';
 import { Deployments } from './Deployments';
 import { GitHubLink } from './GitHubLink';
-import { AlertIcon, DotFillIcon, GitMergeIcon, InfoIcon, XIcon } from './icons';
+import { AlertIcon, DotFillIcon, GitMergeIcon, InfoIcon, LinkExternalIcon, XIcon } from './icons';
 import type { IconComponent } from './icons/Icon';
 import { LocalAi } from './LocalAi';
 import { MaintenanceActions } from './MaintenanceActions';
@@ -128,6 +128,7 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
         <MergeAction pr={pr} placement="auto" />
         <GitHubLink class="pr-actions__link" href={`${pr.url}/files`}>
           {t('viewChangesOnGitHub')}
+          <LinkExternalIcon size={12} />
         </GitHubLink>
       </fieldset>
       <MergeLines lines={mergeReadiness(pr, detail, refreshed)} pr={pr} />

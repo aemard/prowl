@@ -125,7 +125,9 @@ describe('Header', () => {
     signIn();
     render(<Header />);
     fireEvent.click(screen.getByRole('button', { name: 'Account: octocat' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'View GitHub profile' }));
+    const profile = screen.getByRole('menuitem', { name: 'View GitHub profile' });
+    expect(profile.getAttribute('href')).toBe('https://github.com/octocat');
+    fireEvent.click(profile);
     expect(fakeChrome().__state.createdTabs).toEqual([{ url: 'https://github.com/octocat' }]);
   });
 

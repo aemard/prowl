@@ -105,6 +105,31 @@ describe('Menu', () => {
     expect(focused()).toBe('Mute notifications');
   });
 
+  it('makes an item that leads somewhere a link, opened by Space too', () => {
+    const onSelect = vi.fn();
+    render(
+      <Menu
+        items={[{ id: 'site', label: 'Site', href: 'https://github.com/octocat', onSelect }]}
+        trigger={(p) => (
+          <button type="button" {...p}>
+            Go
+          </button>
+        )}
+      />,
+    );
+    const go = screen.getByRole('button', { name: 'Go' });
+    fireEvent.click(go);
+    expect(screen.getByRole('menuitem', { name: 'Site' }).tagName).toBe('A');
+    key(' ');
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(menu()).toBeNull();
+    // Chrome opens it its own way: a background tab, a window.
+    fireEvent.click(go);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Site' }), { ctrlKey: true });
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(menu()).toBeNull();
+  });
+
   it('closes on Escape and Tab, returning focus to the trigger', () => {
     const { trigger } = setup();
     fireEvent.click(trigger);

@@ -27,13 +27,13 @@
 }
 
 .ui-icon-button:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--color-bg-hover);
+  background: var(--color-hover);
   color: var(--color-fg);
 }
 
 .ui-icon-button:active:not(:disabled, [aria-disabled="true"]),
 .ui-icon-button[aria-pressed="true"] {
-  background: var(--color-bg-active);
+  background: var(--color-press);
   color: var(--color-fg);
 }
 
