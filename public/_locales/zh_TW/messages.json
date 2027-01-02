@@ -1027,6 +1027,83 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "請在設定中選擇 Prowl 要追蹤的 PR。"
   },
+  "changes": {
+    "message": "變更"
+  },
+  "noTextDiff": {
+    "message": "沒有文字差異：二進位檔案或檔案過大。"
+  },
+  "overview": {
+    "message": "概覽"
+  },
+  "description": {
+    "message": "描述"
+  },
+  "noDescription": {
+    "message": "沒有描述。"
+  },
+  "discussion": {
+    "message": "討論"
+  },
+  "showAll": {
+    "message": "顯示全部"
+  },
+  "imageOnGitHub": {
+    "message": "GitHub 上的圖片：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "檔案"
+  },
+  "viewed": {
+    "message": "已檢視"
+  },
+  "filesViewed": {
+    "message": "已檢視 $P1$/$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "留言（按住 Shift 點選另一行可選取多行）"
+  },
+  "addToReview": {
+    "message": "加入審查"
+  },
+  "waitingInYourReview": {
+    "message": "尚未傳送"
+  },
+  "sendComments": {
+    "message": "傳送留言"
+  },
+  "sendCommentsOne": {
+    "message": "傳送 $P1$ 則留言",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "傳送 $P1$ 則留言",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "openFullPage": {
+    "message": "以整頁開啟"
+  },
   "openSettings": {
     "message": "開啟設定"
   },
@@ -3287,5 +3364,101 @@
         "content": "$1"
       }
     }
+  },
+  "actions": {
+    "message": "Actions"
+  },
+  "filterFiles": {
+    "message": "篩選檔案"
+  },
+  "hideWhitespace": {
+    "message": "隱藏空白變更"
+  },
+  "showMoreLines": {
+    "message": "顯示更多行"
+  },
+  "suggestChange": {
+    "message": "建議變更"
+  },
+  "backToPanel": {
+    "message": "返回側邊面板"
+  },
+  "beta": {
+    "message": "測試版"
+  },
+  "betaFeedback": {
+    "message": "此頁面為測試版：請在 GitHub 上提供意見"
+  },
+  "hideList": {
+    "message": "隱藏清單"
+  },
+  "showList": {
+    "message": "顯示清單"
+  },
+  "about": {
+    "message": "詳細資料"
+  },
+  "sideBySide": {
+    "message": "並排顯示"
+  },
+  "expandAllFiles": {
+    "message": "展開所有檔案"
+  },
+  "collapseAllFiles": {
+    "message": "收合所有檔案"
+  },
+  "changesToShow": {
+    "message": "要顯示的變更"
+  },
+  "allChanges": {
+    "message": "所有變更"
+  },
+  "sinceYourReview": {
+    "message": "自你上次審查以來"
+  },
+  "commentFromAllChanges": {
+    "message": "要留言，請顯示所有變更。"
+  },
+  "fileAdded": {
+    "message": "已新增"
+  },
+  "fileRemoved": {
+    "message": "已移除"
+  },
+  "fileRenamed": {
+    "message": "已重新命名"
+  },
+  "copyPath": {
+    "message": "複製路徑"
+  },
+  "pathCopied": {
+    "message": "已複製路徑"
+  },
+  "addReaction": {
+    "message": "新增回應"
+  },
+  "reactionThumbsUp": {
+    "message": "讚"
+  },
+  "reactionThumbsDown": {
+    "message": "倒讚"
+  },
+  "reactionLaugh": {
+    "message": "大笑"
+  },
+  "reactionHooray": {
+    "message": "歡呼"
+  },
+  "reactionConfused": {
+    "message": "困惑"
+  },
+  "reactionHeart": {
+    "message": "愛心"
+  },
+  "reactionRocket": {
+    "message": "火箭"
+  },
+  "reactionEyes": {
+    "message": "眼睛"
   }
 }

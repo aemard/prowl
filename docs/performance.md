@@ -8,7 +8,7 @@ entry's static imports, so lazy chunks do not count toward first load.
 
 | Budget | Limit (gzip) |
 |---|---|
-| Side panel JS loaded at startup | 60 KB |
+| Side panel JS loaded at startup | 62 KB |
 | Side panel CSS | 12 KB |
 | Service worker JS | 27 KB |
 | Whole extension (every file of `dist/`, gzipped) | 400 KB |

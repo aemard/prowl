@@ -1,0 +1,248 @@
+/* The diff on the full page: the files to go to on the left, then one frame per file. */
+.changes {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.changes__files {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.diff {
+  flex: none;
+  scroll-margin-top: 48px;
+  overflow: clip;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-glass-field);
+  background: var(--color-surface);
+}
+
+/* Each file's header stays in view with it, under the bar. */
+.diff__file {
+  position: sticky;
+  z-index: 1;
+  top: 48px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  padding-right: 148px;
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* Beside the header, not in it: a check mark does not fold the file. */
+.diff__tools {
+  position: sticky;
+  z-index: 2;
+  top: 48px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  height: 34px;
+  margin: 0 var(--space-2) -34px auto;
+}
+
+.diff__viewed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.diff__file:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.diff__file:hover {
+  background: var(--color-hover);
+}
+
+.diff > details[open] > .diff__file {
+  border-bottom: var(--border-width) solid var(--color-border-subtle);
+}
+
+.diff__path {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: inherit;
+}
+
+.diff__talks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-fg-muted);
+}
+
+.diff__added {
+  color: var(--color-success-fg);
+}
+
+.diff__removed {
+  color: var(--color-danger-fg);
+}
+
+.diff__hunk {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+}
+
+.diff__where {
+  flex: 1;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff__more {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-fg);
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.diff__more:hover {
+  text-decoration: underline;
+}
+
+.diff__line {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+/* The line number comments on its line: a plus says so on hover. */
+.diff__number {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-lg);
+}
+
+button.diff__number {
+  cursor: pointer;
+}
+
+.diff__number::before {
+  content: "+";
+  color: var(--color-accent-fg);
+  font-weight: var(--weight-semibold);
+  opacity: 0;
+}
+
+.diff__line:hover > button.diff__number::before,
+.diff__number:focus-visible::before {
+  opacity: 1;
+}
+
+.diff__number:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.diff__code {
+  padding-right: var(--space-2);
+  overflow-wrap: anywhere;
+  color: var(--color-fg);
+  font-size: var(--text-sm);
+  line-height: var(--leading-lg);
+  white-space: pre-wrap;
+}
+
+.diff__sign {
+  display: inline-block;
+  width: 2ch;
+  text-align: center;
+  user-select: none;
+}
+
+.diff__line[data-kind="add"] > .diff__code {
+  background: var(--color-success-bg);
+}
+
+.diff__line[data-kind="del"] > .diff__code {
+  background: var(--color-danger-bg);
+}
+
+/* What changed in the line, when most of it did not. */
+.diff__code [data-changed] {
+  box-shadow: inset 0 -2px 0 var(--color-success-fg);
+}
+
+.diff__line[data-kind="del"] [data-changed] {
+  box-shadow: inset 0 -2px 0 var(--color-danger-fg);
+}
+
+/* Conversations and the comment being written, under their line. */
+.diff__line > .diff__aside {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+}
+
+/* The lines the comment being written is about. */
+.diff__line[data-selected="true"] > .diff__number {
+  background: var(--color-hover);
+  box-shadow: inset 2px 0 0 var(--color-accent-fg);
+}
+
+.diff__viewed input {
+  accent-color: var(--color-accent-fg);
+}
+
+/* Side by side: what was there on the left, what is there now on the right, on the same lines. */
+.diff__rows[data-split="true"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.diff__rows[data-split="true"] > * {
+  grid-column: 1 / -1;
+}
+
+.diff__rows[data-split="true"] > [data-kind="del"] {
+  grid-column: 1;
+  align-content: start;
+}
+
+.diff__rows[data-split="true"] > [data-kind="add"] {
+  grid-column: 2;
+  align-content: start;
+}
+
+.diff__rows[data-split="true"] > [data-kind="same"] {
+  grid-template-columns: repeat(2, 52px minmax(0, 1fr));
+}
+
+.diff__before {
+  display: grid;
+  grid-column: 1 / 3;
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+.diff__rows[data-split="true"] > [data-kind="same"] > .diff__aside {
+  grid-column: 3 / -1;
+}

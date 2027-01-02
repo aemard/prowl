@@ -77,6 +77,7 @@ it('orders maintenance before review and auto-merge controls, and omits unknown 
     'Request changes',
     'Comment',
     'Enable auto-merge',
+    'Open full page',
   ]);
   expect(screen.queryByText('Requirement unknown')).toBeNull();
   expect(screen.queryByText('Merge', { selector: '.pr-detail__label' })).toBeNull();

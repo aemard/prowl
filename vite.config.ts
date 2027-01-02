@@ -18,7 +18,7 @@ function manifestPlugin(mode: BuildMode): Plugin {
   };
 }
 
-/** The bundled English catalog keeps only each message: descriptions are for translators. */
+/** The bundled English catalog keeps only each text, bare: descriptions are for translators. */
 function englishMessagesOnly(): Plugin {
   return {
     name: 'prowl-english-messages-only',
@@ -26,7 +26,7 @@ function englishMessagesOnly(): Plugin {
     transform(code, id) {
       if (!id.endsWith('/_locales/en/messages.json')) return;
       const catalog = JSON.parse(code) as Record<string, { message: string }>;
-      const messages = Object.entries(catalog).map(([key, { message }]) => [key, { message }]);
+      const messages = Object.entries(catalog).map(([key, { message }]) => [key, message]);
       return { code: JSON.stringify(Object.fromEntries(messages)), map: null };
     },
   };

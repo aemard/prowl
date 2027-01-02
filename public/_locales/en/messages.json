@@ -1253,6 +1253,101 @@
     "message": "Choose which pull requests Prowl follows in Settings.",
     "description": "Extension text: Choose which pull requests Prowl follows in Settings."
   },
+  "changes": {
+    "message": "Changes",
+    "description": "Full page, the diff: Changes"
+  },
+  "noTextDiff": {
+    "message": "No text diff: a binary file, or one too large.",
+    "description": "Full page, the diff: No text diff: a binary file, or one too large."
+  },
+  "overview": {
+    "message": "Overview",
+    "description": "Full page: Overview"
+  },
+  "description": {
+    "message": "Description",
+    "description": "Full page: Description"
+  },
+  "noDescription": {
+    "message": "No description.",
+    "description": "Full page: No description."
+  },
+  "discussion": {
+    "message": "Discussion",
+    "description": "Full page: Discussion"
+  },
+  "showAll": {
+    "message": "Show all",
+    "description": "Full page: Show all"
+  },
+  "imageOnGitHub": {
+    "message": "Image on GitHub: $P1$",
+    "description": "Full page: Image on GitHub: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "Files",
+    "description": "Full page: Files"
+  },
+  "viewed": {
+    "message": "Viewed",
+    "description": "Full page: Viewed"
+  },
+  "filesViewed": {
+    "message": "$P1$ of $P2$ viewed",
+    "description": "Full page: $P1$ of $P2$ viewed",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "Comment (Shift-click another line to take in several)",
+    "description": "Full page: Comment (Shift-click another line to take in several)"
+  },
+  "addToReview": {
+    "message": "Add to review",
+    "description": "Full page: Add to review"
+  },
+  "waitingInYourReview": {
+    "message": "Not sent yet",
+    "description": "Full page: Not sent yet"
+  },
+  "sendComments": {
+    "message": "Send comments",
+    "description": "Full page: Send comments"
+  },
+  "sendCommentsOne": {
+    "message": "Send $P1$ comment",
+    "description": "Full page: Send $P1$ comment",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "Send $P1$ comments",
+    "description": "Full page: Send $P1$ comments",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "openFullPage": {
+    "message": "Open full page",
+    "description": "Extension text: Open full page"
+  },
   "openSettings": {
     "message": "Open settings",
     "description": "Extension text: Open settings"
@@ -3816,5 +3911,133 @@
         "content": "$1"
       }
     }
+  },
+  "actions": {
+    "message": "Actions",
+    "description": "Tab of the full page: the checks of a pull request, by GitHub Actions workflow. Keep GitHub’s name"
+  },
+  "filterFiles": {
+    "message": "Filter files",
+    "description": "Field above the list of changed files"
+  },
+  "hideWhitespace": {
+    "message": "Hide whitespace",
+    "description": "Check box: lines whose only change is white space are shown as unchanged"
+  },
+  "showMoreLines": {
+    "message": "Show more lines",
+    "description": "Button between two parts of a diff: shows the unchanged lines above"
+  },
+  "suggestChange": {
+    "message": "Suggest a change",
+    "description": "Button under a comment on lines of code: puts the code in the comment for the reader to edit, as GitHub does"
+  },
+  "backToPanel": {
+    "message": "Back to the side panel",
+    "description": "Button of the full page's header: closes the page and opens the side panel on the same pull request"
+  },
+  "beta": {
+    "message": "Beta",
+    "description": "Mark beside the name on the full page, which is not finished. Links to where to give feedback"
+  },
+  "betaFeedback": {
+    "message": "This page is in beta: give feedback on GitHub",
+    "description": "Tooltip of the Beta mark"
+  },
+  "hideList": {
+    "message": "Hide the list",
+    "description": "Button of the full page: folds the list of pull requests to give its room to the open one"
+  },
+  "showList": {
+    "message": "Show the list",
+    "description": "Button of the full page: brings back the list of pull requests"
+  },
+  "about": {
+    "message": "Details",
+    "description": "Button of the full page, and name of the column it opens: reviewers, what blocks the merge, deployments, labels"
+  },
+  "sideBySide": {
+    "message": "Side by side",
+    "description": "Display menu of the changes: the old and new versions of a file in two columns"
+  },
+  "expandAllFiles": {
+    "message": "Expand all files",
+    "description": "Display menu of the changes"
+  },
+  "collapseAllFiles": {
+    "message": "Collapse all files",
+    "description": "Display menu of the changes"
+  },
+  "changesToShow": {
+    "message": "Changes to show",
+    "description": "Name of the list that picks all the changes or one commit"
+  },
+  "allChanges": {
+    "message": "All changes",
+    "description": "Choice of changes to show: every commit of the pull request together"
+  },
+  "sinceYourReview": {
+    "message": "Since your last review",
+    "description": "Choice of changes to show: the commits pushed after the person's own review"
+  },
+  "commentFromAllChanges": {
+    "message": "To comment, show all changes.",
+    "description": "Above the files of one commit, which can only be read"
+  },
+  "fileAdded": {
+    "message": "Added",
+    "description": "Mark of a file the pull request adds"
+  },
+  "fileRemoved": {
+    "message": "Removed",
+    "description": "Mark of a file the pull request removes"
+  },
+  "fileRenamed": {
+    "message": "Renamed",
+    "description": "Mark of a file the pull request renames"
+  },
+  "copyPath": {
+    "message": "Copy path",
+    "description": "Menu of a changed file: copies its path"
+  },
+  "pathCopied": {
+    "message": "Path copied",
+    "description": "Shown after the path of a file was copied"
+  },
+  "addReaction": {
+    "message": "Add reaction",
+    "description": "Button that opens the list of emoji reactions"
+  },
+  "reactionThumbsUp": {
+    "message": "Thumbs up",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionThumbsDown": {
+    "message": "Thumbs down",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionLaugh": {
+    "message": "Laugh",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionHooray": {
+    "message": "Hooray",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionConfused": {
+    "message": "Confused",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionHeart": {
+    "message": "Heart",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionRocket": {
+    "message": "Rocket",
+    "description": "Name of an emoji reaction"
+  },
+  "reactionEyes": {
+    "message": "Eyes",
+    "description": "Name of an emoji reaction"
   }
 }

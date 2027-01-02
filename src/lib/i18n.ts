@@ -10,7 +10,8 @@ import { isRecord } from './storage/guards';
 
 export type MessageKey = keyof typeof import('../../public/_locales/en/messages.json');
 type Substitution = string | number;
-type Catalog = Partial<Record<MessageKey, { message: string }>>;
+/** The bundled English is bare texts (`vite.config.ts`); packaged catalogs have Chrome's shape. */
+type Catalog = Partial<Record<MessageKey, string | { message: string }>>;
 
 let language: Language = 'system';
 /** The language `t` and formats speak: the chosen one once its catalog is read. */
@@ -75,8 +76,10 @@ export function substituteMessage(message: string, values: readonly string[]): s
 }
 
 /** A catalog entry's text, if it has a usable one (a fetched catalog is untrusted). */
-const text = (entry: { message?: unknown } | undefined) =>
-  typeof entry?.message === 'string' && entry.message ? entry.message : undefined;
+const text = (entry: string | { message?: unknown } | undefined) => {
+  const message = typeof entry === 'string' ? entry : entry?.message;
+  return typeof message === 'string' && message ? message : undefined;
+};
 
 export function t(key: MessageKey, ...values: Substitution[]): string {
   const substitutions = values.map((value) =>

@@ -12,7 +12,9 @@ with [architecture.md](architecture.md); this page is for looking things up.
   (`stackMerge.ts`), `ProwlViewer` (`auth/pat.ts`). Every read but `ProwlFailedSuites`,
   `ProwlStackHeads` and `ProwlViewer` (one-off: a re-run, a stack merge, a sign-in) ends with `rateLimit { limit remaining resetAt cost }` (`RATE_LIMIT_FIELDS`).
 - GraphQL writes: see [Actions](#actions).
-- REST, where GraphQL has no equivalent: `GET /user` (scopes in `x-oauth-scopes`, token expiry),
+- REST, where GraphQL has no equivalent: `GET .../pulls/{n}/files` and `POST .../pulls/{n}/comments`
+  (`files.ts`, the full page's diff), `GET .../commits/{sha}` and `GET .../compare/{a}...{b}`
+  (`commits.ts`, one part of it), `GET /user` (scopes in `x-oauth-scopes`, token expiry),
   `GET /user/teams` (GraphQL has no "my teams" across organizations), `GET /notifications`
   (conditional, the fast lane), `GET /repos/{o}/{r}/rules/branches/{branch}` (on expand),
   `POST .../actions/runs/{id}/rerun-failed-jobs` and `POST .../check-suites/{id}/rerequest`,
@@ -178,6 +180,16 @@ function takes the client, resolves once GitHub confirmed and throws `GitHubErro
 | `rerunFailedChecks(client, prId, headSha)` | `ProwlFailedSuites`, then REST | `rerun-failed-jobs` per failed Actions run, `rerequest` for other failed suites; up to 5 pages of 50 suites before any restart; refused when the head is no longer `headSha` |
 | `markReady(client, prId)` | `ProwlMarkReady` | `markPullRequestReadyForReview` |
 | `updateBranch(client, prId, headSha, method)` | `ProwlUpdateBranch` | `updatePullRequestBranch`, `MERGE` or `REBASE`, `expectedHeadOid` |
+| `fetchChanges(client, pr)` | REST | up to 1000 files with their patch, read by the full page's Changes only; `sha` is the head GitHub compared |
+| `fetchCommits(client, prId)` | `ProwlCommits` | the last 100 commits and the one the signed-in person last reviewed |
+| `fetchPart(client, pr, part)` | REST | the files of one commit, or between two: 300 at most, and the page says so |
+| `commentOnLine(client, pr, sha, place, body)` | REST | one published comment on lines of the diff read at `sha`; GraphQL's equivalent leaves a pending review |
+| `sendComments(client, prId, headSha, comments)` | `ProwlSendComments` | `addPullRequestReview`, `COMMENT`, with `threads`; `approve` and `requestChanges` take them too |
+| `fetchViewed` / `markViewed` | `ProwlViewedFiles` / `ProwlMarkViewed`, `ProwlUnmarkViewed` | the person's viewed files; missing check marks are the only effect of a failed read |
+| `fetchLines(client, pr, path, sha)` | REST | `contents` of a file, for the lines a diff leaves out; refused past 1 MB |
+| `fetchChecks(client, prId)` | `ProwlChecks` | up to 250 checks by workflow, with 50 steps and 10 annotations each |
+| `fetchDiscussion(client, prId)` | `ProwlDiscussion` | description, last 50 comments and last 50 reviews, as sanitized HTML (`GitHubHtml` builds elements from it) |
+| `setReaction(client, id, content, on)` | `ProwlReact` / `ProwlUnreact` (`reactions.ts`) | `addReaction` / `removeReaction`; `REACTABLE_FIELDS` and `reactableOf` read them with what they are on |
 | `fetchReviewThreads(client, prId)` | `ProwlReviewThreads` | read on demand, up to 5 pages |
 | `resolveThread` / `replyToThread` | `ProwlResolveThread` / `ProwlReplyThread` | `resolveReviewThread` / `addPullRequestReviewThreadReply` |
 | `mergeStackUpTo(client, top, members, { method, queue })` | `ProwlStackHeads`, then REST (`stackMerge.ts`) | every listed head and the top's open run read first; `PUT .../pulls/{n}/merge-async` (API 2026-03-10), then polls the operation for a minute; `merged`, `enqueued` or `pending` |
@@ -211,7 +223,7 @@ by what it returns. `rateLimit.cost` in each response gives the real figure.
 | `ProwlNodes`, 100 ids | 1 + 100 (timelineItems) = 101 | 1 |
 | `ProwlStackHeads`, before a stack merge | 1 + 1 (the top's stack entries) = 2 | 1 |
 | `ProwlPullRequestDetail`, one page, on expand | 1 + 6 (latestReviews, reviewRequests, firstCommit, commits, contexts, deployments) = 7 | 1 |
-| `ProwlReviewThreads`, one page, on demand | 1 + 1 + 100 (latest comments) + 100 (opening comment) = 202 | about 2 |
+| `ProwlReviewThreads`, one page, on demand | 1 + 1 + 100 (latest comments) + 100 (opening comment) + 400 (who reacted to each) = 602 | about 6 (an estimate) |
 | `ProwlPullRequestText`, on demand | 1 + 4 (comments, reviews, commits, contexts) + 50 (annotations) = 55 | 1 |
 
 Reading the last 20 comments instead of 1 costs nothing: the price counts connections, not nodes.

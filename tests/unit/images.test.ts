@@ -15,12 +15,12 @@ function pngSize(dir: string, file: string): [number, number] {
 const pngs = (dir: string) =>
   readdirSync(resolve(docs, dir)).filter((file) => file.endsWith('.png'));
 
-it('captures every screenshot at 2x: 800 px wide for the 400 px panel', () => {
+it('captures every screenshot at 2x: 800 px wide for the 400 px panel, 2400 for the full page', () => {
   const files = pngs('screenshots');
   expect(files.length).toBeGreaterThan(0);
   for (const file of files) {
     const [width, height] = pngSize('screenshots', file);
-    expect([file, width]).toEqual([file, 800]);
+    expect([file, width]).toEqual([file, file.startsWith('full-page') ? 2400 : 800]);
     // The panel is 760 px tall (1520); the settings page is captured full height.
     expect(height, file).toBeGreaterThanOrEqual(1520);
   }

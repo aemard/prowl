@@ -4,6 +4,7 @@ import { formatRelativeTime } from '../../lib/time/relative';
 import { formatSnoozeEnd } from '../../lib/time/snooze';
 import { toggleExpanded } from '../state/prDetail';
 import { auth } from '../state/store';
+import { GitHubLink } from './GitHubLink';
 import {
   AlertIcon,
   BellSlashIcon,
@@ -55,6 +56,49 @@ type Statuses = ReturnType<typeof pullRequestStatuses>;
 function othersLogin(pr: PullRequestCardProps['pr']): string | null {
   const author = pr.author?.login;
   return author && !sameLogin(author, auth.value?.viewer.login ?? '') ? author : null;
+}
+
+/**
+ * The card on the full page, where the pull request itself is beside it: one line, with the mark of
+ * its main status. The number goes to GitHub.
+ */
+export function CardRow({
+  pr,
+  status,
+  expanded,
+  detailId,
+}: Pick<CardHeadProps, 'pr' | 'expanded' | 'detailId'> & {
+  status: Statuses[number] | undefined;
+}) {
+  const Icon = status ? STATUS_ICONS[status.icon] : GitPullRequestIcon;
+  return (
+    <>
+      <button
+        type="button"
+        class="pr-card__toggle pr-row"
+        aria-label={t('detailsFor', pr.title)}
+        aria-expanded={expanded}
+        aria-controls={expanded ? detailId : undefined}
+        aria-describedby={`${detailId}-facts`}
+        onClick={() => toggleExpanded(pr.id)}
+      >
+        <span class="pr-row__status" data-tone={status?.tone} title={status?.detail}>
+          <Icon size={12} />
+        </span>
+        <span class="pr-row__title" title={pr.title}>
+          {pr.title}
+        </span>
+      </button>
+      <GitHubLink
+        class="pr-card__title pr-row__number"
+        href={pr.url}
+        title={`${pr.repo.nameWithOwner}#${pr.number}`}
+        aria-label={`${pr.title}, ${pr.repo.nameWithOwner}#${pr.number}`}
+      >
+        #{pr.number}
+      </GitHubLink>
+    </>
+  );
 }
 
 /** One row: avatar, repo#number and age, last activity, flags, menu, chevron. */

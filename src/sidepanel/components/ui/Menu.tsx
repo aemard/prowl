@@ -52,11 +52,14 @@ const MARGIN = 8;
 
 /**
  * Where the visible page ends for a menu: the top of a bar fixed at the bottom of the panel
- * (`data-bottom-bar`, the section bar) unless the trigger is in that bar, else the viewport's.
+ * (`data-bottom-bar`, the section bar) unless the trigger is in that bar or beside it (the full
+ * page), else the viewport's.
  */
 function floorFor(trigger: HTMLElement): number {
   const bar = document.querySelector('[data-bottom-bar]');
-  return bar && !bar.contains(trigger) ? bar.getBoundingClientRect().top : window.innerHeight;
+  const box = bar?.getBoundingClientRect();
+  const beside = box && trigger.getBoundingClientRect().left >= box.right;
+  return !box || beside || bar?.contains(trigger) ? window.innerHeight : box.top;
 }
 
 /**

@@ -1,124 +1,34 @@
-import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import { t } from '../../lib/i18n';
-import type { PullRequest } from '../../lib/model';
-import { sendToBackground } from '../state/background';
-import { loadDetail } from '../state/loadDetail';
-import { detailKey, detailOf, details } from '../state/prDetail';
+import { openFullPage } from '../state/handover';
+import { forPr } from '../state/prActions';
 import { settings } from '../state/store';
 import { Deployments } from './Deployments';
-import { GitHubButtonLink, GitHubLink } from './GitHubLink';
-import { AlertIcon, DotFillIcon, GitMergeIcon, InfoIcon, XIcon } from './icons';
-import type { IconComponent } from './icons/Icon';
+import {
+  DetailNotes,
+  DetailSkeleton,
+  Group,
+  type PullRequestDetailsProps,
+  useDetail,
+} from './DetailParts';
+import { GitHubButtonLink } from './GitHubLink';
+import { ScreenFullIcon } from './icons';
 import { LocalAi } from './LocalAi';
 import { MaintenanceActions } from './MaintenanceActions';
 import { MergeAction } from './MergeAction';
-import { type MergeLine, mergeReadiness } from './mergeReadiness';
 import { Checks, Reviewers } from './PullRequestDetailLists';
 import { ReviewActions } from './ReviewActions';
 import { ReviewThreads } from './ReviewThreads';
 import { Button } from './ui/Button';
-import type { Tone } from './ui/cx';
-import { Skeleton } from './ui/Skeleton';
-import './PullRequestDetails.css';
-
-const LINE_ICONS: Partial<Record<Tone, IconComponent>> = {
-  danger: XIcon,
-  warning: AlertIcon,
-  attention: DotFillIcon,
-  done: GitMergeIcon,
-};
-
-/** A labelled block; the list inside it points at the label with `aria-labelledby={id}`. */
-function Group({
-  id,
-  label,
-  children,
-}: {
-  id: string;
-  label: string;
-  children: ComponentChildren;
-}) {
-  return (
-    <div class="pr-detail__group">
-      <p class="pr-detail__label" id={id}>
-        {label}
-      </p>
-      {children}
-    </div>
-  );
-}
-
-/** What keeps it from merging and nothing else on the open card says. */
-function MergeLines({ lines, pr }: { lines: MergeLine[]; pr: PullRequest }) {
-  const untold = lines.filter(({ onCard }) => !onCard);
-  if (untold.length === 0) return null;
-  return (
-    <ul class="pr-detail__list" aria-label={t('mergeStatus')}>
-      {untold.map(({ tone, text, link }) => {
-        const Icon = LINE_ICONS[tone] ?? InfoIcon;
-        return (
-          <li class="pr-detail__row" key={text}>
-            <span class="pr-detail__icon" data-tone={tone}>
-              <Icon size={12} />
-            </span>
-            <span class="pr-detail__text">
-              {text === t('checkingMergeStatus') ? <span role="status">{text}</span> : text}
-              {link && (
-                <>
-                  {' '}
-                  · <GitHubLink href={pr.url}>{link}</GitHubLink>
-                </>
-              )}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function DetailSkeleton() {
-  return (
-    <div class="pr-detail__skeleton" aria-hidden="true">
-      <Skeleton width="70%" />
-      <Skeleton width="55%" />
-    </div>
-  );
-}
-
-export interface PullRequestDetailsProps {
-  pr: PullRequest;
-  /** DOM id, which the card's expand button points at with `aria-controls`. */
-  id: string;
-}
 
 /**
  * What an expanded card shows: the actions on the PR (review, comment, merge) and what keeps it
  * from merging that the card does not say elsewhere, both at once from the list's own data; then,
  * once `ProwlPullRequestDetail` has loaded, its checks (failed first, with links), conversations
- * and reviewers. Loads on mount and again when the PR changes; a changed head or changed evidence shows a loading state until its detail is read.
+ * and reviewers.
  */
 export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
-  const [refreshed, setRefreshed] = useState(false);
-  const key = detailKey(pr);
-  useEffect(() => {
-    void loadDetail(pr);
-    setRefreshed(false);
-    let active = true;
-    void sendToBackground({ type: 'refreshMergeState', prId: pr.id, headSha: pr.headSha }).finally(
-      () => {
-        if (active) setRefreshed(true);
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [key]);
-
-  const entry = details.value[pr.id];
-  const { detail } = detailOf(pr);
-  const waiting = !detail && !entry?.error;
+  const read = useDetail(pr);
+  const { detail, waiting } = read;
   return (
     <div id={id} class="pr-detail">
       <fieldset class="pr-actions" aria-label={t('actionsFor2', String(pr.number))}>
@@ -126,29 +36,17 @@ export function PullRequestDetails({ pr, id }: PullRequestDetailsProps) {
         <MaintenanceActions pr={pr} />
         <ReviewActions pr={pr} />
         <MergeAction pr={pr} placement="auto" />
+        <Button
+          size="sm"
+          icon={<ScreenFullIcon size={12} />}
+          aria-label={forPr(t('openFullPage'), pr)}
+          onClick={() => void openFullPage(pr.id)}
+        >
+          {t('openFullPage')}
+        </Button>
         <GitHubButtonLink href={`${pr.url}/files`}>{t('viewChangesOnGitHub')}</GitHubButtonLink>
       </fieldset>
-      <MergeLines lines={mergeReadiness(pr, detail, refreshed)} pr={pr} />
-      {pr.incomplete?.length || detail?.warnings?.length ? (
-        <p class="pr-detail__freshness" role="note">
-          {t('someDetailsAreOnlyOnGitHub')}{' '}
-          <GitHubLink href={pr.url}>{t('viewOnGitHub')}</GitHubLink>
-        </p>
-      ) : null}
-      {entry?.error && (
-        <p class="pr-detail__error" role="alert">
-          <AlertIcon size={16} />
-          <span>{entry.error}</span>
-          <Button size="sm" onClick={() => void loadDetail(pr)}>
-            {t('tryAgain')}
-          </Button>
-        </p>
-      )}
-      {waiting && (
-        <span class="sr-only" role="status">
-          {t('loadingChecksAndReviewers')}
-        </span>
-      )}
+      <DetailNotes pr={pr} detail={read} />
       {(detail || waiting) && (
         <>
           <Group id={`${id}-checks`} label={t('checks')}>

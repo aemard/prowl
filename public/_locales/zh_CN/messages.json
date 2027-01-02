@@ -1027,6 +1027,83 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "请在设置中选择 Prowl 要跟踪的 PR。"
   },
+  "changes": {
+    "message": "更改"
+  },
+  "noTextDiff": {
+    "message": "没有文本差异：二进制文件或文件过大。"
+  },
+  "overview": {
+    "message": "概览"
+  },
+  "description": {
+    "message": "描述"
+  },
+  "noDescription": {
+    "message": "没有描述。"
+  },
+  "discussion": {
+    "message": "讨论"
+  },
+  "showAll": {
+    "message": "显示全部"
+  },
+  "imageOnGitHub": {
+    "message": "GitHub 上的图片：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "文件"
+  },
+  "viewed": {
+    "message": "已查看"
+  },
+  "filesViewed": {
+    "message": "已查看 $P1$/$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "评论（按住 Shift 点击另一行可选择多行）"
+  },
+  "addToReview": {
+    "message": "添加到审查"
+  },
+  "waitingInYourReview": {
+    "message": "尚未发送"
+  },
+  "sendComments": {
+    "message": "发送评论"
+  },
+  "sendCommentsOne": {
+    "message": "发送 $P1$ 条评论",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "发送 $P1$ 条评论",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "openFullPage": {
+    "message": "以整页打开"
+  },
   "openSettings": {
     "message": "打开设置"
   },
@@ -3287,5 +3364,101 @@
         "content": "$1"
       }
     }
+  },
+  "actions": {
+    "message": "Actions"
+  },
+  "filterFiles": {
+    "message": "筛选文件"
+  },
+  "hideWhitespace": {
+    "message": "隐藏空白更改"
+  },
+  "showMoreLines": {
+    "message": "显示更多行"
+  },
+  "suggestChange": {
+    "message": "建议更改"
+  },
+  "backToPanel": {
+    "message": "返回侧边栏"
+  },
+  "beta": {
+    "message": "测试版"
+  },
+  "betaFeedback": {
+    "message": "此页面为测试版：请在 GitHub 上提供反馈"
+  },
+  "hideList": {
+    "message": "隐藏列表"
+  },
+  "showList": {
+    "message": "显示列表"
+  },
+  "about": {
+    "message": "详情"
+  },
+  "sideBySide": {
+    "message": "并排显示"
+  },
+  "expandAllFiles": {
+    "message": "展开所有文件"
+  },
+  "collapseAllFiles": {
+    "message": "折叠所有文件"
+  },
+  "changesToShow": {
+    "message": "要显示的更改"
+  },
+  "allChanges": {
+    "message": "所有更改"
+  },
+  "sinceYourReview": {
+    "message": "自你上次审查以来"
+  },
+  "commentFromAllChanges": {
+    "message": "要评论，请显示所有更改。"
+  },
+  "fileAdded": {
+    "message": "已添加"
+  },
+  "fileRemoved": {
+    "message": "已删除"
+  },
+  "fileRenamed": {
+    "message": "已重命名"
+  },
+  "copyPath": {
+    "message": "复制路径"
+  },
+  "pathCopied": {
+    "message": "已复制路径"
+  },
+  "addReaction": {
+    "message": "添加回应"
+  },
+  "reactionThumbsUp": {
+    "message": "赞"
+  },
+  "reactionThumbsDown": {
+    "message": "踩"
+  },
+  "reactionLaugh": {
+    "message": "大笑"
+  },
+  "reactionHooray": {
+    "message": "欢呼"
+  },
+  "reactionConfused": {
+    "message": "困惑"
+  },
+  "reactionHeart": {
+    "message": "爱心"
+  },
+  "reactionRocket": {
+    "message": "火箭"
+  },
+  "reactionEyes": {
+    "message": "眼睛"
   }
 }

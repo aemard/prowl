@@ -1,11 +1,12 @@
 import { useRef, useState } from 'preact/hooks';
-import type { GitHubClient } from '../../lib/github/client';
 import { comment, MAX_BODY_LENGTH, requestChanges } from '../../lib/github/reviewActions';
 import { t } from '../../lib/i18n';
 import type { PullRequest } from '../../lib/model';
 import { pendingActions, prRef, runPrAction } from '../state/prActions';
+import { sendReview } from '../state/queuedReview';
 import { reviewDrafts, setReviewDraft, type Written, writing } from '../state/reviewDrafts';
 import { snapshot } from '../state/store';
+import { isSend, sendKeys } from './ReplyBox';
 import { Button } from './ui/Button';
 import { Dialog } from './ui/Dialog';
 import { TextField } from './ui/TextField';
@@ -16,22 +17,29 @@ const WRITTEN = {
     get name() {
       return t('requestChanges');
     },
-    get done() {
-      return t('requestedChangesOn');
-    },
     description: (ref: string) => t('requestChangesDescription', ref),
-    send: (client: GitHubClient, pr: PullRequest, text: string) =>
-      requestChanges(client, pr.id, text, pr.headSha),
+    send: (pr: PullRequest, text: string, onError: (message: string) => void) =>
+      sendReview(
+        pr,
+        t('requestChanges'),
+        t('requestedChangesOn'),
+        (client, sha, comments) => requestChanges(client, pr.id, text, sha, comments),
+        onError,
+      ),
   },
   comment: {
     get name() {
       return t('comment');
     },
-    get done() {
-      return t('commentedOn');
-    },
     description: (ref: string) => t('addACommentToTheConversationOf', ref),
-    send: (client: GitHubClient, pr: PullRequest, text: string) => comment(client, pr.id, text),
+    send: (pr: PullRequest, text: string, onError: (message: string) => void) =>
+      runPrAction(
+        pr,
+        t('comment'),
+        t('commentedOn'),
+        (client) => comment(client, pr.id, text),
+        onError,
+      ),
   },
 } as const;
 
@@ -52,7 +60,7 @@ function WrittenDialog({ pr: opened, kind }: { pr: PullRequest; kind: Written })
   const field = useRef<HTMLElement>(null);
   const draft = reviewDrafts.value[pr.id]?.[kind] ?? '';
   const pending = pendingActions.value[pr.id];
-  const { name, done, description, send: run } = WRITTEN[kind];
+  const { name, description, send: run } = WRITTEN[kind];
 
   // An error that arrives after the click is only read out when its field has focus.
   const fail = (message: string) => {
@@ -66,7 +74,7 @@ function WrittenDialog({ pr: opened, kind }: { pr: PullRequest; kind: Written })
   const send = async () => {
     const text = draft.trim();
     if (!text) return fail(t('writeAMessageFirst'));
-    if (await runPrAction(pr, name, done, (client) => run(client, pr, text), fail)) {
+    if (await run(pr, text, fail)) {
       writing.value = undefined;
       setReviewDraft(pr.id, kind, '');
     }
@@ -83,7 +91,12 @@ function WrittenDialog({ pr: opened, kind }: { pr: PullRequest; kind: Written })
           <Button disabled={pending !== undefined} onClick={close}>
             {t('cancel')}
           </Button>
-          <Button variant="primary" loading={pending !== undefined} onClick={() => void send()}>
+          <Button
+            variant="primary"
+            loading={pending !== undefined}
+            title={sendKeys()}
+            onClick={() => void send()}
+          >
             {name}
           </Button>
         </>
@@ -99,6 +112,9 @@ function WrittenDialog({ pr: opened, kind }: { pr: PullRequest; kind: Written })
         inputRef={field}
         error={error}
         readOnly={pending !== undefined}
+        onKeyDown={(event) => {
+          if (isSend(event) && pending === undefined) void send();
+        }}
         onValueChange={(text) => {
           setError('');
           setReviewDraft(pr.id, kind, text);

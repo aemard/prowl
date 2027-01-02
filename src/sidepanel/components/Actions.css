@@ -1,0 +1,72 @@
+/* The checks on the full page: one frame per workflow, one row per job. */
+.runs {
+  overflow: clip;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-glass-field);
+  background: var(--color-surface);
+}
+
+.run + .run {
+  border-top: var(--border-width) solid var(--color-border-subtle);
+}
+
+.run__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+.run__summary:hover {
+  background: var(--color-hover);
+}
+
+.run__summary:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.run__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Under the name of the job, past its icon. */
+.run__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-3) var(--space-8);
+  font-size: var(--text-sm);
+}
+
+.run__body > .pr-detail__list {
+  align-self: stretch;
+}
+
+.run__report {
+  align-self: stretch;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.run__report[data-error="true"] {
+  border-left-color: var(--color-danger-fg);
+}
+
+.run__where {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-fg);
+  font-family: var(--font-mono);
+  font-size: inherit;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}

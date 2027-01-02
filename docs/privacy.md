@@ -70,6 +70,12 @@ latest comments and reviews and failing-check reports from `api.github.com`, and
 Gemini Nano, the model Chrome runs on your device. Chrome downloads the model once, after you
 click "Download the model"; the text and the answer stay on your device and are not stored.
 
+When you show a pull request on the full page, Prowl also reads its description, its
+discussion with the reactions to it and, under Changes, the files it changes and which ones you viewed, its commits (and the changes of one, or a file's other lines, when you ask for them), and under
+Actions its jobs with their steps and errors, all from
+`api.github.com`. They stay in that tab's memory, like comments you have not sent yet, and are never
+stored. Images in them are not loaded: they are links to GitHub.
+
 Your token only ever goes to `api.github.com`. When you open a pull request, Prowl opens its
 `github.com` page in a normal browser tab, and it opens nothing that is not on GitHub.
 

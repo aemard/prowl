@@ -15,6 +15,7 @@ import { type Route, route } from './state/router';
 import { hydrated, settings } from './state/store';
 import { ListView } from './views/List';
 import './App.css';
+import './FullPage.css';
 
 /** Settings is rarely opened: its own chunk, loaded on first visit. */
 const SettingsView = lazy(() => import('./views/Settings').then((m) => m.SettingsView));

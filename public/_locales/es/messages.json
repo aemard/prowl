@@ -1027,6 +1027,83 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "Elige en Ajustes qué PR seguirá Prowl."
   },
+  "changes": {
+    "message": "Cambios"
+  },
+  "noTextDiff": {
+    "message": "Sin diff de texto: archivo binario o demasiado grande."
+  },
+  "overview": {
+    "message": "Resumen"
+  },
+  "description": {
+    "message": "Descripción"
+  },
+  "noDescription": {
+    "message": "Sin descripción."
+  },
+  "discussion": {
+    "message": "Debate"
+  },
+  "showAll": {
+    "message": "Mostrar todo"
+  },
+  "imageOnGitHub": {
+    "message": "Imagen en GitHub: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "Archivos"
+  },
+  "viewed": {
+    "message": "Visto"
+  },
+  "filesViewed": {
+    "message": "$P1$ de $P2$ vistos",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "Comentar (Mayús + clic en otra línea para abarcar varias)"
+  },
+  "addToReview": {
+    "message": "Añadir a la revisión"
+  },
+  "waitingInYourReview": {
+    "message": "Aún sin enviar"
+  },
+  "sendComments": {
+    "message": "Enviar comentarios"
+  },
+  "sendCommentsOne": {
+    "message": "Enviar $P1$ comentario",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "Enviar $P1$ comentarios",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "openFullPage": {
+    "message": "Abrir en página completa"
+  },
   "openSettings": {
     "message": "Abrir ajustes"
   },
@@ -3287,5 +3364,101 @@
         "content": "$1"
       }
     }
+  },
+  "actions": {
+    "message": "Actions"
+  },
+  "filterFiles": {
+    "message": "Filtrar archivos"
+  },
+  "hideWhitespace": {
+    "message": "Ocultar espacios"
+  },
+  "showMoreLines": {
+    "message": "Mostrar más líneas"
+  },
+  "suggestChange": {
+    "message": "Sugerir un cambio"
+  },
+  "backToPanel": {
+    "message": "Volver al panel lateral"
+  },
+  "beta": {
+    "message": "Beta"
+  },
+  "betaFeedback": {
+    "message": "Esta página está en beta: comparte tu opinión en GitHub"
+  },
+  "hideList": {
+    "message": "Ocultar la lista"
+  },
+  "showList": {
+    "message": "Mostrar la lista"
+  },
+  "about": {
+    "message": "Detalles"
+  },
+  "sideBySide": {
+    "message": "Lado a lado"
+  },
+  "expandAllFiles": {
+    "message": "Expandir todos los archivos"
+  },
+  "collapseAllFiles": {
+    "message": "Contraer todos los archivos"
+  },
+  "changesToShow": {
+    "message": "Cambios que mostrar"
+  },
+  "allChanges": {
+    "message": "Todos los cambios"
+  },
+  "sinceYourReview": {
+    "message": "Desde tu última revisión"
+  },
+  "commentFromAllChanges": {
+    "message": "Para comentar, muestra todos los cambios."
+  },
+  "fileAdded": {
+    "message": "Añadido"
+  },
+  "fileRemoved": {
+    "message": "Eliminado"
+  },
+  "fileRenamed": {
+    "message": "Renombrado"
+  },
+  "copyPath": {
+    "message": "Copiar ruta"
+  },
+  "pathCopied": {
+    "message": "Ruta copiada"
+  },
+  "addReaction": {
+    "message": "Añadir reacción"
+  },
+  "reactionThumbsUp": {
+    "message": "Pulgar arriba"
+  },
+  "reactionThumbsDown": {
+    "message": "Pulgar abajo"
+  },
+  "reactionLaugh": {
+    "message": "Risa"
+  },
+  "reactionHooray": {
+    "message": "Hurra"
+  },
+  "reactionConfused": {
+    "message": "Confusión"
+  },
+  "reactionHeart": {
+    "message": "Corazón"
+  },
+  "reactionRocket": {
+    "message": "Cohete"
+  },
+  "reactionEyes": {
+    "message": "Ojos"
   }
 }

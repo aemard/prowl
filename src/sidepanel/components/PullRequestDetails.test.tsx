@@ -50,7 +50,7 @@ describe('PullRequestDetails', () => {
       screen
         .getAllByRole('button', { name: /acme\/widgets#1$/ })
         .map((button) => button.textContent),
-    ).toEqual(['Re-run failed', 'Approve', 'Request changes', 'Comment']);
+    ).toEqual(['Re-run failed', 'Approve', 'Request changes', 'Comment', 'Open full page']);
   });
 
   it('says why it cannot be merged at once, then fills in checks and reviewers', async () => {

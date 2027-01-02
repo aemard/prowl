@@ -11,7 +11,9 @@ import { ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useKeepFocus } from '../components/ui/focus';
 import { Skeleton } from '../components/ui/Skeleton';
-import { listScroll, selectSection } from '../state/listContext';
+import { listFolded, wide } from '../state/fullPage';
+import { handedOver, listScroll, selectSection } from '../state/listContext';
+import { expandedIds } from '../state/prDetail';
 import { settingsHref } from '../state/router';
 import { pollState } from '../state/store';
 import { SectionContent } from './ListSections';
@@ -123,7 +125,7 @@ function LoadedList({
   const panelProps =
     tabs.length > 1 ? { role: 'tabpanel' as const, 'aria-label': sectionLabel(data.selected) } : {};
   return (
-    <div class="list">
+    <div class="list" data-folded={wide.value && listFolded.value && !searching}>
       <StatusBanner />
       {!data.results && <NotifyOffer />}
       {/* Fixed at the bottom of the panel, but before the list in the DOM: the tabs come before the
@@ -149,6 +151,29 @@ function LoadedList({
   );
 }
 
+/**
+ * Opens the pull request the panel or the full page left to the other. The full page always shows
+ * one beside the list: the first card, until one is chosen.
+ */
+function useOpenCard(panel: RefObject<HTMLDivElement>) {
+  useLayoutEffect(() => {
+    const list = panel.current;
+    if (!list) return;
+    const cards = [...list.querySelectorAll<HTMLElement>('[data-pr-id]')];
+    const { current: wanted } = handedOver;
+    const handed = wanted && cards.find(({ dataset }) => dataset.prId === wanted);
+    if (cards.length > 0) handedOver.current = undefined;
+    if (handed) {
+      expandedIds.value = [wanted];
+      handed.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (!wide.value || list.querySelector('.pr-card__toggle[aria-expanded="true"]')) return;
+    const first = cards[0]?.dataset.prId;
+    if (first) expandedIds.value = [first];
+  });
+}
+
 /** The pull request list: one card per PR and the section bar at the bottom, or search results. */
 function ListBody() {
   const data = useListData();
@@ -156,6 +181,7 @@ function ListBody() {
   const panel = useRef<HTMLDivElement>(null);
   useListVisibility(panel, data);
   useKeepFocus(panel);
+  useOpenCard(panel);
   if (!data.selected) return <NoSections />;
   if (!data.snap) return <LoadingList />;
   return (

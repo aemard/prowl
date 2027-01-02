@@ -29,7 +29,7 @@ export const GHOST = 'ghost';
 /** REST spells a bot's login `dependabot[bot]`; GraphQL gives `dependabot` and `__typename: Bot`. */
 const BOT_SUFFIX = '[bot]';
 /** An app account, by what GraphQL says it is (the suffix covers REST-shaped logins). */
-const isBot = (author: TypedLogin) =>
+export const isBot = (author: TypedLogin) =>
   author.__typename === 'Bot' || author.login.endsWith(BOT_SUFFIX);
 /** Used when a label color is not six hex digits. */
 export const NEUTRAL_LABEL_COLOR = 'ededed';

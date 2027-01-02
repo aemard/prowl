@@ -1,0 +1,122 @@
+/* The pull request on the full page: one line that says which, its title, its views, then one thing
+   to read. Where it stands on the page is in FullPage.css. */
+.pr-page {
+  gap: var(--space-3);
+}
+
+.pr-page__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: calc(var(--space-1-5) * -1);
+}
+
+.pr-page__where {
+  overflow: hidden;
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr-page__line .pr-card__chips {
+  flex: none;
+  margin-left: auto;
+}
+
+.pr-page__title {
+  margin-top: var(--space-1);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* In reach from anywhere in the page. */
+.pr-page__bar {
+  position: sticky;
+  z-index: 3;
+  top: calc(var(--space-4) * -1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-inline: calc(var(--space-6) * -1);
+  padding: var(--space-2) var(--space-6) 0;
+  border-bottom: var(--border-width) solid var(--color-border-subtle);
+  background: var(--glass-solid);
+}
+
+.pr-page__bar .pr-actions {
+  padding-bottom: var(--space-2);
+}
+
+.pr-views {
+  display: flex;
+  align-self: flex-end;
+  gap: var(--space-4);
+}
+
+.pr-views__tab {
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-fg-muted);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.pr-views__tab:hover {
+  color: var(--color-fg);
+}
+
+.pr-views__tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent-fg);
+  color: var(--color-fg);
+}
+
+.pr-page__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding-top: var(--space-2);
+}
+
+.pr-page__view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+/* Text keeps a length the eye can follow; code takes all the room. */
+.pr-page:not([data-view="changes"]) .pr-page__view {
+  max-width: 820px;
+}
+
+.pr-about {
+  position: sticky;
+  top: var(--space-12);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 260px;
+  margin-left: auto;
+  padding-left: var(--space-5);
+  border-left: var(--border-width) solid var(--color-border-subtle);
+  animation: page-arrive var(--duration-normal) var(--ease-out);
+}
+
+.pr-about__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: 0;
+  list-style: none;
+}

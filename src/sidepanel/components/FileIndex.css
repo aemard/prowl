@@ -1,0 +1,121 @@
+/* The files to go to, on the left of the full page's diff, and how they are shown. */
+.changes__index {
+  position: sticky;
+  top: 48px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 236px;
+  min-width: 180px;
+  max-width: 45%;
+  max-height: calc(100vh - 220px);
+  padding-bottom: var(--space-4);
+  overflow-y: auto;
+  resize: horizontal;
+}
+
+/* How many were viewed, and how they are shown. */
+.changes__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.changes__options > .pr-detail__label {
+  margin: 0;
+}
+
+/* What happened to a file, by its shape; the color only helps. */
+.changes__status {
+  display: inline-flex;
+  color: var(--color-fg-muted);
+}
+
+.changes__status[data-status="added"] {
+  color: var(--color-success-fg);
+}
+
+.changes__status[data-status="removed"] {
+  color: var(--color-danger-fg);
+}
+
+.changes__folder > summary {
+  overflow: hidden;
+  color: var(--color-fg-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.changes__folder > summary:hover {
+  color: var(--color-fg);
+}
+
+.changes__folder > ul {
+  padding: 0;
+  list-style: none;
+}
+
+.changes__file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-glass-field);
+  background: none;
+  color: var(--color-fg);
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.changes__file:hover {
+  background: var(--color-hover);
+}
+
+/* The file being read; those already viewed step back. */
+.changes__file[data-viewed="true"] {
+  color: var(--color-fg-muted);
+}
+
+.changes__file[aria-current] {
+  background: var(--color-hover);
+  color: var(--color-accent-fg);
+  font-weight: var(--weight-medium);
+}
+
+.changes__file:focus-visible,
+.changes__folder > summary:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.changes__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.changes__viewed {
+  color: var(--color-success-fg);
+}
+
+.changes__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-fg-muted);
+  font-size: var(--text-xs);
+}
+
+.changes__keys kbd {
+  padding: 1px var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+}

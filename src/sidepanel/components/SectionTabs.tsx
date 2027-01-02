@@ -1,5 +1,6 @@
 import type { ComponentChildren, TargetedKeyboardEvent } from 'preact';
 import { formatNumber, t } from '../../lib/i18n';
+import { listFolded, wide } from '../state/fullPage';
 import { AlertIcon, KebabHorizontalIcon } from './icons';
 import { Badge } from './ui/Badge';
 import { Menu } from './ui/Menu';
@@ -37,7 +38,8 @@ const MAX_ITEMS = 5;
  * one tab stop, arrows / Home / End move and select. Each item is an icon with its count over a
  * short label. Past `MAX_ITEMS` sections, the last slot is a "More" menu button with the rest
  * (outside the tab list, which may only hold tabs), marked selected when the section shown is in
- * it. `data-bottom-bar` tells menus and the seen observer that the bar covers the page under it.
+ * it. On the full page it is at the bottom of the list, and folds with it. `data-bottom-bar` tells
+ * menus and the seen observer that the bar covers the page under it.
  */
 export function SectionTabs({ tabs, selectedId, onSelect, idPrefix }: SectionTabsProps) {
   const overflow = tabs.length > MAX_ITEMS ? tabs.slice(MAX_ITEMS - 1) : [];
@@ -47,7 +49,7 @@ export function SectionTabs({ tabs, selectedId, onSelect, idPrefix }: SectionTab
   const stopId = inMore ? shown[0]?.id : selectedId;
 
   return (
-    <div class="section-tabs" data-bottom-bar="">
+    <div class="section-tabs" data-bottom-bar={wide.value && listFolded.value ? undefined : ''}>
       <div
         class="section-tabs__list"
         role="tablist"

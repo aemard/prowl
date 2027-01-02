@@ -21,7 +21,7 @@ const REVIEWER_ORDER: Record<Reviewer['state'], number> = {
 const HTTP_URL = /^https?:\/\//i;
 
 /** A check run's state is its conclusion once it completed, else where it is in its run. */
-function mapContext(node: CheckRunNode | StatusContextNode): CheckItem {
+export function mapContext(node: CheckRunNode | StatusContextNode): CheckItem {
   const run = node.__typename === 'CheckRun';
   const state = run
     ? node.status === 'COMPLETED'

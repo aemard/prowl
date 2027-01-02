@@ -121,6 +121,18 @@ describe('Header', () => {
     expect(await screen.findByRole('link', { name: 'Settings' })).toBeTruthy();
   });
 
+  it('opens the full page in a tab', async () => {
+    signIn();
+    render(<Header />);
+    expect(screen.queryByText('Beta')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open full page' }));
+    await vi.waitFor(() =>
+      expect(fakeChrome().__state.createdTabs).toEqual([
+        { url: 'chrome-extension://prowl-test-extension/sidepanel/index.html?page' },
+      ]),
+    );
+  });
+
   it('opens the viewer profile from the account menu', () => {
     signIn();
     render(<Header />);

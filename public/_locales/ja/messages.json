@@ -1027,6 +1027,83 @@
   "chooseWhichPullRequestsProwlFollowsInSettings": {
     "message": "設定で Prowl が追跡する PR を選択してください。"
   },
+  "changes": {
+    "message": "変更"
+  },
+  "noTextDiff": {
+    "message": "テキストの差分はありません（バイナリまたは大きすぎるファイル）。"
+  },
+  "overview": {
+    "message": "概要"
+  },
+  "description": {
+    "message": "説明"
+  },
+  "noDescription": {
+    "message": "説明はありません。"
+  },
+  "discussion": {
+    "message": "ディスカッション"
+  },
+  "showAll": {
+    "message": "すべて表示"
+  },
+  "imageOnGitHub": {
+    "message": "GitHub 上の画像: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "files": {
+    "message": "ファイル"
+  },
+  "viewed": {
+    "message": "確認済み"
+  },
+  "filesViewed": {
+    "message": "$P2$ 件中 $P1$ 件を確認済み",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "commentHint": {
+    "message": "コメント（別の行を Shift キーを押しながらクリックすると複数行）"
+  },
+  "addToReview": {
+    "message": "レビューに追加"
+  },
+  "waitingInYourReview": {
+    "message": "未送信"
+  },
+  "sendComments": {
+    "message": "コメントを送信"
+  },
+  "sendCommentsOne": {
+    "message": "$P1$ 件のコメントを送信",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sendCommentsOther": {
+    "message": "$P1$ 件のコメントを送信",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "openFullPage": {
+    "message": "ページ全体で開く"
+  },
   "openSettings": {
     "message": "設定を開く"
   },
@@ -3287,5 +3364,101 @@
         "content": "$1"
       }
     }
+  },
+  "actions": {
+    "message": "Actions"
+  },
+  "filterFiles": {
+    "message": "ファイルを絞り込む"
+  },
+  "hideWhitespace": {
+    "message": "空白の変更を隠す"
+  },
+  "showMoreLines": {
+    "message": "さらに行を表示"
+  },
+  "suggestChange": {
+    "message": "変更を提案"
+  },
+  "backToPanel": {
+    "message": "サイドパネルに戻る"
+  },
+  "beta": {
+    "message": "ベータ"
+  },
+  "betaFeedback": {
+    "message": "このページはベータ版です。GitHub でご意見をお寄せください"
+  },
+  "hideList": {
+    "message": "一覧を隠す"
+  },
+  "showList": {
+    "message": "一覧を表示"
+  },
+  "about": {
+    "message": "詳細"
+  },
+  "sideBySide": {
+    "message": "左右に並べて表示"
+  },
+  "expandAllFiles": {
+    "message": "すべてのファイルを展開"
+  },
+  "collapseAllFiles": {
+    "message": "すべてのファイルを折りたたむ"
+  },
+  "changesToShow": {
+    "message": "表示する変更"
+  },
+  "allChanges": {
+    "message": "すべての変更"
+  },
+  "sinceYourReview": {
+    "message": "前回の自分のレビュー以降"
+  },
+  "commentFromAllChanges": {
+    "message": "コメントするには、すべての変更を表示してください。"
+  },
+  "fileAdded": {
+    "message": "追加"
+  },
+  "fileRemoved": {
+    "message": "削除"
+  },
+  "fileRenamed": {
+    "message": "名前変更"
+  },
+  "copyPath": {
+    "message": "パスをコピー"
+  },
+  "pathCopied": {
+    "message": "パスをコピーしました"
+  },
+  "addReaction": {
+    "message": "リアクションを追加"
+  },
+  "reactionThumbsUp": {
+    "message": "いいね"
+  },
+  "reactionThumbsDown": {
+    "message": "よくないね"
+  },
+  "reactionLaugh": {
+    "message": "笑い"
+  },
+  "reactionHooray": {
+    "message": "お祝い"
+  },
+  "reactionConfused": {
+    "message": "困惑"
+  },
+  "reactionHeart": {
+    "message": "ハート"
+  },
+  "reactionRocket": {
+    "message": "ロケット"
+  },
+  "reactionEyes": {
+    "message": "目"
   }
 }

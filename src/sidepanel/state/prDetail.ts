@@ -6,6 +6,7 @@
  */
 import { signal } from '@preact/signals';
 import type { PullRequest, PullRequestDetail } from '../../lib/model';
+import { wide } from './fullPage';
 import { onAccountChange } from './store';
 
 export interface DetailEntry {
@@ -68,14 +69,25 @@ export function withDetailFacts(pr: PullRequest): PullRequest {
   return { ...pr, inMergeQueue: queue !== null };
 }
 
+/** Opens or folds a card. On the full page it is the one shown beside the list: it never folds. */
 export function toggleExpanded(id: string): void {
+  if (wide.value) {
+    expandedIds.value = [id];
+    return;
+  }
   const open = expandedIds.value;
   expandedIds.value = open.includes(id) ? open.filter((other) => other !== id) : [...open, id];
 }
 
 export function collapse(id: string): void {
+  if (wide.value) return;
   expandedIds.value = expandedIds.value.filter((other) => other !== id);
 }
+
+// The full page has room for one: the last opened.
+wide.subscribe((isWide) => {
+  if (isWide) expandedIds.value = expandedIds.peek().slice(-1);
+});
 
 // Another account (or none) must not see what the previous one expanded.
 onAccountChange(() => {

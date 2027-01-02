@@ -22,7 +22,7 @@ interface Look {
   label: string;
 }
 
-const CHECK_LOOK: Record<CheckItemState, Look> = {
+export const CHECK_LOOK: Record<CheckItemState, Look> = {
   failed: { tone: 'danger', Icon: XIcon, label: t('failed') },
   pending: { tone: 'attention', Icon: DotFillIcon, label: t('pending') },
   passed: { tone: 'success', Icon: CheckIcon, label: t('passed') },
@@ -37,6 +37,14 @@ const REVIEWER_LOOK: Record<Reviewer['state'], Look> = {
   dismissed: { tone: 'neutral', Icon: SkipIcon, label: t('dismissed') },
 };
 
+export function RequiredBadge() {
+  return (
+    <Badge size="sm" tone="neutral" title={t('theBaseBranchRequiresThisCheckToPass')}>
+      {t('required')}
+    </Badge>
+  );
+}
+
 function CheckRow({ check }: { check: CheckItem }) {
   const { tone, Icon, label } = CHECK_LOOK[check.state];
   return (
@@ -47,11 +55,7 @@ function CheckRow({ check }: { check: CheckItem }) {
       <span class="pr-detail__text" title={check.name}>
         {check.url ? <GitHubLink href={check.url}>{check.name}</GitHubLink> : check.name}
       </span>
-      {check.required && (
-        <Badge size="sm" tone="neutral" title={t('theBaseBranchRequiresThisCheckToPass')}>
-          {t('required')}
-        </Badge>
-      )}
+      {check.required && <RequiredBadge />}
       <span class="pr-detail__state">{label}</span>
     </li>
   );

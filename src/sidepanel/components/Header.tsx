@@ -3,15 +3,20 @@ import { env } from '../../lib/env';
 import { t, uiLocale } from '../../lib/i18n';
 import { formatRelativeTime } from '../../lib/time/relative';
 import { openGitHubUrl } from '../openUrl';
+import { isFullPage } from '../state/fullPage';
+import { backToPanel, openFullPage } from '../state/handover';
 import { searchOpen } from '../state/listContext';
 import { route, routeHref } from '../state/router';
 import { requestRefresh } from '../state/shortcuts';
 import { auth, listRefreshing, settings, snapshot } from '../state/store';
+import { GitHubLink } from './GitHubLink';
 import {
   AlertIcon,
   GearIcon,
   InfoIcon,
   LinkExternalIcon,
+  ScreenFullIcon,
+  ScreenNormalIcon,
   SignOutIcon,
   SyncIcon,
   XIcon,
@@ -61,6 +66,31 @@ function UpdatedAt() {
   );
 }
 
+function BetaMark() {
+  return (
+    <GitHubLink
+      class="header__beta"
+      href={`${env.webUrl}/aemard/prowl/issues`}
+      title={t('betaFeedback')}
+    >
+      {t('beta')}
+    </GitHubLink>
+  );
+}
+
+/** From the panel to the full page, and back. */
+function PageSwitch() {
+  return isFullPage ? (
+    <IconButton label={t('backToPanel')} onClick={() => void backToPanel()}>
+      <ScreenNormalIcon />
+    </IconButton>
+  ) : (
+    <IconButton label={t('openFullPage')} onClick={() => void openFullPage()}>
+      <ScreenFullIcon />
+    </IconButton>
+  );
+}
+
 /**
  * Brand, "Updated 2 min ago", search, refresh, settings and account menu (all but the brand need
  * sign-in); the way back and the field on the search screen.
@@ -79,6 +109,7 @@ export function Header() {
         <h1 class="header__title">{t('prowl')}</h1>
         {viewer && <UpdatedAt />}
       </div>
+      {isFullPage && !searching && <BetaMark />}
       {searching && <SearchField />}
       {viewer && !inSettings && !searching && <SearchButton />}
       {viewer && !searching && (
@@ -92,6 +123,7 @@ export function Header() {
           >
             <SyncIcon />
           </IconButton>
+          <PageSwitch />
           <IconLink
             label={inSettings ? t('backToPullRequests') : t('settings')}
             href={routeHref(inSettings ? 'list' : 'settings')}

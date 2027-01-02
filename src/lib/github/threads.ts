@@ -3,10 +3,11 @@
  * expanded card, replied to and resolved from there. Comments are read as plain text.
  */
 import { t } from '../i18n';
-import type { ReviewThread } from '../model';
+import type { DiffSide, ReviewThread } from '../model';
 import type { GitHubClient } from './client';
 import { GitHubError } from './errors';
 import { RATE_LIMIT_FIELDS } from './rateLimit';
+import { REACTABLE_FIELDS, type ReactableNode, reactableOf } from './reactions';
 import { messageOf } from './reviewActions';
 
 export const THREADS_QUERY = /* GraphQL */ `
@@ -17,7 +18,7 @@ query ProwlReviewThreads($id: ID!, $after: String) {
       reviewThreads(first: 100, after: $after) {
         pageInfo { hasNextPage endCursor }
         nodes {
-          id isResolved isOutdated path line viewerCanResolve viewerCanReply
+          id isResolved isOutdated path line diffSide viewerCanResolve viewerCanReply
           opening: comments(first: 1) { nodes { ...ProwlThreadComment } }
           comments(last: 3) { totalCount nodes { ...ProwlThreadComment } }
         }
@@ -26,7 +27,9 @@ query ProwlReviewThreads($id: ID!, $after: String) {
   }
   ${RATE_LIMIT_FIELDS}
 }
-fragment ProwlThreadComment on PullRequestReviewComment { author { login } bodyText createdAt url }`;
+fragment ProwlThreadComment on PullRequestReviewComment {
+  author { login } bodyText createdAt url ${REACTABLE_FIELDS}
+}`;
 
 export const RESOLVE_THREAD_MUTATION = /* GraphQL */ `
 mutation ProwlResolveThread($id: ID!) {
@@ -40,18 +43,22 @@ mutation ProwlReplyThread($id: ID!, $body: String!) {
   }
 }`;
 
-type CommentNodes = ({
-  author: { login: string } | null;
-  bodyText: string;
-  createdAt: string;
-  url: string;
-} | null)[];
+type CommentNodes = (
+  | ({
+      author: { login: string } | null;
+      bodyText: string;
+      createdAt: string;
+      url: string;
+    } & ReactableNode)
+  | null
+)[];
 interface ThreadNode {
   id: string;
   isResolved: boolean;
   isOutdated: boolean;
   path: string;
   line: number | null;
+  diffSide: DiffSide;
   viewerCanResolve: boolean;
   viewerCanReply: boolean;
   opening?: { nodes: CommentNodes | null };
@@ -96,6 +103,7 @@ function mapThread(node: ThreadNode): ReviewThread {
             text: c.bodyText,
             createdAt: c.createdAt,
             url: c.url,
+            reactable: reactableOf(c),
           },
         ]
       : [],
@@ -106,6 +114,7 @@ function mapThread(node: ThreadNode): ReviewThread {
     outdated: node.isOutdated,
     path: node.path,
     line: node.line,
+    side: node.diffSide,
     canResolve: node.viewerCanResolve,
     canReply: node.viewerCanReply,
     commentCount: node.comments.totalCount,

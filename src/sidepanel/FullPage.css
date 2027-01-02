@@ -1,0 +1,267 @@
+/* The full page (`state/fullPage.ts`): the panel's own screens with room to read. The list is a
+   column of one-line rows on the left, and the open card's details take the rest. The details stay
+   in their card in the DOM, so focus and the reading order do not change; nothing above them may
+   have a `transform`, which would hold them inside the list. */
+@media (min-width: 1100px) {
+  :root:root {
+    --page-gap: var(--space-3);
+    --page-list: 340px;
+    --page-top: 64px;
+    --app-inset-top: 0px;
+    --app-inset-bottom: 0px;
+
+    background: var(--glass-canvas);
+  }
+
+  :root:root body {
+    background: none;
+  }
+
+  /* The header has no island here: it is the page's own top. */
+  .header {
+    top: 0;
+    height: var(--page-top);
+    margin: 0;
+    padding-inline: var(--space-5);
+    border: 0;
+    border-radius: 0;
+    background: var(--glass-canvas);
+    box-shadow: none;
+  }
+
+  .header::after {
+    content: none;
+  }
+
+  /* Prowl after its ball of yarn, faint. It runs once, when the page opens, then watches it. */
+  .header::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    z-index: -1;
+    width: 324px;
+    height: 64px;
+    margin-left: -162px;
+    background: url("../assets/yarn-chase-end.avif") 0 0 / 100% 100% no-repeat;
+    opacity: 0.45;
+    animation: yarn-chase var(--duration-yarn-chase) step-end;
+    pointer-events: none;
+  }
+
+  .app-main:has(> .settings) {
+    width: min(100%, 640px);
+    margin-inline: auto;
+    padding-bottom: var(--space-6);
+  }
+
+  .app-main > .list {
+    position: fixed;
+    top: var(--page-top);
+    bottom: 0;
+    left: 0;
+    width: calc(var(--page-list) + var(--page-gap));
+    padding: 0 var(--space-1) var(--chrome-bar-inset) var(--space-3);
+    overflow-y: auto;
+    scroll-padding-bottom: var(--chrome-bar-inset);
+    scrollbar-width: thin;
+    animation: page-arrive var(--duration-normal) var(--ease-out);
+  }
+
+  /* Folded, the list keeps its place in the page, unseen; the pull request takes its room. */
+  .app-main > .list[data-folded="true"] {
+    --page-list: 0px;
+    visibility: hidden;
+  }
+
+  .list[data-folded="true"] .pr-page {
+    visibility: visible;
+  }
+
+  /* At the bottom of the list, as in the panel. */
+  .list > .section-tabs {
+    right: auto;
+    width: calc(var(--page-list) - var(--space-1));
+  }
+
+  .pr-list:not(.stack-item__list) {
+    padding-inline: 0;
+  }
+
+  :root:root .pr-list {
+    gap: 1px;
+  }
+
+  .stack-item {
+    margin-block: var(--space-2);
+  }
+
+  /* A member's position mark, level with its one line. */
+  .stack-item__list > .pr-card.pr-card::before {
+    top: 5px;
+  }
+
+  .pr-list > .repo-group {
+    margin-inline: 0;
+  }
+
+  .repo-group__toggle {
+    padding-inline: var(--space-2);
+  }
+
+  .pr-list .pr-card {
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    box-shadow: none;
+  }
+
+  /* A transform would hold the details inside the card. */
+  .pr-card:has(.pr-detail) {
+    animation: none;
+  }
+
+  :root:root .pr-card .pr-card__summary {
+    flex-flow: row nowrap;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+  }
+
+  /* The open one is never color alone: its edge, and a heavier title. */
+  :root:root .pr-card:has(.pr-detail) .pr-card__summary {
+    background: var(--color-bg-active);
+    box-shadow: inset 3px 0 0 var(--color-accent-fg);
+  }
+
+  .pr-card__body > .pr-detail {
+    position: fixed;
+    top: var(--page-top);
+    right: var(--page-gap);
+    bottom: var(--page-gap);
+    left: calc(var(--page-list) + 2 * var(--page-gap));
+    padding: var(--space-4) var(--space-6) var(--space-6);
+    overflow-y: auto;
+    border: var(--border-width) solid var(--glass-edge);
+    border-radius: var(--radius-glass-card);
+    cursor: auto;
+    animation: page-arrive var(--duration-normal) var(--ease-out);
+  }
+
+  .list[data-folded="true"] .pr-card__body > .pr-detail {
+    left: var(--page-gap);
+  }
+}
+
+/* A white cat stands out more on a dark page. */
+@media (min-width: 1100px) {
+  :root[data-theme="dark"] .header::before {
+    opacity: 0.25;
+  }
+}
+
+@media (min-width: 1100px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .header::before {
+    opacity: 0.25;
+  }
+}
+
+/* The last picture of the chase is the still one, which takes its place. */
+@keyframes yarn-chase {
+  from {
+    background-image: url("../assets/yarn-chase.avif");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header::before {
+    animation: none;
+  }
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* One pull request of the list, on one line. */
+.pr-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1-5) var(--space-1) var(--space-1-5) var(--space-3);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--color-fg);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  text-align: start;
+  cursor: pointer;
+}
+
+.pr-row[aria-expanded="true"] {
+  font-weight: var(--weight-semibold);
+}
+
+.pr-row__status {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-fg-muted);
+}
+
+.pr-row__status[data-tone="danger"] {
+  color: var(--color-danger-fg);
+}
+
+.pr-row__status[data-tone="warning"] {
+  color: var(--color-warning-fg);
+}
+
+.pr-row__status[data-tone="attention"] {
+  color: var(--color-attention-fg);
+}
+
+.pr-row__status[data-tone="success"] {
+  color: var(--color-success-fg);
+}
+
+.pr-row__status[data-tone="done"] {
+  color: var(--color-done-fg);
+}
+
+.pr-row__title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr-card__summary > .pr-row__number {
+  flex: none;
+  align-self: center;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.header__beta {
+  padding: 1px var(--space-2);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.header__beta:hover {
+  background: var(--color-hover);
+  color: var(--color-fg);
+}
