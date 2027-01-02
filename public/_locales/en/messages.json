@@ -4039,5 +4039,22 @@
   "reactionEyes": {
     "message": "Eyes",
     "description": "Name of an emoji reaction"
+  },
+  "keptOpenUnsent": {
+    "message": "This view stays open: it has text you have not sent.",
+    "description": "Toast after opening the full page or the side panel, when this one holds text not sent and so does not close"
+  },
+  "notInThisList": {
+    "message": "Open, not in this list",
+    "description": "Label, on the full page, over the open pull request when the list does not have it (any more)"
+  },
+  "commentNotSent": {
+    "message": "$P1$ is no longer in the changes. Your comment was not sent.",
+    "description": "Toast when the line a comment was being written on leaves the changes. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

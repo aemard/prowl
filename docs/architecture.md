@@ -109,7 +109,7 @@ next snapshot replaces.
 - **Writes are pinned to the head the user saw.** Merge, auto-merge, enqueue and branch update pass
   the polled `headSha` as `expectedHeadOid`: GitHub refuses when the branch moved, so commits
   nobody looked at are never merged. A review passes it as `commitOID`, which records it on the
-  commit the user saw. A stack merge pins the
+  commit the user saw: the one whose changes the full page shows, even after a push. A stack merge pins the
   top's head and checks the lower ones, and the stack's open run up to the top, on GitHub just
   before (`ProwlStackHeads`).
 - **No write survives a sign-out.** Every account-dependent worker write runs in

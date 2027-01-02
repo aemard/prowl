@@ -18,7 +18,7 @@ import { splitDiff } from '../state/listContext';
 import { FileIcon } from './FileIcon';
 import { FileMenu } from './FileMenu';
 import { CommentDiscussionIcon } from './icons';
-import { LineComment, WaitingComment } from './LineComment';
+import { draftedLines, keepEnd, LineComment, WaitingComment } from './LineComment';
 import { Thread } from './ReviewThreads';
 import { recoverFocus } from './ui/focus';
 
@@ -176,9 +176,9 @@ function useShownRows(pr: PullRequest, { path, rows }: ChangedFile) {
 }
 
 /** The lines the comment being written is about: a click starts on one, Shift takes in more. */
-function useWriting(shown: ShownRow[]) {
+function useWriting(prId: string, file: ChangedFile, shown: ShownRow[], readOnly: boolean) {
   /** The line the comment was started from, and the one it goes to, before or after it. */
-  const [writing, setWriting] = useState<{ from: DiffRow; to: DiffRow }>();
+  const [writing, setWriting] = useState(() => (readOnly ? undefined : draftedLines(prId, file)));
   const ends = writing
     ? [writing.from, writing.to].map((end) => shown.findIndex(({ row }) => row === end))
     : [-1];
@@ -190,7 +190,9 @@ function useWriting(shown: ShownRow[]) {
     // GitHub takes lines of one part of the diff only.
     const extend =
       event.shiftKey && writing && !between.some(({ row, extra }) => extra || row.kind === 'hunk');
-    setWriting({ from: extend ? writing.from : to, to });
+    const from = extend ? writing.from : to;
+    keepEnd(prId, file.path, from, to);
+    setWriting({ from, to });
   };
   return { writing, top, bottom, write, close: () => setWriting(undefined) };
 }
@@ -207,7 +209,7 @@ function Before({ path, row }: { path: string; row: DiffRow }) {
 
 function Rows({ pr, file, on, readOnly }: FileProps) {
   const { shown, more } = useShownRows(pr, file);
-  const { writing, top, bottom, write, close } = useWriting(shown);
+  const { writing, top, bottom, write, close } = useWriting(pr.id, file, shown, readOnly);
   const words = useMemo(() => changedWords(file.rows), [file.rows]);
   const first = file.rows.find(({ kind }) => kind !== 'hunk');
   const split = splitDiff.value;
@@ -272,7 +274,9 @@ export function FileChanges({
   openAtFirst,
   wanted,
 }: FileProps & { openAtFirst: boolean; wanted: boolean }) {
-  const [chosen, setChosen] = useState<boolean>();
+  const [chosen, setChosen] = useState<boolean | undefined>(() =>
+    !readOnly && draftedLines(pr.id, file) ? true : undefined,
+  );
   const viewed = readOnly ? undefined : viewedFiles.value[pr.id];
   const isViewed = viewed?.has(file.path) ?? false;
   const open = chosen ?? (wanted || (openAtFirst && !isViewed));

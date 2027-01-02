@@ -1,6 +1,6 @@
 # Privacy
 
-*Last updated 31 December 2026.*
+*Last updated 2 January 2027.*
 
 Prowl is a browser extension that runs on your device. It has no server of its own, no account
 and no analytics. The only service it talks to is GitHub.
@@ -34,9 +34,11 @@ your browser profile can read your token.
   request id. Removed when you uninstall Prowl.
 - **Observed activity:** the useful CI/review facts seen then, for detecting activity changes.
   Removed when you sign out or replace your token.
-- **Panel organization:** the selected section and folded repositories, scoped to the current
+- **Panel organization:** the selected section, folded repositories, whether you dismissed the
+  notifications offer, whether the full page shows changes side by side, and, while you go from
+  the panel to the full page or back, the id of the open pull request. Scoped to the current
   account. Removed when you sign out. Search text is kept only while the panel stays open.
-- **Unsent comments and change requests:** kept only in panel memory until sent, the panel
+- **Unsent comments and change requests:** kept only in the memory of the panel or full page until sent, it
   closes or the account changes. Never written to browser storage or sent automatically.
 
 Nothing is stored anywhere else, and none of it is sent to the Prowl project.

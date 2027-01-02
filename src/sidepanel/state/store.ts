@@ -47,6 +47,14 @@ export function onAccountChange(reset: () => void): void {
     untracked(reset);
   });
 }
+const login = computed(() => auth.value?.viewer.login.toLowerCase());
+/** Runs `reset` now and when someone else signs in: what a person wrote outlives a new token. */
+export function onLoginChange(reset: () => void): void {
+  effect(() => {
+    void login.value;
+    untracked(reset);
+  });
+}
 /** The global loader covers searching only; merge batches carry their own card indicators. */
 export const listRefreshing = computed(
   () => pollState.value?.inFlight === true && pollState.value.mergePending === undefined,

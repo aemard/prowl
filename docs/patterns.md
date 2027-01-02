@@ -294,6 +294,10 @@ appending a newer one.
   (`FullPageDetails`) share; `useDetail` reads the detail for both.
 - The full page (`FullPage.css`) keeps details inside their card and fixes them on the right: a
   `transform`, `filter` or `contain` on a card or its ancestors would trap them there.
+- The card open on the full page can leave the list at any poll: its details then mount again in
+  `KeptCard`. What must survive that, or a push, is not component state: `pageView`, `reviewDrafts`,
+  `draftedLines` (`state/fullPage.ts`, `LineComment.tsx`).
+- `nodesFor` (E2E) matches ` author:@me` with its leading space; `authored` has the nodes themselves.
 - Only `pnpm screenshots` writes `docs/screenshots/` (2x, through `saveScreenshot`);
   `PROWL_SCREENSHOT_NAMES=a,b` limits it. `tests/unit/images.test.ts` fails on a 1x file. Show them
   at 400 x 760 CSS px; `pnpm store-images` derives the store images.

@@ -6,9 +6,12 @@ import { effect, signal } from '@preact/signals';
 import type { GitHubClient } from '../../lib/github/client';
 import type { QueuedComment } from '../../lib/github/reviewActions';
 import type { PullRequest } from '../../lib/model';
+import { changes } from './changes';
+import { isFullPage } from './fullPage';
 import { runPrAction } from './prActions';
+import { hasDrafts } from './reviewDrafts';
 import { loadThreads } from './reviewThreads';
-import { onAccountChange } from './store';
+import { onLoginChange } from './store';
 
 interface QueuedReview {
   /** The commit whose lines the comments are on: the review is about that one. */
@@ -19,15 +22,15 @@ interface QueuedReview {
 /** PR id -> its comments that wait. */
 export const queuedReviews = signal<Readonly<Record<string, QueuedReview>>>({});
 
-onAccountChange(() => {
+onLoginChange(() => {
   queuedReviews.value = {};
 });
 
-/** Chrome asks before the tab closes on comments not sent. */
+/** Chrome asks before the tab closes on text not sent; the side panel closes without asking. */
 const askFirst = (event: Event) => event.preventDefault();
 effect(() => {
   const waiting = Object.values(queuedReviews.value).some(({ comments }) => comments.length > 0);
-  if (waiting) window.addEventListener('beforeunload', askFirst);
+  if (waiting || (isFullPage && hasDrafts())) window.addEventListener('beforeunload', askFirst);
   else window.removeEventListener('beforeunload', askFirst);
 });
 
@@ -43,7 +46,10 @@ export function dropQueued(prId: string, dropped: readonly QueuedComment[]): voi
     queue && comments.length > 0 ? { ...others, [prId]: { ...queue, comments } } : others;
 }
 
-/** `runPrAction` for a review: it takes the comments that wait along, and the commit they are on. */
+/**
+ * `runPrAction` for a review: it takes the comments that wait along, and the commit they are on;
+ * else the one whose changes were read here, which a push may have left behind since.
+ */
 export async function sendReview(
   pr: PullRequest,
   name: string,
@@ -56,11 +62,12 @@ export async function sendReview(
   onError?: (message: string) => unknown,
 ): Promise<boolean> {
   const queue = queuedReviews.value[pr.id];
+  const seen = queue?.sha ?? changes.value[pr.id]?.sha ?? pr.headSha;
   const sent = await runPrAction(
     pr,
     name,
     done,
-    (client) => send(client, queue?.sha ?? pr.headSha, queue?.comments),
+    (client) => send(client, seen, queue?.comments),
     onError,
   );
   if (sent && queue) {

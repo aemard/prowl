@@ -33,16 +33,16 @@ older than a minute the panel asks the service worker for a poll and renders whe
   PRs that changed, check counts instead of check lists, details only on expand. Figures:
   [github-api.md, "Query cost"](github-api.md#query-cost).
 
-## Headroom and next candidates (2026-12-05)
+## Headroom and next candidates (2027-01-02)
 
 Measured with `pnpm build && pnpm size`; per-module gzip sizes from a `vite build --sourcemap`
 with each chunk's bytes attributed to its sources.
 
 | Budget | Used | Headroom |
 |---|---|---|
-| Panel startup JS | 57.2 KB | 2.8 KB |
-| Panel CSS | 7.7 KB | 4.3 KB |
-| Service worker JS | 24.5 KB | 2.5 KB |
+| Panel startup JS | 60.8 KB | 1.2 KB |
+| Panel CSS | 11.5 KB | 0.5 KB |
+| Service worker JS | 23.7 KB | 3.3 KB |
 
 The startup chunk holds the list, the card, the header and the bundled English catalog (11.9 KB,
 the panel's fallback for every other language). If a feature needs room, move these out next:

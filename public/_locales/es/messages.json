@@ -3460,5 +3460,22 @@
   },
   "reactionEyes": {
     "message": "Ojos"
+  },
+  "keptOpenUnsent": {
+    "message": "Esta vista sigue abierta: tiene texto que no has enviado.",
+    "description": "Toast after opening the full page or the side panel, when this one holds text not sent and so does not close"
+  },
+  "notInThisList": {
+    "message": "Abierta, fuera de esta lista",
+    "description": "Label, on the full page, over the open pull request when the list does not have it (any more)"
+  },
+  "commentNotSent": {
+    "message": "$P1$ ya no está en los cambios. Tu comentario no se envió.",
+    "description": "Toast when the line a comment was being written on leaves the changes. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -1,6 +1,6 @@
-import { computed, effect, signal } from '@preact/signals';
+import { signal } from '@preact/signals';
 import type { PullRequest } from '../../lib/model';
-import { auth } from './store';
+import { onLoginChange } from './store';
 
 /** What `ReviewDialog` asks a message for. */
 export type Written = 'request_changes' | 'comment';
@@ -14,9 +14,7 @@ export const reviewDrafts = signal<Record<string, Partial<Record<ReviewDraftKind
 /** The message being written, and the pull request it is for; undefined while there is none. */
 export const writing = signal<{ pr: PullRequest; kind: Written } | undefined>(undefined);
 
-const account = computed(() => auth.value?.viewer.login.toLowerCase());
-effect(() => {
-  void account.value;
+onLoginChange(() => {
   reviewDrafts.value = {};
   writing.value = undefined;
 });
@@ -27,3 +25,9 @@ export function setReviewDraft(id: string, kind: ReviewDraftKind, text: string):
     [id]: { ...reviewDrafts.value[id], [kind]: text },
   };
 }
+
+/** Whether something is being written for a pull request. */
+export const hasDrafts = () =>
+  Object.values(reviewDrafts.value).some((drafts) =>
+    Object.values(drafts).some((text) => text?.trim()),
+  );

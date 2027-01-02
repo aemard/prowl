@@ -118,7 +118,9 @@ export async function fetchChanges(client: GitHubClient, pr: PullRequest): Promi
     nodes.push(...read);
     complete = read.length < PER_PAGE;
   }
-  const sha = /[?&]ref=([0-9a-f]{40})\b/.exec(nodes[0]?.contents_url ?? '')?.[1];
+  // A removed file links to the base commit, where it still is.
+  const kept = nodes.find(({ status }) => status !== 'removed');
+  const sha = /[?&]ref=([0-9a-f]{40})\b/.exec(kept?.contents_url ?? '')?.[1];
   return {
     files: filesOf(nodes),
     complete,

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../lib/i18n';
 import { sameLogin } from '../../lib/login';
 import type { PullRequest } from '../../lib/model';
-import { aboutOpen, listFolded } from '../state/fullPage';
+import { aboutOpen, listFolded, pageView, shownPr } from '../state/fullPage';
 import { prRef } from '../state/prActions';
 import { auth, settings } from '../state/store';
 import { Actions } from './Actions';
@@ -193,24 +193,28 @@ function Bar({
  * and its checks. Everything else about it waits behind "About".
  */
 export function FullPageDetails({ pr, id }: PullRequestDetailsProps) {
-  const [view, setView] = useState<View>('overview');
+  const view: View = pageView.value?.id === pr.id ? pageView.value.view : 'overview';
   const [goTo, setGoTo] = useState<LinePlace>();
   const pane = useRef<HTMLDivElement>(null);
   const read = useDetail(pr);
   const mine = sameLogin(pr.author?.login, auth.value?.viewer.login ?? '');
   const show = (next: View, place?: LinePlace) => {
     setGoTo(place);
-    setView(next);
+    pageView.value = { id: pr.id, view: next };
     listFolded.value = next === 'changes';
     pane.current?.scrollTo(0, 0);
   };
-  // Another pull request opens on its overview, chosen from the list.
-  useEffect(
-    () => () => {
+  useLayoutEffect(() => {
+    shownPr.value = pr;
+  }, [pr]);
+  // Another pull request opens on its overview, chosen from the list. This one opens where it was
+  // when its card left the list.
+  useEffect(() => {
+    if (view === 'changes') listFolded.value = true;
+    return () => {
       listFolded.value = false;
-    },
-    [],
-  );
+    };
+  }, []);
   return (
     <div id={id} class="pr-detail pr-page" data-view={view} ref={pane}>
       <Heading pr={pr} />

@@ -111,3 +111,12 @@
   gap: var(--space-3);
   margin-top: var(--space-1);
 }
+
+.list__kept {
+  margin-bottom: var(--space-3);
+}
+.list__kept-label {
+  margin: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+}
