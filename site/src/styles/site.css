@@ -150,7 +150,7 @@ nav {
   gap: 0 var(--space-1);
 }
 
-nav a {
+nav a[href] {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
