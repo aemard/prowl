@@ -40,6 +40,15 @@
   margin-inline-start: var(--space-1);
 }
 
+.ui-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.ui-button[aria-busy="true"] {
+  cursor: progress;
+}
+
 .ui-button[data-variant="primary"] {
   background: var(--color-accent-solid);
   color: var(--color-fg-on-accent);
@@ -82,13 +91,4 @@
   [aria-disabled="true"]
 ) {
   background: var(--color-press);
-}
-
-.ui-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.ui-button[aria-busy="true"] {
-  cursor: progress;
 }

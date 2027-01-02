@@ -8,12 +8,7 @@ import { isWaiting, lowBudgetWait } from '../../lib/time/backoff';
 import { formatClock, formatRelativeTime } from '../../lib/time/relative';
 
 export type BannerKind =
-  | 'unauthorized'
-  | 'rate_limited'
-  | 'offline'
-  | 'error'
-  | 'stale'
-  | 'expiring';
+  'unauthorized' | 'rate_limited' | 'offline' | 'error' | 'stale' | 'expiring';
 
 interface Banner {
   kind: BannerKind;
