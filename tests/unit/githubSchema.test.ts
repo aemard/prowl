@@ -32,7 +32,8 @@ const sources = import.meta.glob<string>(
   { query: '?raw', import: 'default', eager: true },
 );
 
-const load = (path: string) => buildSchema(readFileSync(path, 'utf8'));
+// GitHub's schema breaks a rule graphql 17 added (deprecated fields of an interface); it is not ours to fix.
+const load = (path: string) => buildSchema(readFileSync(path, 'utf8'), { assumeValid: true });
 const schema = load(resolve(import.meta.dirname, '../fixtures/github-schema.graphql'));
 /**
  * The weekly workflow (`.github/workflows/github-schema.yml`) downloads the live schema over the
