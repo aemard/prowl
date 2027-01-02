@@ -11,10 +11,11 @@ import { changesRequested } from '../../lib/needsYou';
 import { formatDuration, formatRelativeTime } from '../../lib/time/relative';
 import type { Tone } from './ui/cx';
 
-export type StatusIcon = 'draft' | 'check' | 'x' | 'dot' | 'diff' | 'eye' | 'alert' | 'merge';
+export type StatusIcon =
+  'closed' | 'draft' | 'check' | 'x' | 'dot' | 'diff' | 'eye' | 'alert' | 'merge';
 
 interface Status {
-  id: 'draft' | 'ci' | 'review' | 'merge';
+  id: 'state' | 'draft' | 'ci' | 'review' | 'merge';
   tone: Tone;
   icon: StatusIcon;
   /** Short chip text. */
@@ -144,10 +145,19 @@ function mergeStatus(pr: PullRequest, ready: boolean): Status | null {
 }
 
 /**
- * Chips in reading order: Draft, CI, review, then the merge chip. One chip per fact, and none for
+ * Chips in reading order: how it ended, or Draft, CI, review, then the merge chip. One chip per fact, and none for
  * a fact another says: "Ready to merge" already says approved and passing.
  */
 export function pullRequestStatuses(pr: PullRequest): Status[] {
+  // Nothing is left to wait for: how it ended is the only fact.
+  if (pr.state !== 'open') {
+    const merged = pr.state === 'merged';
+    const label = t(merged ? 'merged' : 'closed');
+    const look = merged
+      ? ({ tone: 'done', icon: 'merge' } as const)
+      : ({ tone: 'danger', icon: 'closed' } as const);
+    return [{ id: 'state', ...look, label, detail: label }];
+  }
   const ready = isReadyToMerge(pr);
   const ci = ciStatus(pr.checks, failingChecksBlock(pr));
   const chips: (Status | null)[] = [

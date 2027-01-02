@@ -3,6 +3,7 @@ import { env } from '../../lib/env';
 import { t, uiLocale } from '../../lib/i18n';
 import { formatRelativeTime } from '../../lib/time/relative';
 import { openGitHubUrl } from '../openUrl';
+import { searchOpen } from '../state/listContext';
 import { route, routeHref } from '../state/router';
 import { requestRefresh } from '../state/shortcuts';
 import { auth, listRefreshing, settings, snapshot } from '../state/store';
@@ -16,6 +17,7 @@ import {
   XIcon,
 } from './icons';
 import { ProwlMark } from './icons/ProwlMark';
+import { SearchButton, SearchField } from './SearchField';
 import { shortcutsOpen } from './Shortcuts';
 import { SignOutDialog } from './SignOutDialog';
 import { useStatusBanner } from './StatusBanner';
@@ -59,10 +61,14 @@ function UpdatedAt() {
   );
 }
 
-/** Brand, "Updated 2 min ago", refresh, settings and account menu (all but the brand need sign-in). */
+/**
+ * Brand, "Updated 2 min ago", search, refresh, settings and account menu (all but the brand need
+ * sign-in); the way back and the field on the search screen.
+ */
 export function Header() {
   const viewer = auth.value?.viewer;
   const inSettings = route.value === 'settings';
+  const searching = !!viewer && !inSettings && searchOpen.value;
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
 
   const profile = `${env.webUrl}/${encodeURIComponent(viewer?.login ?? '')}`;
@@ -73,7 +79,9 @@ export function Header() {
         <h1 class="header__title">{t('prowl')}</h1>
         {viewer && <UpdatedAt />}
       </div>
-      {viewer && (
+      {searching && <SearchField />}
+      {viewer && !inSettings && !searching && <SearchButton />}
+      {viewer && !searching && (
         <div class="header__actions">
           <IconButton
             label={t('refresh')}

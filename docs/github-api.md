@@ -64,6 +64,7 @@ GitHub refuses one it cannot take.
 | `review_requested` | `is:pr is:open user-review-requested:@me archived:false` |
 | `review_requested`, second search | `is:pr is:open reviewed-by:@me -author:@me -review:approved archived:false`, one page: kept only when the viewer asked for changes on a commit that is no longer the head (`latestReviews.commit.oid`, `addReReviews`), as GitHub ends a request once it is answered |
 | `team_review_requested` | `is:pr is:open team-review-requested-user:@me archived:false` (one search for all teams) |
+| The search field (`typedSearchQuery`) | `is:pr <text> involves:@me sort:updated-desc`, no `is:open`, one page of 25 from the panel; without `involves:@me` when the text has a qualifier saying whose or where; `@login` becomes `author:login` |
 | `mentioned` | `is:pr is:open mentions:@me archived:false` |
 | `assigned` | `is:pr is:open assignee:@me archived:false` |
 | `custom` | `is:pr <query>` |

@@ -33,6 +33,10 @@ commit body keeps the individual commit messages and their DCO sign-offs. The ma
 still edit the final title or use the ruleset's admin bypass; this is not an immutable
 server-side commit-message restriction.
 
+One title rarely says all that users will notice. A pull request's body can list it for the release
+notes, between `BEGIN_COMMIT_OVERRIDE` and `END_COMMIT_OVERRIDE`: one Conventional Commit per
+change, a blank line between them. It replaces the squash commit there, also when added after the merge.
+
 Releases are reproducible: the zip is built from a clean checkout of the tag with a frozen
 lockfile and no shared cache, and its file times are fixed in any timezone (`scripts/zip.mjs`).
 

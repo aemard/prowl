@@ -53,13 +53,16 @@ test('drives the list from the keyboard', async ({ context, github, openPanel })
   await expect(await opened).toHaveURL(focusedUrl ?? '');
   await panel.bringToFront();
 
-  // / jumps to the filter, and typing there is not a shortcut.
+  // / opens the search, and typing there is not a shortcut.
   await panel.keyboard.press('/');
-  const filter = panel.getByRole('searchbox', { name: 'Filter pull requests' });
-  await expect(filter).toBeFocused();
+  const search = panel.getByRole('searchbox', { name: 'Search pull requests' });
+  await expect(search).toBeFocused();
   await panel.keyboard.type('jr');
-  await expect(filter).toHaveValue('jr');
-  await filter.fill('');
+  await expect(search).toHaveValue('jr');
+  // Escape empties and closes it.
+  await panel.keyboard.press('Escape');
+  await expect(search).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Search pull requests' })).toBeFocused();
 
   // r refreshes and announces the outcome.
   const before = github.requestsFor('ProwlSearch').length;

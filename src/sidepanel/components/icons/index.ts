@@ -109,7 +109,7 @@ export const ChevronRightIcon = /* @__PURE__ */ createIcon(
 export const ArrowLeftIcon = /* @__PURE__ */ createIcon(
   'M7.78 12.53a.75.75 0 0 1-1.06 0L2.47 8.28a.75.75 0 0 1 0-1.06l4.25-4.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L4.81 7h7.44a.75.75 0 0 1 0 1.5H4.81l2.97 2.97a.75.75 0 0 1 0 1.06Z',
 );
-/** Quick filter. Octicon `search`. */
+/** Search. Octicon `search`. */
 export const SearchIcon = /* @__PURE__ */ createIcon(
   'M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z',
 );

@@ -200,7 +200,7 @@ test.describe('signed in', () => {
   }) => {
     await seedStorage({ snapshot: buildSnapshotOf({ authored: [buildPullRequest()] }) });
     const panel = await openPanel();
-    await expect(panel.getByRole('searchbox')).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Search pull requests' })).toBeVisible();
     await panel.getByRole('button', { name: 'Account: octocat' }).click();
     const profile = panel.getByRole('menuitem', { name: 'View GitHub profile' });
     // Poll through the menu entrance animation and test the overlapping first row.

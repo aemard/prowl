@@ -11,7 +11,7 @@ Free to use, inspect and improve. [MIT licensed](LICENSE), with no backend and n
 
 Prowl shows the live state of the pull requests you care about (CI, reviews, conflicts, draft,
 labels, activity), notifies you when something changes, and lets you act (approve, request
-changes, comment, merge, re-run failed checks, toggle draft) without leaving the tab you are on.
+changes, comment, merge, re-run failed checks, mark a draft ready) without leaving the tab you are on.
 Your token stays in your browser and is only ever sent to GitHub.
 
 <p align="center">
@@ -63,7 +63,8 @@ Details: [sign-in guide](docs/auth.md).
   the panel, with its count. Group a section's PRs by repository, and hide a PR until
   tomorrow: it waits in a counted "Hidden" fold. PRs with no activity for 30 days (14 to 90, or off)
   wait in a counted "No activity" fold at the end of their section, never one that needs you.
-  Compact cards (Settings → Display → Card size) fit about twice as many on screen.
+  Search them all at once with the magnifier in the header, or `/`: closed PRs too, with GitHub's
+  own filters (`is:closed`, `author:`, `label:`). Compact cards (Settings → Display → Card size) fit about twice as many on screen.
 - **What needs you**: the number on the toolbar icon counts reviews asked of you, and your own
   pull requests with failing CI, requested changes, conflicts or ready to merge. It states only
   what GitHub states; its tooltip gives the detail. Or count

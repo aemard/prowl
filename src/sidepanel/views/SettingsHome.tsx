@@ -41,9 +41,10 @@ const SUMMARIES: Record<Exclude<SettingsPage, 'account'>, (current: Settings) =>
     return shown ? countMessage(shown, 'sectionsOnOne', 'sectionsOnOther') : t('none');
   },
   repositories: repositoriesSummary,
-  notifications: ({ notifications: { enabled, events } }) => {
+  notifications: ({ notifications: { enabled, events }, badge }) => {
     const on = Object.values(events).filter(Boolean).length;
-    return enabled && on ? countMessage(on, 'eventsOnOne', 'eventsOnOther') : t('off');
+    if (enabled && on) return countMessage(on, 'eventsOnOne', 'eventsOnOther');
+    return badge === 'off' ? t('off') : t('badgeOnly');
   },
   display: ({ sort }) => SORTS.find(({ value }) => value === sort)?.label ?? '',
   shortcuts: ({ singleKeyShortcuts }) => onOff(singleKeyShortcuts),

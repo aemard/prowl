@@ -166,11 +166,11 @@ near-black dots visible in both themes. An E2E test checks every rendered dot ag
 
 ## Surfaces
 
-The panel background is solid. PR cards, stack rows, the sticky header with the quick filter
-under it (one island), and the floating section bar are rounded "glass" surfaces: `--glass-card` /
+The panel background is solid. PR cards, stack rows, the sticky header and the floating
+section bar are rounded "glass" surfaces: `--glass-card` /
 `--glass-solid` fills, a `--glass-edge` border, a `--glass-rim` top highlight and
-`--glass-shadow`, defined per theme in `tokens.css`. Cards are slightly translucent; the header,
-the filter and the section bar are opaque (`App.css`), since cards scroll under them. Under
+`--glass-shadow`, defined per theme in `tokens.css`. Cards are slightly translucent; the header
+and the section bar are opaque (`App.css`), since cards scroll under them. Under
 `prefers-reduced-transparency` cards use the opaque `--glass-solid`. Menus, dialogs and expanded
 details keep opaque reading surfaces.
 There are no pointer-tracking reflections or hover lifts.
@@ -220,9 +220,9 @@ with an ellipsis and keep the full text in `title`.
 - **Radius:** `--radius-xs` 3 (stack bar segments), `--radius-sm` 4 (skeleton lines),
   `--radius-md` 6 (buttons, inputs, menu items, chips), `--radius-lg` 10 (menus, dialogs, toasts,
   the header alone), `--radius-full` (badges, labels, switches, avatars). Glass surfaces are
-  rounder: `--radius-glass-field` 15 (the quick filter's field), `--radius-glass-card` 21 (PR
+  rounder: `--radius-glass-field` 15 (the search screen's field), `--radius-glass-card` 21 (PR
   cards and their expanded details, stack rows, section bar items), `--radius-glass-island` 23
-  (the header with the filter under it), `--radius-glass-bar` 26 (the section bar). A unit test
+  (the header), `--radius-glass-bar` 26 (the section bar). A unit test
   rejects any other raw radius, color or duration outside the token stylesheets.
 - **Borders and focus:** `--border-width` 1 px. Focus: `--focus-width` 2 px solid
   `--color-focus` at `--focus-offset` 2 px, set once in `base.css` on `:focus-visible`; text
@@ -232,10 +232,9 @@ with an ellipsis and keep the full text in `title`.
   (dialogs), stronger in dark; glass surfaces use `--glass-shadow`.
 - **Layers:** `--z-sticky` 10 (header, section bar), `--z-menu` 40, `--z-toast` 50; dialogs and
   `Menu` use the browser top layer.
-- **Insets:** the sticky header sets `--app-inset-top` (`--chrome-header-inset`, 69 px, or
-  `--chrome-filter-inset`, 123 px, with the quick filter under it) and the section bar
+- **Insets:** the sticky header sets `--app-inset-top` (`--chrome-header-inset`, 77 px) and the section bar
   `--app-inset-bottom` (`--chrome-bar-inset`, 87 px, for a `--chrome-bar-height` 62 px bar floating
-  12 px above the bottom) on `:root`; the filter also sticks at `--chrome-header-inset`. Nothing may sit under them: content ends above the bar, focus and `scrollIntoView`
+  12 px above the bottom) on `:root`. Nothing may sit under them: content ends above the bar, focus and `scrollIntoView`
   stop clear of both (`scroll-padding`), toasts and menus rise above the bar (menus measure the
   element marked `data-bottom-bar`), and a card behind the bar does not count as seen.
 
@@ -281,7 +280,7 @@ Prowl's own artwork.
 | `CommentIcon`, `CommentDiscussionIcon`, `EyeIcon`, `EyeClosedIcon`, `PersonIcon`, `PeopleIcon`, `MentionIcon`, `FileDiffIcon` | Comments, unresolved conversations, review required (and the Review section), an all-hidden section, show again, author (and Assigned), team reviews, mentioned, changes requested |
 | `SyncIcon`, `GearIcon`, `KebabHorizontalIcon`, `ChevronDownIcon`, `ChevronUpIcon`, `ChevronRightIcon`, `ArrowLeftIcon` | Refresh, settings, more actions, expand, navigate, back |
 | `PulseIcon` | Last activity on GitHub, beside its age, so it is not taken for the opening date |
-| `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `LinkIcon`, `CopyIcon` | Filter, custom section, notifications, muted, hide until tomorrow (and the rate-limit and stale banners), leads to GitHub, copy link, copy |
+| `SearchIcon`, `FilterIcon`, `BellIcon`, `BellSlashIcon`, `ClockIcon`, `LinkExternalIcon`, `LinkIcon`, `CopyIcon` | Search, custom section, notifications, muted, hide until tomorrow (and the rate-limit and stale banners), leads to GitHub, copy link, copy |
 | `ArchiveIcon` | The "No activity for 30 days (N)" fold, so it never looks like the hidden fold's clock |
 | `SignOutIcon`, `MarkGithubIcon`, `KeyIcon`, `PlusIcon`, `TrashIcon`, `PencilIcon`, `InboxIcon`, `CloudOfflineIcon` | Account, sign-in, token (and the rejected-token banner), add/remove/edit, empty list, offline (and the offline banner) |
 
@@ -307,7 +306,7 @@ attributes (`data-variant`, `data-size`, `data-tone`) styled in the component's 
 | `Select` | Short single-choice lists in forms | `label`, `value`, `options`, `onValueChange`, `hint`, `error` | Native `<select>`: keyboard and screen readers for free |
 | `ToastRegion`, `showToast`, `dismissToast` | Action outcomes ("Approved #42", "Copied") | `message`, `tone` info / success / danger, `action`, `durationMs` | One polite `aria-live` region, always mounted; max 3; 5 s (8 s for errors), paused on hover and focus; `durationMs: 0` stays until dismissed |
 | `Segmented` | A choice of two or three short words, all in view (quick settings) | `label`, `value`, `options`, `onValueChange` | Native radios in a labelled `radiogroup`; the choice is outlined in forced colors |
-| `EmptyState` | Empty lists and filtered-out results | `title`, `description`, `icon` or `art`, `action`, `headingLevel` | Real heading at the level you choose |
+| `EmptyState` | Empty lists and searches | `title`, `description`, `icon` or `art`, `action`, `headingLevel` | Real heading at the level you choose |
 | `ProwlMark` | Logo in the header | `size` (20), `label` | An `<img>` of `logo.png`; decorative (`alt=""`) next to the word "Prowl", named by `label` alone |
 
 `Field` (label, hint, error layout plus `.ui-control` chrome) is internal to `TextField` and

@@ -131,33 +131,6 @@ describe('grouped by repository', () => {
     expect(cardTitles()).toEqual(['PR number 2', 'PR number 4', 'PR number 5']);
   });
 
-  it('follows the quick filter: groups without a match go, and the counts are the matches', () => {
-    render(<ListView />);
-    fireEvent.click(header('acme/docs'));
-    fireEvent.input(screen.getByRole('searchbox', { name: 'Filter pull requests' }), {
-      target: { value: 'number 4' },
-    });
-    expect(headers()).toEqual(['acme/api1 pull request']);
-    expect(cardTitles()).toEqual(['PR number 4']);
-    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Mine1');
-
-    fireEvent.input(screen.getByRole('searchbox', { name: 'Filter pull requests' }), {
-      target: { value: 'acme/web' },
-    });
-    expect(headers()).toEqual(['acme/web2 pull requests']);
-
-    // Nothing matches: the usual empty state, no headers.
-    fireEvent.input(screen.getByRole('searchbox', { name: 'Filter pull requests' }), {
-      target: { value: 'nothing at all' },
-    });
-    expect(headers()).toEqual([]);
-    expect(screen.getByRole('heading', { name: 'No matches' })).toBeTruthy();
-
-    // A folded group stays folded when the filter is cleared.
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
-    expect(header('acme/docs').getAttribute('aria-expanded')).toBe('false');
-  });
-
   it('keeps snoozed PRs in a list of their own, flat, with the repository on each card', () => {
     const old = inRepo(6, 'acme/web', '2026-10-01T00:00:00.000Z', {
       lastCommitAt: '2026-09-01T00:00:00.000Z',

@@ -944,8 +944,8 @@
   "openTheFocusedPullRequestOnGithub": {
     "message": "Abrir la PR enfocada en GitHub"
   },
-  "filterPullRequests": {
-    "message": "Filtrar PR"
+  "searchPullRequests": {
+    "message": "Buscar PR"
   },
   "showKeyboardShortcuts": {
     "message": "Mostrar atajos de teclado"
@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "Todavía no se han obtenido datos. El aviso de arriba indica el motivo."
   },
-  "filterByTitleRepoAuthorOrLabel": {
-    "message": "Filtrar por título, repositorio, autor o etiqueta"
+  "searchHint": {
+    "message": "Palabras o filtros de GitHub como is:closed y author:nombre"
   },
   "snoozedPullRequests": {
     "message": "PR ocultas: $P1$",
@@ -1053,19 +1053,22 @@
   "noPullRequests": {
     "message": "No hay PR"
   },
-  "nothingInMatches": {
-    "message": "Nada en «$P1$» coincide con «$P2$».",
+  "searchingGitHub": {
+    "message": "Buscando en GitHub…"
+  },
+  "nothingMatchesSearch": {
+    "message": "Nada coincide con «$P1$».",
     "placeholders": {
       "p1": {
         "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
-  "clearFilter": {
-    "message": "Borrar filtro"
+  "searchOnGitHub": {
+    "message": "Buscar en GitHub"
+  },
+  "searchResults": {
+    "message": "Resultados de la búsqueda"
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "Esta versión no permite iniciar sesión desde el navegador."
@@ -2187,18 +2190,6 @@
       }
     }
   },
-  "nothingInLoadedMatches": {
-    "message": "Nada en «$P1$» coincide con «$P2$». Esta búsqueda solo incluye las pull requests cargadas.",
-    "description": "Empty filter result when the section has more pull requests on GitHub.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listCoverage": {
     "message": "Cobertura de la lista",
     "description": "Accessible label for the section search coverage notice."
@@ -2643,7 +2634,7 @@
     "message": "Explicar de nuevo"
   },
   "stackElsewhereOne": {
-    "message": "$P1$ más de esta pila no se muestra aquí: está en otra sección o la oculta el filtro.",
+    "message": "$P1$ más de esta pila no se muestra aquí: está en otra sección o plegada.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2651,7 +2642,7 @@
     }
   },
   "stackElsewhere": {
-    "message": "$P1$ más de esta pila no se muestran aquí: están en otra sección o las oculta el filtro.",
+    "message": "$P1$ más de esta pila no se muestran aquí: están en otra sección o plegadas.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3182,6 +3173,9 @@
         "content": "$1"
       }
     }
+  },
+  "badgeOnly": {
+    "message": "Solo insignia"
   },
   "everyMinutes": {
     "message": "Cada $P1$ min",

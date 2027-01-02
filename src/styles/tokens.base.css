@@ -67,19 +67,10 @@
   --radius-glass-bar: 26px;
 
   /* Glass chrome geometry (Header.css, List.css, SectionTabs.css). The header island's lower
-     edge is its 8 px sticky offset, top hairline, 12 px padding and two lines (69 px); the quick
-     filter sticks there. The section bar is 48 px items in 6 px of padding and a hairline. The
-     other insets are how far content keeps clear of the chrome, a few px of air included: the
-     header and filter (bottom at 116 px) and the bar (top 74 px above the panel's bottom). */
-  --chrome-header-inset: calc(
-    var(--space-2) +
-    var(--border-width) +
-    2 *
-    var(--space-3) +
-    var(--leading-lg) +
-    var(--leading-sm)
-  );
-  --chrome-filter-inset: 123px;
+     edge is its 8 px sticky offset, two hairlines, 12 px padding and two lines, with 7 px of air
+     (77 px). The section bar is 48 px items in 6 px of padding and a hairline; its inset has air
+     too (its top is 74 px above the panel's bottom). */
+  --chrome-header-inset: 77px;
   --chrome-bar-height: calc(var(--space-12) + 2 * (var(--space-1-5) + var(--border-width)));
   --chrome-bar-inset: 87px;
 

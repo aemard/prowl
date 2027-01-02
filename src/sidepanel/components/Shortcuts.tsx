@@ -7,6 +7,7 @@ import { refreshRequested, requestRefresh, SHORTCUTS, shortcutFor } from '../sta
 import { pollState, prLocal, settings, snapshot } from '../state/store';
 import { moveFocus } from './listFocus';
 import { hideUntilTomorrow } from './PrMenu';
+import { openSearch } from './SearchField';
 import { Dialog } from './ui/Dialog';
 import './Shortcuts.css';
 
@@ -16,7 +17,9 @@ export const shortcutsOpen = signal(false);
 function hideFocused() {
   const card = document.activeElement?.closest('.pr-card');
   const id = card?.querySelector<HTMLElement>('[data-pr-id]')?.dataset.prId;
-  if (id) hideUntilTomorrow(id, card?.querySelector('.pr-card__title')?.textContent ?? '');
+  // A search also finds pull requests Prowl does not follow: there is nothing to hide.
+  if (id && (!snapshot.value || snapshot.value.pullRequests[id]))
+    hideUntilTomorrow(id, card?.querySelector('.pr-card__title')?.textContent ?? '');
 }
 
 /** Wires the list shortcuts to the document while the shell is shown. */
@@ -37,8 +40,7 @@ export function useShortcuts(enabled: boolean): void {
           ?.click();
       else if (shortcut === 'snooze') hideFocused();
       else if (shortcut === 'refresh') requestRefresh();
-      else if (shortcut === 'filter')
-        document.querySelector<HTMLElement>('.list__filter input')?.focus();
+      else if (shortcut === 'search') openSearch();
       else shortcutsOpen.value = true;
     };
     document.addEventListener('keydown', onKeyDown);

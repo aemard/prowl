@@ -16,7 +16,6 @@ html {
 
 /* The floating bars' ground. Opaque: cards scroll under them and their text must not show through. */
 .header::after,
-.list__filter::after,
 .section-tabs::after {
   content: "";
   position: absolute;

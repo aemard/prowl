@@ -20,7 +20,7 @@ describe('shortcutFor', () => {
     expect(shortcutFor({ key: 'ArrowUp', target: inList })).toBe('previous');
     expect(shortcutFor({ key: 'o', target: inList })).toBe('open');
     expect(shortcutFor({ key: 'r', target: null })).toBe('refresh');
-    expect(shortcutFor({ key: '/', target: document.body })).toBe('filter');
+    expect(shortcutFor({ key: '/', target: document.body })).toBe('search');
     expect(shortcutFor({ key: '?', target: document.body })).toBe('help');
     expect(shortcutFor({ key: 'x', target: document.body })).toBeNull();
   });

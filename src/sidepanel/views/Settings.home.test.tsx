@@ -25,7 +25,7 @@ describe('settings home', () => {
     ).toEqual([
       ['Sections', '2 shown'],
       ['Repositories', 'Every repository'],
-      ['Notifications and badge', 'Off'],
+      ['Notifications and badge', 'Badge only'],
       ['Display', 'Recently updated'],
       ['Keyboard shortcuts', 'On'],
       ['Refresh', 'Every 2 min'],

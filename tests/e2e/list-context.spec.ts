@@ -32,6 +32,7 @@ test('reopening restores the section and folded repositories, while clearing sea
   const group = panel.getByRole('button', { name: /^acme\/web 1 pull request/ });
   await group.click();
   await expect(group).toHaveAttribute('aria-expanded', 'false');
+  await panel.getByRole('button', { name: 'Search pull requests' }).click();
   await panel.getByRole('searchbox').fill('keyboard');
   await expect
     .poll(() =>
@@ -53,7 +54,7 @@ test('reopening restores the section and folded repositories, while clearing sea
     'aria-expanded',
     'false',
   );
-  await expect(reopened.getByRole('searchbox')).toHaveValue('');
+  await expect(reopened.getByRole('searchbox')).toHaveCount(0);
   await expect(reopened.getByRole('note')).toHaveCount(0);
   await expectNoA11yViolations(reopened);
 });

@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { hasQualifier } from '../../lib/github/search';
 import { sameLogin } from '../../lib/login';
-import type { Section, Snapshot } from '../../lib/model';
-import { isSeen } from '../../lib/storage/prLocal';
+import type { PullRequest, Section, Snapshot } from '../../lib/model';
+import { isSeen, isSnoozed } from '../../lib/storage/prLocal';
 import { useNow } from '../components/useNow';
 import { sendToBackground } from '../state/background';
 import { useCardTransitions } from '../state/cardTransitions';
@@ -31,6 +32,7 @@ import {
   foldedGroups,
   foldKey,
   inactiveFolds,
+  searchOpen,
 } from '../state/listContext';
 
 const NOTHING: SectionParts = { shown: [], inactive: [], snoozed: [] };
@@ -45,10 +47,10 @@ function currentSnapshot() {
 }
 
 /**
- * Per section, the PRs that pass the filter in the chosen order: cards (counted), then the
- * inactive and the snoozed ones, each set aside behind a fold at the end (`splitSection`).
+ * Per section, the PRs in the chosen order: cards (counted), then the inactive and the snoozed
+ * ones, each set aside behind a fold at the end (`splitSection`).
  */
-function sectionParts(enabled: Section[], snap: Snapshot | undefined, query: string) {
+function sectionParts(enabled: Section[], snap: Snapshot | undefined) {
   const current = settings.value;
   const local = prLocal.value;
   const clock = Date.now();
@@ -61,10 +63,7 @@ function sectionParts(enabled: Section[], snap: Snapshot | undefined, query: str
       section.id,
       snap
         ? splitSection(
-            sortPullRequests(
-              filterPullRequests(pullRequestsOf(snap, section), query),
-              current.sort,
-            ),
+            sortPullRequests(pullRequestsOf(snap, section), current.sort),
             local,
             clock,
             rule,
@@ -72,6 +71,22 @@ function sectionParts(enabled: Section[], snap: Snapshot | undefined, query: str
         : NOTHING,
     ]),
   );
+}
+
+/** Every enabled section's PRs, each once, by id. */
+const followedPullRequests = (enabled: Section[], snap: Snapshot | undefined) =>
+  new Map(
+    snap ? enabled.flatMap((s) => pullRequestsOf(snap, s).map((pr) => [pr.id, pr] as const)) : [],
+  );
+
+/**
+ * What the search finds among the loaded PRs; undefined while it is closed. None when it uses
+ * GitHub's qualifiers: `SearchResults` asks GitHub.
+ */
+function searchResults(followed: PullRequest[], query: string) {
+  if (!searchOpen.value) return undefined;
+  if (!query.trim() || hasQualifier(query)) return [];
+  return sortPullRequests(filterPullRequests(followed, query), settings.value.sort);
 }
 
 export function useListData() {
@@ -91,9 +106,12 @@ export function useListData() {
   const query = filterQuery.value;
   const enabled = current.sections.filter((section) => section.enabled);
   const selected = enabled.find((section) => section.id === activeSectionId.value) ?? enabled[0];
-  const parts = sectionParts(enabled, snap, query);
+  const parts = sectionParts(enabled, snap);
   const { shown, inactive, snoozed } = (selected && parts.get(selected.id)) || NOTHING;
-  const inactiveOpen = inactiveFoldOpen(selected?.id ?? '', shown, inactive, query);
+  const inactiveOpen =
+    inactive.length > 0 && (inactiveFolds.value[selected?.id ?? ''] ?? shown.length === 0);
+  const followed = followedPullRequests(enabled, snap);
+  const results = searchResults([...followed.values()], query);
   // Grouped, only the cards of open groups are rendered: a folded group is not on screen, so its
   // cards are not marked seen. Inactive and snoozed PRs stay flat, with their repository on the
   // card; inactive ones count as on screen only while their fold is open, snoozed ones never.
@@ -110,6 +128,8 @@ export function useListData() {
     snap,
     local,
     query,
+    results,
+    followed,
     enabled,
     selected,
     parts,
@@ -121,28 +141,13 @@ export function useListData() {
     grouped,
     groups,
     isFolded,
-    seeable: rendered,
+    seeable: results?.filter((pr) => !isSnoozed(local, pr.id, now)) ?? rendered,
   };
-}
-
-/**
- * Whether a section's "No activity" fold is open: as the user left it under the current filter
- * text, else open when the section has nothing else to show or a filter matches inside it.
- */
-function inactiveFoldOpen(
-  sectionId: string,
-  shown: readonly unknown[],
-  inactive: readonly unknown[],
-  query: string,
-) {
-  const choice = inactiveFolds.value[sectionId];
-  if (choice && choice.query === query) return choice.open;
-  return inactive.length > 0 && (shown.length === 0 || query.trim() !== '');
 }
 
 /** Opens or closes a section's "No activity" fold for this panel session. */
 export function setInactiveFoldOpen(sectionId: string, open: boolean) {
-  inactiveFolds.value = { ...inactiveFolds.value, [sectionId]: { open, query: filterQuery.value } };
+  inactiveFolds.value = { ...inactiveFolds.value, [sectionId]: open };
 }
 
 type ListData = ReturnType<typeof useListData>;
@@ -264,7 +269,7 @@ export function useListVisibility(panel: { current: HTMLElement | null }, data: 
   useMarkSeen(
     panel,
     [
-      data.enabled.length > 1,
+      data.enabled.length > 1 && !data.results,
       ...data.seeable.map((pr) => `${pr.id}:${JSON.stringify(versions[pr.id])}`),
     ].join('\n'),
     data.seeable

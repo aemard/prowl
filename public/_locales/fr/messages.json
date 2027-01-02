@@ -944,8 +944,8 @@
   "openTheFocusedPullRequestOnGithub": {
     "message": "Ouvrir la PR sélectionnée sur GitHub"
   },
-  "filterPullRequests": {
-    "message": "Filtrer les PR"
+  "searchPullRequests": {
+    "message": "Rechercher des PR"
   },
   "showKeyboardShortcuts": {
     "message": "Afficher les raccourcis clavier"
@@ -1036,8 +1036,8 @@
   "nothingHasBeenFetchedYetTheNoticeAboveSays": {
     "message": "Aucune donnée récupérée. Le message ci-dessus en explique la raison."
   },
-  "filterByTitleRepoAuthorOrLabel": {
-    "message": "Filtrer par titre, dépôt, auteur ou étiquette"
+  "searchHint": {
+    "message": "Des mots, ou les filtres de GitHub comme is:closed et author:nom"
   },
   "snoozedPullRequests": {
     "message": "PR masquées : $P1$",
@@ -1053,19 +1053,22 @@
   "noPullRequests": {
     "message": "Aucune PR"
   },
-  "nothingInMatches": {
-    "message": "Aucun résultat pour « $P2$ » dans « $P1$ ».",
+  "searchingGitHub": {
+    "message": "Recherche sur GitHub…"
+  },
+  "nothingMatchesSearch": {
+    "message": "Rien ne correspond à « $P1$ ».",
     "placeholders": {
       "p1": {
         "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
       }
     }
   },
-  "clearFilter": {
-    "message": "Effacer le filtre"
+  "searchOnGitHub": {
+    "message": "Rechercher sur GitHub"
+  },
+  "searchResults": {
+    "message": "Résultats de recherche"
   },
   "signingInFromTheBrowserIsNotAvailableIn": {
     "message": "La connexion via le navigateur n’est pas disponible dans cette version."
@@ -2187,18 +2190,6 @@
       }
     }
   },
-  "nothingInLoadedMatches": {
-    "message": "Aucun résultat dans « $P1$ » pour « $P2$ ». Cette recherche couvre uniquement les pull requests chargées.",
-    "description": "Empty filter result when the section has more pull requests on GitHub.",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "listCoverage": {
     "message": "Couverture de la liste",
     "description": "Accessible label for the section search coverage notice."
@@ -2643,7 +2634,7 @@
     "message": "Expliquer à nouveau"
   },
   "stackElsewhereOne": {
-    "message": "$P1$ autre de cette pile n’est pas affichée ici : une autre section ou le filtre l’écarte.",
+    "message": "$P1$ autre de cette pile n’est pas affichée ici : elle est dans une autre section ou repliée.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -2651,7 +2642,7 @@
     }
   },
   "stackElsewhere": {
-    "message": "$P1$ autres de cette pile ne sont pas affichées ici : une autre section ou le filtre les écarte.",
+    "message": "$P1$ autres de cette pile ne sont pas affichées ici : elles sont dans une autre section ou repliées.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -3182,6 +3173,9 @@
         "content": "$1"
       }
     }
+  },
+  "badgeOnly": {
+    "message": "Badge seul"
   },
   "everyMinutes": {
     "message": "Toutes les $P1$ min",

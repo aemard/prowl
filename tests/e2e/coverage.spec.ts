@@ -16,7 +16,12 @@ for (const count of [50, 51]) {
         isDraft: index < 50,
       }),
     );
-    github.onGraphQL('ProwlSearch', (variables) => searchResponse(nodes, variables));
+    github.onGraphQL('ProwlSearch', (variables) =>
+      searchResponse(
+        String(variables.query).includes('involves:@me') ? nodes.slice(50) : nodes,
+        variables,
+      ),
+    );
     await seedStorage({ settings: { maxPerSection: 50 } });
     await signIn();
     await poll();
@@ -27,10 +32,10 @@ for (const count of [50, 51]) {
     } else {
       await expect(coverage).toContainText('50 loaded ·');
       await expect(coverage.getByRole('link', { name: 'View on GitHub' })).toBeVisible();
+      await panel.keyboard.press('/');
+      // The one past the limit is a search away.
       await panel.getByRole('searchbox').fill('unloaded-result');
-      await expect(
-        panel.getByText(/This search only covers the loaded pull requests/),
-      ).toBeVisible();
+      await expect(panel.getByText('Improve widget 51', { exact: true })).toBeVisible();
     }
     await expectNoA11yViolations(panel);
   });

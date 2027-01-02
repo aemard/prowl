@@ -1,28 +1,36 @@
 /**
- * Pure logic of the pull request list: quick filter, sort order, repositories, PRs set aside
+ * Pure logic of the pull request list: search, sort order, repositories, PRs set aside
  * (snoozed, inactive).
  */
 import type { PrLocalState, PullRequest, SortOrder } from '../../lib/model';
 import { isSnoozed } from '../../lib/storage/prLocal';
 
+/** A pasted link to a PR, whatever page of it (`/files`, a comment). */
+const PR_LINK = /^https?:\/\/\S+\/pull\/\d+(?!\d)/;
+
 /**
  * Keeps the PRs matching every word of `query` (case-insensitive) in the repository, number,
- * title, author or a label name. An empty query keeps everything.
+ * title, author or a label name. A PR's link and its branch match whole: part of them, like
+ * "pull" or "feature", would keep nearly everything for a reason no card shows. An empty query
+ * keeps everything.
  */
 export function filterPullRequests(prs: PullRequest[], query: string): PullRequest[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return prs;
   return prs.filter((pr) => {
     const haystack = [
-      pr.repo.nameWithOwner,
-      `#${pr.number}`,
+      `${pr.repo.nameWithOwner}#${pr.number}`,
       pr.title,
-      pr.author?.login ?? '',
+      pr.author ? `@${pr.author.login}` : '',
       ...pr.labels.map((label) => label.name),
     ]
       .join('\n')
       .toLowerCase();
-    return words.every((word) => haystack.includes(word));
+    const branch = pr.headRefName.toLowerCase();
+    return words.every((word) => {
+      const link = PR_LINK.exec(word)?.[0];
+      return link ? link === pr.url.toLowerCase() : word === branch || haystack.includes(word);
+    });
   });
 }
 

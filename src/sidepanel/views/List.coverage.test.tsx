@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { buildPollState, buildPullRequest, buildSnapshotOf } from '../../test/panel';
 import { pollState, snapshot } from '../state/store';
-import { filterQuery, ListView } from './List';
+import { ListView } from './List';
 import { withSections } from './List.test-support';
 
 it('keeps proven coverage visible even when all loaded cards are hidden', () => {
@@ -65,19 +65,6 @@ it('links to the one search that has more results, not to all the team searches'
   const href = screen.getByRole('link', { name: 'View on GitHub' }).getAttribute('href');
   expect(href).toContain('team%3Asecond');
   expect(href).not.toContain('team%3Afirst');
-});
-
-it('qualifies a local search with no matches when other GitHub results exist', () => {
-  withSections(['authored']);
-  snapshot.value = buildSnapshotOf(
-    { authored: [buildPullRequest()] },
-    {
-      sectionCoverage: { authored: { hasMore: true, queries: [] } },
-    },
-  );
-  filterQuery.value = 'no-such-pull-request';
-  render(<ListView />);
-  expect(screen.getByText(/This search only covers the loaded pull requests/)).toBeTruthy();
 });
 
 it('says so for a section the running poll has not loaded yet, unless it failed', () => {
