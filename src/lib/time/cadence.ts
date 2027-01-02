@@ -40,8 +40,7 @@ export function inboxDue(fetchedAt: string | null, now: number): boolean {
 export const CI_WATCH_MS = 60 * MINUTE;
 
 type PollVerdict =
-  | { run: true }
-  | { run: false; why: 'unauthorized' | 'backoff' | 'rate_limited' | 'fresh' };
+  { run: true } | { run: false; why: 'unauthorized' | 'backoff' | 'rate_limited' | 'fresh' };
 
 /** Reasons a person stands behind: they retry a rejected token and skip the error backoff. */
 export const isExplicit = (reason: PollReason) => reason === 'user' || reason === 'change';
