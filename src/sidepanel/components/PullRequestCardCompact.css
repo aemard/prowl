@@ -16,13 +16,6 @@
     display: contents;
   }
 
-  /* The head positioned the unseen dot: center it on the first line instead. */
-  .pr-card__dot {
-    top: calc(var(--space-2) + var(--leading-lg) / 2 - var(--space-1-5) / 2);
-    right: auto;
-    left: var(--space-1);
-  }
-
   .pr-card__title {
     /* Too wide for anything but the avatar and the two controls beside it: they fill the line. */
     flex: 1 1 0;
@@ -51,19 +44,17 @@
     color: var(--color-fg-muted);
   }
 
-  /* The chips flow after the number and the time, each whole on the next line when short of room.
-     Their color and icon are enough here, without the fill. */
+  /* The chips flow after the number and the time, each whole on the next line when short of room. */
   .pr-card__chips {
     display: contents;
   }
 
   .pr-card__chips .ui-badge {
     order: 3;
-    padding: 0;
-    background: none;
   }
 
   .pr-card__updated {
+    margin-left: 0;
     color: var(--color-fg-muted);
     font-size: var(--text-sm);
   }

@@ -27,12 +27,12 @@ test.beforeEach(async ({ context, github, signIn, poll }) => {
 test.describe('appearance', () => {
   test('theme applies at once, and survives a reload', async ({ openPanel }) => {
     const panel = await openPanel('#/settings/display');
-    await panel.getByLabel('Theme').selectOption('dark');
+    await panel.getByText('Dark', { exact: true }).click();
     await expect(panel.locator('html')).toHaveAttribute('data-theme', 'dark');
     await panel.reload();
-    await expect(panel.getByLabel('Theme')).toHaveValue('dark');
+    await expect(panel.getByRole('radio', { name: 'Dark' })).toBeChecked();
     await expect(panel.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await panel.getByLabel('Theme').selectOption('system');
+    await panel.getByText('System', { exact: true }).click();
     await expect(panel.locator('html')).not.toHaveAttribute('data-theme');
   });
 
@@ -46,7 +46,7 @@ test.describe('appearance', () => {
     await expect(card).toBeVisible();
     const comfortable = await height();
     await panel.goto(panel.url().replace(/#.*|$/, '#/settings/display'));
-    await panel.getByLabel('Card size').selectOption('compact');
+    await panel.getByText('Compact', { exact: true }).click();
     await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(card).toBeVisible();
     const compact = await height();
@@ -274,7 +274,7 @@ test.describe('look', () => {
     await expect(panel.getByRole('link', { name: /^Sections/ })).toContainText('5 shown');
     await saveScreenshot(panel, 'settings');
     await panel.getByRole('link', { name: /^Display/ }).click();
-    await expect(panel.getByLabel('Theme')).toBeVisible();
+    await expect(panel.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
     await panel.getByRole('heading', { level: 2 }).blur();
     await saveScreenshot(panel, 'settings-display');
   });

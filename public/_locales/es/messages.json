@@ -1103,9 +1103,6 @@
   "createAFineGrainedToken": {
     "message": "Crear token de acceso detallado"
   },
-  "matchSystem": {
-    "message": "Usar tema del sistema"
-  },
   "light": {
     "message": "Claro"
   },
@@ -1891,8 +1888,8 @@
     }
   },
   "viewChangesOnGitHub": {
-    "message": "Ver cambios en GitHub",
-    "description": "Extension text: View changes on GitHub"
+    "message": "Ver cambios",
+    "description": "Extension text: View changes"
   },
   "offlineRetryTitle": {
     "message": "No se ha podido conectar con GitHub — $P1$",
@@ -2891,17 +2888,6 @@
       }
     }
   },
-  "noActivityForCount": {
-    "message": "Sin actividad desde hace $P1$ ($P2$)",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "inactivePullRequests": {
     "message": "PR sin actividad desde hace $P2$: $P1$",
     "placeholders": {
@@ -2922,10 +2908,10 @@
     }
   },
   "foldInactiveLabel": {
-    "message": "Plegar las PR sin actividad desde hace"
+    "message": "Inactiva tras"
   },
   "foldInactiveHint": {
-    "message": "Siguen en su sección, contadas, plegadas al final; cualquier actividad las devuelve. Las PR que esperan tu acción nunca se pliegan."
+    "message": "Sin actividad durante ese tiempo, una PR pasa a «Inactivas», al final de la lista. Cualquier actividad la devuelve. Las que esperan tu acción nunca se mueven."
   },
   "notificationsAndBadge": {
     "message": "Notificaciones e insignia"
@@ -3288,6 +3274,14 @@
   "replyNotSent": {
     "message": "La conversación en $P1$ ya no está. Tu respuesta no se envió.",
     "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inactiveCount": {
+    "message": "Inactivas ($P1$)",
     "placeholders": {
       "p1": {
         "content": "$1"

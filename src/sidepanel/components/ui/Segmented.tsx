@@ -8,6 +8,8 @@ export interface SegmentedProps<T extends string> {
   value: T;
   /** Two or three short choices; longer lists are a `Select`. */
   options: readonly SelectOption<T>[];
+  /** What the choice changes, under it. */
+  hint?: string;
   onValueChange: (value: T) => void;
 }
 
@@ -16,6 +18,7 @@ export function Segmented<T extends string>({
   label,
   value,
   options,
+  hint,
   onValueChange,
 }: SegmentedProps<T>) {
   const id = useId();
@@ -24,7 +27,12 @@ export function Segmented<T extends string>({
       <span id={id} class="ui-segmented-field__label">
         {label}
       </span>
-      <div class="ui-segmented" role="radiogroup" aria-labelledby={id}>
+      <div
+        class="ui-segmented"
+        role="radiogroup"
+        aria-labelledby={id}
+        aria-describedby={hint && `${id}-hint`}
+      >
         {options.map((option) => (
           <label key={option.value} class="ui-segmented__option">
             <input
@@ -38,6 +46,11 @@ export function Segmented<T extends string>({
           </label>
         ))}
       </div>
+      {hint && (
+        <p id={`${id}-hint`} class="ui-segmented-field__hint">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

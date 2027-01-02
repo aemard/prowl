@@ -2,6 +2,8 @@ import type { AnchorHTMLAttributes } from 'preact';
 import { t } from '../../lib/i18n';
 import { isGitHubUrl } from '../../lib/url';
 import { openGitHubUrl } from '../openUrl';
+import { LinkExternalIcon } from './icons';
+import './ui/Button.css';
 
 type GitHubLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target'> & {
   href: string;
@@ -33,5 +35,15 @@ export function GitHubLink({ href, ...rest }: GitHubLinkProps) {
         void openGitHubUrl(href);
       }}
     />
+  );
+}
+
+/** An action done on GitHub, among the buttons of a row: a link that looks like them. */
+export function GitHubButtonLink({ href, children }: Pick<GitHubLinkProps, 'href' | 'children'>) {
+  return (
+    <GitHubLink class="ui-button" data-variant="secondary" data-size="sm" href={href}>
+      <span class="ui-button__label">{children}</span>
+      <LinkExternalIcon size={12} />
+    </GitHubLink>
   );
 }

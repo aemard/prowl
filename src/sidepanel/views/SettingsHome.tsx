@@ -96,10 +96,6 @@ const ABOUT_LINKS = [
   { label: t('sourceCode'), href: REPO_URL },
 ];
 
-const SHORT_THEMES = THEMES.map((theme) =>
-  theme.value === 'system' ? { ...theme, label: t('themeSystem') } : theme,
-);
-
 /** The settings changed most, set right here; their pages hold them too, with the rest. */
 function QuickSettings() {
   const { notifications, theme, density } = settings.value;
@@ -118,7 +114,7 @@ function QuickSettings() {
       <Segmented
         label={t('theme')}
         value={theme}
-        options={SHORT_THEMES}
+        options={THEMES}
         onValueChange={(value) => void saveSettings({ theme: value })}
       />
       <Segmented

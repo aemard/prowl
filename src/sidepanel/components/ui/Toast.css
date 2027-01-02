@@ -21,7 +21,7 @@
   min-height: 40px;
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-glass-field);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
   pointer-events: auto;

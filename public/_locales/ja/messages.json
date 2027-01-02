@@ -1103,9 +1103,6 @@
   "createAFineGrainedToken": {
     "message": "きめ細かいトークンを作成"
   },
-  "matchSystem": {
-    "message": "システム設定に合わせる"
-  },
   "light": {
     "message": "ライト"
   },
@@ -1891,8 +1888,8 @@
     }
   },
   "viewChangesOnGitHub": {
-    "message": "GitHub で変更を表示",
-    "description": "Extension text: View changes on GitHub"
+    "message": "変更を表示",
+    "description": "Extension text: View changes"
   },
   "offlineRetryTitle": {
     "message": "GitHub に接続できませんでした：$P1$",
@@ -2891,17 +2888,6 @@
       }
     }
   },
-  "noActivityForCount": {
-    "message": "$P1$以上更新なし（$P2$）",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      },
-      "p2": {
-        "content": "$2"
-      }
-    }
-  },
   "inactivePullRequests": {
     "message": "$P2$以上更新のない $P1$ の PR",
     "placeholders": {
@@ -2922,10 +2908,10 @@
     }
   },
   "foldInactiveLabel": {
-    "message": "更新のない PR を折りたたむまでの期間"
+    "message": "非アクティブとみなすまでの期間"
   },
   "foldInactiveHint": {
-    "message": "PR はセクション末尾の折りたたみに件数付きで残り、更新があると元に戻ります。あなたの対応待ちの PR は折りたたまれません。"
+    "message": "この期間に更新がない PR は、一覧の末尾の「非アクティブ」に移ります。更新があると元に戻ります。あなたの対応待ちの PR は移りません。"
   },
   "notificationsAndBadge": {
     "message": "通知とバッジ"
@@ -3288,6 +3274,14 @@
   "replyNotSent": {
     "message": "$P1$ の会話はなくなりました。返信は送信されていません。",
     "description": "Toast when a conversation disappears while a reply was being written. $1 is a file and line",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "inactiveCount": {
+    "message": "非アクティブ（$P1$）",
     "placeholders": {
       "p1": {
         "content": "$1"

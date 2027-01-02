@@ -79,7 +79,7 @@ function useCardInteractions(id: string) {
  * anywhere else on the card) expands it into its details, merge readiness first. The link and
  * the button are siblings, never nested, and each has its own name: the button says what it
  * opens and describes the card with every fact it shows, so a screen reader gets the whole card
- * in one stop. Chips pair color with an icon and a word; the unseen dot is also in the sentence.
+ * in one stop. Chips pair color with an icon and a word; unseen changes are only in the sentence.
  */
 export function PullRequestCard({
   pr,
@@ -113,8 +113,6 @@ export function PullRequestCard({
       <div class="pr-card__body">
         <div class="pr-card__summary" data-pr-id={pr.id} data-unseen={unseen ? 'true' : undefined}>
           <CardHead
-            unseen={unseen}
-            news={news}
             pr={pr}
             activity={activity}
             now={now}

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const LIGHT_BG = 'rgb(255, 255, 255)';
-const DARK_BG = 'rgb(18, 18, 21)';
+const DARK_BG = 'rgb(16, 19, 18)';
 
 const look = (page: Page) =>
   page.evaluate(() => {

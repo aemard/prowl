@@ -148,6 +148,9 @@ describe('PullRequestCard', () => {
     expect(screen.getByTitle('Opened by alice').textContent).toBe('Opened 3 d ago by alice');
     for (const chip of ['Draft', '1 failing', 'Changes requested', 'Conflicts'])
       expect(screen.getByText(chip)).toBeTruthy();
+    // Only what asks for nothing is muted.
+    expect(document.querySelector('.pr-card__calm')?.textContent).toBe('Draft');
+    expect(document.querySelectorAll('.pr-card__calm')).toHaveLength(1);
     expect(screen.getByText('2 unresolved')).toBeTruthy();
     expect(screen.getByTitle('4 comments').textContent).toBe('4');
     expect(screen.getByTitle('Fix the flaky test').textContent).toBe('Fix the flaky test');
@@ -183,15 +186,14 @@ describe('PullRequestCard', () => {
     expect(toggleOf().description).toContain(`Labels: ${names.join(', ')}`);
   });
 
-  it('marks unseen changes with a dot and in the description', () => {
+  it('says unseen changes in the description, without a mark on the card', () => {
     renderCard();
-    expect(screen.queryByTitle('Unseen changes')).toBeNull();
     expect(toggleOf().description).not.toContain('Unseen changes');
     expect(document.querySelector('[data-pr-id]')?.getAttribute('data-unseen')).toBeNull();
     document.body.innerHTML = '';
 
     renderCard({}, true);
-    expect(screen.getByTitle('Unseen changes')).toBeTruthy();
+    expect(screen.queryByTitle('Unseen changes')).toBeNull();
     expect(toggleOf().description).toContain('Unseen changes');
     expect(document.querySelector('[data-pr-id]')?.getAttribute('data-unseen')).toBe('true');
   });

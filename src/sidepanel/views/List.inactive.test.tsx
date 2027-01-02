@@ -21,7 +21,7 @@ const parked = pr(2, { title: 'Parked experiment', updatedAt: daysAgo(40) });
 const ancient = pr(3, { title: 'Ancient docs', updatedAt: daysAgo(90) });
 const snoozedOld = pr(4, { title: 'Snoozed and old', updatedAt: daysAgo(70) });
 
-const fold = () => screen.getByRole('button', { name: /^No activity for 30 days/ });
+const fold = () => screen.getByRole('button', { name: /^Inactive/ });
 const foldList = () =>
   screen.queryByRole('list', { name: 'Created by me pull requests with no activity for 30 days' });
 
@@ -42,11 +42,11 @@ describe('inactive pull requests', () => {
   it('folds them, counted and closed, above the snoozed fold; the tab counts the list', () => {
     render(<ListView />);
     expect(cardTitles()).toEqual(['Active']);
-    expect(fold().textContent).toBe('No activity for 30 days (2)');
+    expect(fold().textContent).toBe('Inactive (2)');
     expect(fold().getAttribute('aria-expanded')).toBe('false');
     const toggles = [...document.querySelectorAll('.list__aside-toggle')].map((b) => b.textContent);
     // Snoozed wins: the old snoozed PR is counted there only.
-    expect(toggles).toEqual(['No activity for 30 days (2)', 'Hidden (1)']);
+    expect(toggles).toEqual(['Inactive (2)', 'Hidden (1)']);
     expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Mine1');
 
     fireEvent.click(fold());
@@ -88,7 +88,7 @@ describe('inactive pull requests', () => {
   it('follows the setting, and folds nothing when it is off', () => {
     settings.value = { ...settings.value, foldInactiveAfterDays: 60 };
     const { unmount } = render(<ListView />);
-    expect(screen.getByRole('button', { name: 'No activity for 60 days (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Inactive (1)' })).toBeTruthy();
     unmount();
     settings.value = { ...settings.value, foldInactiveAfterDays: 0 };
     render(<ListView />);

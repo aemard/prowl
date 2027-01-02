@@ -79,7 +79,7 @@ const SORT_ORDERS: Record<SortOrder, true> = { updated: true, created: true, rep
 
 const DENSITIES: Record<Density, true> = { comfortable: true, compact: true };
 
-/** The choices of "Fold pull requests with no activity for", in days; 0 is off. */
+/** The choices of "Inactive after", in days; 0 is off. */
 export const INACTIVE_FOLD_DAYS: readonly InactiveFoldDays[] = [0, 14, 30, 60, 90];
 
 function keysOf<K extends string>(record: Record<K, unknown>): K[] {

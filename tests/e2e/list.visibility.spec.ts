@@ -65,7 +65,7 @@ test.describe('with a rich set of pull requests', () => {
   }) => {
     const panel = await openPanel();
     await panel.getByRole('tab', { name: /^Assigned/ }).click();
-    const fold = panel.getByRole('button', { name: 'No activity for 30 days (1)' });
+    const fold = panel.getByRole('button', { name: 'Inactive (1)' });
     const folded = panel.getByRole('list', {
       name: 'Assigned to me pull requests with no activity for 30 days',
     });
@@ -91,7 +91,7 @@ test.describe('with a rich set of pull requests', () => {
     await fold.click();
 
     await openSettingsPage(panel, 'Display');
-    await panel.getByLabel('Fold pull requests with no activity for').selectOption('0');
+    await panel.getByLabel('Inactive after').selectOption('0');
     await panel.getByRole('link', { name: 'Back to pull requests' }).click();
     await expect(panel.getByRole('tab', { name: /^Assigned/ })).toHaveText('Assigned3');
     await expect(panel.getByRole('button', { name: /^No activity/ })).toHaveCount(0);

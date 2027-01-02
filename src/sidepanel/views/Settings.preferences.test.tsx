@@ -29,7 +29,7 @@ describe('SettingsView', () => {
     it('saves theme and sort order', async () => {
       await open('display');
       const appearance = group('Display');
-      fireEvent.change(appearance.getByLabelText('Theme'), { target: { value: 'dark' } });
+      fireEvent.click(appearance.getByRole('radio', { name: 'Dark' }));
       fireEvent.change(appearance.getByLabelText('Sort pull requests by'), {
         target: { value: 'repo' },
       });
@@ -40,9 +40,7 @@ describe('SettingsView', () => {
 
     it('folds inactive pull requests after 30 days by default, and saves another span', async () => {
       await open('display');
-      const field = group('Display').getByLabelText(
-        'Fold pull requests with no activity for',
-      ) as HTMLSelectElement;
+      const field = group('Display').getByLabelText('Inactive after') as HTMLSelectElement;
       expect(field.value).toBe('30');
       expect([...field.options].map(({ value, textContent }) => [value, textContent])).toEqual([
         ['0', 'Off'],
@@ -51,7 +49,7 @@ describe('SettingsView', () => {
         ['60', '60 days'],
         ['90', '90 days'],
       ]);
-      expect(group('Display').getByText(/Pull requests waiting on you never fold/)).toBeTruthy();
+      expect(group('Display').getByText(/The ones waiting on you never move/)).toBeTruthy();
       fireEvent.change(field, { target: { value: '0' } });
       await waitFor(async () => expect((await saved()).foldInactiveAfterDays).toBe(0));
       fireEvent.change(field, { target: { value: '90' } });
@@ -86,7 +84,12 @@ describe('SettingsView', () => {
       await open('display');
       const options = (label: string) =>
         [...(screen.getByLabelText(label) as HTMLSelectElement).options].map((o) => o.value);
-      expect(options('Theme')).toEqual(['system', 'light', 'dark']);
+      const choices = (label: string) =>
+        within(screen.getByRole('radiogroup', { name: label }))
+          .getAllByRole('radio')
+          .map((radio) => radio.parentElement?.textContent);
+      expect(choices('Theme')).toEqual(['System', 'Light', 'Dark']);
+      expect(choices('Card size')).toEqual(['Comfortable', 'Compact']);
       expect(options('Sort pull requests by')).toEqual(['updated', 'created', 'repo']);
       cleanup();
       await open('notifications');

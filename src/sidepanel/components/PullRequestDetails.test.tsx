@@ -113,7 +113,7 @@ describe('PullRequestDetails', () => {
       'https://github.com/acme/widgets/actions/runs/1/job/build',
     );
     expect(screen.getAllByRole('link')).toHaveLength(3);
-    expect(screen.getByRole('link', { name: 'View changes on GitHub' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'View changes' }).getAttribute('href')).toBe(
       'https://github.com/acme/widgets/pull/1/files',
     );
     // Off GitHub: inert text, like a deployment's URL, not a link that opens nothing.

@@ -9,6 +9,7 @@ import {
 } from '../../lib/storage/settings';
 import { formatDuration } from '../../lib/time/relative';
 import { NumberField } from '../components/NumberField';
+import { Segmented } from '../components/ui/Segmented';
 import { Select, type SelectOption } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
 import { saveSettings } from '../state/settings';
@@ -16,7 +17,7 @@ import { settings } from '../state/store';
 import { SettingsGroup } from './SettingsGroup';
 
 export const THEMES: SelectOption<Theme>[] = [
-  { value: 'system', label: t('matchSystem') },
+  { value: 'system', label: t('themeSystem') },
   { value: 'light', label: t('light') },
   { value: 'dark', label: t('dark') },
 ];
@@ -55,7 +56,7 @@ export function DisplaySettings() {
   return (
     <>
       <SettingsGroup>
-        <Select
+        <Segmented
           label={t('theme')}
           value={theme}
           options={THEMES}
@@ -71,7 +72,7 @@ export function DisplaySettings() {
         />
       </SettingsGroup>
       <SettingsGroup title={t('list')}>
-        <Select
+        <Segmented
           label={t('densityLabel')}
           value={density}
           options={DENSITIES}

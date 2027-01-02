@@ -217,7 +217,7 @@ test.describe('review actions', () => {
     const panel = await openPanel();
     await panel.getByRole('tab', { name: /^Review/ }).click();
     const theirs = await expand(panel, THEIRS.title);
-    await expect(theirs.getByRole('link', { name: 'View changes on GitHub' })).toHaveAttribute(
+    await expect(theirs.getByRole('link', { name: 'View changes' })).toHaveAttribute(
       'href',
       /\/pull\/2490\/files$/,
     );
