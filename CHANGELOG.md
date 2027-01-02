@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.6.0](https://github.com/aemard/prowl/compare/v1.5.0...v1.6.0) (2027-01-02)
+
+
+### Features
+
+* **list:** GitHub stacks show as one item, and their ready pull requests merge in one go ([66a9dcb](https://github.com/aemard/prowl/commit/66a9dcb7f98eec410db53426ac16934f74279c30))
+* **list:** pull requests with no activity for 30 days fold at the end of the list (change it in Settings, Display) ([66a9dcb](https://github.com/aemard/prowl/commit/66a9dcb7f98eec410db53426ac16934f74279c30))
+* **list:** search every section and GitHub at once from the header, closed pull requests and GitHub's own filters included ([66a9dcb](https://github.com/aemard/prowl/commit/66a9dcb7f98eec410db53426ac16934f74279c30))
+* **notify:** failing CI, changes requested and ready to merge notify only for your own pull requests ([66a9dcb](https://github.com/aemard/prowl/commit/66a9dcb7f98eec410db53426ac16934f74279c30))
+* on-device AI, review threads, merge queues, clearer settings and faster updates ([#86](https://github.com/aemard/prowl/issues/86)) ([7b85af7](https://github.com/aemard/prowl/commit/7b85af7aafda161dda12f84da14588d5db5bf813))
+* **panel:** "Hide until tomorrow" replaces the four snooze durations, and "Convert to draft" is gone: use GitHub ([66a9dcb](https://github.com/aemard/prowl/commit/66a9dcb7f98eec410db53426ac16934f74279c30))
+* **panel:** clearer card menu, and one rule for links and hovers ([#122](https://github.com/aemard/prowl/issues/122)) ([665cc68](https://github.com/aemard/prowl/commit/665cc68a7181102509e02bc71fe9ecb0dc715f16))
+* **panel:** show the mascot asleep when a list is empty ([#120](https://github.com/aemard/prowl/issues/120)) ([5bf0280](https://github.com/aemard/prowl/commit/5bf0280c733607a114a6208f7d80a1c703e54361))
+* **shortcuts:** Alt+P opens the panel on Windows and Linux, instead of Ctrl+Shift+P; a key you chose yourself must be set again in chrome://extensions/shortcuts ([66a9dcb](https://github.com/aemard/prowl/commit/66a9dcb7f98eec410db53426ac16934f74279c30))
+* **ui:** a full page to read, review and merge a pull request (beta) ([#125](https://github.com/aemard/prowl/issues/125)) ([2ce4f8f](https://github.com/aemard/prowl/commit/2ce4f8fb2e20b73d8cd6336023eada5b4251a475))
+* **ui:** one shape, edge and hue on every screen ([#124](https://github.com/aemard/prowl/issues/124)) ([cb68dec](https://github.com/aemard/prowl/commit/cb68dec96ff397b71b0835ae22be2e0e5978f4f4))
+
+
+### Bug Fixes
+
+* **ui:** keep the pull request, commit and text of a review on the full page ([#128](https://github.com/aemard/prowl/issues/128)) ([7faa02d](https://github.com/aemard/prowl/commit/7faa02dbd1c9a415b7a3e1174e1f19081de6e763))
+
 ## [1.5.0](https://github.com/aemard/prowl/compare/v1.4.0...v1.5.0) (2026-11-09)
 
 
